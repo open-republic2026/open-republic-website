@@ -10,6 +10,19 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# open-republic.org and its www address forward to the main address, open-republic.co
+[[redirects]]
+  from = "https://open-republic.org/*"
+  to = "https://open-republic.co/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.open-republic.org/*"
+  to = "https://open-republic.co/:splat"
+  status = 301
+  force = true
+
 # The Experience section used to be called Projects (renamed 29 November 2026)
 [[redirects]]
   from = "/projects/*"
