@@ -118,6 +118,12 @@ Suggested goals:
 | `PUBLIC_PLAUSIBLE_DOMAIN` | No | Only for Plausible's older snippet, instead of the line above |
 | `SANITY_SEED`, `SANITY_WRITE_TOKEN` | First deploy only | Loads the design's content into Sanity; remove afterwards |
 | `SITE_PUBLIC` | At launch | Set to `true` to switch off the private preview gate (see below) |
+| `SHEETS_WEBHOOK_URL` | No | Web app address of the Google Sheet "Open Republic website submissions" (secret); every form submission and newsletter sign-up is copied there, one tab per form |
+
+### Copies of submissions in Google Sheets
+
+Netlify keeps every form submission (Netlify > open-republic > Manage > Forms). A copy of each also goes to the Google Sheet "Open Republic website submissions" in tochukwu@open-republic.co, with tabs Contact, Institution registrations, Learn or teach topics, Invitation letters and Newsletter sign-ups (`netlify/lib/sheets.mjs`, called from `submission-created` and `subscribe`). The sheet's Apps Script (`scripts/google-sheet-submissions.gs`, limited to that one sheet) is deployed as a web app; its address is the secret `SHEETS_WEBHOOK_URL`. Columns follow the order in `sheets.mjs`; a new form field gets a new column on the right. Visitors' IP addresses and browsers are not copied.
+
 
 ### Private preview gate
 
