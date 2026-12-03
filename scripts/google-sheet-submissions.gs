@@ -5,7 +5,20 @@
 // Deployed as a web app: Execute as Me, Who has access Anyone. Keep the web app address private: it lives
 // only in Netlify, as the secret SHEETS_WEBHOOK_URL. New columns are added on the right when a form gains a field.
 
-var TABS = ['Contact', 'Institution registrations', 'Learn or teach topics', 'Invitation letters', 'Newsletter sign-ups'];
+// Column headings for each tab, in order. They match the labels in netlify/lib/sheets.mjs on the website.
+var HEADERS = {
+  'Contact': ['Received', 'Name', 'Organisation', 'Email', 'Country', 'Addressed to', 'Topic', 'Message',
+    'Preferred language', 'Wants news and insights', 'Consent', 'Page'],
+  'Institution registrations': ['Received', 'Institution', 'Country', 'Type of institution', 'Website', 'Contact name',
+    'Job title', 'Email', 'Phone or WhatsApp', 'Practice areas', 'How they can take part', 'Message',
+    'Show contact name on profile', 'Consent', 'Page'],
+  'Learn or teach topics': ['Received', 'Learn or teach', 'Name', 'Institution', 'Email', 'Practice area', 'Workstream',
+    'Topic', 'What they want from it, or can share', 'Co-facilitator', 'Consent', 'Page'],
+  'Invitation letters': ['Received', 'Reference', 'Letter addressed to', 'Their job title', 'Institution', 'Country',
+    'Requested by', 'Email', 'Practice areas', 'Ways to take part', 'Consent', 'Page'],
+  'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up']
+};
+var TABS = Object.keys(HEADERS);
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -53,11 +66,18 @@ function safe_(v) {
   return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
-// Run once from the editor: creates the five tabs in order and removes the empty first sheet
+// Run from the editor: creates the five tabs in order with their column headings (adding any missing heading on
+// the right, never moving existing columns) and removes the empty first sheet
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   TABS.forEach(function (t) {
-    getTab_(t);
+    var sheet = getTab_(t);
+    var current = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].filter(String);
+    HEADERS[t].forEach(function (h) {
+      if (current.indexOf(h) < 0) current.push(h);
+    });
+    sheet.getRange(1, 1, 1, current.length).setValues([current]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
   });
   var first = ss.getSheetByName('Sheet1');
   if (first && ss.getSheets().length > 1) ss.deleteSheet(first);
