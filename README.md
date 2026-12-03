@@ -117,6 +117,11 @@ Suggested goals:
 | `PUBLIC_PLAUSIBLE_SCRIPT_URL` | Yes | Script address from Plausible's snippet |
 | `PUBLIC_PLAUSIBLE_DOMAIN` | No | Only for Plausible's older snippet, instead of the line above |
 | `SANITY_SEED`, `SANITY_WRITE_TOKEN` | First deploy only | Loads the design's content into Sanity; remove afterwards |
+| `SITE_PUBLIC` | At launch | Set to `true` to switch off the private preview gate (see below) |
+
+### Private preview gate
+
+Until launch, `netlify/edge-functions/private-preview.js` keeps the site private: only visitors who open the secret preview link (`https://open-republic.co/?access=<key>`) can see it, and a cookie remembers them on that browser for 90 days. Everyone else gets a "coming soon" page, and search engines are asked not to index anything. The key is held by Tochukwu; only its SHA-256 hash is in the code. To launch, set `SITE_PUBLIC=true` in Netlify and redeploy, or delete the file.
 
 Secrets go only into Netlify, never into the code.
 
@@ -213,6 +218,7 @@ Every publish triggers a rebuild, and the change is live within a couple of minu
 
 ## Before launch
 
+- Switch off the private preview gate: set `SITE_PUBLIC=true` in Netlify, redeploy, and set the Netlify visitor access to public.
 - Clear each project and partner for publication (they start uncleared).
 - Replace the placeholder insights ([SHOW NAME], [PARTNER NAME], [EVENT NAME], [DATE]) and publish the real ones.
 - Add the real media mentions (Media mentions) with their links and dates; the placeholders are drafts and do not appear once Sanity is connected.
