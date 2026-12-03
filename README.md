@@ -228,7 +228,7 @@ Every publish triggers a rebuild, and the change is live within a couple of minu
 - Clear each project and partner for publication (they start uncleared).
 - Replace the placeholder insights ([SHOW NAME], [PARTNER NAME], [EVENT NAME], [DATE]) and publish the real ones.
 - Add the real media mentions (Media mentions) with their links and dates; the placeholders are drafts and do not appear once Sanity is connected.
-- Create the job openings in Zoho Recruit (Associate, Senior Associate, Intern, Senior Advisor, Business Services Lead (Internal), Business Services Lead (External) and the open application) and paste each link into its open role in Sanity, and the careers page link into Website settings.
+- Zoho Recruit (done 3 December 2026): the seven job openings are published on the careers site https://open-republic.zohorecruit.com/careers, and each open role in Sanity links to its Zoho job. Choose a Zoho plan before the 15-day trial ends: the free plan allows only one active job.
 - Add the firm's phone number (calls and WhatsApp) in Website settings, and set up that number on WhatsApp Business with a business profile and an automatic greeting.
 - Add booking links for Betty, Judith, Alexandra, Ashish and Monica, and the Business Services Lead's calendar for "Book an introduction" (Website settings).
 - Add each person's email address (Tochukwu's is already set: tochukwu@open-republic.co).
