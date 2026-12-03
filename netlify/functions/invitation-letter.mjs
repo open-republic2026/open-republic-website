@@ -12,13 +12,37 @@
 import { letterFields, letterContent, letterFileName, LETTER } from '../../src/lib/invitation-letter.js';
 import { buildLetterPdf, FONT_FILES, SIGNATURE_FILE } from '../../src/lib/invitation-letter-pdf.js';
 import { validEmail } from '../lib/brevo.mjs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// The fonts and the signature come from the site itself (public/fonts/letter, public/images/letter), so the function
-// needs no files of its own
+// Reads a file from public/ that is packaged with the function (netlify.toml, [functions] included_files)
+async function packaged(rel) {
+  const roots = [process.env.LAMBDA_TASK_ROOT, process.cwd()].filter(Boolean);
+  try {
+    roots.push(path.dirname(new URL(import.meta.url).pathname));
+  } catch {
+    // not available in this bundle format
+  }
+  for (const root of roots) {
+    for (const p of [path.join(root, 'public', rel), path.join(root, rel)]) {
+      try {
+        return new Uint8Array(await readFile(p));
+      } catch {
+        // try the next place
+      }
+    }
+  }
+  return null;
+}
+
+// The fonts and the signature (public/fonts/letter, public/images/letter) are packaged with the function, so the
+// letter works while the site is private. If they are missing, they are downloaded from the site itself.
 async function fonts(event) {
+  const [r, s, b] = await Promise.all([FONT_FILES.regular, FONT_FILES.semibold, FONT_FILES.bold].map((f) => packaged('fonts/letter/' + f)));
+  if (r && s && b) return { regular: r, semibold: s, bold: b, signature: await packaged(SIGNATURE_FILE) };
   const env = process.env;
   const host = event.headers && (event.headers['x-forwarded-host'] || event.headers.host);
   const bases = [env.DEPLOY_PRIME_URL, env.URL, host ? 'https://' + host : ''].filter(Boolean);

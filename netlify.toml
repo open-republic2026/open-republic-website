@@ -9,6 +9,8 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+  # The invitation letter's fonts and signature travel with the functions, so letters work while the site is private
+  included_files = ["public/fonts/letter/*.ttf", "public/images/letter/*.png"]
 
 # open-republic.org and its www address forward to the main address, open-republic.co
 [[redirects]]
