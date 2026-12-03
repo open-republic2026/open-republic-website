@@ -1,0 +1,88 @@
+---
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.jsx';
+import Footer from '../components/Footer.jsx';
+import WelcomeModal from '../components/WelcomeModal.jsx';
+import { loadContent, site as siteOf } from '../lib/content.js';
+
+interface Props {
+  title: string;
+  description: string;
+  active?: string;
+  image?: string;
+  noindex?: boolean;
+  type?: string;
+}
+const { title, description, active = 'home', image = '/images/og-default.png', noindex = false, type = 'website' } = Astro.props;
+const c = await loadContent();
+const site = siteOf(c);
+const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital public infrastructure transformation' : `${title} | Open Republic`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL(image, Astro.site).toString();
+const plausibleScript = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_URL || '';
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN || '';
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Open Republic',
+  url: Astro.site?.toString(),
+  logo: new URL('/images/logo/wordmark-navy.svg', Astro.site).toString(),
+  email: site.email,
+  description: 'Specialist professional services firm for digital public infrastructure transformation. An AfricaNenda venture.',
+  parentOrganization: { '@type': 'Organization', name: 'AfricaNenda Foundation' },
+  areaServed: 'Emerging markets',
+  sameAs: site.linkedin ? [site.linkedin] : [],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#092847" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Open Republic" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    {plausibleScript && (
+      <>
+        <script async src={plausibleScript}></script>
+        <script is:inline>
+          window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()
+        </script>
+      </>
+    )}
+    {!plausibleScript && plausibleDomain && (
+      <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.outbound-links.file-downloads.js"></script>
+    )}
+  </head>
+  <body>
+    <a class="dp-skip" href="#main">Skip to content</a>
+    <Header active={active} launch={site.launchWelcome} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer client:idle site={site} />
+    <WelcomeModal client:load enabled={site.launchWelcome} />
+  </body>
+</html>

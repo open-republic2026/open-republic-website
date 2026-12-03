@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Projects from '../../components/pages/Projects.jsx';
+import { loadContent, projectsProps } from '../../lib/content.js';
+export async function getStaticPaths() {
+  const c = await loadContent();
+  return c.projects.map((pr) => ({ params: { slug: pr.slug }, props: { project: pr } }));
+}
+const { project } = Astro.props;
+const c = await loadContent();
+const p = projectsProps(c);
+---
+<Base title={project.title} description={project.summary} active="projects" type="article">
+  <Projects people={p.people} projects={p.projects} openSlug={project.slug} />
+</Base>

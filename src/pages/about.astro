@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import About from '../components/pages/About.jsx';
+import { loadContent, peopleCards, mentionsProps, hubsList } from '../lib/content.js';
+const c = await loadContent();
+---
+<Base title="About us" description="Open Republic is a specialist professional services firm for digital public infrastructure transformation, founded by specialists who have spent their careers building these systems and backed by the AfricaNenda Foundation." active="about">
+  <About people={peopleCards(c)} mentions={mentionsProps(c)} hubs={hubsList(c)} />
+</Base>

@@ -1,0 +1,44 @@
+---
+// Minimal Portable Text renderer for insight articles: paragraphs, headings, quotes, lists, bold, italics, links and pictures.
+interface Props { value: any[] }
+const { value = [] } = Astro.props;
+const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function spans(block: any) {
+  const defs = Object.fromEntries((block.markDefs || []).map((d: any) => [d._key, d]));
+  return (block.children || []).map((ch: any) => {
+    let t = esc(ch.text || '');
+    for (const m of ch.marks || []) {
+      if (m === 'strong') t = `<strong>${t}</strong>`;
+      else if (m === 'em') t = `<em>${t}</em>`;
+      else if (defs[m]?._type === 'link' && defs[m].href) {
+        const ext = /^https?:/.test(defs[m].href);
+        t = `<a href="${esc(defs[m].href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
+      }
+    }
+    return t;
+  }).join('');
+}
+// group list items
+const out: string[] = [];
+let list: { tag: string; items: string[] } | null = null;
+for (const b of value) {
+  if (b._type === 'figure' && b.url) {
+    if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null; }
+    const src = `${b.url}?w=1520&auto=format`;
+    out.push(`<figure><img src="${esc(src)}" alt="${esc(b.alt || '')}" loading="lazy" />${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`);
+    continue;
+  }
+  if (b._type !== 'block') continue;
+  if (b.listItem) {
+    const tag = b.listItem === 'number' ? 'ol' : 'ul';
+    if (!list || list.tag !== tag) { if (list) out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = { tag, items: [] }; }
+    list.items.push(`<li>${spans(b)}</li>`);
+    continue;
+  }
+  if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null; }
+  const tag = ({ h2: 'h2', h3: 'h3', blockquote: 'blockquote' } as any)[b.style] || 'p';
+  out.push(`<${tag}>${spans(b)}</${tag}>`);
+}
+if (list) out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);
+---
+<div class="dp-prose" set:html={out.join('\n')} />

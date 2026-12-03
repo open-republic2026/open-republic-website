@@ -1,0 +1,1078 @@
+{
+  "groups": [
+    {
+      "key": "cb",
+      "title": "Central banks and regulators",
+      "short": "Central banks and regulators",
+      "color": "#1A97D4"
+    },
+    {
+      "key": "gov",
+      "title": "Governments and regional bodies",
+      "short": "Governments and regional bodies",
+      "color": "#4EC2C2"
+    },
+    {
+      "key": "fin",
+      "title": "Payment system operators, financial sector and industry",
+      "short": "Operators and financial sector",
+      "color": "#5FBF86"
+    },
+    {
+      "key": "dev",
+      "title": "Development partners and foundations",
+      "short": "Development partners",
+      "color": "#F7C941"
+    }
+  ],
+  "partners": [
+    {
+      "slug": "bank-of-uganda",
+      "name": "Bank of Uganda",
+      "short": "BoU",
+      "group": "cb",
+      "where": "Uganda",
+      "work": "National e-Payments Strategy 2026 to 2031",
+      "showOnHomepage": true,
+      "homeOrder": 6,
+      "cleared": false,
+      "order": 1,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "national-bank-of-ethiopia",
+      "name": "National Bank of Ethiopia",
+      "short": "NBE",
+      "group": "cb",
+      "where": "Ethiopia",
+      "work": "National Digital Payments Strategy 2.0",
+      "showOnHomepage": true,
+      "homeOrder": 7,
+      "cleared": false,
+      "order": 2,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "bank-of-the-republic-of-burundi",
+      "name": "Bank of the Republic of Burundi",
+      "short": "BRB",
+      "group": "cb",
+      "where": "Burundi",
+      "work": "First national strategy for payment systems",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 3,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "national-bank-of-rwanda",
+      "name": "National Bank of Rwanda",
+      "short": "BNR",
+      "group": "cb",
+      "where": "Rwanda",
+      "work": "National payment system strategy and Digital Payments Index",
+      "showOnHomepage": true,
+      "homeOrder": 9,
+      "cleared": false,
+      "order": 4,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "central-bank-of-liberia",
+      "name": "Central Bank of Liberia",
+      "short": "CBL",
+      "group": "cb",
+      "where": "Liberia",
+      "work": "National Electronic Payment Switch",
+      "showOnHomepage": true,
+      "homeOrder": 8,
+      "cleared": false,
+      "order": 5,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "central-bank-of-nigeria",
+      "name": "Central Bank of Nigeria",
+      "short": "CBN",
+      "group": "cb",
+      "where": "Nigeria",
+      "work": "Evaluation of the framework for women's financial inclusion",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 6,
+      "relationship": []
+    },
+    {
+      "slug": "banco-de-mocambique",
+      "name": "Banco de Moçambique",
+      "short": "BM",
+      "group": "cb",
+      "where": "Mozambique",
+      "work": "National Financial Inclusion Strategy",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 7,
+      "relationship": []
+    },
+    {
+      "slug": "south-african-reserve-bank",
+      "name": "South African Reserve Bank",
+      "short": "SARB",
+      "group": "cb",
+      "where": "South Africa",
+      "work": "Central bank digital currency feasibility study",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 8,
+      "relationship": []
+    },
+    {
+      "slug": "bank-of-namibia",
+      "name": "Bank of Namibia",
+      "short": "BoN",
+      "group": "cb",
+      "where": "Namibia",
+      "work": "Sustainable finance strategy",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 9,
+      "relationship": []
+    },
+    {
+      "slug": "capital-market-authority-rwanda",
+      "name": "Capital Market Authority, Rwanda",
+      "short": "CMA",
+      "group": "cb",
+      "where": "Rwanda",
+      "work": "Guidance on fintech innovation under joint oversight",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 10,
+      "relationship": []
+    },
+    {
+      "slug": "financial-sector-conduct-authority",
+      "name": "Financial Sector Conduct Authority",
+      "short": "FSCA",
+      "group": "cb",
+      "where": "South Africa",
+      "work": "Competition and affordability of bank accounts and payments",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 11,
+      "relationship": []
+    },
+    {
+      "slug": "west-african-monetary-agency",
+      "name": "West African Monetary Agency",
+      "short": "WAMA",
+      "group": "gov",
+      "where": "ECOWAS region",
+      "work": "Harmonising payment system infrastructure across West Africa",
+      "showOnHomepage": true,
+      "homeOrder": 5,
+      "cleared": false,
+      "order": 12,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "nigeria-governors-forum",
+      "name": "Nigeria Governors' Forum",
+      "short": "NGF",
+      "group": "gov",
+      "where": "Nigeria",
+      "work": "Digital public infrastructure across Nigeria's 36 states",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 13,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "ministry-of-commerce-and-industry-liberia",
+      "name": "Ministry of Commerce and Industry, Liberia",
+      "short": "MoCI",
+      "group": "gov",
+      "where": "Liberia",
+      "work": "National Electronic Payment Switch",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 14,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "agence-de-promotion-de-linclusion-financiere",
+      "name": "Agence de Promotion de l'Inclusion Financière",
+      "short": "APIF",
+      "group": "gov",
+      "where": "Côte d'Ivoire",
+      "work": "Gender norms and women's financial inclusion",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 15,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "the-presidency-south-africa",
+      "name": "The Presidency, South Africa",
+      "short": "PRES",
+      "group": "gov",
+      "where": "South Africa",
+      "work": "National digital inclusion strategy",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 16,
+      "relationship": []
+    },
+    {
+      "slug": "ethswitch",
+      "name": "EthSwitch",
+      "short": "ES",
+      "group": "fin",
+      "where": "Ethiopia",
+      "work": "15-year roadmap and strategic plan",
+      "showOnHomepage": true,
+      "homeOrder": 10,
+      "cleared": false,
+      "order": 17,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "namclear",
+      "name": "Namclear",
+      "short": "NC",
+      "group": "fin",
+      "where": "Namibia",
+      "work": "Payment infrastructure options and AI readiness",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 18,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "equity-group-holdings",
+      "name": "Equity Group Holdings",
+      "short": "EGH",
+      "group": "fin",
+      "where": "Democratic Republic of the Congo",
+      "work": "Restructuring plan for the Multipay Congo payment switch",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 19,
+      "relationship": []
+    },
+    {
+      "slug": "mastercard",
+      "name": "Mastercard",
+      "short": "MC",
+      "group": "fin",
+      "where": "Africa and Europe",
+      "work": "Payments strategy and policy advisory",
+      "showOnHomepage": true,
+      "homeOrder": 16,
+      "cleared": false,
+      "order": 20,
+      "relationship": []
+    },
+    {
+      "slug": "gsma",
+      "name": "GSMA",
+      "short": "GSMA",
+      "group": "fin",
+      "where": "Global",
+      "work": "Open banking for mobile money ecosystems",
+      "showOnHomepage": true,
+      "homeOrder": 11,
+      "cleared": false,
+      "order": 21,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "kenya-digital-payments-association",
+      "name": "Kenya Digital Payments Association",
+      "short": "KDPA",
+      "group": "fin",
+      "where": "Kenya",
+      "work": "Interoperable shared agent network",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 22,
+      "relationship": []
+    },
+    {
+      "slug": "bank-of-agriculture",
+      "name": "Bank of Agriculture",
+      "short": "BOA",
+      "group": "fin",
+      "where": "Nigeria",
+      "work": "Financial inclusion strategy for smallholder farmers",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 23,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "standard-bank-group",
+      "name": "Standard Bank Group",
+      "short": "SBG",
+      "group": "fin",
+      "where": "South Africa and 10 African markets",
+      "work": "Fintech partnership strategy and Africa Trade Barometer",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 24,
+      "relationship": []
+    },
+    {
+      "slug": "access-bank-group",
+      "name": "Access Bank Group",
+      "short": "ABG",
+      "group": "fin",
+      "where": "South Africa",
+      "work": "Retail banking strategy",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 25,
+      "relationship": []
+    },
+    {
+      "slug": "absa-bank-mauritius",
+      "name": "Absa Bank Mauritius",
+      "short": "ABSA",
+      "group": "fin",
+      "where": "Mauritius",
+      "work": "Business banking market sizing",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 26,
+      "relationship": []
+    },
+    {
+      "slug": "banking-association-south-africa",
+      "name": "Banking Association South Africa",
+      "short": "BASA",
+      "group": "fin",
+      "where": "South Africa",
+      "work": "State of small business lending",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 27,
+      "relationship": []
+    },
+    {
+      "slug": "microsoft",
+      "name": "Microsoft",
+      "short": "MS",
+      "group": "fin",
+      "where": "Nigeria",
+      "work": "Innovation scoping for the Africa Development Centre",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 28,
+      "relationship": []
+    },
+    {
+      "slug": "africanenda-foundation",
+      "name": "AfricaNenda Foundation",
+      "short": "AN",
+      "group": "dev",
+      "where": "Pan-African",
+      "work": "State of Inclusive Instant Payment Systems in Africa",
+      "showOnHomepage": true,
+      "homeOrder": 1,
+      "cleared": false,
+      "order": 29,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "gates-foundation",
+      "name": "Gates Foundation",
+      "short": "GF",
+      "group": "dev",
+      "where": "Global",
+      "work": "Quality and sustainability of instant payment systems",
+      "showOnHomepage": true,
+      "homeOrder": 2,
+      "cleared": false,
+      "order": 30,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "african-development-bank",
+      "name": "African Development Bank",
+      "short": "AfDB",
+      "group": "dev",
+      "where": "Pan-African",
+      "work": "Africa Digital Financial Inclusion Facility",
+      "showOnHomepage": true,
+      "homeOrder": 3,
+      "cleared": false,
+      "order": 31,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "world-bank",
+      "name": "World Bank",
+      "short": "WB",
+      "group": "dev",
+      "where": "Global",
+      "work": "Payment programmes in Liberia and Burundi",
+      "showOnHomepage": true,
+      "homeOrder": 4,
+      "cleared": false,
+      "order": 32,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "cgap",
+      "name": "CGAP",
+      "short": "CGAP",
+      "group": "dev",
+      "where": "Global",
+      "work": "Rural mobile money agents and payment choice for women",
+      "showOnHomepage": true,
+      "homeOrder": 13,
+      "cleared": false,
+      "order": 33,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "better-than-cash-alliance",
+      "name": "Better Than Cash Alliance",
+      "short": "BTCA",
+      "group": "dev",
+      "where": "Global",
+      "work": "Ethiopia's National Digital Payments Strategy 2.0",
+      "showOnHomepage": true,
+      "homeOrder": 15,
+      "cleared": false,
+      "order": 34,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "alliance-for-financial-inclusion",
+      "name": "Alliance for Financial Inclusion",
+      "short": "AFI",
+      "group": "dev",
+      "where": "Global",
+      "work": "Landscape study of instant payment systems",
+      "showOnHomepage": true,
+      "homeOrder": 12,
+      "cleared": false,
+      "order": 35,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "trademark-africa",
+      "name": "TradeMark Africa",
+      "short": "TMA",
+      "group": "dev",
+      "where": "East Africa",
+      "work": "Cross-border payment oversight in the East African Community",
+      "showOnHomepage": true,
+      "homeOrder": 14,
+      "cleared": false,
+      "order": 36,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "financial-sector-deepening-uganda",
+      "name": "Financial Sector Deepening Uganda",
+      "short": "FSDU",
+      "group": "dev",
+      "where": "Uganda",
+      "work": "National e-payments strategy and midterm review",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 37,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "fsd-africa",
+      "name": "FSD Africa",
+      "short": "FSDA",
+      "group": "dev",
+      "where": "Pan-African",
+      "work": "Evaluation of the Africa Regulatory Support Programme",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 38,
+      "relationship": []
+    },
+    {
+      "slug": "fsd-kenya",
+      "name": "FSD Kenya",
+      "short": "FSDK",
+      "group": "dev",
+      "where": "Kenya",
+      "work": "Agricultural finance for the Agricultural Finance Corporation",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 39,
+      "relationship": []
+    },
+    {
+      "slug": "enhancing-financial-innovation-and-access",
+      "name": "Enhancing Financial Innovation and Access",
+      "short": "EFInA",
+      "group": "dev",
+      "where": "Nigeria",
+      "work": "Financial inclusion strategy for the Bank of Agriculture",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 40,
+      "relationship": [
+        "client"
+      ]
+    },
+    {
+      "slug": "international-finance-corporation",
+      "name": "International Finance Corporation",
+      "short": "IFC",
+      "group": "dev",
+      "where": "Global",
+      "work": "Small business finance and digital financial services",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 41,
+      "relationship": []
+    },
+    {
+      "slug": "unicef",
+      "name": "UNICEF",
+      "short": "UNICEF",
+      "group": "dev",
+      "where": "Nigeria",
+      "work": "Digital payments for cash transfers in Jigawa State",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 42,
+      "relationship": []
+    },
+    {
+      "slug": "foreign-commonwealth-and-development-office",
+      "name": "Foreign, Commonwealth and Development Office",
+      "short": "FCDO",
+      "group": "dev",
+      "where": "United Kingdom",
+      "work": "Digital inclusion strategy and portfolio evaluation",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 43,
+      "relationship": []
+    },
+    {
+      "slug": "kfw",
+      "name": "KfW",
+      "short": "KfW",
+      "group": "dev",
+      "where": "Germany",
+      "work": "Women entrepreneurs' access to finance in Côte d'Ivoire",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 44,
+      "relationship": []
+    },
+    {
+      "slug": "agence-francaise-de-developpement",
+      "name": "Agence Française de Développement",
+      "short": "AFD",
+      "group": "dev",
+      "where": "France",
+      "work": "Evaluation of small business credit facilities in Rwanda",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 45,
+      "relationship": []
+    },
+    {
+      "slug": "international-development-research-centre",
+      "name": "International Development Research Centre",
+      "short": "IDRC",
+      "group": "dev",
+      "where": "Canada",
+      "work": "Evaluation of Artificial Intelligence for Development",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 46,
+      "relationship": []
+    },
+    {
+      "slug": "mastercard-foundation",
+      "name": "Mastercard Foundation",
+      "short": "MCF",
+      "group": "dev",
+      "where": "Global",
+      "work": "Evaluation of the Scale2Save programme",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 47,
+      "relationship": []
+    },
+    {
+      "slug": "world-savings-and-retail-banking-institute",
+      "name": "World Savings and Retail Banking Institute",
+      "short": "WSBI",
+      "group": "dev",
+      "where": "Belgium",
+      "work": "Evaluation of the Scale2Save programme",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 48,
+      "relationship": []
+    },
+    {
+      "slug": "access-to-finance-rwanda",
+      "name": "Access to Finance Rwanda",
+      "short": "AFR",
+      "group": "dev",
+      "where": "Rwanda",
+      "work": "Fintech guidance and e-commerce pilot evaluation",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 49,
+      "relationship": []
+    },
+    {
+      "slug": "finmark-trust",
+      "name": "FinMark Trust",
+      "short": "FMT",
+      "group": "dev",
+      "where": "Southern Africa",
+      "work": "Digital financial products for cross-border traders",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 50,
+      "relationship": []
+    },
+    {
+      "slug": "rockefeller-philanthropy-advisors",
+      "name": "Rockefeller Philanthropy Advisors",
+      "short": "RPA",
+      "group": "dev",
+      "where": "Global",
+      "work": "Women's financial inclusion in Nigeria",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 51,
+      "relationship": []
+    },
+    {
+      "slug": "omidyar-network",
+      "name": "Omidyar Network",
+      "short": "ON",
+      "group": "dev",
+      "where": "Global",
+      "work": "Africa technology policy study",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 52,
+      "relationship": []
+    },
+    {
+      "slug": "graca-machel-trust",
+      "name": "Graça Machel Trust",
+      "short": "GMT",
+      "group": "dev",
+      "where": "Pan-African",
+      "work": "Research on women-led businesses",
+      "showOnHomepage": false,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 53,
+      "relationship": []
+    },
+    {
+      "slug": "placeholder-central-bank",
+      "name": "[Central bank name]",
+      "short": "",
+      "group": "cb",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 54,
+      "institutionType": "Central bank",
+      "website": "https://www.example.org/",
+      "since": "January 2027",
+      "line": "Instant payment system oversight and regulation",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "pay"
+      ],
+      "workstreams": [
+        "Policy",
+        "Strategy"
+      ],
+      "topics": [
+        "Licensing and overseeing payment service providers",
+        "Interoperability rules for instant payments",
+        "National payment strategies"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Learning visits to the institution",
+        "Expert-to-expert engagement"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": true,
+      "showContactDetails": true,
+      "projects": [
+        "rwanda-rnps"
+      ],
+      "contributions": [
+        "[Co-facilitated the quarterly learning session on ...]"
+      ],
+      "placeholder": true
+    },
+    {
+      "slug": "placeholder-payment-switch-operator",
+      "name": "[Payment switch operator name]",
+      "short": "",
+      "group": "fin",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 55,
+      "institutionType": "Payment switch operator",
+      "website": "https://www.example.org/",
+      "since": "January 2027",
+      "line": "Running a national switch and onboarding participants",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "pay"
+      ],
+      "workstreams": [
+        "Programme management",
+        "Adoption"
+      ],
+      "topics": [
+        "Onboarding banks and mobile money providers",
+        "Pricing and scheme rules",
+        "Fraud and dispute management"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Learning visits to the institution",
+        "Expert-to-expert engagement"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": true,
+      "showContactDetails": false,
+      "projects": [
+        "ethswitch-roadmap"
+      ],
+      "contributions": [],
+      "placeholder": true
+    },
+    {
+      "slug": "placeholder-identity-agency",
+      "name": "[Identity agency name]",
+      "short": "",
+      "group": "gov",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 56,
+      "institutionType": "Identity agency",
+      "website": "https://www.example.org/",
+      "since": "February 2027",
+      "line": "Foundational digital identity at national scale",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "id",
+        "egov"
+      ],
+      "workstreams": [
+        "Programme management",
+        "Adoption"
+      ],
+      "topics": [
+        "Enrolment at national scale",
+        "Identity verification services for banks",
+        "Identity governance and data protection"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Expert-to-expert engagement"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": true,
+      "showContactDetails": false,
+      "projects": [],
+      "contributions": [],
+      "placeholder": true
+    },
+    {
+      "slug": "placeholder-data-exchange-operator",
+      "name": "[Data exchange operator name]",
+      "short": "",
+      "group": "gov",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 57,
+      "institutionType": "Data exchange operator",
+      "website": "https://www.example.org/",
+      "since": "February 2027",
+      "line": "Secure data exchange between government agencies",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "egov",
+        "oe"
+      ],
+      "workstreams": [
+        "Strategy",
+        "Programme management"
+      ],
+      "topics": [
+        "Connecting agencies to a national data exchange",
+        "Consent and access rules",
+        "Service design for citizens"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Learning visits to the institution",
+        "Expert-to-expert engagement"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": false,
+      "showContactDetails": false,
+      "projects": [
+        "nigeria-states-dpi"
+      ],
+      "contributions": [],
+      "placeholder": true
+    },
+    {
+      "slug": "placeholder-data-protection-authority",
+      "name": "[Data protection authority name]",
+      "short": "",
+      "group": "cb",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 58,
+      "institutionType": "Data protection authority",
+      "website": "https://www.example.org/",
+      "since": "March 2027",
+      "line": "Data protection rules and their enforcement",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "oe"
+      ],
+      "workstreams": [
+        "Policy"
+      ],
+      "topics": [
+        "Data protection rules for open finance",
+        "Enforcement and complaints handling"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Expert-to-expert engagement"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": true,
+      "showContactDetails": false,
+      "projects": [
+        "gsma-open-banking"
+      ],
+      "contributions": [],
+      "placeholder": true
+    },
+    {
+      "slug": "placeholder-financial-institution",
+      "name": "[Financial institution name]",
+      "short": "",
+      "group": "fin",
+      "where": "[Country]",
+      "work": "",
+      "relationship": [
+        "network"
+      ],
+      "showOnHomepage": true,
+      "homeOrder": null,
+      "cleared": false,
+      "order": 59,
+      "institutionType": "Financial institution",
+      "website": "https://www.example.org/",
+      "since": "March 2027",
+      "line": "Digital payments for consumers and small businesses",
+      "about": [
+        "[About the institution: its mandate, the systems it runs and the people it serves.]",
+        "[What its experts have learned that peers can use, and what they want to learn from others.]"
+      ],
+      "practices": [
+        "pay",
+        "oe"
+      ],
+      "workstreams": [
+        "Adoption",
+        "Research and insight"
+      ],
+      "topics": [
+        "Merchant acceptance and small business payments",
+        "Products built on open banking"
+      ],
+      "formats": [
+        "Virtual calls",
+        "Learning visits to the institution"
+      ],
+      "contact": {
+        "name": "[Contact person]",
+        "title": "[Job title]",
+        "email": "[email address]",
+        "phone": "[Phone or WhatsApp]"
+      },
+      "showContact": true,
+      "showContactDetails": false,
+      "projects": [],
+      "contributions": [],
+      "placeholder": true
+    }
+  ]
+}

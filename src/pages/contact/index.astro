@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/pages/Contact.jsx';
+import { loadContent, hubsList, site, recipients } from '../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Contact us" description="Tell us what you are working on and the right specialist will get back to you. Write to us in English, French or Portuguese." active="contact">
+  <Contact hubs={hubsList(c)} site={site(c)} recipients={recipients(c)} />
+  <script is:inline>
+    // /contact/?to=betty-chiwayu preselects the person in "Who would you like to reach?"
+    (function () { try { var to = new URLSearchParams(location.search).get('to'); var s = document.getElementById('c-to');
+      if (to && s && [].some.call(s.options, function (o) { return o.value === to; })) s.value = to; } catch (e) {} })();
+  </script>
+</Base>

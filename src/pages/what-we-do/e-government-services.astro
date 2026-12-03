@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import EGov from '../../components/pages/EGov.jsx';
+import { loadContent, practiceLead } from '../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="E-government services" description="Strategy, policy, service design and delivery support for digital government and public services people can reach, trust and use online, joined up with identity, payments and data exchange." active="what">
+  <EGov client:load lead={practiceLead(c, "tochukwu-egesi")} />
+</Base>

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PersonProfile from '../../components/pages/PersonProfile.jsx';
+import { loadContent, personProfile } from '../../lib/content.js';
+export async function getStaticPaths() {
+  const c = await loadContent();
+  return c.people.map((p) => ({ params: { slug: p.slug }, props: { person: p } }));
+}
+const { person } = Astro.props;
+const c = await loadContent();
+const profile = personProfile(c, person);
+// search and sharing description: whole sentences, up to about 300 characters, never cut mid-word
+function summary(t) {
+  if (t.length <= 300) return t;
+  const cut = t.slice(0, 300);
+  const end = cut.lastIndexOf('. ');
+  return end > 80 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '...';
+}
+---
+<Base title={person.name} description={summary((person.kind === 'advisor' ? `${person.name}, Senior Advisor in Open Republic's Global South DPI Learning Network. ` : `${person.name}, ${person.title} at Open Republic. `) + (person.intro || ''))} active="people" type="profile">
+  <PersonProfile client:load person={profile} />
+</Base>

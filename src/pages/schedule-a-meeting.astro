@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Meet from '../components/pages/Meet.jsx';
+import { loadContent, meetProps } from '../lib/content.js';
+const c = await loadContent();
+const m = meetProps(c);
+---
+<Base title="Schedule a meeting" description="Choose an Open Republic specialist by practice, workstream and language, and book a time in their calendar." active="contact">
+  <Meet client:load people={m.people} introBookingUrl={m.introBookingUrl} />
+</Base>

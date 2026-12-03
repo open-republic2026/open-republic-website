@@ -1,0 +1,245 @@
+# Open Republic website
+
+The website for Open Republic (open-republic.co), built from the Open Republic design canvas.
+
+- **Pages:** Astro, a static site generator. Every page is built as plain HTML; only the interactive parts (homepage map, project and partner filters, insights filters, meeting finder, newsletter sign-up) load JavaScript.
+- **Content:** Sanity, edited at `/studio` on the live site.
+- **Hosting and contact form:** Netlify, with Netlify Forms.
+- **Newsletter:** Brevo, with double opt-in (people confirm by email before they are added).
+- **Visitor statistics:** Plausible Analytics, which uses no cookies, so the site needs no cookie banner.
+- **Email and booking pages:** Google Workspace, which hosts hello@open-republic.co and each person's Google Calendar booking page.
+- **Domain and DNS:** Cloudflare.
+
+## Pages
+
+| Address | What it is | Content comes from |
+| --- | --- | --- |
+| `/` | Homepage: hero with three slides (who we are, our goal "One republic, open to all", our mission and story; they move on every 8 seconds, stop on hover or focus, with dots, previous and next and a pause button; visitors who prefer reduced motion start paused), partner strip, What we do (the four practices, introduced by the "Our work" sentence), How we help (the lifecycle), five commitments, footprint map, latest insights, Media mentions (newest four) | Partners, hubs, people, projects, insights, media mentions; slide text written in the code (dpweb/scripts/home_mission.py) |
+| `/about/`, `/how-we-work/`, `/what-we-do/` | Firm pages. About has the mission as a large statement with the goal under it and two cards, "Our work" and "Our story" (#mission), then "Why we exist", the AfricaNenda section, our people, and ends with Media mentions | Written in the code; media mentions |
+| `/what-we-do/payments-and-digital-financial-services/` | Practice page | Written in the code |
+| `/experience/` and `/experience/<slug>/` | Experience: searchable list and one page per entry (each entry is a Project in Sanity). Old /projects/ addresses redirect here | Projects, people |
+| `/partners/` and `/partners/<slug>/` | Clients and partners our specialists worked for and with, with filters, including the Learning Network's institutions in their usual groups, marked "Learning Network member" (a member with no experience opens its profile); a page for each one that has experience linked to it, listing those entries and, for a member, linking to its network profile | Organisations, Experience |
+| `/people/` and `/people/<slug>/` | Team grid, an "Our Senior Advisors" section (hidden while there are none) and one profile per person, Senior Advisors included | People |
+| `/insights/` and `/insights/<slug>/` | News, research, podcasts and events, with the latest featured and filters by type, practice, specialist and country plus search (filters can be set in the address, for example `/insights/?person=judith-mwangoe`); every insight has its own page (article, key points, authors, report download, episode player, event details). The Media mentions tab (`/insights/?type=media`) lists every media mention; those cards open the original article | Insights, people, media mentions |
+| `/careers/` | Careers page with open roles and a short Senior Advisors section | Open roles |
+| `/learning-network/`, `/learning-network/thanks/` and `/learning-network/topic-thanks/` | Global South DPI Learning Network: Senior Advisors ("Sign up as a Senior Advisor" goes to the Senior Advisor opening on Careers, /careers/#senior-bench, which applies through Zoho Recruit), the peer-to-peer DPI exchange for institutions ("Register your institution" first asks "Do you need an invitation letter first?": yes opens the invitation letter page, no the registration page), the quarterly learning sessions (co-led: Open Republic hosts, a member co-facilitates) with a topic form where members choose "I want to learn" or "I want to teach", and a "See network members" button | Open roles, website settings; text and pay figures written in the code |
+| `/learning-network/register/` | Registration page for institutions joining the peer-to-peer DPI exchange (Netlify Form); after signing up, visitors land on /learning-network/thanks/. A box at the top offers the invitation letter | Written in the code |
+| `/learning-network/invitation-letter/` | Request an invitation letter: who to address it to, the requester's name and email, practice areas and ways of taking part; the letter appears on the page, downloads as a PDF and is emailed (Netlify Form `invitation-letter` plus the `invitation-letter` function) | Written in the code (src/lib/invitation-letter.js) |
+| `/learning-network/members/` | Network members: small cards for member institutions and Senior Advisors, with type chips (All, Institutions, Senior Advisors), a Practice filter and search. Every card opens a full profile: an institution's page below, or a Senior Advisor's profile on People | Network institutions, People (Senior Advisors) |
+| `/learning-network/members/<slug>/` | One profile per institution: type, country, member since, website, about, practices, workstreams, topics, how they can host exchanges, projects they have supported (Experience entries), other contributions and the contact person; "Our experience with them" when it is also a client or partner with linked experience | Organisations, Experience |
+| `/contact/` and `/contact/thanks/` | Contact form (Netlify Forms) and thank-you page | Hubs, website settings |
+| `/schedule-a-meeting/` | Find a specialist by topic and language, and book a time | People, hubs, website settings |
+| `/privacy/`, `/cookies/`, `/terms/` | Legal pages (privacy notice last updated 1 December 2026, the others 29 November 2026) | Written in the code |
+| `/studio/` | The content editor (only once Sanity is connected) | |
+
+## Running it on a computer
+
+You need Node.js 22.
+
+```bash
+npm install
+npm run dev        # http://localhost:4321, reloads as you edit
+npm run build      # builds the site into dist/
+npm run check:links  # after a build: checks every internal link and image
+```
+
+Until a Sanity project is connected, the site reads the content in `src/data/seed/`, which holds the content from the design. Once `PUBLIC_SANITY_PROJECT_ID` is set, it reads from Sanity instead. To build a preview from the seed files anyway, set `CONTENT_SOURCE=seed`.
+
+## Deploying (first time)
+
+### 1. GitHub
+
+Put this folder in a new private repository, for example `openrepublic/website`.
+
+### 2. Sanity
+
+1. Create a project at sanity.io/manage, with a dataset called `production`.
+2. Note the **project ID**.
+3. Under **API → CORS origins**, add `https://open-republic.co` and your Netlify address (for example `https://openrepublic.netlify.app`), each with **Allow credentials** ticked. Add `http://localhost:4321` if anyone edits locally.
+4. Under **API → Tokens**, create a token with **Editor** rights for the one-off content import (step 4). Delete it afterwards.
+
+### 3. Netlify
+
+1. **Add new site → Import from Git**, and choose the repository. The build settings come from `netlify.toml`.
+2. Under **Site configuration → Environment variables**, add the variables in the next section.
+3. Under **Forms**, turn on **form detection**. Then add an email notification to hello@open-republic.co for the `contact` form.
+4. Under **Build hooks**, create a hook called "Sanity publish" and copy its address.
+
+### 4. First deploy and content import
+
+1. Set `SANITY_SEED=true` and `SANITY_WRITE_TOKEN` (the token from Sanity step 4), then deploy.
+2. The build loads the design's content into Sanity:
+   - people, hubs and website settings are published
+   - projects and partners arrive **not cleared**
+   - insights arrive as **drafts**, because the design's versions contain placeholders; open roles arrive published
+3. Remove `SANITY_SEED` and `SANITY_WRITE_TOKEN` from Netlify, and delete the token in Sanity.
+4. In Sanity, under **API → Webhooks**, add a webhook to the Netlify build hook address. Set it to fire on create, update and delete, so the site rebuilds whenever someone publishes.
+
+### 5. Brevo
+
+1. Create three lists: English, French and Portuguese.
+2. Create a double opt-in confirmation email template.
+3. Create an API key.
+4. Put the list ids, the template id and the key in Netlify (next section).
+
+### 6. Plausible
+
+Add the site `open-republic.co` and copy the script address from its installation snippet into `PUBLIC_PLAUSIBLE_SCRIPT_URL`.
+
+Suggested goals:
+- the custom event **Newsletter signup**
+- a pageview goal for `/contact/thanks/`, which counts contact form messages
+- outbound links
+
+### 7. Domain
+
+1. In Netlify, add `open-republic.co` and `www.open-republic.co` as custom domains.
+2. In Cloudflare DNS, point them at Netlify as Netlify instructs. Set the records to **DNS only** (grey cloud) so Netlify can issue the security certificate.
+3. Add the Google Workspace mail records, and the verification records for Google Search Console and Bing Webmaster Tools, in Cloudflare too.
+4. Submit `https://open-republic.co/sitemap-index.xml` to both search consoles.
+
+## Environment variables (Netlify)
+
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `PUBLIC_SANITY_PROJECT_ID` | Yes | Sanity project ID (not secret) |
+| `PUBLIC_SANITY_DATASET` | Yes | `production` |
+| `SITE_URL` | Yes | `https://open-republic.co` |
+| `BREVO_API_KEY` | Yes | Brevo API key (secret) |
+| `BREVO_DOI_TEMPLATE_ID` | Yes | Id of the Brevo double opt-in template |
+| `BREVO_LIST_EN`, `BREVO_LIST_FR`, `BREVO_LIST_PT` | Yes | Brevo list ids for each language |
+| `CONTACT_SENDER_EMAIL` | Yes | Sender for messages routed to a person, verified in Brevo (for example `website@open-republic.co`) |
+| `CONTACT_SENDER_NAME` | No | Defaults to "Open Republic website" |
+| `CONTACT_CC_EMAIL` | No | Copies every routed message to this address, for example `hello@open-republic.co` |
+| `LETTER_COPY_EMAIL` | No | Sends a blind copy of every invitation letter to this address, for example the Partnership Lead |
+| `LETTER_REPLY_TO` | No | Where replies to the invitation letter email go (default `hello@open-republic.co`) |
+| `BREVO_REDIRECT_URL` | No | Page after confirming; defaults to `/insights/?subscribed=1`, which thanks them |
+| `PUBLIC_PLAUSIBLE_SCRIPT_URL` | Yes | Script address from Plausible's snippet |
+| `PUBLIC_PLAUSIBLE_DOMAIN` | No | Only for Plausible's older snippet, instead of the line above |
+| `SANITY_SEED`, `SANITY_WRITE_TOKEN` | First deploy only | Loads the design's content into Sanity; remove afterwards |
+
+Secrets go only into Netlify, never into the code.
+
+## How the forms work
+
+**Contact form.** A Netlify form named `contact`, with a hidden spam trap. Messages appear in Netlify under **Forms** and are emailed to whoever is set in the notification. The form asks "Who would you like to reach?", listing each person's name and role from the People entries. If the visitor picks a person who has an email address in Sanity, `netlify/functions/submission-created.mjs` emails the message to that person through Brevo, with Reply-To set to the visitor, so they can answer directly. The browser sends only the person's web address, and the function looks up the email itself, so the form cannot be used to send mail anywhere else. "Our team", or a person without an email address, goes to the general inbox through Netlify's notification. A link such as `/contact/?to=betty-chiwayu` opens the form with that person already chosen. In Brevo, verify the sending domain (Senders, domains and dedicated IPs: add open-republic.co and its DNS records in Cloudflare) so these emails are delivered.
+
+If someone ticks "Send me news and insights", `netlify/functions/submission-created.mjs` adds them to Brevo in their chosen language. Brevo first sends them a confirmation email.
+
+**Learning Network registration.** A Netlify form named `learning-network` on its own page, /learning-network/register/ (the "Register your institution" buttons on the Learning Network page and the members page open it), with the same spam trap. Institutions give their name, country, type, website (required; any text is accepted, it does not have to be a web address), contact person, job title, email (required), phone or WhatsApp (optional), the practice areas they can share experience on (the four practices), how they can host exchanges, a message and, optionally, whether we may show the contact person's name and job title on their profile (`show_contact`). Submissions appear in Netlify under **Forms**; set an email notification for this form too (for example to bdu@open-republic.co). Visitors land on /learning-network/thanks/, which reads: "Thank you for signing up. We will be in touch as soon as possible. Our Partnership Lead will contact you within 48 hours." Someone needs to own that 48-hour promise. Nothing is published automatically: the Partnership Lead checks each registration and enters it in Sanity (see "From sign-up to the members page" below).
+
+**Invitation letters (Toch, 1 December 2026).** Some institutions need a formal invitation before their leadership approves registering. Every "Register your institution" button on the Learning Network and members pages first opens a pop-up, "Do you need an invitation letter first?" (src/components/RegisterAsk.jsx; without scripts the button simply opens the form): **Yes, I need an invitation letter** opens /learning-network/invitation-letter/, **No, go ahead and register** opens the registration form. The registration page also has a "Need an invitation letter first?" box. On the letter page the visitor gives the name and job title of the person to address it to, the institution and country, their own name and email, and ticks the practice areas and ways of taking part that apply. "Create my letter" then:
+- builds the letter in the browser and shows it on the page, with **Download the letter (PDF)** (on Open Republic letterhead, one A4 page, Montserrat, with a reference such as OR/LN/2026/K7Q2M);
+- records the request as a Netlify form named `invitation-letter` (with the reference), so set an email notification for it in Netlify (for example to the Partnership Lead);
+- asks the `invitation-letter` function (/api/invitation-letter) to email the same letter, as a PDF attachment, to the address they gave, through Brevo. It needs `BREVO_API_KEY` and `CONTACT_SENDER_EMAIL` (as for the contact form); `LETTER_COPY_EMAIL` adds a blind copy. The function rebuilds the letter from the fields, so only Open Republic's own wording can be sent. If the email cannot be sent, the page says so and the visitor keeps the download.
+The wording, the signatory (Tochukwu Egesi, Managing Partner) and the ways of taking part are in **src/lib/invitation-letter.js**; the letter carries his signature from public/images/letter/signature-tochukwu-egesi.png (navy on a transparent background; replace the file to change it); the layout is in src/lib/invitation-letter-pdf.js and the fonts in public/fonts/letter (Montserrat, SIL Open Font License). Edit the wording there: the page, the PDF and the email all follow it. The letter says membership is free, that the institution chooses what it takes part in, that peer exchange is paid up to US$5,000 per assignment, and that the Partnership Lead replies within 48 hours of registration; keep it in line with the Learning Network page if those change.
+
+**Learning session topics.** A Netlify form named `learning-topics` in the quarterly learning sessions section. Members first choose "I want to learn" or "I want to teach" (`learn_or_teach`: `Learn` or `Teach`), and the form is worded for that choice (plain CSS, no scripts). Fields: name, institution, email, the practice area (`practice_area`, one of the four practices), the workstream (`workstream`, one of the six), the topic (`topic`), what they want from the session or, for a topic offered, the experience they would share (`message`), and, for a topic offered, who would co-facilitate it (`cofacilitator`). The sessions are co-led: Open Republic hosts and a member co-facilitates, so an offer to teach is an offer to co-facilitate. Set an email notification for it in Netlify too. Visitors land on /learning-network/topic-thanks/.
+
+**Launch welcome.** On a visitor's first page view a pop-up welcomes them to the new firm and shows four ways to be part of it: apply for a job, join as a Senior Advisor, register an institution (the three paid ones are marked) and talk to us about a project. Closing it is remembered in that browser. The "Be part of it" button in the bar at the top of every page opens it again. Both are switched off with **Show the launch welcome** in Website settings once the launch period is over (`src/components/WelcomeModal.jsx`; Plausible event "Launch welcome" records which option people choose).
+
+**Newsletter sign-up.** In the footer and on the Insights page. It posts to `/api/subscribe` (`netlify/functions/subscribe.mjs`), which asks Brevo to send the confirmation email. Without the Brevo settings, the form shows a polite error rather than failing silently.
+
+## Editing content (Sanity Studio at /studio)
+
+- **Projects:** tick **Cleared for publication** only when the client and team have agreed. Only cleared projects appear on the site, in the counts and on the map.
+- **People:** each person's **Email address** powers the "Copy email" button on their profile (until an address is entered, the button copies the general address from Website settings) and delivers contact form messages addressed to them. Toch's entry uses tochukwu@open-republic.co as a test address; change it to his Open Republic address before launch.
+- **People:** each person needs:
+  - a hub
+  - a square photo
+  - their **Booking page link** (their Google Calendar booking page)
+  - their **Email address**
+
+  Without a booking link, the "Schedule a meeting" buttons go to the contact page. On the meetings page, **Languages** drive the meeting-language filter, and "Talk to me about" is built from the **Practices** they are affiliated to (the four practices and Presidential delivery; tick the one they lead first) followed by their **Workstreams** (two or three reads best). **Countries they have worked in** adds countries to the homepage map.
+- **Adding a team member:** create a People entry with the fields above, a title, a short intro, two bio paragraphs, education and areas of expertise. The People grid, About photo row, meetings page, contact form list and the "Based here" line on their hub follow automatically. Then add them to the team of each project they worked on. Chinonso Ezebuiro (Senior Associate, Lagos) was added this way on 30 November 2026; his photo is from LinkedIn and his booking link and email address are still to come. The About photo row fits up to about seven people on one line; beyond that it wraps.
+- **Experience highlights on profiles:** come from the Projects (shown on the site as Experience). On a project's team, tick **Show in their Experience highlights** next to a person; the project then appears on their profile with their role, linking to the project page. Only cleared projects appear.
+- **Clients and partners (Organisations):** every client, partner and Learning Network institution is one **Organisation** entry (Toch, 1 December 2026). Under **Relationship**, tick all that apply: **Client**, **Partner**, **Global South DPI Learning Network member**. For example, a central bank we worked for that also joins the network is one entry with Client and Learning Network member ticked: it is listed once on the Clients and partners page, in its group, marked "Learning Network member", never twice. Tick **Cleared for publication** once the organisation agrees to be named. A client or partner appears on the Clients and partners page and in the homepage strip only once at least one cleared experience entry is linked to it; a Learning Network member always appears. **Group** decides where it sits on the page. The site shows organisations by name only, with no logos or initials badges, so no logo approvals are needed. **Show in the homepage Clients and partners strip** controls the scrolling strip. Starting content: the 23 organisations with experience are ticked as Client; check each and tick Partner where that fits better.
+- **Linking experience to clients and partners:** on an experience entry, add the organisations under **Clients and partners**. Each one then lists the entry on its own page (`/partners/<web address>/`), and the entry links back to it. In the Studio, open **Clients and partners**, pick an organisation, then **Experience with this organisation** to see its entries or add a new one already linked to it. An organisation's page appears once it has at least one cleared entry; until then its card on the Clients and partners page is not clickable.
+- **Specialists or team:** entries delivered "by our specialists, in previous roles" show their people as **Specialists**; Open Republic's own work shows **Our team**.
+- **Insights:** choose a type (News, Research, Blog, Podcast or Event). A blog is a personal, first-person post by one of the team. Every insight has its own page. Fill in:
+  - the summary, the article and, optionally, three to five **Key points**
+  - **Practice** and **Countries or regions**, which feed the Practice and Country or region filters on the Insights page (the Specialist filter uses the authors)
+  - **Authors, hosts or who you will meet**: shown as "Written by", "About the author" (blogs), "Hosted by" or "Who you will meet", linking to profiles
+  - Research: attach the **Report (PDF)** for a download box
+  - Podcast: **Episode**, **Length**, **Guests**, an **Audio file** (plays on the page) and/or **Listen on** links, or a **Link elsewhere** to the episode
+  - Event: **When**, **Time**, **Where**, **Format** and, in **Link elsewhere**, the event website or registration page; the page offers "Book a meeting at the event"
+
+  Without a picture, the card and page use the chosen brand pattern. The design's six insights arrive as drafts with draft text and [placeholders] to finish.
+- **Insights in Sanity, and where each field shows.** The Studio splits Insights into All, News, Research, Blogs, Podcasts and Events; each insight's fields are in five tabs that follow the page from top to bottom.
+
+  | Tab and field | Where it appears |
+  | --- | --- |
+  | Content: Title, Type, Label | Card and page header ("Research · Payments"); Type also sets the tab on the Insights page, and tabs with nothing published are hidden |
+  | Content: Date, Summary | Card and page header; newest first. Summary is required (it is on every card) |
+  | Content: Key points (up to five) | Box above the article: "Key points", "In this episode" (podcast) or "Talk to us about" (event) |
+  | Content: Article | The page body: paragraphs, headings, quotes, lists, links and pictures (each picture needs a description; caption optional) |
+  | People: Authors | "Written by", "About the author" (blogs, first author also opens the post), "Hosted by" or "Who you will meet"; names on the card; the Specialist filter. A blog needs an author |
+  | People: Guests | Podcasts: under the host |
+  | Podcast, event or report | Podcast: episode, length, audio file (plays on the page), "Listen on" buttons. Event: event date (after it passes, the page says the event has taken place and stops offering meetings), when, time, where, format. Research: report PDF ("Download the report"). Link elsewhere: event website, the episode on a podcast host, or "Read the original" for news, research and blogs published elsewhere |
+  | Picture and card: Feature at the top | The large item above the filters (else the newest) |
+  | Picture and card: Picture, Brand pattern, Link text | Card picture (16:9) and the band on the page, cropped around the hotspot you set; the brand pattern when there is no picture; the card's link text |
+  | Filters: Practice, Countries or regions | Practice tag on the card; the Practice and Country or region filters (a filter is hidden until something uses it) |
+  | Website settings: Insights page heading and introduction | The top of the Insights page |
+
+  Publishing in the Studio rebuilds the site through the Netlify build hook, so changes appear within a minute or two.
+- **Media mentions:** each Media mention (publication, logo, headline, link to the article, date published) is an article that mentioned Open Republic. In the Studio they sit under **Insights > Media mentions**.
+  - The strip near the bottom of the homepage and About shows the newest four, with **See more media mentions**, which opens the Insights page on its **Media mentions** tab (`/insights/?type=media`).
+  - On the Insights page every mention is a card in the list (in **All** and in **Media mentions**), with the publication's logo, "Media mention · Publication", the headline, month and year and "Read on Publication". It is never the featured item.
+  - Every mention card opens the article where it was published, in a new tab.
+  - Optional: **One line on the article** (shown on the Insights card), and under Filters **Specialists featured or quoted**, **Practice** and **Countries or regions**, which make the mention show up under those filters.
+  - Each card leads with the publication's **logo**, in place of its name: upload the official file (from the publication's press or brand page; SVG, or PNG with a transparent background). Until a logo is added the card shows the name, and the Studio shows a reminder. Untick **Show on the website** to hide one. With none published, the strip and the tab disappear.
+  - The four placeholders arrive as drafts: replace them with real articles (TechCabal first) and publish, or delete them.
+- **Open roles (Careers):** every application goes through Zoho Recruit, where candidates upload their CV and fill in the forms. Each role has a title, one or two lines, practice or team, location, order and its **Zoho Recruit link** (the job opening). The **Careers portal (Zoho Recruit)** link in Website settings drives the "See all roles" button beside "Join us" (hidden until it is set) and is used by any role without its own link; with neither, it shows "Applications open soon". Tick **Open application** for the highlighted card below the list ("Show us what you can do"), for exceptional people who have not seen a role that fits; link it to the open application on Zoho Recruit and ask there for evidence of what makes them exceptional. With no roles published, the page says so.
+- **Senior advisor bench (Careers):** the "Senior advisor bench" section after the open roles (/careers/#senior-bench) explains who the bench is for and how it works; its text is written in the code (dpweb/scripts/careers_roles.py, the BENCH section). Its "Apply as a Senior Advisor" button uses the Zoho Recruit link of the open role whose title contains "Senior Advisor", else the careers portal link in Website settings; with neither, it shows "Applications open soon". Keep the role titled "Senior Advisor" so the button finds it. The "Sign up as a Senior Advisor" buttons on the Learning Network and members pages link to this section; "Join as a Senior Advisor" on the People page links to the Senior Advisors section of the Learning Network page.
+- **Learning Network in the Studio:** **Learning Network > Network institutions** (the Organisation entries ticked as network members; **New** there starts one with that box ticked) and **Learning Network > Senior Advisors** (also under **People > Senior Advisors**). The same entries are under **Clients and partners**.
+- **Network institutions:** an **Organisation** with **Global South DPI Learning Network member** ticked: a card on /learning-network/members/ and its own profile page at /learning-network/members/<web address>/, and a card on the Clients and partners page. Ticking it opens four more tabs whose fields follow the sign-up form:
+  - **Organisation tab (shared):** name, web address, group, **Country or region** (needed for a member), cleared for publication, homepage strip, order.
+  - **Learning Network:** type of institution, website (any text; when it looks like a web address, such as www.example.org or https://..., the profile shows "Visit their website"), member since (shown as month and year), one line on their experience (the members card, under the name on the profile, and the Clients and partners card when there is no selected work), about the institution (one or two paragraphs).
+  - **What they can share:** practices (the four practices; these drive the Practice filter), workstreams, topics they can share (short lines) and how they can host exchanges.
+  - **Contact person:** name, job title, email, phone or WhatsApp. Tick **Show the contact person's name and job title** only if they agreed on the sign-up form (`show_contact`); tick **Also show their email address and phone number** only with their written agreement. Otherwise the profile says to talk to us and we will put people in touch.
+  - **Projects and contributions:** **Projects they have supported** (Experience entries they contributed to as a peer exchange partner; only cleared entries show) and **Other contributions to the network** (for example "Co-facilitated the learning session on instant payment oversight, March 2027").
+- **Senior Advisors:** a Senior Advisor is a **People** entry with **Role** set to **Senior Advisor** (use **New Senior Advisor** in the Senior Advisors list, which sets it). Fill in the same fields as for the team (photo, intro, further paragraphs, education, areas of expertise, practices, workstreams, languages, LinkedIn) plus **Country they are based in** (in place of a hub) and **One line on their experience** (the members card). They appear in the "Our Senior Advisors" section on /people/, on the members page, and with a profile page like the team's, with a line linking to the network. They are left out of the About photo row, the meetings page, the contact form list and the homepage map. Their **Practices** drive the Practice filter on the members page. Senior Advisor profiles have no "Schedule a meeting" or "Copy email" buttons, whatever is entered (Toch, 1 December 2026); people reach them through Open Republic. Without a photo, a plain placeholder shows.
+- **From sign-up to the members page:** an institution signs up on /learning-network/register/; Netlify emails the registration to the address set for the `learning-network` form; the Partnership Lead contacts them within 48 hours and, once they are accepted, creates it in Sanity from the registration (**Learning Network > Network institutions > New**, or, if the organisation is already there as a client or partner, opens that entry and ticks **Global South DPI Learning Network member**), ticks **Cleared for publication** and publishes it. The card and the profile page appear within a couple of minutes. A Senior Advisor applies through Zoho Recruit (the Senior Advisor opening); once accepted and their profile is agreed, create them as a **Senior Advisor** in People. Placeholder institutions and Senior Advisors show until Sanity is connected; in the Studio the institutions arrive not cleared and the Senior Advisors as drafts, to replace or delete. With no members published, the members page says the first members are joining now.
+- **Hubs:** city, country, map position and time zone. The homepage heading and map, the About "Hubs" figure and the Contact hub list follow the Hubs collection automatically; the Careers ("Our team works from our nine hubs") and People ("across nine hubs") wording is fixed text to update if the number of hubs changes. Hubs drive the map markers, the hub lists and the city shown on each meetings card.
+- **Website settings:**
+  - contact email (general enquiries: hello@open-republic.co)
+  - project enquiries email (bdu@open-republic.co), shown as "Project enquiries" on the Contact page
+  - phone number, in international format with the country code (for example +971 4 123 4567): shown under "Other ways to reach us" on the Contact page with "Call us" (opens the phone dialler) and "WhatsApp us" (opens a WhatsApp chat with "Hello Open Republic," already typed); hidden until set. Untick "This number takes WhatsApp messages" to show the call button only
+  - LinkedIn company page (the LinkedIn links stay hidden until this is set)
+  - the "Book an introduction" link: the Business Services Lead's calendar booking page (Website settings, "Book an introduction: Business Services Lead's calendar"); until it is set, the button opens the contact form
+  - other countries for the map
+
+Every publish triggers a rebuild, and the change is live within a couple of minutes.
+
+## Before launch
+
+- Clear each project and partner for publication (they start uncleared).
+- Replace the placeholder insights ([SHOW NAME], [PARTNER NAME], [EVENT NAME], [DATE]) and publish the real ones.
+- Add the real media mentions (Media mentions) with their links and dates; the placeholders are drafts and do not appear once Sanity is connected.
+- Create the job openings in Zoho Recruit (Associate, Senior Associate, Intern, Senior Advisor, Business Services Lead (Internal), Business Services Lead (External) and the open application) and paste each link into its open role in Sanity, and the careers page link into Website settings.
+- Add the firm's phone number (calls and WhatsApp) in Website settings, and set up that number on WhatsApp Business with a business profile and an automatic greeting.
+- Add booking links for Betty, Judith, Alexandra, Ashish and Monica, and the Business Services Lead's calendar for "Book an introduction" (Website settings).
+- Add each person's email address (Tochukwu's is already set: tochukwu@open-republic.co).
+- Add the LinkedIn company page.
+- Set the email notifications for the `learning-network`, `learning-topics` and `invitation-letter` forms in Netlify,  and name the Partnership Lead who answers institution registrations within 48 hours, and who plans the quarterly learning sessions.
+- Add the real network institutions and Senior Advisors once they agree to be listed, and delete the placeholders (six institutions under Learning Network, three Senior Advisors under People).
+- Confirm the published pay figures (Senior Advisors US$300 a day; peer exchange up to US$5,000 per assignment). They are written in the code: the Learning Network page, the Careers Senior Advisors section and the launch pop-up.
+- Replace LinkedIn photos with proper headshots.
+- Confirm governing law in the Terms (set to Mauritius) and the operating entity.
+- The footer reads "© 2027 Open Republic", matching a January 2027 opening.
+
+## Where the code lives
+
+- `src/pages/`: one file per address.
+- `src/components/pages/`: the page designs, converted from the design canvas. They are now maintained here.
+- `src/components/Header.jsx`, `Footer.jsx`: the shared header (its mobile menu works without JavaScript) and footer (with the newsletter form).
+- `src/lib/content.js`: reads Sanity (or the seed files) and shapes the content for each page.
+- `src/lib/taxonomy.js`, `src/lib/countries.js`: fixed lists shared by the site and the Studio (practices, including presidential delivery for people, workstreams, partner groups, country names that the map understands).
+- `sanity/schemaTypes/`, `sanity.config.js`: the content model and the Studio.
+- `netlify/`: the newsletter function and the contact form hook.
+- `src/data/seed/`: the content from the design.
+- `public/`: images, icons, `robots.txt`.
+
+## Testing the Sanity path without a Sanity project
+
+`node scripts/test-sanity-shape.mjs` builds a sample dataset shaped like the Sanity documents (from the seed files plus a picture with a hotspot, a picture inside an article, a report, a past event, a link to an original and a podcast audio file), runs the site's real GROQ query over it and saves the result. Then `SANITY_FIXTURE=.sanity-fixture.json PUBLIC_SANITY_PROJECT_ID=test npm run build` builds every page, and the Studio, from that result.

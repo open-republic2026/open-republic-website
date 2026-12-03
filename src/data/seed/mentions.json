@@ -1,0 +1,30 @@
+[
+  {
+    "outlet": "TechCabal",
+    "headline": "[Headline of the TechCabal article]",
+    "url": "",
+    "date": "[Month year]",
+    "logo": ""
+  },
+  {
+    "outlet": "[OUTLET NAME]",
+    "headline": "[Headline of the article]",
+    "url": "",
+    "date": "[Month year]",
+    "logo": ""
+  },
+  {
+    "outlet": "[OUTLET NAME]",
+    "headline": "[Headline of the article]",
+    "url": "",
+    "date": "[Month year]",
+    "logo": ""
+  },
+  {
+    "outlet": "[OUTLET NAME]",
+    "headline": "[Headline of the article]",
+    "url": "",
+    "date": "[Month year]",
+    "logo": ""
+  }
+]

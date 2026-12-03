@@ -1,0 +1,18 @@
+---
+// One page per client or partner that has published experience entries linked to it.
+import Base from '../../layouts/Base.astro';
+import Partners from '../../components/pages/Partners.jsx';
+import { loadContent, partnersProps } from '../../lib/content.js';
+export async function getStaticPaths() {
+  const c = await loadContent();
+  return partnersProps(c).partners.filter((p) => p.k && p.x.length > 0).map((p) => ({ params: { slug: p.k }, props: { partner: p } }));
+}
+const { partner } = Astro.props;
+const c = await loadContent();
+const p = partnersProps(c);
+const n = partner.x.length;
+const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+---
+<Base title={partner.n} description={`${partner.n}: ${n === 1 ? 'one experience entry' : (WORDS[n] || n) + ' experience entries'} from work our specialists have delivered for or with this organisation, at Open Republic and in previous roles.`} active="about">
+  <Partners groups={p.groups} partners={p.partners} openSlug={partner.k} />
+</Base>

@@ -1,0 +1,215 @@
+---
+// One page per insight: news, research, podcast or event. Matches the "Insight page" design on the canvas.
+import Base from '../../layouts/Base.astro';
+import PortableText from '../../components/astro/PortableText.astro';
+import { loadContent, insightCards, personHref, KIND } from '../../lib/content.js';
+export async function getStaticPaths() {
+  const c = await loadContent();
+  return c.insights.map((i) => ({ params: { slug: i.slug }, props: { insight: i } }));
+}
+const { insight: i } = Astro.props;
+const c = await loadContent();
+const cards = insightCards(c);
+const card = cards.find((x) => x.slug === i.slug);
+const more = cards.filter((x) => x.slug !== i.slug).slice(0, 3);
+const kind = KIND[i.kind] ? i.kind : 'news';
+const typeLabel = KIND[kind][0];
+const kicker = i.label ? `${typeLabel} · ${i.label}` : typeLabel;
+const dateLabel = i.date ? new Date(i.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+
+const bySlug = Object.fromEntries(c.people.map((p) => [p.slug, p]));
+const people = (i.authors || []).map((s) => bySlug[s]).filter(Boolean);
+const join = (xs) => (xs.length === 1 ? xs[0] : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+const byline = people.length && (kind === 'research' || kind === 'news' || kind === 'blog') ? 'By ' + join(people.map((p) => p.name)) : '';
+
+const text = [i.summary || '', ...(i.keyPoints || []), ...(i.body || []).map((b) => (b.children || []).map((s) => s.text || '').join(' '))].join(' ');
+const readTime = `${Math.max(2, Math.round(text.split(/\s+/).filter(Boolean).length / 200))} min read`;
+const meta = kind === 'podcast' ? [i.episode, i.duration].filter(Boolean).join(' · ')
+  : kind === 'event' ? [i.eventWhen, i.eventWhere].filter(Boolean).join(' · ')
+  : readTime;
+
+const PEOPLE_HEADING = { research: 'Written by', news: 'Written by', blog: 'About the author', podcast: 'Hosted by', event: 'Who you will meet' };
+const KEY_HEADING = { research: 'Key points', news: 'Key points', blog: 'Key points', podcast: 'In this episode', event: 'Talk to us about' };
+const ASK = {
+  research: ['Want to discuss this research?', 'Talk to the authors about what it means for your work.'],
+  blog: ['Want to talk this through?', 'Get in touch with the author, or schedule a meeting with our team.'],
+  news: ['Want to know more?', 'Tell us about your work and we will connect you with the right specialist.'],
+  podcast: ['Want to continue the conversation?', 'Talk to our specialists about the questions raised in this episode.'],
+  event: ["Unable to make it?", 'Talk to our specialists anyway. We are happy to meet online.'],
+  pastEvent: ['Missed the event?', 'Talk to our specialists about anything it covered. We are happy to meet online.'],
+};
+const listen = (i.listenLinks || []).filter((l) => l && l.label && l.url);
+// An event is past once its event date is before the build date (the site rebuilds whenever Sanity publishes).
+const isPast = kind === 'event' && i.eventDate && i.eventDate < new Date().toISOString().slice(0, 10);
+const original = ['news', 'research', 'blog'].includes(kind) && i.externalUrl ? i.externalUrl : '';
+const isExt = (u) => /^https?:\/\//.test(u || '');
+const wrap = 'max-width: 1296px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px)';
+const dd = 'margin: 4px 0 0; font-size: 17px; line-height: 1.45; font-weight: 600; color: #092847';
+const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
+---
+<Base title={i.title} description={i.summary || i.title} active="insights" type="article" image={card?.image?.endsWith('.svg') ? undefined : card?.image}>
+  <article>
+    <section style="background: #092847; color: #ffffff">
+      <div style={`${wrap}; padding-top: 40px; padding-bottom: clamp(44px, 5.5vw, 80px); display: flex; flex-direction: column; gap: 20px`}>
+        <nav aria-label="Breadcrumb" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #C9D6E3; min-height: 44px">
+          <a href="/insights/" style="color: #ffffff; font-weight: 600">Insights</a><span aria-hidden="true">/</span><span>{typeLabel}</span>
+        </nav>
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #F7C941">{kicker}</p>
+        <h1 style="margin: 0; max-width: 920px; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; color: #ffffff">{i.title}</h1>
+        {i.summary && <p style="margin: 0; max-width: 780px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: #C9D6E3">{i.summary}</p>}
+        <p style="margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14.5px; font-weight: 600; color: #ffffff">
+          {kind !== 'event' && dateLabel && <time datetime={i.date}>{dateLabel}</time>}
+          {meta && <span>{meta}</span>}
+          {byline && <span style="color: #C9D6E3">{byline}</span>}
+        </p>
+      </div>
+    </section>
+    <img src={card?.banner || card?.image} alt="" style={`width: 100%; height: clamp(120px, 15vw, 220px); object-fit: cover; object-position: ${card?.imagePosition || 'center'}; display: block`} />
+
+    <section style="background: #ffffff; padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 6vw, 96px)">
+      <div style={`${wrap}; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start`}>
+        <div style="flex: 999 1 560px; min-width: 0; max-width: 780px; display: flex; flex-direction: column; gap: 36px">
+
+          {kind === 'event' && (
+            <div style="background: #E8F4FA; border-top: 4px solid #1A97D4; padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 22px">
+              <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700; color: #092847">Event details</h2>
+              <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 18px 32px">
+                {i.eventWhen && <div><dt style={dt}>When</dt><dd style={dd}>{i.eventWhen}</dd></div>}
+                {i.eventTime && <div><dt style={dt}>Time</dt><dd style={dd}>{i.eventTime}</dd></div>}
+                {i.eventWhere && <div><dt style={dt}>Where</dt><dd style={dd}>{i.eventWhere}</dd></div>}
+                {i.eventFormat && <div><dt style={dt}>Format</dt><dd style={dd}>{i.eventFormat}</dd></div>}
+              </dl>
+              {isPast && <p style="margin: 0; font-size: 16px; line-height: 1.6; font-weight: 600; color: #092847">This event has taken place. To talk to the team, schedule a meeting.</p>}
+              <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                {!isPast && <a href="/schedule-a-meeting/" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 700; padding: 0 24px; height: 52px; display: inline-flex; align-items: center">Book a meeting at the event</a>}
+                {i.externalUrl && (
+                  <a href={i.externalUrl} target={isExt(i.externalUrl) ? '_blank' : undefined} rel="noopener" style="background: #ffffff; color: #092847; border: 1.5px solid #092847; text-decoration: none; font-size: 16px; font-weight: 700; padding: 0 22px; height: 52px; display: inline-flex; align-items: center; gap: 10px">Event website <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {kind === 'podcast' && (
+            <div style="background: #092847; color: #ffffff; padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 22px">
+              {meta && <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #F7C941">{meta}</p>}
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700; color: #ffffff">Listen to this episode</h2>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #C9D6E3">{i.audio ? 'Play it here, or in the podcast app you already use.' : (i.externalUrl || listen.length) ? 'Listen in the podcast app you already use.' : 'The episode will be available here soon.'}</p>
+              </div>
+              {i.audio && <audio controls preload="none" src={i.audio} style="width: 100%"></audio>}
+              {!i.audio && i.externalUrl && (
+                <a href={i.externalUrl} target={isExt(i.externalUrl) ? '_blank' : undefined} rel="noopener" style="align-self: flex-start; background: #137BB0; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 700; padding: 0 24px; height: 52px; display: inline-flex; align-items: center; gap: 12px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M2 1l11 7-11 7z" fill="currentColor"></path></svg> Play the episode</a>
+              )}
+              {listen.length > 0 && (
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 20px">
+                  <span style="font-size: 14px; font-weight: 600; color: #C9D6E3; margin-right: 6px">Also on</span>
+                  {listen.map((l) => <a href={l.url} target="_blank" rel="noopener" style="color: #ffffff; border: 1.5px solid rgba(255,255,255,0.6); text-decoration: none; font-size: 14.5px; font-weight: 700; padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center">{l.label}</a>)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {kind === 'blog' && people[0] && (
+            <a class="in-person" href={personHref(people[0].slug)} style="display: flex; gap: 16px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid #D5DDE5; text-decoration: none; color: #404041">
+              <img src={people[0].photo} alt="" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; background: #E8F4FA" />
+              <span style="display: flex; flex-direction: column; gap: 3px"><span class="in-pname" style="font-size: 17px; font-weight: 700; color: #092847">{people[0].name}</span><span style="font-size: 14.5px; color: #4F5B66">{people[0].title}, Open Republic</span></span>
+            </a>
+          )}
+
+          {(i.keyPoints || []).length > 0 && (
+            <div style="border: 1px solid #D5DDE5; border-top: 4px solid #F7C941; padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 18px">
+              <h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #092847">{KEY_HEADING[kind]}</h2>
+              <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+                {i.keyPoints.map((k, n) => (
+                  <li style="display: flex; gap: 14px; align-items: flex-start; font-size: 17px; line-height: 1.55; color: #092847"><span aria-hidden="true" style="flex: none; width: 30px; height: 30px; background: #092847; color: #ffffff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{n + 1}</span><span>{k}</span></li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <PortableText value={i.body} />
+
+          {kind === 'news' && (
+            <div style="background: #E8F4FA; padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+              <h2 style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #092847">About Open Republic</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.65">Open Republic is a specialist professional services firm for digital public infrastructure transformation, and an AfricaNenda venture.</p>
+              <a href="/about/" style="color: #092847; font-size: 15px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">About us <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" stroke-width="2" fill="none"></path></svg></a>
+            </div>
+          )}
+        </div>
+
+        <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+          {(people.length > 0 || (i.guests || []).length > 0) && (
+            <div style="border: 1px solid #D5DDE5; padding: 26px 26px 10px">
+              {people.length > 0 && <h2 style="margin: 0 0 6px; font-size: 20px; font-weight: 700; color: #092847">{PEOPLE_HEADING[kind]}</h2>}
+              {people.map((m) => (
+                <a class="in-person" href={personHref(m.slug)} style="display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid #D5DDE5; text-decoration: none; color: #404041">
+                  <img src={m.photo} alt="" loading="lazy" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; flex: none; background: #E8F4FA" />
+                  <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span class="in-pname" style="font-size: 16px; font-weight: 700; color: #092847">{m.name}</span><span style="font-size: 13.5px; line-height: 1.4; color: #4F5B66">{m.title}</span></span>
+                </a>
+              ))}
+              {(i.guests || []).length > 0 && (
+                <>
+                  <p style="margin: 18px 0 0; font-size: 14px; font-weight: 700; color: #4F5B66">{i.guests.length === 1 ? 'Guest' : 'Guests'}</p>
+                  {i.guests.map((g) => (
+                    <div style="display: flex; gap: 14px; align-items: center; padding: 12px 0 16px; border-bottom: 1px solid #D5DDE5">
+                      <span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 50%; flex: none; background: #FDF4D7; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="#092847" stroke-width="2"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="#092847" stroke-width="2"></path></svg></span>
+                      <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 16px; font-weight: 700; color: #092847">{g.name}</span>{g.role && <span style="font-size: 13.5px; line-height: 1.4; color: #4F5B66">{g.role}</span>}</span>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+
+          {kind === 'research' && (i.file || i.fileNote) && (
+            <div style="background: #092847; color: #ffffff; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+              <p style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700">The full report</p>
+              {i.file ? (
+                <a href={i.file} style="background: #137BB0; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Download the report (PDF)</a>
+              ) : (
+                <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C9D6E3">{i.fileNote}</p>
+              )}
+            </div>
+          )}
+
+          {original && (
+            <div style="border: 1px solid #D5DDE5; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+              <p style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; color: #092847">Also published elsewhere</p>
+              <a href={original} target={isExt(original) ? '_blank' : undefined} rel="noopener" style="background: #ffffff; color: #092847; border: 1.5px solid #092847; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 20px; height: 48px; display: inline-flex; align-items: center; gap: 10px">Read the original <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
+            </div>
+          )}
+
+          <div style="background: #E8F4FA; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+            <p style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; color: #092847">{ASK[isPast ? 'pastEvent' : kind][0]}</p>
+            <p style="margin: 0; font-size: 15px; line-height: 1.6">{ASK[isPast ? 'pastEvent' : kind][1]}</p>
+            <a href="/schedule-a-meeting/" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Schedule a meeting</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </article>
+
+  {more.length > 0 && (
+    <section style="background: #E8F4FA; padding: clamp(48px, 6vw, 88px) 0">
+      <div style={`${wrap}; display: flex; flex-direction: column; gap: 32px`}>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between">
+          <h2 style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; font-weight: 700; color: #092847">More from Open Republic</h2>
+          <a href="/insights/" style="color: #092847; text-decoration: none; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">All insights <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px">
+          {more.map((it) => (
+            <article class="in-card" style="border: 1px solid #ffffff; background: #ffffff; display: flex; flex-direction: column">
+              <img src={it.image} alt="" loading="lazy" style={`width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: ${it.imagePosition}; display: block`} />
+              <div style="padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+                <p style="margin: 0; font-size: 13px; font-weight: 600; color: #4F5B66">{it.kicker}</p>
+                <h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 700; color: #092847"><a href={it.url} style="color: inherit; text-decoration: none">{it.title}</a></h3>
+                <a href={it.url} class="in-more" aria-label={`${it.cta}: ${it.title}`} style="margin-top: auto; color: #137BB0; font-size: 15px; font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">{it.cta}</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

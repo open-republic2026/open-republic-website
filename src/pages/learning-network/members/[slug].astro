@@ -1,0 +1,18 @@
+---
+// One profile page per institution in the Global South DPI Learning Network (Sanity "Organisation" entries ticked as network members).
+// Senior Advisors' profiles are on People (/people/<slug>/).
+import Base from '../../../layouts/Base.astro';
+import NetworkInstitution from '../../../components/pages/NetworkInstitution.jsx';
+import { loadContent, institutionProfile } from '../../../lib/content.js';
+export async function getStaticPaths() {
+  const c = await loadContent();
+  return (c.institutions || []).filter((m) => m.slug).map((m) => ({ params: { slug: m.slug }, props: { member: m } }));
+}
+const { member } = Astro.props;
+const c = await loadContent();
+const profile = institutionProfile(c, member);
+const about = [profile.t, profile.w].filter(Boolean).join(', ');
+---
+<Base title={member.name} description={`${member.name} (${about}), a member of the Global South DPI Learning Network. ${profile.s || ''}`.trim().slice(0, 300)} active="network">
+  <NetworkInstitution institution={profile} />
+</Base>

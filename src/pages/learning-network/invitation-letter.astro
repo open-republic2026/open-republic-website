@@ -1,0 +1,9 @@
+---
+// Request an invitation letter to join the Global South DPI Learning Network (Toch, 1 December 2026). The page builds
+// the letter as a PDF in the browser and asks netlify/functions/invitation-letter.mjs to email a copy.
+import Base from '../../layouts/Base.astro';
+import LearningNetworkLetter from '../../components/pages/LearningNetworkLetter.jsx';
+---
+<Base title="Request an invitation letter" description="Need approval from your leadership before your institution joins the Global South DPI Learning Network? Request an invitation letter from Open Republic: download it straight away, and we email you a copy." active="network">
+  <LearningNetworkLetter client:load />
+</Base>

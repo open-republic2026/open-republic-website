@@ -1,0 +1,1017 @@
+[
+  {
+    "slug": "uganda-neps-2",
+    "title": "Uganda's National e-Payments Strategy 2026 to 2031",
+    "client": "Financial Sector Deepening Uganda, on behalf of the Bank of Uganda",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Uganda"
+    ],
+    "years": "2026",
+    "workstreams": [
+      "Strategy"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project director",
+        "highlight": true
+      },
+      {
+        "person": "judith-mwangoe",
+        "role": "Project director",
+        "highlight": false
+      }
+    ],
+    "summary": "A successor national strategy to take digital payments beyond person-to-person transfers into merchant and government payments, built on a midterm review.",
+    "challenge": "Uganda's first National e-Payments Strategy, for 2021 to 2026, moved mobile money use, financial access and agent networks forward. But the national payments switch was slow to roll out, systems stayed disjointed and fees remained high. Financial Sector Deepening Uganda asked the team, on behalf of the Bank of Uganda, to develop the successor strategy, building directly on the evidence of the midterm review the team had delivered.",
+    "scope": [
+      "Assessing the digital payments ecosystem, from usage and affordability to market structure, consumer trust and rural digitisation",
+      "Consulting the Bank of Uganda, government agencies, banks, payment service providers, fintechs, mobile network operators, development partners and industry associations",
+      "Leading structured public-private dialogue to build consensus and national ownership",
+      "Setting a renewed vision, mission and objectives, with pillars, key performance indicators, timelines and institutional responsibilities",
+      "Covering digital public infrastructure, including digital ID, the national payments switch and secure data exchange, and the responsible use of artificial intelligence, interoperable QR standards and open finance"
+    ],
+    "outputs": [
+      "An ecosystem assessment report",
+      "The National e-Payments Strategy 2026 to 2031, validated in internal and external workshops",
+      "An implementation support framework and support to the public launch"
+    ],
+    "clients": [
+      "financial-sector-deepening-uganda",
+      "bank-of-uganda"
+    ],
+    "cleared": false,
+    "order": 1
+  },
+  {
+    "slug": "ecowas-epss",
+    "title": "Harmonising payment system infrastructure across West Africa",
+    "client": "West African Monetary Agency, financed by the African Development Bank",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "ECOWAS region"
+    ],
+    "years": "2026 to 2027",
+    "workstreams": [
+      "Strategy",
+      "Policy",
+      "Programme management"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project director",
+        "highlight": true
+      },
+      {
+        "person": "judith-mwangoe",
+        "role": "Project director",
+        "highlight": true
+      },
+      {
+        "person": "alexandra-essirard",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "monica-fluke",
+        "role": "Workstream lead, financial plan",
+        "highlight": true
+      }
+    ],
+    "summary": "Architecture, rules, legal framework, governance and financial plan for a regional settlement system and instant payment system across 15 member states.",
+    "challenge": "The Economic Community of West African States (ECOWAS) is building regional Electronic Payment and Settlement Systems (EPSS): a regional real-time gross settlement (RTGS) system that settles in central bank money, and a Regional Instant Payment System (RIPS) that connects the existing national infrastructure of the 15 member states rather than replacing it. The West African Monetary Agency and the African Development Bank asked the team to define what it will take to make both systems work, over twelve months and two phases.",
+    "scope": [
+      "Building a readiness baseline of member states across the wholesale and retail payment rails",
+      "Designing the end-to-end system architecture, functional and technical specifications, business rules and system procedures",
+      "Drafting the legal and regulatory framework, including the harmonisation of settlement finality, collateral security and conflict of laws",
+      "Designing the governance framework and the regional oversight body",
+      "Preparing procurement documents for both systems, a detailed project plan, the financial plan and a strategic partnership framework"
+    ],
+    "outputs": [
+      "Architecture, specifications and business rules for the regional RTGS and RIPS, delivered in phase 1",
+      "A legal, regulatory and governance framework for the EPSS, including a supplementary act and directive",
+      "A financial plan covering capital and operating costs, funding and cost-recovery options"
+    ],
+    "clients": [
+      "west-african-monetary-agency",
+      "african-development-bank"
+    ],
+    "cleared": false,
+    "order": 2
+  },
+  {
+    "slug": "liberia-neps",
+    "title": "Liberia's National Electronic Payment Switch",
+    "client": "Central Bank of Liberia, through the Ministry of Commerce and Industry, World Bank financed",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Liberia"
+    ],
+    "years": "2025 to 2027",
+    "workstreams": [
+      "Programme management",
+      "Strategy",
+      "Policy"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "monica-fluke",
+        "role": "Programme support",
+        "highlight": false
+      }
+    ],
+    "summary": "Programme management from design and procurement to launch, with scheme rules, a business strategy and change management for the central bank.",
+    "challenge": "Liberia's National Electronic Payment Switch (NEPS) is the national retail switch that will connect government, banks, microfinance institutions, mobile money operators and fintechs, so that electronic payments, including government payments to citizens, work across every channel. The Ministry of Commerce and Industry and the World Bank appointed the team to help the Central Bank of Liberia manage the switch from design and procurement through to launch and long-term sustainability.",
+    "scope": [
+      "Running programme management for the central bank: the project plan, risk register, progress reporting and steering and technical committees",
+      "Setting the business objectives and policies of the switch, and a three-year business strategy for the NEPS as a central bank subsidiary",
+      "Defining the system design, fast payment scheme rules and functional and technical requirements, including an assessment of Mojaloop",
+      "Developing the legal, regulatory, operational and risk management frameworks",
+      "Setting up and training the NEPS Unit, with a change management programme to prepare the central bank to run the switch"
+    ],
+    "outputs": [
+      "A business strategy with an operating model, financial model and sustainability analysis",
+      "Scheme rules and functional and technical requirements for the switch",
+      "Central bank staff upskilled throughout, through shadowing and on-the-job transfer"
+    ],
+    "clients": [
+      "central-bank-of-liberia",
+      "ministry-of-commerce-and-industry-liberia",
+      "world-bank"
+    ],
+    "cleared": false,
+    "order": 3
+  },
+  {
+    "slug": "ethswitch-roadmap",
+    "title": "A 15-year roadmap and strategic plan for EthSwitch",
+    "client": "EthSwitch Share Company",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Ethiopia"
+    ],
+    "years": "2025 to 2027",
+    "workstreams": [
+      "Strategy",
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Workstream lead, strategy and financial model",
+        "highlight": false
+      },
+      {
+        "person": "alexandra-essirard",
+        "role": "Research associate",
+        "highlight": false
+      },
+      {
+        "person": "chinonso-ezebuiro",
+        "role": "Delivery lead",
+        "highlight": true
+      }
+    ],
+    "summary": "Business unit transformation, a five-year strategic plan and an operational plan for Ethiopia's national switch.",
+    "challenge": "EthSwitch, Ethiopia's national payment switch, aims to be the best-in-class payment network in Africa by 2035. To get there, it wants to reorganise its core services into distinct business units that can each be managed for performance and sustainable growth.",
+    "scope": [
+      "Diagnosing market and industry conditions, and EthSwitch's strengths, limitations, opportunities and challenges",
+      "Comparing payment switches globally and testing the market feasibility and viability of the business unit transformation",
+      "Evaluating the previous strategic plan for relevance, coherence, effectiveness, efficiency, impact and sustainability",
+      "Mapping the product portfolio and building the financial model",
+      "Organising benchmarking missions to Turkey and to the Nigeria Inter-Bank Settlement System and Interswitch in Nigeria, and accompanying the EthSwitch delegation"
+    ],
+    "outputs": [
+      "A 15-year roadmap and a five-year strategic plan with a one-year operational plan",
+      "A transformation strategy and a business plan for each proposed business unit, with commercialisation strategies",
+      "An impact measurement framework, with a year of support and knowledge transfer"
+    ],
+    "clients": [
+      "ethswitch"
+    ],
+    "cleared": false,
+    "order": 4
+  },
+  {
+    "slug": "ethiopia-ndps-2",
+    "title": "Ethiopia's National Digital Payments Strategy 2.0",
+    "client": "Better Than Cash Alliance, for the National Bank of Ethiopia",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Ethiopia"
+    ],
+    "years": "2025",
+    "workstreams": [
+      "Strategy",
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Project manager",
+        "highlight": true
+      }
+    ],
+    "summary": "Evaluation of the first strategy and development of its successor, with an implementation plan and results framework.",
+    "challenge": "Ethiopia's first National Digital Payments Strategy, for 2021 to 2024, delivered about 90% of its 32 actions, and the value of digital payments tripled. The Better Than Cash Alliance, hosted by the United Nations Capital Development Fund, asked the team, on behalf of the National Bank of Ethiopia, to evaluate that strategy and develop the next one.",
+    "scope": [
+      "Evaluating the implementation of the first strategy to find what worked, what did not and why",
+      "Combining desk research with key informant interviews across the ecosystem, focus groups and collaborative workshops",
+      "Developing a successor strategy that speeds up adoption, modernises the ecosystem with new technologies, including artificial intelligence, and builds on digital public infrastructure"
+    ],
+    "outputs": [
+      "The National Digital Payments Strategy 2.0, with actionable recommendations",
+      "A detailed implementation plan and risk management strategies",
+      "An impact measurement framework with key performance indicators"
+    ],
+    "clients": [
+      "better-than-cash-alliance",
+      "national-bank-of-ethiopia"
+    ],
+    "cleared": false,
+    "order": 5
+  },
+  {
+    "slug": "burundi-nsps",
+    "title": "Burundi's first National Strategy for Payment Systems and Methods",
+    "client": "Bank of the Republic of Burundi, World Bank financed",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Burundi"
+    ],
+    "years": "2025 to 2026",
+    "workstreams": [
+      "Strategy",
+      "Policy",
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project lead",
+        "highlight": false
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "alexandra-essirard",
+        "role": "Project associate, regulatory assessment",
+        "highlight": true
+      }
+    ],
+    "summary": "Diagnostic, regulatory assessment, strategy, action plan and results framework, delivered in French.",
+    "challenge": "Burundi raised its financial inclusion rate from 36% in 2021 to 78.7% in 2024, but had no overarching framework to drive retail payment reform and safeguard financial stability. The Digital Economy Foundations Support Project, financed by the World Bank, asked the team, on behalf of the Bank of the Republic of Burundi, to develop the country's first national payments strategy.",
+    "scope": [
+      "Diagnosing the ecosystem: system architecture, customer journeys, demand and supply, statistical trends and international benchmarks",
+      "Assessing the regulatory environment for digital financial services",
+      "Interviewing stakeholders across the payments ecosystem and holding focus groups with women and rural communities",
+      "Running co-creation and validation workshops, in French, to set the vision, strategic pillars and priority actions"
+    ],
+    "outputs": [
+      "The National Strategy for Payment Systems and Methods",
+      "An operational action plan with a detailed timetable and implementation framework",
+      "An impact measurement framework"
+    ],
+    "clients": [
+      "bank-of-the-republic-of-burundi",
+      "world-bank"
+    ],
+    "cleared": false,
+    "order": 6
+  },
+  {
+    "slug": "rwanda-rnps",
+    "title": "Rwanda's national payment system strategy and Digital Payments Index",
+    "client": "National Bank of Rwanda, financed by AfricaNenda",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Rwanda"
+    ],
+    "years": "2023 to 2024",
+    "workstreams": [
+      "Strategy",
+      "Research and insight",
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Analyst",
+        "highlight": true
+      }
+    ],
+    "summary": "A review of the previous strategy, a new strategic plan for 2025 to 2030 and an index to track the digitisation of payments.",
+    "challenge": "The Rwanda National Payment System Strategy 2018 to 2024 guided the modernisation of the country's payment system and the commitment of the National Bank of Rwanda and the Ministry of Finance and Economic Planning to electronic payments for all residents. As it came to an end, the National Bank of Rwanda asked the team to review it and develop a new strategy for 2025 to 2030.",
+    "scope": [
+      "Taking stock of the previous strategy through key informant interviews",
+      "Mapping the payments landscape, the regulatory environment and payment trends in Rwanda, Africa and globally",
+      "Developing the new strategy through stakeholder engagement and an iterative drafting and feedback process",
+      "Designing the framework and method for a Digital Payments Index"
+    ],
+    "outputs": [
+      "The national payment system strategy for 2025 to 2030, with an implementation matrix and risk mitigation plan, validated in workshops",
+      "An impact measurement framework",
+      "The Digital Payments Index, to measure and track the digitisation of payments in Rwanda"
+    ],
+    "clients": [
+      "national-bank-of-rwanda",
+      "africanenda-foundation"
+    ],
+    "cleared": false,
+    "order": 7
+  },
+  {
+    "slug": "uganda-neps-review",
+    "title": "Midterm review of the National e-Payments Strategy 2021 to 2026",
+    "client": "Financial Sector Deepening Uganda, for the Bank of Uganda",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Uganda"
+    ],
+    "years": "2025",
+    "workstreams": [
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Lead research associate",
+        "highlight": false
+      }
+    ],
+    "summary": "An independent review of progress against the strategy's objectives, with recommendations for the rest of its term.",
+    "challenge": "Halfway through Uganda's National e-Payments Strategy 2021 to 2026, Financial Sector Deepening Uganda asked the team to review the progress of the Bank of Uganda and other implementing bodies towards the strategy's four objectives.",
+    "scope": [
+      "Assessing implementation against the effectiveness, impact and efficiency criteria of the Development Assistance Committee of the Organisation for Economic Co-operation and Development",
+      "Combining desk research and document review with in-depth interviews with the Bank of Uganda and implementing bodies",
+      "Analysing key achievements, where progress lagged and the opportunities emerging"
+    ],
+    "outputs": [
+      "A midterm review with recommendations for the rest of the strategy's term",
+      "The evidence base for the successor strategy for 2026 to 2031"
+    ],
+    "clients": [
+      "financial-sector-deepening-uganda",
+      "bank-of-uganda"
+    ],
+    "cleared": false,
+    "order": 8
+  },
+  {
+    "slug": "siips-2026",
+    "title": "State of Inclusive Instant Payment Systems in Africa 2026",
+    "client": "AfricaNenda Foundation",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Pan-African"
+    ],
+    "years": "2026",
+    "workstreams": [
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager and team lead",
+        "highlight": true
+      },
+      {
+        "person": "monica-fluke",
+        "role": "Lead research associate",
+        "highlight": false
+      },
+      {
+        "person": "tochukwu-egesi",
+        "role": "Practice lead",
+        "highlight": true
+      }
+    ],
+    "summary": "An impact-focused report drawing on primary data from 18 markets with live instant payment systems.",
+    "challenge": "The fifth State of Inclusive Instant Payment Systems (SIIPS) in Africa report moved the series from cataloguing infrastructure to measuring impact. It asked whether instant payment systems have driven economic development, financial inclusion and sustainable ecosystems across the continent since 2022.",
+    "scope": [
+      "Collecting primary data in 18 markets with live instant payment systems and using econometric modelling to test causal links",
+      "Analysing demand and supply together, including digital trust, fraud mitigation and consumer protection",
+      "Benchmarking the consumer recourse mechanisms of selected systems against global good practice",
+      "Updating the map of live and pipeline instant payment systems in Africa"
+    ],
+    "outputs": [
+      "An impact assessment of financial and economic inclusion effects",
+      "Five country case studies: Nigeria, Ghana, Tanzania, Egypt and Zimbabwe",
+      "A revised Inclusivity Spectrum, scenarios for universal access by 2030 and recommendations for policymakers and operators"
+    ],
+    "clients": [
+      "africanenda-foundation"
+    ],
+    "cleared": false,
+    "order": 9
+  },
+  {
+    "slug": "iqas",
+    "title": "Quality and sustainability of instant payment systems",
+    "client": "Gates Foundation",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Pan-African",
+      "Liberia"
+    ],
+    "years": "2026 to 2029",
+    "workstreams": [
+      "Research and insight",
+      "Impact measurement"
+    ],
+    "team": [
+      {
+        "person": "judith-mwangoe",
+        "role": "Team lead",
+        "highlight": false
+      },
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "tochukwu-egesi",
+        "role": "Technical advisor",
+        "highlight": false
+      }
+    ],
+    "summary": "Tools to evaluate, monitor and report on the quality of instant payment systems, piloted in Liberia.",
+    "challenge": "Project IQAS is an industry-led initiative, supported by a three-year Gates Foundation grant, to improve the quality and sustainability of inclusive instant payment systems across Africa. It is vendor-neutral and platform-agnostic. The team leads the work that turns a shared quality measurement framework into practical tools that regulators and operators can use.",
+    "scope": [
+      "Building three digital public goods: a quality evaluation and improvement toolkit, an ecosystem monitoring and observability tool, and an ecosystem performance and efficiency reporting tool",
+      "Convening an industry technical working group of regulators, switch operators and payment service providers",
+      "Piloting the tools in Liberia, selected as the first pilot market in September 2026"
+    ],
+    "outputs": [
+      "A first in-person convening in Kigali in October 2026, with more than 40 regulators, switch operators and payment service providers from 23 countries",
+      "Three open tools, in development, to evaluate, monitor and report on the quality of instant payment systems"
+    ],
+    "clients": [
+      "gates-foundation"
+    ],
+    "cleared": false,
+    "order": 10
+  },
+  {
+    "slug": "gender-ips",
+    "title": "Gender intentionality in instant payment systems",
+    "client": "AfricaNenda Foundation",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Cameroon",
+      "Egypt",
+      "Mauritius",
+      "Nigeria",
+      "Zimbabwe"
+    ],
+    "years": "2025",
+    "workstreams": [
+      "Research and insight",
+      "Adoption"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "ashish-chakrabarti",
+        "role": "Lead research associate",
+        "highlight": true
+      }
+    ],
+    "summary": "How instant payment systems can be designed and run to close the gender gap in digital financial services.",
+    "challenge": "There is a gender gap in the adoption of digital financial services across Africa. AfricaNenda asked the team to examine how gender-intentional choices, aligned with the Level One Project principles, can be built into the design and running of inclusive instant payment systems to close that gap within three years.",
+    "scope": [
+      "Working with instant payment system operators and regulators in Cameroon, Egypt, Mauritius, Nigeria and Zimbabwe",
+      "Designing interview and focus group guides and survey questionnaires, and conducting the interviews",
+      "Examining the social, cultural and institutional barriers women face in different contexts",
+      "Defining gender-neutral, gender-intentional and gender-transformative policy design"
+    ],
+    "outputs": [
+      "A framework for assessing how gender-intentional an instant payment system is",
+      "Reports with findings and recommendations for operators and regulators"
+    ],
+    "clients": [
+      "africanenda-foundation"
+    ],
+    "cleared": false,
+    "order": 11
+  },
+  {
+    "slug": "afi-ips-landscape",
+    "title": "Landscape study of instant payment systems",
+    "client": "Alliance for Financial Inclusion",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Pan-African"
+    ],
+    "years": "2026",
+    "workstreams": [
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "monica-fluke",
+        "role": "Project lead",
+        "highlight": true
+      },
+      {
+        "person": "tochukwu-egesi",
+        "role": "Practice lead",
+        "highlight": false
+      }
+    ],
+    "summary": "The design, governance, regulation and funding choices behind Africa's instant payment systems, for central banks.",
+    "challenge": "The Alliance for Financial Inclusion wanted practical evidence for its member institutions, including central banks across West Africa, on how to build instant payment systems that fit their context and support national financial inclusion goals.",
+    "scope": [
+      "Analysing the growth of instant payment systems in Africa and the wider payment system landscape",
+      "Examining design choices, governance models and regulatory frameworks",
+      "Reviewing the funding mechanisms, technology providers and other stakeholders behind deployments"
+    ],
+    "outputs": [
+      "A landscape study with practical insights and recommendations for the Alliance's member institutions"
+    ],
+    "clients": [
+      "alliance-for-financial-inclusion"
+    ],
+    "cleared": false,
+    "order": 12
+  },
+  {
+    "slug": "pesalink",
+    "title": "PesaLink, Kenya's instant payment system",
+    "client": "Integrated Payment Services and the Kenya Bankers Association",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Kenya"
+    ],
+    "years": "2015 to 2022",
+    "workstreams": [
+      "Policy",
+      "Adoption"
+    ],
+    "team": [
+      {
+        "person": "judith-mwangoe",
+        "role": "Head of Technology",
+        "highlight": true
+      }
+    ],
+    "summary": "Design, industry-wide rollout and scheme rules for Kenya's instant payment system, including its upgrade to the ISO 20022 standard.",
+    "challenge": "PesaLink is Kenya's industry-wide instant payment system, run by Integrated Payment Services with the Kenya Bankers Association, so that customers can move money between accounts at different institutions in real time. Built first on the ISO 8583 messaging standard and later upgraded to ISO 20022, it was the first open-loop real-time payment system of its kind in Sub-Saharan Africa. As Head of Technology from 2015 to 2022, Judith led the technology function through its design, deployment and rollout across the industry.",
+    "scope": [
+      "Leading consultations with banks, microfinance institutions, savings and credit co-operative societies (SACCOs), industry associations, regulators and policymakers",
+      "Translating business requirements into technical specifications, driving system integrations and coordinating vendors from several countries within budget",
+      "Developing the governance, operational and participation rules, covering transaction processing, settlement, risk management and interoperability standards",
+      "Leading the upgrade from ISO 8583 to ISO 20022, and overseeing system security and availability",
+      "Building the teams that delivered account-to-account, business-to-business and bulk transfer services"
+    ],
+    "outputs": [
+      "The industry-wide rollout of PesaLink, the first open-loop real-time payment system of its kind in Sub-Saharan Africa",
+      "Scheme rules for governance, operations and participation",
+      "Account-to-account, business-to-business and bulk transfers running on the ISO 20022 standard"
+    ],
+    "clients": [],
+    "cleared": false,
+    "order": 13
+  },
+  {
+    "slug": "gsma-open-banking",
+    "title": "Open banking for mobile money ecosystems",
+    "client": "GSMA Mobile Money Leadership Group",
+    "origin": "earlier",
+    "practice": "oe",
+    "countries": [
+      "Côte d'Ivoire",
+      "Ghana",
+      "Kenya",
+      "Nigeria",
+      "South Africa"
+    ],
+    "years": "2026",
+    "workstreams": [
+      "Research and insight",
+      "Policy"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Team lead",
+        "highlight": false
+      },
+      {
+        "person": "monica-fluke",
+        "role": "Project manager",
+        "highlight": true
+      },
+      {
+        "person": "alexandra-essirard",
+        "role": "Delivery associate, francophone markets",
+        "highlight": false
+      }
+    ],
+    "summary": "A white paper on market readiness, policy sequencing and commercial models for open banking in mobile money markets.",
+    "challenge": "The GSMA's Mobile Money Leadership Group wanted to know how open banking models could strengthen mobile money ecosystems in African markets where mobile money, rather than banks, leads.",
+    "scope": [
+      "Reviewing the literature and regulation across four pillars: data sharing, interoperability, digital identity and cybersecurity",
+      "Analysing existing open banking models and building a market readiness framework",
+      "Evaluating policy sequencing and producing snapshots of the focus markets",
+      "Testing the findings in 20 to 25 interviews with regulators, mobile money providers and fintechs, in English and French"
+    ],
+    "outputs": [
+      "A white paper on market readiness, policy sequencing, commercial models, partnerships and risks",
+      "Strategic considerations for the industry and future research priorities for the Leadership Group"
+    ],
+    "clients": [
+      "gsma"
+    ],
+    "cleared": false,
+    "order": 14
+  },
+  {
+    "slug": "nigeria-states-dpi",
+    "title": "Digital public infrastructure across Nigeria's 36 states",
+    "client": "Nigeria Governors' Forum",
+    "origin": "earlier",
+    "practice": "egov",
+    "countries": [
+      "Nigeria"
+    ],
+    "years": "2022 to 2026",
+    "workstreams": [
+      "Research and insight",
+      "Strategy"
+    ],
+    "team": [
+      {
+        "person": "judith-mwangoe",
+        "role": "Payments workstream lead",
+        "highlight": true
+      }
+    ],
+    "summary": "An assessment and maturity roadmap for each state to strengthen revenue collection and public services.",
+    "challenge": "The Nigeria Governors' Forum wanted to increase the use of digital public infrastructure across the country's 36 states, to improve how states collect revenue and deliver services.",
+    "scope": [
+      "Assessing digital adoption across payments, identification and data systems in each state",
+      "Leading the payments workstream, reviewing digital payment adoption and revenue collection systems",
+      "Providing technical assistance to states on digitising revenue collection and payments"
+    ],
+    "outputs": [
+      "A digital public infrastructure and internal revenue assessment report",
+      "A digital public infrastructure index with a maturity roadmap for each state"
+    ],
+    "clients": [
+      "nigeria-governors-forum"
+    ],
+    "cleared": false,
+    "order": 15
+  },
+  {
+    "slug": "adfi-mel",
+    "title": "Impact measurement and learning for the Africa Digital Financial Inclusion Facility",
+    "client": "African Development Bank, funded by the Gates Foundation",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Pan-African"
+    ],
+    "years": "2021 onwards",
+    "workstreams": [
+      "Impact measurement",
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager, evaluation workstream",
+        "highlight": false
+      }
+    ],
+    "summary": "A midterm evaluation, knowledge management framework and data portal support for the facility's portfolio.",
+    "challenge": "The Africa Digital Financial Inclusion Facility, set up by the African Development Bank as a US$100 million facility, works to remove barriers to digital financial services across Africa. To show progress, it needs a baseline and a reliable way to track what its investments achieve.",
+    "scope": [
+      "Establishing and running the facility's impact measurement and learning framework, as its partner since 2021",
+      "Building a digital reporting tool with a grantee interface and dashboards, for real-time data on funded projects",
+      "Building a public African Digital Financial Inclusion Database and Dashboard from central bank, statistical and international data",
+      "Evaluating ten investments at midterm against the Development Assistance Committee criteria"
+    ],
+    "outputs": [
+      "A midterm evaluation with an action plan",
+      "A knowledge management framework and a portfolio case study",
+      "The African Digital Financial Inclusion Portal"
+    ],
+    "clients": [
+      "african-development-bank",
+      "gates-foundation"
+    ],
+    "cleared": false,
+    "order": 16
+  },
+  {
+    "slug": "eac-cross-border-oversight",
+    "title": "Cross-border payment oversight in the East African Community",
+    "client": "TradeMark Africa",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "East African Community"
+    ],
+    "years": "2026",
+    "workstreams": [
+      "Policy"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Delivery lead",
+        "highlight": false
+      },
+      {
+        "person": "judith-mwangoe",
+        "role": "Specialist, payment infrastructure and provider oversight",
+        "highlight": true
+      }
+    ],
+    "summary": "Cooperative oversight, mutual recognition and supervisory cooperation frameworks for cross-border payment systems and providers.",
+    "challenge": "The East African Community's Cross-Border Payment System Masterplan calls on regulators in the eight Partner States to oversee cross-border payment systems and providers together. TradeMark Africa asked the team to design the frameworks that make this possible.",
+    "scope": [
+      "Mapping oversight models and licensing regimes across the Partner States",
+      "Benchmarking them against the Principles for Financial Market Infrastructures, the G20 cross-border payments roadmap, the European payment services directives and other African regional arrangements",
+      "Running key informant interviews, a regional working group and a validation workshop in Arusha"
+    ],
+    "outputs": [
+      "A cooperative oversight framework covering governance, home and host responsibilities, crisis management and enforcement",
+      "A mutual recognition framework with common licensing categories, baseline standards and regional passporting",
+      "A supervisory cooperation framework, an implementation roadmap and readiness checklists for each Partner State"
+    ],
+    "clients": [
+      "trademark-africa"
+    ],
+    "cleared": false,
+    "order": 17
+  },
+  {
+    "slug": "namclear-options",
+    "title": "Payment infrastructure options for Namibia",
+    "client": "Namclear",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Namibia"
+    ],
+    "years": "2025",
+    "workstreams": [
+      "Strategy",
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "tochukwu-egesi",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "monica-fluke",
+        "role": "Associate",
+        "highlight": true
+      }
+    ],
+    "summary": "The feasibility of the Unified Payments Interface and alternative ownership models for the national clearing and switching operator.",
+    "challenge": "Namclear runs the shared clearing and switching infrastructure for Namibia's banks. As Namibia built its instant payment system, Namclear asked the team two questions: could India's Unified Payments Interface (UPI) work for Namibia, and which ownership model best suits its electronic funds transfer and card systems?",
+    "scope": [
+      "Assessing the technical, operational and commercial fit of UPI for Namibia, and its effect on Namclear's operations",
+      "Analysing partnership models between Instant Payments Namibia and Namclear",
+      "Defining the legal standards and governance frameworks the national payment infrastructure needs",
+      "Comparing ownership models with political, economic, social, technological, environmental and legal analysis, cost-benefit modelling and fee structure modelling"
+    ],
+    "outputs": [
+      "Recommendations on the best path forward for Namclear",
+      "A financial model and sustainability assessment for each ownership option, with alternative fee structures"
+    ],
+    "clients": [
+      "namclear"
+    ],
+    "cleared": false,
+    "order": 18
+  },
+  {
+    "slug": "cgap-rural-agents",
+    "title": "Sustaining rural mobile money agents",
+    "client": "CGAP",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Côte d'Ivoire"
+    ],
+    "years": "2023",
+    "workstreams": [
+      "Research and insight",
+      "Adoption",
+      "Policy"
+    ],
+    "team": [
+      {
+        "person": "alexandra-essirard",
+        "role": "Project associate",
+        "highlight": true
+      }
+    ],
+    "summary": "Differentiated commissions and tiered know-your-agent requirements to keep rural mobile money agents in business.",
+    "challenge": "A new entrant to Côte d'Ivoire's mobile money market set off a price war that cut fees and agent commissions. Many agents lost interest and some closed, which put access to financial services at risk, especially in rural areas. CGAP, the Consultative Group to Assist the Poor, asked the team to work out how to keep rural agents in business.",
+    "scope": [
+      "Building a detailed picture of the operating model of every mobile money provider in the market",
+      "Interviewing 65 agents and agent network managers in urban and rural areas, as well as providers, government agencies and regulators",
+      "Modelling a differentiated rural and urban commission structure and a tiered, risk-based approach to knowing your agent"
+    ],
+    "outputs": [
+      "Proposed amendments to the tax rules for agents and providers, put to the Central Bank of West African States",
+      "A concrete differentiated commission structure for providers, presented at a closing stakeholder workshop"
+    ],
+    "clients": [
+      "cgap"
+    ],
+    "cleared": false,
+    "order": 19
+  },
+  {
+    "slug": "cgap-g2p-choice",
+    "title": "Payment choice for women receiving government payments",
+    "client": "CGAP",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "South Africa",
+      "Zambia",
+      "Bangladesh"
+    ],
+    "years": "2022 to 2023",
+    "workstreams": [
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "betty-chiwayu",
+        "role": "Analyst",
+        "highlight": true
+      }
+    ],
+    "summary": "Whether a choice of payment provider benefits women who receive social payments from government.",
+    "challenge": "Governments increasingly pay social grants digitally. CGAP, the Consultative Group to Assist the Poor, asked whether giving recipients a choice of payment provider benefits them, and women in particular.",
+    "scope": [
+      "Reviewing the literature on payment choice and social payment models in countries including Peru, Argentina, India, Zambia and Kenya",
+      "Building a country selection matrix and a women's empowerment framework",
+      "Testing the hypothesis through surveys and focus group discussions"
+    ],
+    "outputs": [
+      "Case studies on South Africa, Zambia and Bangladesh",
+      "A cross-country analysis with recommendations for government payment systems"
+    ],
+    "clients": [
+      "cgap"
+    ],
+    "cleared": false,
+    "order": 20
+  },
+  {
+    "slug": "bank-of-agriculture",
+    "title": "A financial inclusion strategy for Nigeria's Bank of Agriculture",
+    "client": "Enhancing Financial Innovation and Access",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Nigeria"
+    ],
+    "years": "2026 to 2027",
+    "workstreams": [
+      "Strategy",
+      "Adoption"
+    ],
+    "team": [
+      {
+        "person": "betty-chiwayu",
+        "role": "Project manager",
+        "highlight": false
+      },
+      {
+        "person": "tochukwu-egesi",
+        "role": "Team lead, quality assurance",
+        "highlight": false
+      }
+    ],
+    "summary": "A financial inclusion strategy and product review focused on smallholder farmers, especially women.",
+    "challenge": "Smallholder farmers, particularly women, remain among the most financially excluded groups in Nigeria. Enhancing Financial Innovation and Access asked the team to develop a financial inclusion strategy for the Bank of Agriculture, and to review and improve its products and solutions.",
+    "scope": [
+      "Diagnosing the bank's corporate strategy, product portfolio, delivery channels and impact measurement systems",
+      "Reviewing the policy and regulatory environment for financial inclusion and agricultural finance",
+      "Surveying farmers and running focus group discussions with them"
+    ],
+    "outputs": [
+      "Recommendations to improve the bank's products and solutions",
+      "A financial inclusion strategy for the Bank of Agriculture"
+    ],
+    "clients": [
+      "enhancing-financial-innovation-and-access",
+      "bank-of-agriculture"
+    ],
+    "cleared": false,
+    "order": 21
+  },
+  {
+    "slug": "ci-gender-norms",
+    "title": "Gender norms and women's financial inclusion",
+    "client": "Côte d'Ivoire's financial inclusion promotion agency",
+    "origin": "earlier",
+    "practice": "pay",
+    "countries": [
+      "Côte d'Ivoire"
+    ],
+    "years": "2025",
+    "workstreams": [
+      "Research and insight"
+    ],
+    "team": [
+      {
+        "person": "alexandra-essirard",
+        "role": "Research associate, demand-side lead",
+        "highlight": true
+      }
+    ],
+    "summary": "How gender norms shape women's access to and use of financial services, with recommendations for change.",
+    "challenge": "Côte d'Ivoire's financial inclusion promotion agency, the Agence de Promotion de l'Inclusion Financière, wanted to understand how gender norms shape women's access to and use of financial services, and what could be done about it.",
+    "scope": [
+      "Mapping the Ivorian financial market system, including providers, regulators and support functions",
+      "Leading the demand-side analysis",
+      "Researching the barriers and opportunities for women, particularly in rural areas and the informal sector"
+    ],
+    "outputs": [
+      "A diagnostic of how gender norms shape women's financial inclusion",
+      "Recommendations for interventions that promote gender-inclusive financial services"
+    ],
+    "clients": [
+      "agence-de-promotion-de-linclusion-financiere"
+    ],
+    "cleared": false,
+    "order": 22
+  }
+]

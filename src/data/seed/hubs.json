@@ -1,0 +1,83 @@
+[
+  {
+    "city": "Nairobi",
+    "country": "Kenya",
+    "lat": -1.29,
+    "lon": 36.82,
+    "timeZone": "Africa/Nairobi",
+    "utcLabel": "UTC+3",
+    "order": 1
+  },
+  {
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "lat": -26.2,
+    "lon": 28.05,
+    "timeZone": "Africa/Johannesburg",
+    "utcLabel": "UTC+2",
+    "order": 2
+  },
+  {
+    "city": "Lagos",
+    "country": "Nigeria",
+    "lat": 6.52,
+    "lon": 3.38,
+    "timeZone": "Africa/Lagos",
+    "utcLabel": "UTC+1",
+    "order": 3
+  },
+  {
+    "city": "Abidjan",
+    "country": "Côte d'Ivoire",
+    "lat": 5.36,
+    "lon": -4.01,
+    "timeZone": "Africa/Abidjan",
+    "utcLabel": "UTC+0",
+    "order": 4
+  },
+  {
+    "city": "Harare",
+    "country": "Zimbabwe",
+    "lat": -17.83,
+    "lon": 31.05,
+    "timeZone": "Africa/Harare",
+    "utcLabel": "UTC+2",
+    "order": 5
+  },
+  {
+    "city": "Dubai",
+    "country": "United Arab Emirates",
+    "lat": 25.2,
+    "lon": 55.27,
+    "timeZone": "Asia/Dubai",
+    "utcLabel": "UTC+4",
+    "order": 6
+  },
+  {
+    "city": "Bengaluru",
+    "country": "India",
+    "lat": 12.97,
+    "lon": 77.59,
+    "timeZone": "Asia/Kolkata",
+    "utcLabel": "UTC+5:30",
+    "order": 7
+  },
+  {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "lat": -23.55,
+    "lon": -46.63,
+    "timeZone": "America/Sao_Paulo",
+    "utcLabel": "UTC-3",
+    "order": 8
+  },
+  {
+    "city": "London",
+    "country": "United Kingdom",
+    "lat": 51.51,
+    "lon": -0.13,
+    "timeZone": "Europe/London",
+    "utcLabel": "UTC+0",
+    "order": 9
+  }
+]

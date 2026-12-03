@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Careers from '../components/pages/Careers.jsx';
+import { loadContent, rolesProps } from '../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Careers" description="Join a specialist firm that works alongside governments, regulators and service providers on payments, identity, open data and digital government. Nine hubs, one global team." active="careers">
+  <Careers roles={rolesProps(c)} portal={(c.settings && c.settings.careersUrl) || ''} />
+</Base>

@@ -1,0 +1,22 @@
+import { defineType, defineField } from 'sanity';
+import { COUNTRIES } from '../../src/lib/countries.js';
+
+export default defineType({
+  name: 'siteSettings',
+  title: 'Website settings',
+  type: 'document',
+  fields: [
+    defineField({ name: 'launchWelcome', title: 'Show the launch welcome', type: 'boolean', initialValue: true, description: 'The pop-up that welcomes first-time visitors with four ways to be part of Open Republic, and the "Be part of it" bar at the top of every page. Untick when the launch period is over.' }),
+    defineField({ name: 'email', title: 'Contact email', type: 'string', initialValue: 'hello@open-republic.co' }),
+    defineField({ name: 'linkedin', title: 'LinkedIn company page', type: 'url' }),
+    defineField({ name: 'projectsEmail', title: 'Project enquiries email', type: 'string', initialValue: 'bdu@open-republic.co', description: 'Shown as "Project enquiries" under Other ways to reach us on the Contact page.' }),
+    defineField({ name: 'phone', title: 'Phone number (calls and WhatsApp)', type: 'string', description: 'International format with the country code, for example +971 4 123 4567. Shown under Other ways to reach us on the Contact page with "Call us" and "WhatsApp us" buttons. Leave empty to hide.' }),
+    defineField({ name: 'phoneWhatsApp', title: 'This number takes WhatsApp messages', type: 'boolean', initialValue: true, description: 'Untick to hide the "WhatsApp us" button.' }),
+    defineField({ name: 'insightsHeading', title: 'Insights page: heading', type: 'string', initialValue: 'The latest from Open Republic' }),
+    defineField({ name: 'insightsIntro', title: 'Insights page: introduction', type: 'text', rows: 2, initialValue: 'News, research, blogs, events and podcast conversations from our work across emerging markets.' }),
+    defineField({ name: 'careersUrl', title: 'Careers portal (Zoho Recruit)', type: 'url', description: 'The Zoho Recruit careers page. Used by any open role without its own Zoho Recruit link.' }),
+    defineField({ name: 'introBookingUrl', title: 'Book an introduction: Business Services Lead\'s calendar', type: 'url', description: 'The Business Services Lead\'s booking page (for example a Google Calendar booking page). The "Book an introduction" button on the Schedule a meeting page opens it in a new tab. Leave empty to send people to the contact page.' }),
+    defineField({ name: 'extraCountries', title: 'Other countries where our specialists have worked', type: 'array', of: [{ type: 'string' }], options: { list: COUNTRIES }, description: 'Shown on the homepage map alongside project countries and the countries listed on each person.' }),
+  ],
+  preview: { prepare: () => ({ title: 'Website settings' }) },
+});

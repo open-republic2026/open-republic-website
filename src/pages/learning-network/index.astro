@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import LearningNetwork from '../../components/pages/LearningNetwork.jsx';
+import RegisterAsk from '../../components/RegisterAsk.jsx';
+import { loadContent, rolesProps } from '../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Global South DPI Learning Network" description="Senior Advisors and institutions from across the Global South who share their experience of digital public infrastructure on our projects, and are paid for it. Sign up as a Senior Advisor or register your institution." active="network">
+  <LearningNetwork roles={rolesProps(c)} portal={(c.settings && c.settings.careersUrl) || ''} />
+  <RegisterAsk client:load />
+</Base>

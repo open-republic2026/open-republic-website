@@ -1,0 +1,61 @@
+# Netlify settings for the Open Republic website.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# The Experience section used to be called Projects (renamed 29 November 2026)
+[[redirects]]
+  from = "/projects/*"
+  to = "/experience/:splat"
+  status = 301
+
+# Newsletter sign-up endpoint used by the footer and the Insights page.
+[[redirects]]
+  from = "/api/subscribe"
+  to = "/.netlify/functions/subscribe"
+  status = 200
+  force = true
+
+# Invitation letters for the Global South DPI Learning Network: emails the letter the visitor just downloaded.
+[[redirects]]
+  from = "/api/invitation-letter"
+  to = "/.netlify/functions/invitation-letter"
+  status = 200
+  force = true
+
+# The Studio is a single-page app: send its inner routes to its page.
+[[redirects]]
+  from = "/studio/*"
+  to = "/studio/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/studio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

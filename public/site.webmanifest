@@ -1,0 +1,1 @@
+{ "name": "Open Republic", "short_name": "Open Republic", "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }], "theme_color": "#092847", "background_color": "#ffffff", "display": "browser" }

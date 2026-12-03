@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Associate",
+    "summary": "Work on live engagements across the lifecycle, from research and strategy to policy and programme delivery, alongside our specialists.",
+    "team": "All practices",
+    "location": "Any hub",
+    "url": "",
+    "open": false,
+    "order": 1
+  },
+  {
+    "title": "Senior Associate",
+    "summary": "Lead workstreams and day-to-day delivery with clients, and coach associates and interns as they grow.",
+    "team": "All practices",
+    "location": "Any hub",
+    "url": "",
+    "open": false,
+    "order": 2
+  },
+  {
+    "title": "Intern",
+    "summary": "Work alongside our specialists on live engagements and learn the craft from the people who do it. For students and recent graduates.",
+    "team": "All practices",
+    "location": "Any hub",
+    "url": "",
+    "open": false,
+    "order": 3
+  },
+  {
+    "title": "Senior Advisor",
+    "summary": "Join our project teams, from start to end or for specific workstreams, as a member of our Global South DPI Learning Network.",
+    "team": "Learning Network, all practices",
+    "location": "Any hub or remote",
+    "url": "",
+    "open": false,
+    "order": 4
+  },
+  {
+    "title": "Business Services Lead, Internal",
+    "summary": "Run the firm from the inside: finance and treasury with our fractional chief financial officer, people and payroll, operations, travel and technology, and legal and compliance.",
+    "team": "Business services",
+    "location": "Any hub",
+    "url": "",
+    "open": false,
+    "order": 5
+  },
+  {
+    "title": "Business Services Lead, External",
+    "summary": "Lead how the world sees us: communications and public relations, marketing, the website and social media, events, podcasts and press, and proposal production.",
+    "team": "Business services",
+    "location": "Any hub",
+    "url": "",
+    "open": false,
+    "order": 6
+  },
+  {
+    "title": "Exceptionally bright? Show us",
+    "summary": "Not seen a role that fits? If you are exceptionally bright, a fast learner and an excellent colleague, apply anyway, whatever your background. You do not need to know our field: we will teach you the work. But do not just tell us you are exceptional. Show us: share the work, results and achievements that prove it.",
+    "team": "Any practice",
+    "location": "Anywhere",
+    "url": "",
+    "open": true,
+    "order": 7
+  }
+]

@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Projects from '../../components/pages/Projects.jsx';
+import { loadContent, projectsProps } from '../../lib/content.js';
+const c = await loadContent();
+const p = projectsProps(c);
+---
+<Base title="Experience" description="Open Republic's engagements and work our specialists led or delivered in previous roles, with central banks, governments, regional bodies and development partners." active="projects">
+  <Projects client:load people={p.people} projects={p.projects} openSlug="" />
+</Base>

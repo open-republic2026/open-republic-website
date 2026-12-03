@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Identity from '../../components/pages/Identity.jsx';
+import { loadContent, practiceLead } from '../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Identity" description="Strategy, policy, inclusive registration and adoption support for digital identity that everyone can get, trust and use, as the foundation for payments, public services and data sharing." active="what">
+  <Identity client:load lead={practiceLead(c, "ashish-chakrabarti")} />
+</Base>

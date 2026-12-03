@@ -1,0 +1,463 @@
+[
+  {
+    "slug": "tochukwu-egesi",
+    "name": "Tochukwu Egesi",
+    "firstName": "Tochukwu",
+    "kind": "team",
+    "title": "Managing Partner",
+    "email": "tochukwu@open-republic.co",
+    "hub": "Dubai",
+    "timeZone": "Asia/Dubai",
+    "utcLabel": "UTC+4",
+    "photo": "/images/team/tochukwu-egesi.webp",
+    "linkedin": "https://www.linkedin.com/in/tochukwuegesi/",
+    "bookingUrl": "https://calendar.app.google/S9waQwauvvzDg99u8",
+    "languages": [
+      "English",
+      "Portuguese",
+      "Igbo"
+    ],
+    "languagesText": "English, Igbo, Portuguese",
+    "practices": [
+      "egov",
+      "pay",
+      "pd"
+    ],
+    "workstreams": [
+      "Strategy",
+      "Research and insight",
+      "Impact measurement"
+    ],
+    "expertise": [
+      "National payment strategies",
+      "Regional payment integration",
+      "Payment system operators",
+      "Inclusive instant payments",
+      "Impact measurement and learning",
+      "Digital public infrastructure"
+    ],
+    "intro": "Tochukwu has ten years of experience in payments and digital financial services across more than 20 countries. He co-founded Open Republic to put that experience at the service of governments, regulators and service providers in every country that needs it.",
+    "bio": [
+      "Before Open Republic he led the payments and digital financial services practice at Genesis Analytics, a team of around 20 specialists working across strategy, research, policy and regulation, programme management, adoption and impact assessment. He directed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) and the development of Uganda's National e-Payments Strategy 2026 to 2031, and led or managed national payment strategy work in Burundi, Ethiopia and Rwanda.",
+      "His research includes AfricaNenda's State of Inclusive Instant Payment Systems in Africa reports and a study of gender intentionality in instant payment systems, and since 2021 he has managed an impact measurement and learning partnership with the African Development Bank's Africa Digital Financial Inclusion Facility. Earlier he worked on payments strategy at Mastercard in Lisbon and was a technical co-founder of Innovation Corner in Nigeria."
+    ],
+    "education": [
+      "PhD candidate, Computer Science, University of Cape Town",
+      "MPhil Inclusive Innovation, University of Cape Town Graduate School of Business (Bertha Scholar)",
+      "BSc (Hons) Economics, Abia State University",
+      "Associate, Chartered Institute of Bankers of Nigeria"
+    ],
+    "countries": [],
+    "order": 1
+  },
+  {
+    "slug": "judith-mwangoe",
+    "name": "Judith Mwangoe",
+    "firstName": "Judith",
+    "kind": "team",
+    "title": "Principal",
+    "email": "",
+    "hub": "Nairobi",
+    "timeZone": "Africa/Nairobi",
+    "utcLabel": "UTC+3",
+    "photo": "/images/team/judith-mwangoe.webp",
+    "linkedin": "https://www.linkedin.com/in/judith-mwangoe-6b6a2720/",
+    "bookingUrl": "",
+    "languages": [
+      "English"
+    ],
+    "languagesText": "English",
+    "practices": [
+      "pay",
+      "egov"
+    ],
+    "workstreams": [
+      "Strategy",
+      "Policy",
+      "Research and insight"
+    ],
+    "expertise": [
+      "Instant payment systems",
+      "Scheme rules",
+      "Regional payment infrastructure",
+      "Cross-border payment oversight",
+      "National payment strategies",
+      "Interoperability"
+    ],
+    "intro": "Judith has 15 years of experience in payment technology, instant payments and digital financial services, from running bank payment switches to designing regional payment infrastructure.",
+    "bio": [
+      "As Head of Technology at Integrated Payment Services she led the industry-wide rollout of PesaLink, Kenya's instant payment system, including its upgrade to the ISO 20022 standard, and developed its governance, operational and participation rules. At MicroSave Consulting she led the Inclusive Financial Ecosystem practice, including digital public infrastructure work across Nigeria's 36 states and the design of an interoperable shared agent network in Kenya.",
+      "More recently she has directed technical assistance on regional payment infrastructure across the Economic Community of West African States (ECOWAS), the development of Uganda's National e-Payments Strategy 2026 to 2031 and work on cross-border payment oversight in the East African Community. Her career began in bank payment operations at Co-operative Bank of Kenya and National Bank of Kenya, covering payment switching, chip card migration and agency banking."
+    ],
+    "education": [
+      "MBA (Strategic Management), University of Nairobi",
+      "BSc Mathematics (Statistics) and Computer Science, Jomo Kenyatta University of Agriculture and Technology",
+      "Certified ITIL Practitioner"
+    ],
+    "countries": [],
+    "order": 2
+  },
+  {
+    "slug": "betty-chiwayu",
+    "name": "Betty Chiwayu",
+    "firstName": "Betty",
+    "kind": "team",
+    "title": "Partner",
+    "email": "",
+    "hub": "Harare",
+    "timeZone": "Africa/Harare",
+    "utcLabel": "UTC+2",
+    "photo": "/images/team/betty-chiwayu.webp",
+    "linkedin": "https://www.linkedin.com/in/betty-chiwayu-766b76181/",
+    "bookingUrl": "",
+    "languages": [
+      "English",
+      "Shona"
+    ],
+    "languagesText": "English, Shona",
+    "practices": [
+      "pay"
+    ],
+    "workstreams": [
+      "Programme management",
+      "Research and insight",
+      "Strategy"
+    ],
+    "expertise": [
+      "Programme management",
+      "Payment switch strategy",
+      "Instant payments research",
+      "Financial inclusion strategy",
+      "Evaluation",
+      "Gender and financial inclusion"
+    ],
+    "intro": "Betty manages complex payments and financial inclusion programmes and leads research that shapes how instant payment systems develop across Africa.",
+    "bio": [
+      "She led programme management of Liberia's National Electronic Payment Switch for the Central Bank of Liberia, and managed the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national switch. She led AfricaNenda's State of Inclusive Instant Payment Systems in Africa 2026 report, which moved the series from cataloguing infrastructure to measuring its impact, and managed the 2025 supply-side assessment.",
+      "Her financial inclusion work includes the design of Uganda's second National Financial Inclusion Strategy, the National Bank of Rwanda's roadmap for digitising savings groups and CGAP research on how payment choice affects women who receive government payments. She also brings financial modelling, market sizing and evaluation experience, including the evaluation of British International Investment's financial institutions portfolio. She began her career as a research consultant at FinMark Trust."
+    ],
+    "education": [
+      "MCom (Economics), Stellenbosch University",
+      "BCom (Hons) Economics (cum laude), Stellenbosch University",
+      "BCom (Economics), Stellenbosch University"
+    ],
+    "countries": [],
+    "order": 3
+  },
+  {
+    "slug": "alexandra-essirard",
+    "name": "Alexandra Essirard",
+    "firstName": "Alexandra",
+    "kind": "team",
+    "title": "Manager",
+    "email": "",
+    "hub": "Abidjan",
+    "timeZone": "Africa/Abidjan",
+    "utcLabel": "UTC+0",
+    "photo": "/images/team/alexandra-essirard.webp",
+    "linkedin": "https://www.linkedin.com/in/alexandra-essirard/",
+    "bookingUrl": "",
+    "languages": [
+      "French",
+      "English"
+    ],
+    "languagesText": "French, English",
+    "practices": [
+      "pay",
+      "oe"
+    ],
+    "workstreams": [
+      "Policy",
+      "Strategy",
+      "Research and insight"
+    ],
+    "expertise": [
+      "Francophone Africa",
+      "National payment strategies",
+      "Mobile money agent networks",
+      "Financial inclusion and gender",
+      "Evaluation",
+      "Sustainable finance"
+    ],
+    "intro": "Alexandra specialises in digital finance, financial inclusion and payment systems in francophone Africa, working in French and English with central banks, regulators and development partners.",
+    "bio": [
+      "She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency, coordinating work with central banks and technical committees in both languages. For Burundi's first National Strategy for Payment Systems and Methods she led stakeholder engagement for the diagnostic and the regulatory assessment, and she has supported the roadmap and strategic plan for EthSwitch.",
+      "For CGAP she studied differentiated commissions and tiered know-your-agent requirements to sustain rural mobile money agents in Côte d'Ivoire, engaging 65 agents and agent network managers. Her gender and inclusion work includes a diagnostic of gender norms and women's financial inclusion in Côte d'Ivoire and a study of women entrepreneurs' access to finance for KfW, and she has evaluated programmes for the World Savings and Retail Banking Institute, Agence Française de Développement and TradeMark Africa."
+    ],
+    "education": [
+      "Master's in Political Science and International Affairs, Sciences Po Lyon",
+      "Master's in Management and Business Administration, IAE Lyon",
+      "Certificate in Sub-Saharan Africa Studies, Sciences Po Lyon"
+    ],
+    "countries": [],
+    "order": 4
+  },
+  {
+    "slug": "ashish-chakrabarti",
+    "name": "Ashish Chakrabarti",
+    "firstName": "Ashish",
+    "kind": "team",
+    "title": "Principal",
+    "email": "",
+    "hub": "Nairobi",
+    "timeZone": "Africa/Nairobi",
+    "utcLabel": "UTC+3",
+    "photo": "/images/team/ashish-chakrabarti.webp",
+    "linkedin": "https://www.linkedin.com/in/ashishchakrabarti/",
+    "bookingUrl": "",
+    "languages": [
+      "English"
+    ],
+    "languagesText": "English",
+    "practices": [
+      "id",
+      "pay"
+    ],
+    "workstreams": [
+      "Strategy",
+      "Impact measurement"
+    ],
+    "expertise": [
+      "National payment strategies",
+      "Strategy evaluation",
+      "Payment switch strategy",
+      "Digital payments indices",
+      "Gender intentionality",
+      "Market sizing"
+    ],
+    "intro": "Ashish specialises in national payment strategies, from the first diagnostic to the action plan and the framework that tracks its progress.",
+    "bio": [
+      "He managed the evaluation of Ethiopia's first National Digital Payments Strategy and the development of its successor for the Better Than Cash Alliance and the National Bank of Ethiopia, and Burundi's first National Strategy for Payment Systems and Methods for the Bank of the Republic of Burundi. For the National Bank of Rwanda he carried out the landscape analysis for the updated national payment system strategy and designed its Digital Payments Index.",
+      "He led the strategic plan and financial modelling workstream for EthSwitch's 15-year roadmap and worked on the midterm review of Uganda's National e-Payments Strategy. His research for AfricaNenda examines how instant payment systems can be designed to close the gender gap. Before moving into payments he worked in deal advisory at KPMG in Kenya on public-private partnership transactions."
+    ],
+    "education": [
+      "MSc Finance and Investment, University of Bristol",
+      "BSc Economics and Finance, University of Bristol"
+    ],
+    "countries": [],
+    "order": 5
+  },
+  {
+    "slug": "monica-fluke",
+    "name": "Monica Fluke",
+    "firstName": "Monica",
+    "kind": "team",
+    "title": "Manager",
+    "email": "",
+    "hub": "Johannesburg",
+    "timeZone": "Africa/Johannesburg",
+    "utcLabel": "UTC+2",
+    "photo": "/images/team/monica-fluke.webp",
+    "linkedin": "https://www.linkedin.com/in/monica-nelissen/",
+    "bookingUrl": "",
+    "languages": [
+      "English",
+      "Afrikaans"
+    ],
+    "languagesText": "English, Afrikaans",
+    "practices": [
+      "oe",
+      "pay"
+    ],
+    "workstreams": [
+      "Research and insight",
+      "Adoption",
+      "Strategy"
+    ],
+    "expertise": [
+      "Payments research",
+      "Behavioural science",
+      "Adoption",
+      "Open banking",
+      "Payment system operators",
+      "Customer research"
+    ],
+    "intro": "Monica combines payments strategy and research with behavioural science, helping institutions understand why people and merchants do or do not adopt digital payments, and what to do about it.",
+    "bio": [
+      "She led a landscape study of instant payment systems in Africa for the Alliance for Financial Inclusion, managed a GSMA white paper on how open banking can strengthen mobile money ecosystems and contributed to AfricaNenda's State of Inclusive Instant Payment Systems in Africa reports. For Namclear, Namibia's clearing and switching operator, she worked on studies of the Unified Payments Interface, alternative ownership models and an instant payment service level agreement, and she leads the financial plan for regional payment infrastructure across West Africa.",
+      "Her behavioural work uses customer journey mapping, the capability, opportunity, motivation and behaviour (COM-B) framework and behavioural intervention design, applied for clients from Jaguar Land Rover South Africa to the asset financier Tugende in Uganda. Before payments consulting she was a behavioural economics consultant at FourteenX."
+    ],
+    "education": [
+      "MSc Economics (Behavioural Economics), Tilburg University",
+      "BCom (Hons) Economics, Stellenbosch University",
+      "BCom (Investment Management), Stellenbosch University"
+    ],
+    "countries": [],
+    "order": 6
+  },
+  {
+    "slug": "chinonso-ezebuiro",
+    "name": "Chinonso Ezebuiro",
+    "firstName": "Chinonso",
+    "kind": "team",
+    "title": "Senior Associate",
+    "email": "",
+    "hub": "Lagos",
+    "timeZone": "Africa/Lagos",
+    "utcLabel": "UTC+1",
+    "photo": "/images/team/chinonso-ezebuiro.webp",
+    "linkedin": "https://www.linkedin.com/in/chinonso-ezebuiro-8a2082143/",
+    "bookingUrl": "",
+    "languages": [
+      "English"
+    ],
+    "languagesText": "English",
+    "practices": [
+      "pay"
+    ],
+    "workstreams": [
+      "Strategy",
+      "Research and insight"
+    ],
+    "expertise": [
+      "Payment switch strategy",
+      "Operating models",
+      "Product development lifecycles",
+      "Fintech disruption response",
+      "Customer experience strategy",
+      "Payments go-to-market"
+    ],
+    "intro": "Chinonso works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia.",
+    "bio": [
+      "He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch, covering the strategy, the operational plan, the impact measurement framework, functional strategies and the operating model. In the Disruption and Innovation practice at PwC Nigeria he led the redesign of the product development lifecycle for eTranzact, a Nigerian fintech infrastructure provider, worked on MTN Nigeria's information technology strategy for its move from telecommunications operator to technology company, including its mobile money business, and wrote Union Bank of Nigeria's roadmap for responding to fintech disruption.",
+      "His customer experience work includes FirstBank, United Capital and the Federal Inland Revenue Service, and he designed and facilitated the disruption and innovation module of the Dangote Leadership Academy for leaders from ten African countries. At OmniRetail Africa he led an industry report on Nigeria's fast-moving consumer goods sector, launched by the Federal Minister of Trade, Industry and Investments in June 2026. Earlier he worked on payments go-to-market strategy and customer segmentation at Interswitch."
+    ],
+    "education": [
+      "Postgraduate Diploma (Technology, Entrepreneurship and Design), Nigerian University of Technology and Management",
+      "BSc Physics, University of Port Harcourt",
+      "Lean Six Sigma Yellow Belt",
+      "Microsoft Azure AI Fundamentals"
+    ],
+    "countries": [],
+    "order": 7
+  },
+  {
+    "slug": "senior-advisor-payments",
+    "name": "[Senior Advisor name]",
+    "firstName": "[First name]",
+    "kind": "advisor",
+    "title": "Senior Advisor",
+    "email": "",
+    "hub": "",
+    "basedIn": "[Country]",
+    "memberLine": "Former head of payment systems at a central bank",
+    "photo": "",
+    "linkedin": "",
+    "bookingUrl": "",
+    "languages": [
+      "English"
+    ],
+    "languagesText": "English",
+    "practices": [
+      "pay"
+    ],
+    "workstreams": [
+      "Strategy",
+      "Policy"
+    ],
+    "expertise": [
+      "Payment system oversight",
+      "National payment strategies",
+      "Instant payment systems",
+      "Scheme rules"
+    ],
+    "intro": "[Opening paragraph: their years of experience, the institutions they have worked for and the systems they have helped to build or run.]",
+    "bio": [
+      "[Further paragraph: the roles they have held and the work they are best known for.]",
+      "[Further paragraph: what they bring to our project teams as a Senior Advisor.]"
+    ],
+    "education": [
+      "[Degree, university]"
+    ],
+    "countries": [],
+    "placeholder": true,
+    "order": 100
+  },
+  {
+    "slug": "senior-advisor-identity",
+    "name": "[Senior Advisor name]",
+    "firstName": "[First name]",
+    "kind": "advisor",
+    "title": "Senior Advisor",
+    "email": "",
+    "hub": "",
+    "basedIn": "[Country]",
+    "memberLine": "Digital identity and e-government services",
+    "photo": "",
+    "linkedin": "",
+    "bookingUrl": "",
+    "languages": [
+      "English",
+      "French"
+    ],
+    "languagesText": "English, French",
+    "practices": [
+      "id",
+      "egov"
+    ],
+    "workstreams": [
+      "Programme management",
+      "Adoption"
+    ],
+    "expertise": [
+      "Foundational digital identity",
+      "Identity governance",
+      "E-government services",
+      "Programme delivery"
+    ],
+    "intro": "[Opening paragraph: their years of experience, the institutions they have worked for and the systems they have helped to build or run.]",
+    "bio": [
+      "[Further paragraph: the roles they have held and the work they are best known for.]",
+      "[Further paragraph: what they bring to our project teams as a Senior Advisor.]"
+    ],
+    "education": [
+      "[Degree, university]"
+    ],
+    "countries": [],
+    "placeholder": true,
+    "order": 101
+  },
+  {
+    "slug": "senior-advisor-open-economy",
+    "name": "[Senior Advisor name]",
+    "firstName": "[First name]",
+    "kind": "advisor",
+    "title": "Senior Advisor",
+    "email": "",
+    "hub": "",
+    "basedIn": "[Country]",
+    "memberLine": "Open finance and data sharing",
+    "photo": "",
+    "linkedin": "",
+    "bookingUrl": "",
+    "languages": [
+      "English",
+      "Portuguese"
+    ],
+    "languagesText": "English, Portuguese",
+    "practices": [
+      "oe"
+    ],
+    "workstreams": [
+      "Policy",
+      "Research and insight"
+    ],
+    "expertise": [
+      "Open banking and open finance",
+      "Data sharing frameworks",
+      "Data protection",
+      "Consent management"
+    ],
+    "intro": "[Opening paragraph: their years of experience, the institutions they have worked for and the systems they have helped to build or run.]",
+    "bio": [
+      "[Further paragraph: the roles they have held and the work they are best known for.]",
+      "[Further paragraph: what they bring to our project teams as a Senior Advisor.]"
+    ],
+    "education": [
+      "[Degree, university]"
+    ],
+    "countries": [],
+    "placeholder": true,
+    "order": 102
+  }
+]

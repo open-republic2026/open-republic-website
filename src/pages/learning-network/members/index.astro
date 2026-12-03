@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import LearningNetworkMembers from '../../../components/pages/LearningNetworkMembers.jsx';
+import RegisterAsk from '../../../components/RegisterAsk.jsx';
+import { loadContent, membersProps } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Network members" description="The institutions and Senior Advisors of the Global South DPI Learning Network, who share their experience of digital public infrastructure on our projects and in our learning sessions." active="network">
+  <LearningNetworkMembers client:load members={membersProps(c)} />
+  <RegisterAsk client:load />
+</Base>

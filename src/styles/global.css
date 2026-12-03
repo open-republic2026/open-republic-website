@@ -1,0 +1,69 @@
+/* From the Open Republic design canvas. */
+body{margin:0;background:#ffffff;font-family:'Montserrat',system-ui,sans-serif;color:#404041;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+a{color:#137BB0}a:hover{color:#092847}
+@media (max-width:1240px){.dp-links{display:none!important}.dp-menu{display:inline-flex!important}.dp-wide{display:none!important}}
+@media (max-width:560px){.dp-cta{display:none!important}}.dp-toggle:checked ~ .dp-panel{display:block!important}.dp-toggle:checked ~ div .dp-ico-open{display:none!important}.dp-toggle:checked ~ div .dp-ico-close{display:inline!important}.dp-toggle:focus-visible ~ div .dp-menu{outline:3px solid #1A97D4;outline-offset:2px}@media (min-width:1241px){.dp-toggle:checked ~ .dp-panel,.dp-panel{display:none!important}}
+.dp-drift{background:url(/images/patterns/hubs-field.svg) repeat;background-size:540px auto;animation:dp-drift 90s linear infinite}
+@keyframes dp-drift{from{background-position:0 0}to{background-position:-540px -390px}}
+.dp-flow{animation:dp-flow 30s linear infinite;will-change:transform}
+@keyframes dp-flow{from{transform:translateX(0)}to{transform:translateX(-600px)}}
+.dp-paused .dp-flow,.dp-paused .dp-drift{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.dp-flow,.dp-drift{animation:none}}
+.dp-marquee{animation:dp-marquee 70s linear infinite;will-change:transform}
+@keyframes dp-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.dp-strip:hover .dp-marquee,.dp-strip:focus-within .dp-marquee,.dp-paused .dp-marquee{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.dp-marquee{animation:none;width:auto!important}.dp-marquee ul{flex-wrap:wrap;row-gap:12px}.dp-marquee-dup{display:none!important}}
+.mt-btn:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+.mt-card{transition:border-color .15s ease}.mt-card:hover{border-color:#1A97D4!important}
+.pt-btn:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+.pj-card{cursor:pointer;transition:border-color .15s ease}
+.pj-card:hover{border-color:#1A97D4!important}
+.pj-card:hover .pj-more{text-decoration:underline}
+.pj-btn:focus-visible,.pj-card button:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+.pj-person:hover .pj-pname{color:#137BB0!important}
+/* Website additions (not in the design canvas) */
+.pj-card a:focus-visible,.dp-focus:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1A97D4;outline-offset:2px}
+.dp-skip{position:absolute;left:16px;top:-80px;z-index:100;background:#092847;color:#ffffff;padding:12px 18px;font-weight:700;text-decoration:none}
+.dp-skip:focus{top:12px;color:#ffffff}
+img{max-width:100%}
+button[disabled]{opacity:.7;cursor:progress!important}
+.dp-prose{display:flex;flex-direction:column;gap:20px}
+.dp-prose>*{margin:0}
+.dp-prose p,.dp-prose li{font-size:18px;line-height:1.75}
+.dp-prose h2{font-size:clamp(22px,2vw,27px);line-height:1.3;color:#092847;margin-top:16px}
+.dp-prose h3{font-size:21px;line-height:1.35;color:#092847;margin-top:12px}
+.dp-prose blockquote{margin:12px 0;padding:24px 0 4px;border-top:3px solid #1A97D4;font-size:clamp(21px,2vw,26px);line-height:1.45;font-weight:600;color:#092847}
+.dp-prose ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
+.dp-prose ul li{position:relative;padding-left:26px;line-height:1.65}
+.dp-prose ul li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:20px;background:url(/images/icons/tick.svg) no-repeat}
+.dp-prose ol{padding-left:24px;display:flex;flex-direction:column;gap:10px}
+.dp-prose a{color:#137BB0}
+.dp-prose figure{margin:12px 0;display:flex;flex-direction:column;gap:10px}.dp-prose figure img{width:100%;height:auto;display:block}.dp-prose figcaption{font-size:14px;line-height:1.5;color:#4F5B66}
+.in-card{transition:border-color .15s ease}.in-card:hover{border-color:#1A97D4!important}.in-card:hover .in-more{text-decoration:underline!important}.in-person:hover .in-pname{color:#137BB0!important}
+.dp-hl{transition:border-color .15s ease}.dp-hl:hover{border-color:#1A97D4!important}.dp-hl:hover .dp-hl-more{text-decoration:underline!important}
+@media (max-width:700px){.dp-hl-media{flex-basis:100%!important;height:188px}}
+.dp-media{transition:border-color .15s ease}.dp-media:hover{border-color:#1A97D4!important}.dp-media:hover .dp-media-more{text-decoration:underline!important}
+/*dp-select*/select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(/images/icons/select-chevron.svg)!important;background-repeat:no-repeat!important;background-position:right 20px center!important;background-size:14px 8px!important;padding-right:52px!important;cursor:pointer}
+/*dp-select*/#ft-nl-lang{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(/images/icons/select-chevron.svg)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 7px!important;padding-right:38px!important;cursor:pointer}
+.dp-band a:focus-visible,.dp-band button:focus-visible{outline-color:#ffffff!important}
+.nl-lang-btn{transition:background-color .15s ease,color .15s ease}.nl-lang-btn:hover{background:#092847!important;color:#ffffff!important}.nl-lang-btn:disabled{opacity:.6;cursor:default}
+/* About: team photo row. One row on wider screens (photos shrink to fit), four to a row on phones. */
+@media (max-width:700px){.dp-team{flex-wrap:wrap!important}.dp-team-a{flex:0 0 72px!important}}
+.pt-card{cursor:pointer;transition:border-color .15s ease}.pt-card:hover{border-right-color:#1A97D4!important;border-bottom-color:#1A97D4!important;border-left-color:#1A97D4!important}
+.dp-card{transition:border-color .15s ease}.dp-card:hover{border-color:#1A97D4!important}
+/* Launch bar ("Be part of it"), launch welcome pop-up and the Learning Network page (1 December 2026) */
+.or-launch-btn{transition:background-color .15s ease}.or-launch-btn:hover{background:#E8F4FA!important}
+.or-launch-btn:focus-visible,.or-wel button:focus-visible,.or-wel a:focus-visible{outline:3px solid #F7C941;outline-offset:2px}
+.or-wel-item{transition:border-color .15s ease}.or-wel-item:hover{border-color:#1A97D4!important}
+.ln-way{transition:border-color .15s ease}.ln-way:hover{border-color:#1A97D4!important}
+.ln-form input:focus-visible,.ln-form select:focus-visible,.ln-form textarea:focus-visible{outline:3px solid #1A97D4;outline-offset:1px}
+@media (max-width:560px){.or-launch p{font-size:13.5px!important}.or-launch-long{display:none!important}.or-launch-short{display:inline!important}.or-launch>div{gap:6px 12px!important;padding-left:16px!important;padding-right:16px!important}.or-launch-btn{padding:0 12px!important}}
+@media (max-width:560px){.or-wel-item{grid-template-columns:18px 1fr 14px!important;gap:4px 12px!important;padding:14px!important}}
+/* homepage hero slides (home_mission.py) */
+.dp-slide{transition:opacity .6s ease,visibility .6s ease}.dp-slide-nav{position:absolute;right:clamp(20px,4vw,48px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}.dp-slide-nav button:focus-visible{outline:3px solid #F7C941;outline-offset:2px}@media (max-width:720px){.dp-slide-nav{top:auto;bottom:14px;transform:none;flex-direction:row}.dp-slide-nav .dp-arrow svg{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){.dp-slide{transition:none!important}}
+/* "Do you need an invitation letter first?" pop-up (network.py, RegisterAsk.jsx) */
+.ln-ask-opt:hover{border-color:#1A97D4!important}.ln-ask-opt:focus-visible{outline:3px solid #1A97D4;outline-offset:2px}
+/* learn or teach a topic (learning_topics.py) */
+.ln-mode-card{transition:border-color .15s ease,background-color .15s ease}.ln-mode-card:hover{border-color:#1A97D4!important}.ln-mode-in:checked+.ln-mode-card{border-color:#092847!important;background:#E8F4FA!important;box-shadow:inset 0 0 0 1px #092847}.ln-mode-in:checked+.ln-mode-card .ln-mode-dot{border-color:#092847!important;background:#092847!important;box-shadow:inset 0 0 0 4px #ffffff}.ln-mode-in:focus-visible+.ln-mode-card{outline:3px solid #1A97D4;outline-offset:2px}.ln-topic-form .ln-if-teach,.ln-topic-form .ln-teach-only{display:none}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-if-learn{display:none}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-if-teach{display:inline}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-teach-only{display:block}.ln-topic-form:not(:has(.ln-mode-in:checked)) .ln-t-rest{display:none!important}
