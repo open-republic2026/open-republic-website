@@ -8,32 +8,36 @@ import { useEffect, useRef, useState } from 'react';
 const KEY = 'or-welcome-seen';
 const OPTIONS = [
   {
-    "key": "job",
-    "title": "Apply for a job",
-    "text": "Join our team of specialists, young professionals and business services staff, across our nine hubs.",
+    "key": "institution",
+    "title": "Register your institution",
+    "text": "Bring your institution's experience to our projects as a peer exchange partner, paid up to US$5,000 per assignment.",
     "paid": true,
-    "href": "/careers/#roles"
+    "href": "/learning-network/#peer-exchange",
+    "group": "network"
   },
   {
     "key": "advisor",
     "title": "Join us as a Senior Advisor",
     "text": "Join our project teams, from start to end or for specific workstreams, at US$300 a day.",
     "paid": true,
-    "href": "/learning-network/#senior-advisors"
+    "href": "/learning-network/#senior-advisors",
+    "group": "network"
   },
   {
-    "key": "institution",
-    "title": "Register your institution",
-    "text": "Contribute to our projects as a peer exchange partner in our Global South DPI Learning Network, paid up to US$5,000 per assignment.",
+    "key": "job",
+    "title": "Apply for a job",
+    "text": "Join our team of specialists, young professionals and business services staff, across our nine hubs.",
     "paid": true,
-    "href": "/learning-network/#peer-exchange"
+    "href": "/careers/#roles",
+    "group": "more"
   },
   {
     "key": "project",
     "title": "Have a project? Talk to us",
     "text": "Tell us what you are working on, and we will bring in the right specialists.",
     "paid": false,
-    "href": "/contact/"
+    "href": "/contact/",
+    "group": "more"
   }
 ];
 const S = {
@@ -160,6 +164,47 @@ const S = {
     "color": "#137BB0",
     "display": "inline-flex"
   },
+  "net": {
+    "background": "#E8F4FA",
+    "borderTop": "4px solid #F7C941",
+    "padding": "18px 18px 8px",
+    "display": "flex",
+    "flexDirection": "column",
+    "gap": "12px"
+  },
+  "netKick": {
+    "margin": "0",
+    "fontSize": "13px",
+    "fontWeight": "700",
+    "letterSpacing": "0.12em",
+    "textTransform": "uppercase",
+    "color": "#092847"
+  },
+  "netLine": {
+    "margin": "0",
+    "fontSize": "15px",
+    "lineHeight": "1.5",
+    "color": "#404041"
+  },
+  "netLink": {
+    "alignSelf": "flex-start",
+    "color": "#092847",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textDecoration": "none",
+    "display": "inline-flex",
+    "alignItems": "center",
+    "gap": "8px",
+    "minHeight": "44px"
+  },
+  "moreKick": {
+    "margin": "6px 0 0",
+    "fontSize": "13px",
+    "fontWeight": "700",
+    "letterSpacing": "0.12em",
+    "textTransform": "uppercase",
+    "color": "#4F5B66"
+  },
   "foot": {
     "margin": "4px 0 0",
     "display": "flex",
@@ -180,6 +225,8 @@ const S = {
   }
 };
 const PAID = {"display": "inline-flex", "alignItems": "center", "padding": "3px 9px", "fontSize": "12px", "fontWeight": "700", "letterSpacing": "0.04em", "textTransform": "uppercase", "color": "#092847", "background": "#F7C941", "whiteSpace": "nowrap"};
+const NETWORK = OPTIONS.filter((o) => o.group === 'network');
+const MORE = OPTIONS.filter((o) => o.group !== 'network');
 
 const seen = () => {
   try { return window.localStorage.getItem(KEY) === '1'; } catch (e) {}
@@ -248,6 +295,16 @@ export default function WelcomeModal({ enabled = true }) {
   }, [open]);
 
   if (!enabled || !open) return null;
+  const item = (o, n) => (
+    <li key={o.key}>
+      <a href={o.href} className="or-wel-item" style={S.item} onClick={() => { remember(); track(o.key); }}>
+        <span aria-hidden="true" style={S.num}>{n}</span>
+        <p style={S.otitle}>{o.title}{o.paid && <span style={PAID}>Paid</span>}</p>
+        <p style={S.otext}>{o.text}</p>
+        <span style={S.go}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2"></path></svg></span>
+      </a>
+    </li>
+  );
   return (
     <div className="or-wel" onMouseDown={(e) => { if (e.target === e.currentTarget) close('backdrop'); }}
       style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(9,40,71,0.72)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(16px, 6vh, 64px) 16px 16px', overflowY: 'auto' }}>
@@ -264,18 +321,14 @@ export default function WelcomeModal({ enabled = true }) {
             <h3 style={S.ask}>Here is how you can be part of it</h3>
             <p style={S.note}>Three of the four are paid opportunities.</p>
           </div>
-          <ol style={S.list}>
-            {OPTIONS.map((o, i) => (
-              <li key={o.key}>
-                <a href={o.href} className="or-wel-item" style={S.item} onClick={() => { remember(); track(o.key); }}>
-                  <span aria-hidden="true" style={S.num}>{i + 1}</span>
-                  <p style={S.otitle}>{o.title}{o.paid && <span style={PAID}>Paid</span>}</p>
-                  <p style={S.otext}>{o.text}</p>
-                  <span style={S.go}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2"></path></svg></span>
-                </a>
-              </li>
-            ))}
-          </ol>
+          <section aria-labelledby="or-wel-net" style={S.net}>
+            <h4 id="or-wel-net" style={S.netKick}>Global South DPI Learning Network</h4>
+            <p style={S.netLine}>Central banks, agencies, operators and experienced specialists from across the Global South, learning from each other on real digital public infrastructure projects.</p>
+            <ol style={S.list}>{NETWORK.map((o, i) => item(o, i + 1))}</ol>
+            <a href="/learning-network/" style={S.netLink} onClick={() => { remember(); track('network'); }}>Explore the network <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2"></path></svg></a>
+          </section>
+          <h4 style={S.moreKick}>More ways to take part</h4>
+          <ol start={NETWORK.length + 1} style={S.list}>{MORE.map((o, i) => item(o, NETWORK.length + i + 1))}</ol>
           <p style={S.foot}><button type="button" onClick={() => close('browse')} style={S.browse}>Just browsing? Close and explore the site</button></p>
         </div>
       </div>
