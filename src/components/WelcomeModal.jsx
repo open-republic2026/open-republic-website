@@ -18,7 +18,7 @@ const OPTIONS = [
   {
     "key": "advisor",
     "title": "Join us as a Senior Advisor",
-    "text": "Join our project teams, from start to end or for specific workstreams, at US$300 a day.",
+    "text": "Join our project teams, from start to end or for specific workstreams, at US$500 a day.",
     "paid": true,
     "href": "/learning-network/#senior-advisors",
     "group": "network"

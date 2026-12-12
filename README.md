@@ -236,7 +236,7 @@ Every publish triggers a rebuild, and the change is live within a couple of minu
 - Add the LinkedIn company page.
 - Set the email notifications for the `learning-network`, `learning-topics` and `invitation-letter` forms in Netlify,  and name the Partnership Lead who answers institution registrations within 48 hours, and who plans the quarterly learning sessions.
 - Add the real network institutions and Senior Advisors once they agree to be listed, and delete the placeholders (six institutions under Learning Network, three Senior Advisors under People).
-- Confirm the published pay figures (Senior Advisors US$300 a day; peer exchange up to US$5,000 per assignment). They are written in the code: the Learning Network page, the Careers Senior Advisors section and the launch pop-up.
+- Confirm the published pay figures (Senior Advisors US$500 a day; peer exchange up to US$5,000 per assignment). They are written in the code: the Learning Network page, the Careers Senior Advisors section and the launch pop-up.
 - Replace LinkedIn photos with proper headshots.
 - Confirm governing law in the Terms (set to Mauritius) and the operating entity.
 - The footer reads "© 2027 Open Republic", matching a January 2027 opening.
