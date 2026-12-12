@@ -29,7 +29,7 @@ id: { label: 'Identity', full: 'Identity', color: '#5FBF86', img: '/images/patte
 oe: { label: 'Open Economy', full: 'Open Economy', color: '#F7C941', img: '/images/patterns/insight-zigzag.svg' }
 };
 const ORIGIN = { earlier: 'Our specialists, in previous roles', dp: 'Open Republic' };
-const WS = ['Strategy', 'Policy', 'Programme management', 'Adoption', 'Impact measurement', 'Research and insight'];
+const WS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight'];
 const REGIONS = ['ECOWAS region', 'East African Community', 'Pan-African'];
 const PEOPLE = this.props.people || {};
 const DATA = this.props.projects || [];
