@@ -53,6 +53,8 @@ button[disabled]{opacity:.7;cursor:progress!important}
 @media (max-width:700px){.dp-team{flex-wrap:wrap!important}.dp-team-a{flex:0 0 72px!important}}
 .pt-card{cursor:pointer;transition:border-color .15s ease}.pt-card:hover{border-right-color:#1A97D4!important;border-bottom-color:#1A97D4!important;border-left-color:#1A97D4!important}
 .dp-card{transition:border-color .15s ease}.dp-card:hover{border-color:#1A97D4!important}
+/* What we do: the Inclusion workstream card opens its own page (12 December 2026) */
+.ws-link{transition:border-color .15s ease}.ws-link:hover{border-color:#1A97D4!important}.ws-link:hover .ws-more{text-decoration:underline!important}
 /* Launch bar ("Be part of it"), launch welcome pop-up and the Learning Network page (1 December 2026) */
 .or-launch-btn{transition:background-color .15s ease}.or-launch-btn:hover{background:#E8F4FA!important}
 .or-launch-btn:focus-visible,.or-wel button:focus-visible,.or-wel a:focus-visible{outline:3px solid #F7C941;outline-offset:2px}
