@@ -109,6 +109,7 @@ Suggested goals:
 | `BREVO_API_KEY` | Yes | Brevo API key (secret) |
 | `BREVO_DOI_TEMPLATE_ID` | Yes | Id of the Brevo double opt-in template |
 | `BREVO_LIST_EN`, `BREVO_LIST_FR`, `BREVO_LIST_PT` | Yes | Brevo list ids for each language |
+| `BREVO_LIST_MOVING_MONEY`, `BREVO_LIST_IDENTITY`, `BREVO_LIST_DIGITAL_CITIZEN`, `BREVO_LIST_OPEN_ECONOMY` | No | Brevo list ids for the four weekly newsletters; default to 8, 9, 10 and 11 |
 | `CONTACT_SENDER_EMAIL` | Yes | Sender for messages routed to a person, verified in Brevo (for example `website@open-republic.co`) |
 | `CONTACT_SENDER_NAME` | No | Defaults to "Open Republic website" |
 | `CONTACT_CC_EMAIL` | No | Copies every routed message to this address, for example `hello@open-republic.co` |
@@ -123,7 +124,7 @@ Suggested goals:
 
 ### Copies of submissions in Google Sheets
 
-Netlify keeps every form submission (Netlify > open-republic > Manage > Forms). A copy of each also goes to the Google Sheet "Open Republic website submissions" in tochukwu@open-republic.co, with tabs Contact, Institution registrations, Learn or teach topics, Invitation letters and Newsletter sign-ups (`netlify/lib/sheets.mjs`, called from `submission-created` and `subscribe`). The sheet's Apps Script (`scripts/google-sheet-submissions.gs`, limited to that one sheet) is deployed as a web app; its address is the secret `SHEETS_WEBHOOK_URL`. Columns follow the order in `sheets.mjs`; a new form field gets a new column on the right. Visitors' IP addresses and browsers are not copied.
+Netlify keeps every form submission (Netlify > open-republic > Manage > Forms). A copy of each also goes to the Google Sheet "Open Republic website submissions" in tochukwu@open-republic.co, with tabs Contact, Institution registrations, Learn or teach topics, Invitation letters and Newsletter sign-ups (email, language, where they signed up and the newsletters they chose) (`netlify/lib/sheets.mjs`, called from `submission-created` and `subscribe`). The sheet's Apps Script (`scripts/google-sheet-submissions.gs`, limited to that one sheet) is deployed as a web app; its address is the secret `SHEETS_WEBHOOK_URL`. Columns follow the order in `sheets.mjs`; a new form field gets a new column on the right. Visitors' IP addresses and browsers are not copied.
 
 
 ### Private preview gate
@@ -150,7 +151,7 @@ The wording, the signatory (Tochukwu Egesi, Managing Partner) and the ways of ta
 
 **Launch welcome.** On a visitor's first page view a pop-up welcomes them to the new firm and shows four ways to be part of it: apply for a job, join as a Senior Advisor, register an institution (the three paid ones are marked) and talk to us about a project. Closing it is remembered in that browser. The "Be part of it" button in the bar at the top of every page opens it again. Both are switched off with **Show the launch welcome** in Website settings once the launch period is over (`src/components/WelcomeModal.jsx`; Plausible event "Launch welcome" records which option people choose).
 
-**Newsletter sign-up.** In the footer and on the Insights page. It posts to `/api/subscribe` (`netlify/functions/subscribe.mjs`), which asks Brevo to send the confirmation email. Without the Brevo settings, the form shows a polite error rather than failing silently.
+**Newsletter sign-up.** In the footer and on the Insights page. Visitors enter their email address, choose a language (English, Français or Português), then tick one or more of the four weekly newsletters, each shown with its practice: Moving Money (Payments and digital financial services), Identity This Week (Identity), Digital Citizen (E-government services) and Open Economy (Open Economy). The newsletters are listed in `src/lib/newsletters.js`. Subscribe posts the email, language and newsletters to `/api/subscribe` (`netlify/functions/subscribe.mjs`), which asks Brevo to send the confirmation email; once they confirm, Brevo adds them to their language list and to one list per newsletter (Brevo lists 8 Moving Money, 9 Identity This Week, 10 Digital Citizen, 11 Open Economy, set in `netlify/lib/brevo.mjs` and changeable with the `BREVO_LIST_MOVING_MONEY`, `BREVO_LIST_IDENTITY`, `BREVO_LIST_DIGITAL_CITIZEN` and `BREVO_LIST_OPEN_ECONOMY` variables). The weekly newsletter campaigns are sent to those lists, and each email's "Choose your newsletters" link opens the Brevo form "Open Republic newsletter preferences", where subscribers change their newsletters. The weekly newsletters are written in English for now, and the sign-up says so to anyone who picks French or Portuguese. The "Contact" form's "Send me news and insights" box still adds people to their language list only. Without the Brevo settings, the form shows a polite error rather than failing silently.
 
 ## Editing content (Sanity Studio at /studio)
 

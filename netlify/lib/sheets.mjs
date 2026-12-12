@@ -27,7 +27,7 @@ const FORMS = {
     ['ways', 'Ways to take part'], ['consent', 'Consent'],
   ]],
   newsletter: ['Newsletter sign-ups', [
-    ['email', 'Email'], ['language', 'Language'], ['source', 'Where they signed up'],
+    ['email', 'Email'], ['language', 'Language'], ['source', 'Where they signed up'], ['newsletters', 'Newsletters'],
   ]],
 };
 // Spam trap, Netlify's own fields and the visitor's IP address and browser are left out

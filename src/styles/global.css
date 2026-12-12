@@ -49,6 +49,7 @@ button[disabled]{opacity:.7;cursor:progress!important}
 /*dp-select*/#ft-nl-lang{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(/images/icons/select-chevron.svg)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px 7px!important;padding-right:38px!important;cursor:pointer}
 .dp-band a:focus-visible,.dp-band button:focus-visible{outline-color:#ffffff!important}
 .nl-lang-btn{transition:background-color .15s ease,color .15s ease}.nl-lang-btn:hover{background:#092847!important;color:#ffffff!important}.nl-lang-btn:disabled{opacity:.6;cursor:default}
+.nl-pick{transition:border-color .15s ease,background-color .15s ease}.nl-pick:hover{border-color:#092847!important}.nl-pick:focus-within{outline:2px solid #1A97D4;outline-offset:2px}
 /* About: team photo row. One row on wider screens (photos shrink to fit), four to a row on phones. */
 @media (max-width:700px){.dp-team{flex-wrap:wrap!important}.dp-team-a{flex:0 0 72px!important}}
 .pt-card{cursor:pointer;transition:border-color .15s ease}.pt-card:hover{border-right-color:#1A97D4!important;border-bottom-color:#1A97D4!important;border-left-color:#1A97D4!important}

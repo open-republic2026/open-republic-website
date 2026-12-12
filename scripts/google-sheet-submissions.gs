@@ -16,7 +16,7 @@ var HEADERS = {
     'Topic', 'What they want from it, or can share', 'Co-facilitator', 'Consent', 'Page'],
   'Invitation letters': ['Received', 'Reference', 'Letter addressed to', 'Their job title', 'Institution', 'Country',
     'Requested by', 'Email', 'Practice areas', 'Ways to take part', 'Consent', 'Page'],
-  'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up']
+  'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up', 'Newsletters']
 };
 var TABS = Object.keys(HEADERS);
 
