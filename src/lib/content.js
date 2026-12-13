@@ -131,7 +131,7 @@ export function site(c) {
     email: c.settings.email || 'hello@open-republic.co', linkedin: c.settings.linkedin || '', introBookingUrl: c.settings.introBookingUrl || '',
     projectsEmail: c.settings.projectsEmail || 'bdu@open-republic.co', phone: c.settings.phone || '', phoneWhatsApp: c.settings.phoneWhatsApp !== false,
     insightsHeading: c.settings.insightsHeading || 'The latest from Open Republic',
-    insightsIntro: c.settings.insightsIntro || 'News, research, blogs, events and podcast conversations from our work across emerging markets.',
+    insightsIntro: c.settings.insightsIntro || 'News, newsletters, research, blogs, events and podcast conversations from our work across emerging markets.',
   };
 }
 
@@ -277,7 +277,7 @@ export function mapProps(c) {
   };
 }
 
-export const KIND = { news: ['News', 'News', 'Read more'], research: ['Research', 'Research', 'Read the research'], blog: ['Blog', 'Blog', 'Read the blog'], podcast: ['Podcast', 'Podcasts', 'Listen to the episode'], event: ['Event', 'Events', 'Find out more'] };
+export const KIND = { news: ['News', 'News', 'Read more'], newsletter: ['Newsletter', 'Newsletters', 'Read the issue'], research: ['Research', 'Research', 'Read the research'], blog: ['Blog', 'Blog', 'Read the blog'], podcast: ['Podcast', 'Podcasts', 'Listen to the episode'], event: ['Event', 'Events', 'Find out more'] };
 export const insightHref = (i) => `/insights/${i.slug}/`;
 
 const PRACTICE_FULL = { pay: 'Payments and digital financial services', egov: 'E-government services', id: 'Identity', oe: 'Open Economy' };

@@ -1,5 +1,5 @@
 ---
-// One page per insight: news, research, podcast or event. Matches the "Insight page" design on the canvas.
+// One page per insight: news, newsletter issue, research, podcast or event. Matches the "Insight page" design on the canvas.
 import Base from '../../layouts/Base.astro';
 import PortableText from '../../components/astro/PortableText.astro';
 import { loadContent, insightCards, personHref, KIND } from '../../lib/content.js';
@@ -20,7 +20,7 @@ const dateLabel = i.date ? new Date(i.date + 'T12:00:00Z').toLocaleDateString('e
 const bySlug = Object.fromEntries(c.people.map((p) => [p.slug, p]));
 const people = (i.authors || []).map((s) => bySlug[s]).filter(Boolean);
 const join = (xs) => (xs.length === 1 ? xs[0] : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
-const byline = people.length && (kind === 'research' || kind === 'news' || kind === 'blog') ? 'By ' + join(people.map((p) => p.name)) : '';
+const byline = people.length && (kind === 'research' || kind === 'news' || kind === 'blog' || kind === 'newsletter') ? 'By ' + join(people.map((p) => p.name)) : '';
 
 const text = [i.summary || '', ...(i.keyPoints || []), ...(i.body || []).map((b) => (b.children || []).map((s) => s.text || '').join(' '))].join(' ');
 const readTime = `${Math.max(2, Math.round(text.split(/\s+/).filter(Boolean).length / 200))} min read`;
@@ -28,12 +28,13 @@ const meta = kind === 'podcast' ? [i.episode, i.duration].filter(Boolean).join('
   : kind === 'event' ? [i.eventWhen, i.eventWhere].filter(Boolean).join(' · ')
   : readTime;
 
-const PEOPLE_HEADING = { research: 'Written by', news: 'Written by', blog: 'About the author', podcast: 'Hosted by', event: 'Who you will meet' };
-const KEY_HEADING = { research: 'Key points', news: 'Key points', blog: 'Key points', podcast: 'In this episode', event: 'Talk to us about' };
+const PEOPLE_HEADING = { research: 'Written by', news: 'Written by', newsletter: 'Written by', blog: 'About the author', podcast: 'Hosted by', event: 'Who you will meet' };
+const KEY_HEADING = { research: 'Key points', news: 'Key points', newsletter: 'In this issue', blog: 'Key points', podcast: 'In this episode', event: 'Talk to us about' };
 const ASK = {
   research: ['Want to discuss this research?', 'Talk to the authors about what it means for your work.'],
   blog: ['Want to talk this through?', 'Get in touch with the author, or schedule a meeting with our team.'],
   news: ['Want to know more?', 'Tell us about your work and we will connect you with the right specialist.'],
+  newsletter: ['Get it every week', 'Subscribe and choose from Moving Money, Identity This Week, Digital Citizen and Open Economy, sent by email every Monday.'],
   podcast: ['Want to continue the conversation?', 'Talk to our specialists about the questions raised in this episode.'],
   event: ["Unable to make it?", 'Talk to our specialists anyway. We are happy to meet online.'],
   pastEvent: ['Missed the event?', 'Talk to our specialists about anything it covered. We are happy to meet online.'],
@@ -183,7 +184,11 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
           <div style="background: #E8F4FA; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
             <p style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; color: #092847">{ASK[isPast ? 'pastEvent' : kind][0]}</p>
             <p style="margin: 0; font-size: 15px; line-height: 1.6">{ASK[isPast ? 'pastEvent' : kind][1]}</p>
-            <a href="/schedule-a-meeting/" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Schedule a meeting</a>
+            {kind === 'newsletter' ? (
+              <a href="/insights/#newsletters" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Subscribe</a>
+            ) : (
+              <a href="/schedule-a-meeting/" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Schedule a meeting</a>
+            )}
           </div>
         </aside>
       </div>

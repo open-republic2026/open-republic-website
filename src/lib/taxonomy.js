@@ -44,6 +44,7 @@ export const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclu
 
 export const INSIGHT_KINDS = [
   { key: 'news', title: 'News' },
+  { key: 'newsletter', title: 'Newsletter' },
   { key: 'research', title: 'Research' },
   { key: 'blog', title: 'Blog' },
   { key: 'podcast', title: 'Podcast' },
