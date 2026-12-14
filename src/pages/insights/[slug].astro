@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import PortableText from '../../components/astro/PortableText.astro';
 import SubscribeButton from '../../components/SubscribeButton.jsx';
 import { loadContent, insightCards, personHref, KIND, newsletterEditions } from '../../lib/content.js';
-import { NEWSLETTERS, newsletterHref, NEWSLETTER_RETAINER, NEWSLETTER_OFFERS } from '../../lib/newsletters.js';
+import { NEWSLETTERS, newsletterHref, NEWSLETTER_OFFERS, offerFor } from '../../lib/newsletters.js';
 export async function getStaticPaths() {
   const c = await loadContent();
   return c.insights.map((i) => ({ params: { slug: i.slug }, props: { insight: i } }));
@@ -227,21 +227,13 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
       <div style={`${wrap}; display: flex; flex-direction: column; gap: 28px`}>
         <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
           <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #137BB0">Work with us</p>
-          <h2 id="wwu-h" style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; font-weight: 700; color: #092847">Five ways to work with Open Republic</h2>
+          <h2 id="wwu-h" style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; font-weight: 700; color: #092847">Six ways to work with Open Republic</h2>
         </div>
-        <div style="background: #092847; color: #C9D6E3; display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: center; padding: clamp(26px, 3.4vw, 40px)">
-          <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-            <p style="margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #F7C941">{NEWSLETTER_RETAINER.kicker}</p>
-            <h3 style="margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; font-weight: 700; color: #ffffff">{NEWSLETTER_RETAINER.title}</h3>
-            <p style="margin: 0; font-size: 16px; line-height: 1.6">{NEWSLETTER_RETAINER.text}</p>
-          </div>
-          <a href={NEWSLETTER_RETAINER.href} style="background: #ffffff; color: #092847; text-decoration: none; font-size: 16px; font-weight: 700; padding: 0 26px; height: 54px; display: inline-flex; align-items: center; gap: 10px">{NEWSLETTER_RETAINER.button} <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
-        </div>
-        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px">
-          {NEWSLETTER_OFFERS.map((o) => (
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px">
+          {NEWSLETTER_OFFERS.map((x) => offerFor(x, nl)).map((o) => (
             <li class="in-card" style="border: 1px solid #D5DDE5; border-top: 4px solid #1A97D4; background: #ffffff; padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 8px">
               <h3 style="margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700; color: #092847">{o.title}</h3>
-              <p style="margin: 0; font-size: 15px; line-height: 1.55">{o.text.replace('{team}', nl.team)}</p>
+              <p style="margin: 0; font-size: 15px; line-height: 1.55">{o.text}</p>
               <a href={o.href} class="in-more" style="margin-top: auto; color: #137BB0; font-size: 15px; font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">{o.cta} <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
             </li>
           ))}

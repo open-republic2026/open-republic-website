@@ -10,5 +10,8 @@ const c = await loadContent();
     // /contact/?to=betty-chiwayu preselects the person in "Who would you like to reach?"
     (function () { try { var to = new URLSearchParams(location.search).get('to'); var s = document.getElementById('c-to');
       if (to && s && [].some.call(s.options, function (o) { return o.value === to; })) s.value = to; } catch (e) {} })();
+    // /contact/?topic=Identity preselects "What is it about?" (used by "Commission a project" in the newsletters)
+    (function () { try { var t = new URLSearchParams(location.search).get('topic'); var s = document.getElementById('c-topic');
+      if (t && s) [].forEach.call(s.options, function (o) { if (o.text === t) s.value = o.value; }); } catch (e) {} })();
   </script>
 </Base>
