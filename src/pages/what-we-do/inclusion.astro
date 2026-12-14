@@ -5,5 +5,5 @@ import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
 <Base title="Inclusion" description="Digital inclusion and financial inclusion: getting people, merchants and institutions using digital and financial services, with behavioural economics behind every plan." active="what">
-  <Inclusion client:load lead={practiceLead(c, "monica-fluke")} />
+  <Inclusion client:load published={(c.insights || []).map((i) => i.slug)} lead={practiceLead(c, "monica-fluke")} />
 </Base>

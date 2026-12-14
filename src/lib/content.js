@@ -84,6 +84,12 @@ export async function loadContent() {
       settings: seedSettings,
     };
   }
+  // the team is listed by seniority everywhere (People, About, meetings, contact form), then by their order in Sanity
+  if (Array.isArray(cache.people)) {
+    const RANK = ['Managing Partner', 'Partner', 'Principal', 'Manager', 'Senior Associate', 'Associate', 'Intern'];
+    const rank = (p) => { const i = RANK.indexOf((p.title || '').trim()); return i < 0 ? RANK.length : i; };
+    cache.people = cache.people.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([p]) => p);
+  }
   // the Learning Network institutions are the organisations ticked as network members (one entry per organisation)
   cache.institutions = institutionsOf(cache.partners);
   return cache;

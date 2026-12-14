@@ -34,7 +34,7 @@ const tick = (fill, stroke) => (<svg width="20" height="20" viewBox="0 0 22 22" 
 
 export const PLANS = [
   {
-    key: 'tracker', name: 'Policy Tracker', price: 'Free', per: '', note: 'For up to two countries', value: 'Policy Tracker (free)',
+    key: 'tracker', name: 'Policy Tracker', price: 'Free', per: '', note: 'No fee', value: 'Policy Tracker (free)',
     who: 'For teams that want to follow policy in one or two markets.',
     plus: '',
     items: [

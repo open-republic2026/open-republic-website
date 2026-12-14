@@ -5,5 +5,5 @@ import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
 <Base title="Open Economy" description="Open banking, open finance and open data: the strategy, rules, standards and consent frameworks that let data move safely, with consent." active="what">
-  <OpenEconomy client:load lead={practiceLead(c, "monica-fluke")} />
+  <OpenEconomy client:load published={(c.insights || []).map((i) => i.slug)} lead={practiceLead(c, "monica-fluke")} />
 </Base>
