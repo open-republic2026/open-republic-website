@@ -1,7 +1,10 @@
-// Policy Retainer (Toch, 14 December 2026): a product for companies (payments, open banking, fintech), foundations,
-// NGOs and development partners working on digital public infrastructure. Three plans: Policy Tracker (free, up to
-// two countries), Policy Advisory (US$60,000 a year, a whole subregion, one deep dive a month) and Policy Engagement
-// (US$100,000 a year, adds policymaker introductions, meetings, leadership preparation and one public report a year).
+// Policy Retainer (Toch, 14 December 2026): a product for the private sector (payment companies and private switches,
+// fintechs including open banking, mobile money providers, banks and card schemes) and for foundations, NGOs and
+// development partners working on digital public infrastructure; not for governments. Three plans: Policy Tracker
+// (free, a weekly email for up to two countries, no deep dives), Policy Advisory (US$55,000 a year: a whole subregion,
+// Policy Atlas, one deep dive a month of four to eight pages, advice) and Policy Engagement (US$70,000 a year: adds
+// policymaker introductions, meetings, leadership preparation and one public report a year). Policy Atlas is the
+// online policy portal paid clients get at sign-up, with every policy issue in their markets over time.
 // Written in the code, not Sanity. The sign-up is the Netlify form "policy-retainer" (copied to the Google Sheet tab
 // "Policy Retainer" by netlify/lib/sheets.mjs); visitors land on /what-we-do/policy-retainer/thanks/.
 import React from 'react';
@@ -38,23 +41,23 @@ export const PLANS = [
       'A weekly policy tracking email',
       'Up to two countries in one region',
       'Built around your teams and your policy focus areas',
-      'Deep dives on issues in your two countries, on request',
     ],
     cta: 'Start free tracking',
   },
   {
-    key: 'advisory', name: 'Policy Advisory', price: 'US$60,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (US$60,000 a year)',
+    key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (US$55,000 a year)',
     who: 'For organisations working across a whole region.',
     plus: 'Everything in Policy Tracker, plus:',
     items: [
       'Every country in your chosen subregion, for example all of East Africa',
-      'One deep dive a month, usually four pages',
+      'Policy Atlas, your online policy portal, with every policy issue in your markets over time',
+      'One deep dive a month, of four to eight pages',
       'Policy advice and support from our specialists',
     ],
     cta: 'Choose Policy Advisory',
   },
   {
-    key: 'engagement', name: 'Policy Engagement', price: 'US$100,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Engagement (US$100,000 a year)',
+    key: 'engagement', name: 'Policy Engagement', price: 'US$70,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Engagement (US$70,000 a year)',
     who: 'For organisations that want to help shape policy, not only follow it.',
     plus: 'Everything in Policy Advisory, plus:',
     items: [
@@ -75,13 +78,12 @@ const AREAS = [
 ];
 const REGIONS = ['East Africa', 'West Africa', 'Southern Africa', 'Central Africa', 'North Africa'];
 const WHO = [
-  'Payment companies and switches', 'Open banking and open finance providers', 'Fintechs and mobile money providers',
-  'Banks and card schemes', 'Technology providers', 'Foundations and NGOs', 'Development partners and funders',
+  'Payment companies and private switches', 'Fintechs, including open banking and open finance', 'Mobile money providers',
+  'Banks and card schemes', 'Foundations and NGOs', 'Development partners and funders',
 ];
 const ORG_TYPES = [
-  'Payment company or switch', 'Open banking or open finance provider', 'Fintech or mobile money provider',
-  'Bank or card scheme', 'Technology provider', 'Foundation', 'Non-governmental organisation (NGO)',
-  'Development partner or funder', 'Other',
+  'Payment company or private switch', 'Fintech, including open banking and open finance', 'Mobile money provider',
+  'Bank or card scheme', 'Foundation', 'Non-governmental organisation (NGO)', 'Development partner or funder', 'Other',
 ];
 
 export default class PolicyRetainer extends React.Component {
@@ -120,7 +122,7 @@ export default class PolicyRetainer extends React.Component {
             <p style={kicker(SUN)}>{'Policy Retainer'}</p>
             <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Stay ahead of the policy that shapes your markets'}</h1>
             <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer keeps you ahead of them: every week we track the policy activity in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For payment companies, open banking and fintech firms, and the foundations, non-governmental organisations (NGOs) and development partners working on digital public infrastructure. Policy tracking in up to two countries is free.'}</p>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For payment companies and private switches, fintechs (open banking included), mobile money providers, banks and card schemes, and the foundations, non-governmental organisations (NGOs) and development partners working on digital public infrastructure. Policy tracking in up to two countries is free.'}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '6px' }}>
               <a href="#sign-up" onClick={() => this.pick(PLANS[0].value)} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 28px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Start free policy tracking '}{arrow}</a>
               <a href="#plans" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>{'Compare the plans'}</a>
@@ -135,15 +137,15 @@ export default class PolicyRetainer extends React.Component {
         <div style={{ ...wrap, display: 'flex', flexWrap: 'wrap', gap: '48px 64px' }}>
           <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p style={kicker(NAVY)}>{'How it works'}</p>
-            <h2 style={h2}>{'From the weekly list to the room where decisions are made'}</h2>
+            <h2 style={h2}>{'From the weekly policy tracker to the room where decisions are made'}</h2>
             <p style={lead}>{'You choose a region and the policy areas that matter to your teams. We do the watching, the reading and the explaining, and we help you act when it counts.'}</p>
           </div>
           <ol style={{ flex: '2 1 600px', listStyle: 'none', padding: '0', margin: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>
             {[
               ['01', 'Agree your focus', 'We start with a call to agree your region, your countries and the policy areas your teams care about, so we track what matters to you.'],
-              ['02', 'Weekly policy tracking', 'Every week we email you the policy activity in your markets: laws and bills, regulations, guidelines, consultations, strategies and statements from central banks, regulators and ministries.'],
-              ['03', 'Deep dives on request', 'If something on the list matters to you, tell us. We write a deep dive, usually four pages, on what has changed, what it means for you and what you could do next.'],
-              ['04', 'Engage the policymakers', 'When you want to act, we introduce you to the policymakers involved, set up the meetings and prepare your leadership for them.'],
+              ['02', 'Weekly policy tracker', 'Every week we email you the policy activity in your markets: laws and bills, regulations, guidelines, consultations, strategies and statements from central banks, regulators and ministries. On a paid plan, it all builds up in Policy Atlas, your online policy portal.'],
+              ['03', 'Deep dives on request', 'On a paid plan, if something in the tracker matters to you, tell us. We write a deep dive of four to eight pages on what has changed, what it means for you and what you could do next.'],
+              ['04', 'Engage the policymakers', 'With Policy Engagement, when you want to act, we introduce you to the policymakers involved, set up the meetings and prepare your leadership for them.'],
             ].map(([n, t, d]) => (
               <li key={n} style={{ background: '#ffffff', padding: '26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <p style={{ margin: '0', fontSize: '28px', fontWeight: '700', color: SKY, lineHeight: '1' }}>{n}</p>
@@ -161,7 +163,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '48px' }}>
             <p style={kicker(DEEP)}>{'Plans'}</p>
             <h2 id="pr-plans-h" style={h2}>{'Start free, and grow as you need'}</h2>
-            <p style={lead}>{'Every plan starts with a call to agree your markets and your focus areas. The free plan covers up to two countries; the paid plans cover every country in your subregion.'}</p>
+            <p style={lead}>{'Every plan starts with a call to agree your markets and your focus areas. The free plan is a weekly email for up to two countries. The paid plans cover every country in your subregion and add Policy Atlas, deep dives and advice from our specialists.'}</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '24px', alignItems: 'stretch' }}>
             {PLANS.map((p) => {
@@ -187,7 +189,7 @@ export default class PolicyRetainer extends React.Component {
               );
             })}
           </div>
-          <p style={{ margin: '24px 0 0', fontSize: '14px', lineHeight: '1.55', color: MUTED, maxWidth: '900px' }}>{'Prices are in US dollars. Deep dives on the free plan, and introductions and meetings on Policy Engagement, depend on our capacity and our reach in each market; we will always tell you what we can do before we start.'}</p>
+          <p style={{ margin: '24px 0 0', fontSize: '14px', lineHeight: '1.55', color: MUTED, maxWidth: '900px' }}>{'Prices are in US dollars. Introductions and meetings on Policy Engagement depend on our capacity and our reach in each market; we will always tell you what we can do before we start.'}</p>
         </div>
       </section>
 
@@ -196,7 +198,7 @@ export default class PolicyRetainer extends React.Component {
         <div style={wrap}>
           <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '40px' }}>
             <p style={kicker(NAVY)}>{'What you receive'}</p>
-            <h2 style={h2}>{'A clear weekly picture, and depth when you need it'}</h2>
+            <h2 style={{ ...h2, textWrap: 'balance' }}>{'Every week, in depth and over time'}</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: '24px' }}>
             {/* Weekly email */}
@@ -220,13 +222,13 @@ export default class PolicyRetainer extends React.Component {
                   </li>
                 ))}
               </ul>
-              <p style={{ margin: 'auto 0 0', padding: '16px 26px', background: '#F4F8FB', borderTop: `1px solid ${LINE}`, fontSize: '14.5px', lineHeight: '1.5', color: NAVY, fontWeight: '600' }}>{'Want a deep dive on any of these? Reply to the email.'}</p>
+              <p style={{ margin: 'auto 0 0', padding: '16px 26px', background: '#F4F8FB', borderTop: `1px solid ${LINE}`, fontSize: '14.5px', lineHeight: '1.5', color: NAVY, fontWeight: '600' }}>{'On a paid plan? Reply to ask for a deep dive on any of these.'}</p>
             </div>
             {/* Deep dive */}
             <div style={{ background: NAVY, color: '#C9D6E3', display: 'flex', flexDirection: 'column' }}>
               <div style={{ padding: '22px 26px', borderBottom: '1px solid rgba(255,255,255,0.18)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <p style={kicker(SUN)}>{'On request'}</p>
-                <h3 style={{ margin: '0', fontSize: '22px', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>{'A deep dive, usually four pages'}</h3>
+                <p style={kicker(SUN)}>{'Paid plans, on request'}</p>
+                <h3 style={{ margin: '0', fontSize: '22px', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>{'A deep dive of four to eight pages'}</h3>
                 <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55' }}>{'Written by our specialists for your leadership and your teams.'}</p>
               </div>
               <ol style={{ listStyle: 'none', padding: '8px 26px', margin: '0', display: 'flex', flexDirection: 'column' }}>
@@ -246,6 +248,49 @@ export default class PolicyRetainer extends React.Component {
                 ))}
               </ol>
               <p style={{ margin: 'auto 0 0', padding: '16px 26px', borderTop: '1px solid rgba(255,255,255,0.18)', fontSize: '14.5px', lineHeight: '1.5', color: '#ffffff', fontWeight: '600' }}>{'With Policy Engagement, one deep dive a year can become a public report.'}</p>
+            </div>
+          </div>
+            {/* Policy Atlas: the paid plans' policy portal */}
+          <div id="policy-atlas" style={{ scrollMarginTop: '24px', marginTop: '24px', background: '#ffffff', border: `1px solid ${LINE}`, borderTop: `4px solid ${SUN}`, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch' }}>
+            <div style={{ flex: '1 1 380px', minWidth: '0', padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <p style={kicker(DEEP)}>{'Paid plans · Online'}</p>
+              <h3 style={{ margin: '0', fontSize: '24px', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>{'Policy Atlas, your policy portal'}</h3>
+              <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>{'Emails are for the week. Policy Atlas is for the long view. When you sign up for Policy Advisory or Policy Engagement, you get access to an online portal that keeps every policy issue we track in your markets in one place.'}</p>
+              <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {[
+                  'Every policy issue in your markets, from the first announcement to the final rule',
+                  'Follow each issue over time, by country and by policy area',
+                  'Your deep dives alongside the issues they cover',
+                ].map((t) => (
+                  <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}>{tick(LIGHT, NAVY)}<span>{t}</span></li>
+                ))}
+              </ul>
+              <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: '1.5', color: MUTED }}>{'The free Policy Tracker comes by email only.'}</p>
+            </div>
+            <div role="img" aria-label="Illustration of Policy Atlas: policy issues listed by type, policy area and status, with filters for country, policy area and date" style={{ flex: '1 1 460px', minWidth: '0', background: '#F4F8FB', borderLeft: `1px solid ${LINE}`, padding: 'clamp(20px, 2.6vw, 32px)', display: 'flex', alignItems: 'center' }}>
+              <div aria-hidden="true" style={{ width: '100%', background: '#ffffff', border: `1px solid ${LINE}`, boxShadow: '0 12px 32px rgba(9, 40, 71, 0.10)' }}>
+                <div style={{ background: NAVY, color: '#ffffff', padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '700' }}>{'Policy Atlas'}</span>
+                  <span style={{ fontSize: '12.5px', color: '#C9D6E3' }}>{'Open Republic'}</span>
+                </div>
+                <div style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: `1px solid ${LINE}` }}>
+                  {['All countries', 'All policy areas', 'Last 12 months'].map((f) => (
+                    <span key={f} style={{ fontSize: '12.5px', fontWeight: '600', color: NAVY, border: `1px solid ${FIELD}`, padding: '5px 10px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>{f}<svg width="9" height="6" viewBox="0 0 9 6"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>
+                  ))}
+                </div>
+                {[
+                  ['Consultation', 'Payments', 'Open for comment', SUN, NAVY, '78%'],
+                  ['New regulation', 'Open finance', 'In force', '#4EC2C2', NAVY, '64%'],
+                  ['Guideline', 'Data protection', 'Draft', LIGHT, NAVY, '72%'],
+                  ['Strategy', 'Digital identity', 'Announced', LIGHT, NAVY, '56%'],
+                ].map(([t, a, st, bg, fg, wd], i) => (
+                  <div key={t} style={{ padding: '12px 18px', borderTop: i ? `1px solid ${LINE}` : 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px' }}>
+                    <span style={{ flex: '0 0 116px', fontSize: '12.5px', fontWeight: '700', color: NAVY }}>{t}</span>
+                    <span style={{ flex: '1 1 120px', display: 'flex', flexDirection: 'column', gap: '6px' }}><span style={{ display: 'block', height: '8px', width: wd, background: '#D5DDE5' }}></span><span style={{ fontSize: '12px', color: MUTED }}>{a}</span></span>
+                    <span style={{ fontSize: '11.5px', fontWeight: '700', color: fg, background: bg, padding: '4px 8px', whiteSpace: 'nowrap' }}>{st}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -272,7 +317,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: '48px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '40px 64px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p style={kicker(DEEP)}>{'Who it is for'}</p>
-              <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Anyone whose work depends on the rules'}</h2>
+              <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Built for the private sector and its partners'}</h2>
               <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{WHO.map((w) => <li key={w} style={chip}>{w}</li>)}</ul>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -369,7 +414,8 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
               ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. The Policy Retainer is tracking built around your own markets and focus areas, sent only to your team, with deep dives and engagement on top.'],
-              ['What does the free plan include?', 'A weekly policy tracking email for up to two countries in one region, built around your focus areas, and deep dives on issues in those countries when you ask, as our capacity allows. To cover more than two countries, move to Policy Advisory, which covers every country in your subregion.'],
+              ['What does the free plan include?', 'A weekly policy tracking email for up to two countries in one region, built around your focus areas. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
+              ['What is Policy Atlas?', 'Policy Atlas is the online policy portal that comes with Policy Advisory and Policy Engagement. You get access when you sign up, and it keeps every policy issue we track in your markets in one place, so you can follow each issue over time by country and policy area, with your deep dives alongside.'],
               ['Can we change our countries or focus areas?', 'Yes. Tell us what has changed in your business and we will adjust what we track.'],
               ['How do introductions to policymakers work?', 'With Policy Engagement, we introduce you to the policymakers involved in the issues that matter to you, set up the meetings and prepare your leadership with a briefing beforehand. Introductions depend on our capacity and our reach in each market.'],
               ['What is the public report?', 'Sometimes a deep dive is worth sharing more widely. With Policy Engagement, we turn one deep dive a year into a public report on the issue, published with you.'],
