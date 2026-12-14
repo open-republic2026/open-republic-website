@@ -76,3 +76,4 @@ button[disabled]{opacity:.7;cursor:progress!important}
 .dp-band .nlp-btn:focus-visible{outline-color:#ffffff}
 .nlp-title:hover,.nlp-row:hover .nlp-title{color:#137BB0!important;text-decoration:underline}
 .nlp-row{transition:background-color .15s ease}
+.pr-faq summary{list-style:none}.pr-faq summary::-webkit-details-marker{display:none}.pr-faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;margin-top:-9px;border-right:2.5px solid #137BB0;border-bottom:2.5px solid #137BB0;transform:rotate(45deg);transition:transform .15s ease}.pr-faq[open] summary::after{transform:rotate(-135deg);margin-top:-3px}.pr-faq summary:hover{color:#137BB0!important}

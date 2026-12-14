@@ -26,6 +26,11 @@ const FORMS = {
     ['country', 'Country'], ['name', 'Requested by'], ['email', 'Email'], ['areas', 'Practice areas'],
     ['ways', 'Ways to take part'], ['consent', 'Consent'],
   ]],
+  'policy-retainer': ['Policy Retainer', [
+    ['plan', 'Plan'], ['name', 'Name'], ['job_title', 'Job title'], ['organisation', 'Organisation'],
+    ['type', 'Type of organisation'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['region', 'Region'],
+    ['countries', 'Countries'], ['areas', 'Policy areas'], ['message', 'Message'], ['consent', 'Consent'],
+  ]],
   newsletter: ['Newsletter sign-ups', [
     ['email', 'Email'], ['language', 'Language'], ['source', 'Where they signed up'], ['newsletters', 'Newsletters'],
   ]],

@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PolicyRetainer from '../../../components/pages/PolicyRetainer.jsx';
+import { loadContent, practiceLead } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Policy Retainer" description="We track policy in your markets every week, write deep dives on what matters to you and help you engage policymakers. For payment, open banking and fintech companies, foundations, NGOs and development partners. Policy tracking in up to two countries is free." active="what">
+  <PolicyRetainer client:load lead={practiceLead(c, "tochukwu-egesi")} email={c.settings.email || "hello@open-republic.co"} />
+</Base>

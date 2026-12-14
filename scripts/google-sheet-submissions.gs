@@ -16,6 +16,8 @@ var HEADERS = {
     'Topic', 'What they want from it, or can share', 'Co-facilitator', 'Consent', 'Page'],
   'Invitation letters': ['Received', 'Reference', 'Letter addressed to', 'Their job title', 'Institution', 'Country',
     'Requested by', 'Email', 'Practice areas', 'Ways to take part', 'Consent', 'Page'],
+  'Policy Retainer': ['Received', 'Plan', 'Name', 'Job title', 'Organisation', 'Type of organisation', 'Email',
+    'Phone or WhatsApp', 'Region', 'Countries', 'Policy areas', 'Message', 'Consent', 'Page'],
   'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up', 'Newsletters']
 };
 var TABS = Object.keys(HEADERS);
@@ -66,7 +68,7 @@ function safe_(v) {
   return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
-// Run from the editor: creates the five tabs in order with their column headings (adding any missing heading on
+// Run from the editor: creates the tabs in order with their column headings (adding any missing heading on
 // the right, never moving existing columns) and removes the empty first sheet
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
