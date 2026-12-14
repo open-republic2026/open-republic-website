@@ -2,7 +2,9 @@
 // One page per insight: news, newsletter issue, research, podcast or event. Matches the "Insight page" design on the canvas.
 import Base from '../../layouts/Base.astro';
 import PortableText from '../../components/astro/PortableText.astro';
-import { loadContent, insightCards, personHref, KIND } from '../../lib/content.js';
+import SubscribeButton from '../../components/SubscribeButton.jsx';
+import { loadContent, insightCards, personHref, KIND, newsletterEditions } from '../../lib/content.js';
+import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
 export async function getStaticPaths() {
   const c = await loadContent();
   return c.insights.map((i) => ({ params: { slug: i.slug }, props: { insight: i } }));
@@ -11,8 +13,20 @@ const { insight: i } = Astro.props;
 const c = await loadContent();
 const cards = insightCards(c);
 const card = cards.find((x) => x.slug === i.slug);
-const more = cards.filter((x) => x.slug !== i.slug).slice(0, 3);
 const kind = KIND[i.kind] ? i.kind : 'news';
+// A newsletter issue belongs to one of the four newsletters (by its label, else its practice): its page links back
+// to that newsletter, offers the sign-up with it ticked, and steps to the newer and older editions.
+const nl = kind === 'newsletter' ? (NEWSLETTERS.find((n) => n.name === i.label) || NEWSLETTERS.find((n) => n.practiceKey === i.practice)) : null;
+const editions = nl ? newsletterEditions(c)[nl.key] : [];
+const at = editions.findIndex((e) => e.slug === i.slug);
+const newer = at > 0 ? editions[at - 1] : null;
+const older = at > -1 ? editions[at + 1] || null : null;
+const otherEditions = editions.filter((e) => e.slug !== i.slug);
+const more = nl && otherEditions.length
+  ? otherEditions.slice(0, 3).map((e) => cards.find((x) => x.slug === e.slug)).filter(Boolean)
+  : cards.filter((x) => x.slug !== i.slug).slice(0, 3);
+const moreTitle = nl && otherEditions.length ? `More from ${nl.name}` : 'More from Open Republic';
+const moreLink = nl && otherEditions.length ? [newsletterHref(nl.key), 'All editions'] : ['/insights/', 'All insights'];
 const typeLabel = KIND[kind][0];
 const kicker = i.label ? `${typeLabel} · ${i.label}` : typeLabel;
 const dateLabel = i.date ? new Date(i.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -34,7 +48,7 @@ const ASK = {
   research: ['Want to discuss this research?', 'Talk to the authors about what it means for your work.'],
   blog: ['Want to talk this through?', 'Get in touch with the author, or schedule a meeting with our team.'],
   news: ['Want to know more?', 'Tell us about your work and we will connect you with the right specialist.'],
-  newsletter: ['Get it every week', 'Subscribe and choose from Moving Money, Identity This Week, Digital Citizen and Open Economy, sent by email every Monday.'],
+  newsletter: [nl ? `Get ${nl.name} every Monday` : 'Get it every week', nl ? `${nl.tagline}, by email. You can add our other weekly newsletters when you subscribe.` : 'Subscribe and choose from Moving Money, Identity This Week, Digital Citizen and Open Economy, sent by email every Monday.'],
   podcast: ['Want to continue the conversation?', 'Talk to our specialists about the questions raised in this episode.'],
   event: ["Unable to make it?", 'Talk to our specialists anyway. We are happy to meet online.'],
   pastEvent: ['Missed the event?', 'Talk to our specialists about anything it covered. We are happy to meet online.'],
@@ -53,7 +67,10 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
     <section style="background: #092847; color: #ffffff">
       <div style={`${wrap}; padding-top: 40px; padding-bottom: clamp(44px, 5.5vw, 80px); display: flex; flex-direction: column; gap: 20px`}>
         <nav aria-label="Breadcrumb" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #C9D6E3; min-height: 44px">
-          <a href="/insights/" style="color: #ffffff; font-weight: 600">Insights</a><span aria-hidden="true">/</span><span>{typeLabel}</span>
+          <a href="/insights/" style="color: #ffffff; font-weight: 600">Insights</a><span aria-hidden="true">/</span>
+          {nl ? (
+            <><a href="/insights/newsletters/" style="color: #ffffff; font-weight: 600">Newsletters</a><span aria-hidden="true">/</span><a href={newsletterHref(nl.key)} style="color: #ffffff; font-weight: 600">{nl.name}</a></>
+          ) : <span>{typeLabel}</span>}
         </nav>
         <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #F7C941">{kicker}</p>
         <h1 style="margin: 0; max-width: 920px; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; color: #ffffff">{i.title}</h1>
@@ -181,11 +198,21 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
             </div>
           )}
 
+          {nl && (
+            <nav aria-label={`Editions of ${nl.name}`} style={`border: 1px solid #D5DDE5; border-top: 4px solid ${nl.colour}; padding: 26px 26px 18px; display: flex; flex-direction: column; gap: 4px`}>
+              <p style="margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #137BB0">{nl.name}</p>
+              {(i.body || [])[0] && editions[at]?.edition && <p style="margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #092847">{editions[at].edition}</p>}
+              {newer && <a href={newer.url} class="in-person" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid #D5DDE5; text-decoration: none"><span style="font-size: 13px; font-weight: 700; color: #4F5B66">Newer edition</span><span class="in-pname" style="font-size: 15px; line-height: 1.4; font-weight: 700; color: #092847">{newer.title}</span></a>}
+              {older && <a href={older.url} class="in-person" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid #D5DDE5; text-decoration: none"><span style="font-size: 13px; font-weight: 700; color: #4F5B66">Previous edition</span><span class="in-pname" style="font-size: 15px; line-height: 1.4; font-weight: 700; color: #092847">{older.title}</span></a>}
+              <a href={newsletterHref(nl.key)} style="margin-top: 4px; padding-top: 10px; border-top: 1px solid #D5DDE5; color: #137BB0; font-size: 15px; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">{editions.length > 1 ? `All ${editions.length} editions of ${nl.name}` : `About ${nl.name}`} <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" stroke-width="2" fill="none"></path></svg></a>
+            </nav>
+          )}
+
           <div style="background: #E8F4FA; padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
             <p style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; color: #092847">{ASK[isPast ? 'pastEvent' : kind][0]}</p>
             <p style="margin: 0; font-size: 15px; line-height: 1.6">{ASK[isPast ? 'pastEvent' : kind][1]}</p>
             {kind === 'newsletter' ? (
-              <a href="/insights/#newsletters" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Subscribe</a>
+              <SubscribeButton client:idle label="Subscribe" keys={nl ? [nl.key] : []} source={'issue-' + (nl ? nl.key : 'newsletter')} ariaLabel={nl ? `Subscribe to ${nl.name}` : 'Subscribe'} />
             ) : (
               <a href="/schedule-a-meeting/" style="background: #092847; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 0 22px; height: 48px; display: inline-flex; align-items: center">Schedule a meeting</a>
             )}
@@ -199,8 +226,8 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
     <section style="background: #E8F4FA; padding: clamp(48px, 6vw, 88px) 0">
       <div style={`${wrap}; display: flex; flex-direction: column; gap: 32px`}>
         <div style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between">
-          <h2 style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; font-weight: 700; color: #092847">More from Open Republic</h2>
-          <a href="/insights/" style="color: #092847; text-decoration: none; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">All insights <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
+          <h2 style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.2; font-weight: 700; color: #092847">{moreTitle}</h2>
+          <a href={moreLink[0]} style="color: #092847; text-decoration: none; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">{moreLink[1]} <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px">
           {more.map((it) => (

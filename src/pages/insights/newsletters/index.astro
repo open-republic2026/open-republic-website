@@ -1,0 +1,143 @@
+---
+// Newsletters hub: the four weekly newsletters, each with Subscribe, its latest edition and a link to all editions.
+// Newsletter details live in src/lib/newsletters.js; editions are the Insights of type Newsletter in Sanity.
+import Base from '../../../layouts/Base.astro';
+import SubscribeButton from '../../../components/SubscribeButton.jsx';
+import { loadContent, newsletterEditions } from '../../../lib/content.js';
+import { NEWSLETTERS, EDITION_PARTS, newsletterHref } from '../../../lib/newsletters.js';
+
+const c = await loadContent();
+const eds = newsletterEditions(c);
+const all = NEWSLETTERS.map((n) => n.key);
+const latest = Object.values(eds).flat().sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug)).slice(0, 3);
+const total = Object.values(eds).reduce((s, x) => s + x.length, 0);
+const byKey = Object.fromEntries(NEWSLETTERS.map((n) => [n.key, n]));
+const wrap = 'max-width: 1296px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px)';
+const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
+---
+<Base title="Newsletters" description="Moving Money, Identity This Week, Digital Citizen and Open Economy: four weekly newsletters from Open Republic's practices on payments, identity, digital government and the open economy in Africa." active="insights">
+  <section style="background: #092847; color: #ffffff">
+    <div style={`${wrap}; display: flex; flex-wrap: wrap; align-items: stretch; gap: 48px`}>
+      <div style="flex: 1 1 640px; min-width: 0; padding: 40px 0 clamp(53px, 6.11vw, 88px); display: flex; flex-direction: column; gap: 22px">
+        <nav aria-label="Breadcrumb" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #C9D6E3; min-height: 44px">
+          <a href="/insights/" style="color: #ffffff; font-weight: 600">Insights</a><span aria-hidden="true">/</span><span aria-current="page">Newsletters</span>
+        </nav>
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #F7C941">Newsletters</p>
+        <h1 style="margin: 0; font-size: clamp(36px, 4vw, 54px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: #ffffff; max-width: 820px">Our newsletters</h1>
+        <p style="margin: 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.6; color: #C9D6E3; max-width: 720px">Four weekly briefings, one from each of our practices. Every Monday, each one picks the development that mattered most for Africa that week and explains why, then rounds up the rest of the week's news, our own work and the events ahead.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+          <SubscribeButton client:idle label="Subscribe to all four" keys={all} source="newsletters-all" variant="sky" size="lg" />
+          {total > 0 && <a href="/insights/?type=newsletters" style="color: #ffffff; border: 1.5px solid rgba(255,255,255,0.7); text-decoration: none; font-size: 16px; font-weight: 700; padding: 0 24px; height: 52px; display: inline-flex; align-items: center; gap: 10px">Browse every edition <Fragment set:html={arrow} /></a>}
+        </div>
+        <ul style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14.5px; font-weight: 600; color: #ffffff">
+          <li style="display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" fill="none" stroke="#F7C941" stroke-width="1.6"></rect><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="#F7C941" stroke-width="1.6"></path></svg>Every Monday</li>
+          <li style="display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2.5" width="14" height="11" fill="none" stroke="#F7C941" stroke-width="1.6"></rect><path d="M1.5 3.5l6.5 5 6.5-5" fill="none" stroke="#F7C941" stroke-width="1.6"></path></svg>By email, in English</li>
+          <li style="display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#F7C941" stroke-width="1.8"></path></svg>Change or stop any time</li>
+        </ul>
+      </div>
+      <div class="dp-wide" aria-hidden="true" style="flex: 0 1 280px; min-height: 300px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr">
+        {NEWSLETTERS.map((n) => <img src={n.pattern} alt="" style={`width: 100%; height: 100%; object-fit: cover; display: block; border-top: 6px solid ${n.colour}`} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="choose" style="background: #ffffff; padding: clamp(48px, 5.5vw, 80px) 0 clamp(56px, 6.5vw, 96px)">
+    <div style={`${wrap}; display: flex; flex-direction: column; gap: 32px`}>
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+        <h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; font-weight: 700; color: #092847">Choose your newsletters</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6">Subscribe to one, or to all four. Every email has a link to change your newsletters or unsubscribe.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 24px">
+        {NEWSLETTERS.map((n) => {
+          const list = eds[n.key];
+          const last = list[0];
+          return (
+            <article class="in-card" style="border: 1px solid #D5DDE5; background: #ffffff; display: flex; flex-wrap: wrap">
+              <a href={newsletterHref(n.key)} tabindex="-1" aria-hidden="true" class="nlp-card-media" style={`border-top: 6px solid ${n.colour}; display: block; background: #092847`}>
+                <img src={n.pattern} alt="" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block" />
+              </a>
+              <div style="flex: 1 1 320px; min-width: 0; padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+                <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+                  <span style="font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #092847; background: #FDF4D7; padding: 5px 9px">Weekly</span>
+                  <span style="font-size: 12.5px; font-weight: 600; color: #092847; background: #E8F4FA; padding: 5px 9px">{n.practice}</span>
+                </p>
+                <h3 style="margin: 4px 0 0; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; font-weight: 700; color: #092847"><a href={newsletterHref(n.key)} style="color: inherit; text-decoration: none">{n.name}</a></h3>
+                <p style="margin: 0; font-size: 16px; line-height: 1.45; font-weight: 600; color: #137BB0">{n.tagline}</p>
+                <p style="margin: 0; font-size: 15.5px; line-height: 1.6">{n.scope}</p>
+                <div style="margin-top: 6px; padding-top: 14px; border-top: 1px solid #D5DDE5; display: flex; flex-direction: column; gap: 4px">
+                  <p style="margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4F5B66">Latest edition</p>
+                  {last ? (
+                    <>
+                      <a href={last.url} style="font-size: 16.5px; line-height: 1.4; font-weight: 700; color: #092847; text-decoration: none" class="nlp-title">{last.title}</a>
+                      <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #4F5B66">{[last.dateLabel, last.edition].filter(Boolean).join(' · ')}</p>
+                    </>
+                  ) : (
+                    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #092847">The first edition is on its way.</p>
+                  )}
+                </div>
+                <div style="margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center">
+                  <SubscribeButton client:idle label="Subscribe" keys={[n.key]} source={'newsletters-' + n.key} ariaLabel={`Subscribe to ${n.name}`} />
+                  <a href={newsletterHref(n.key)} class="in-more" style="color: #137BB0; font-size: 15px; font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">{list.length > 1 ? `All ${list.length} editions` : 'About this newsletter'} <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" stroke-width="2" fill="none"></path></svg></a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section style="background: #E8F4FA; padding: clamp(48px, 5.5vw, 80px) 0">
+    <div style={`${wrap}; display: flex; flex-direction: column; gap: 32px`}>
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+        <p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #137BB0">Every Monday</p>
+        <h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; font-weight: 700; color: #092847">What every edition brings</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6">Each newsletter covers the week before, Africa first, with the global moves that set the direction for the continent. Every item links to its source.</p>
+      </div>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px">
+        {EDITION_PARTS.map(([h, t], k) => (
+          <li style="background: #ffffff; padding: 26px 24px 28px; display: flex; flex-direction: column; gap: 12px; border-top: 4px solid #F7C941">
+            <span aria-hidden="true" style="width: 34px; height: 34px; background: #092847; color: #ffffff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{k + 1}</span>
+            <h3 style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 700; color: #092847">{h}</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 1.6">{t}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {latest.length > 0 && (
+    <section style="background: #ffffff; padding: clamp(48px, 5.5vw, 80px) 0">
+      <div style={`${wrap}; display: flex; flex-direction: column; gap: 32px`}>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between">
+          <h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; font-weight: 700; color: #092847">Latest editions</h2>
+          <a href="/insights/?type=newsletters" style="color: #092847; text-decoration: none; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">Browse every edition <Fragment set:html={arrow} /></a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px">
+          {latest.map((ed) => (
+            <article class="in-card" style="border: 1px solid #D5DDE5; background: #ffffff; display: flex; flex-direction: column">
+              <img src={byKey[ed.newsletter].pattern} alt="" loading="lazy" style={`width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-top: 6px solid ${byKey[ed.newsletter].colour}`} />
+              <div style="padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+                <p style="margin: 0; font-size: 13px; font-weight: 600; color: #4F5B66"><a href={ed.newsletterUrl} style="color: #092847; font-weight: 700; text-decoration: none">{ed.newsletterName}</a>{ed.edition ? ` · ${ed.edition}` : ''}</p>
+                <h3 style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700; color: #092847"><a href={ed.url} style="color: inherit; text-decoration: none">{ed.title}</a></h3>
+                {ed.summary && <p style="margin: 0; font-size: 15px; line-height: 1.55">{ed.summary}</p>}
+                <p style="margin: 0; font-size: 13.5px; color: #4F5B66">{ed.dateLabel}</p>
+                <a href={ed.url} class="in-more" aria-label={`Read the issue: ${ed.title}`} style="margin-top: auto; color: #137BB0; font-size: 15px; font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px">Read the issue <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" stroke-width="2" fill="none"></path></svg></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="dp-band" style="background: #137BB0; color: #ffffff; padding: clamp(48px, 5.5vw, 80px) 0">
+    <div style={`${wrap}; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between`}>
+      <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; font-weight: 700; color: #ffffff">Not sure which to choose?</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #ffffff">Subscribe to all four. Every email has a link to change your newsletters or unsubscribe, so you can narrow it down later.</p>
+      </div>
+      <SubscribeButton client:idle label="Subscribe to all four" keys={all} source="newsletters-all" variant="navy" size="lg" />
+    </div>
+  </section>
+</Base>

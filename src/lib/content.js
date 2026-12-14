@@ -11,6 +11,7 @@ import seedRoles from '../data/seed/roles.json';
 import seedSettings from '../data/seed/settings.json';
 import seedMentions from '../data/seed/mentions.json';
 import { PARTNER_GROUPS, PATTERNS } from './taxonomy.js';
+import { NEWSLETTERS, newsletterHref } from './newsletters.js';
 
 const env = { ...(typeof process !== 'undefined' ? process.env : {}), ...import.meta.env };
 const projectId = env.PUBLIC_SANITY_PROJECT_ID || env.SANITY_PROJECT_ID || '';
@@ -303,6 +304,37 @@ export function insightCards(c) {
       isMedia: false, notMedia: true, hasSummary: !!i.summary, outlet: '', logo: '', noLogo: true,
     };
   });
+}
+
+// Newsletter issues: the Insights of type Newsletter, matched to their newsletter by label (the newsletter's name)
+// or, failing that, by practice, newest first. The edition line comes from the issue's first paragraph, which
+// newsletter.py writes as "Issue 3, covering 7 to 13 December 2026." (or "Moving Money, November 2026." for a pilot).
+const editionOf = (i, name) => {
+  const first = ((i.body || [])[0]?.children || []).map((s) => s.text || '').join('').trim();
+  let m = first.match(/^Issue (\d+), covering (.+?)\.?$/);
+  if (m) return { issue: 'Issue ' + m[1], period: m[2] };
+  m = first.match(/^(.+?), (.+?)\.?$/);
+  if (m && m[1] === name) return { issue: 'Pilot issue', period: m[2] };
+  return { issue: '', period: '' };
+};
+export function newsletterEditions(c) {
+  const byName = Object.fromEntries(NEWSLETTERS.map((n) => [n.name, n.key]));
+  const byPractice = Object.fromEntries(NEWSLETTERS.map((n) => [n.practiceKey, n.key]));
+  const out = Object.fromEntries(NEWSLETTERS.map((n) => [n.key, []]));
+  [...c.insights].filter((i) => i.kind === 'newsletter')
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.slug).localeCompare(String(a.slug)))
+    .forEach((i) => {
+      const key = byName[i.label] || byPractice[i.practice];
+      if (!key) return;
+      const n = NEWSLETTERS.find((x) => x.key === key);
+      const ed = editionOf(i, n.name);
+      out[key].push({
+        slug: i.slug, title: i.title, summary: i.summary || '', date: i.date || '', dateLabel: longDate(i.date), url: insightHref(i),
+        issue: ed.issue, period: ed.period, edition: [ed.issue, ed.period].filter(Boolean).join(' · '),
+        newsletter: key, newsletterName: n.name, newsletterUrl: newsletterHref(key),
+      });
+    });
+  return out;
 }
 
 // "Media mentions": newest first (undated last), the date as month and year

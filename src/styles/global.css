@@ -70,3 +70,9 @@ button[disabled]{opacity:.7;cursor:progress!important}
 .ln-ask-opt:hover{border-color:#1A97D4!important}.ln-ask-opt:focus-visible{outline:3px solid #1A97D4;outline-offset:2px}
 /* learn or teach a topic (learning_topics.py) */
 .ln-mode-card{transition:border-color .15s ease,background-color .15s ease}.ln-mode-card:hover{border-color:#1A97D4!important}.ln-mode-in:checked+.ln-mode-card{border-color:#092847!important;background:#E8F4FA!important;box-shadow:inset 0 0 0 1px #092847}.ln-mode-in:checked+.ln-mode-card .ln-mode-dot{border-color:#092847!important;background:#092847!important;box-shadow:inset 0 0 0 4px #ffffff}.ln-mode-in:focus-visible+.ln-mode-card{outline:3px solid #1A97D4;outline-offset:2px}.ln-topic-form .ln-if-teach,.ln-topic-form .ln-teach-only{display:none}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-if-learn{display:none}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-if-teach{display:inline}.ln-topic-form:has(.ln-mode-in[value="Teach"]:checked) .ln-teach-only{display:block}.ln-topic-form:not(:has(.ln-mode-in:checked)) .ln-t-rest{display:none!important}
+/* Newsletters pages (/insights/newsletters/) */
+.nlp-card-media{flex:0 0 184px;min-height:220px;overflow:hidden}@media (max-width:640px){.nlp-card-media{flex-basis:100%;min-height:0;height:112px}}
+.nlp-btn{transition:background-color .15s ease,color .15s ease,border-color .15s ease}.nlp-btn:hover{filter:brightness(1.12)}.nlp-btn:focus-visible{outline:3px solid #1A97D4;outline-offset:2px}
+.dp-band .nlp-btn:focus-visible{outline-color:#ffffff}
+.nlp-title:hover,.nlp-row:hover .nlp-title{color:#137BB0!important;text-decoration:underline}
+.nlp-row{transition:background-color .15s ease}
