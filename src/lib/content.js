@@ -234,6 +234,8 @@ export function meetProps(c) {
       const book = p.bookingUrl || '/contact/';
       return {
         k: p.slug, name: p.name, title: p.title, hub: p.hub, tz: p.timeZone, utc: p.utcLabel, photo: p.photo, href: personHref(p.slug),
+        // "Copy email" on each card: their own address, else the general one (as on the profile pages)
+        email: p.email || site(c).email || 'hello@open-republic.co',
         // "Talk to me about": the practices and workstreams ticked on their Sanity entry
         langs: p.languages || [], practices: p.practices || [], workstreams: p.workstreams || [], book, target: external(book) ? '_blank' : '_self',
       };

@@ -53,12 +53,12 @@ export const Page = ({ children }) => (
   <div className="or-ws" style={{ fontFamily: "'Montserrat', system-ui, sans-serif", color: TEXT, background: '#ffffff', width: '100%' }}>{children}</div>
 );
 
-export const Hero = ({ crumb, kicker: k, title, lead, strip = LAGOON }) => (
+export const Hero = ({ crumb, parent = ['What we do', '/what-we-do/'], kicker: k, title, lead, strip = LAGOON }) => (
   <section style={{ background: NAVY, color: '#ffffff' }}>
     <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
       <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: ON_NAVY }}>
-          <a href="/what-we-do/" style={{ color: ON_NAVY }}>What we do</a>{' '}<span aria-hidden="true">/</span>{` ${crumb}`}
+          <a href={parent[1]} style={{ color: ON_NAVY }}>{parent[0]}</a>{' '}<span aria-hidden="true">/</span>{` ${crumb}`}
         </nav>
         <p style={kicker(SUN)}>{k}</p>
         <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px' }}>{title}</h1>
