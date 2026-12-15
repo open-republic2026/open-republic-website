@@ -1,51 +1,228 @@
-// Generated from the design canvas (Inclusion.dc.html) by dc2jsx.py, then kept as source.
-import React from 'react';
+// Inclusion workstream page. Redesigned on 15 December 2026 (Toch) to match the Programme management, Impact
+// measurement and AI pages: the same hero, panels, phase arrows, linked rows, workstream strip and band
+// (WorkstreamParts.jsx). The workstream lead block keeps "Copy email", so the page still loads on the client.
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  NAVY, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, LINE, ON_NAVY, kicker,
+  Page, Hero, Section, ListPanel, Chevron, Tick, Mark, Arrow, MoreLink, ExperienceCards, WorkstreamStrip, Band,
+} from './WorkstreamParts.jsx';
 
-export default class Inclusion extends React.Component {
-constructor(props) {
-super(props);
-this.state = { copied: false, copyFailed: false };
+const DIGITAL = [
+  ['Take-up plans', 'For public services as they move online'],
+  ['Assisted channels', 'Agents and help for people who are offline or less confident'],
+  ['Identity access', 'Registration for the people hardest to reach'],
+  ['Inclusive design', 'Services for basic phones, local languages and low literacy'],
+  ['Trust and skills', 'Awareness, trust and digital skills campaigns'],
+];
+
+const FINANCIAL = [
+  ['Strategies', 'Financial inclusion strategies and roadmaps'],
+  ['Merchant payments', 'Digital payments for merchants and first-time users'],
+  ['Agent networks', 'Cash-in and cash-out close to where people live'],
+  ['Government payments', 'Social transfers and other payments made to people digitally'],
+  ['Closing gaps', 'Products for women, rural communities and small businesses'],
+];
+
+const STEPS = [
+  { title: 'Map the journey', bg: SKY, text: 'We follow people and merchants through every step of a service, to see where they drop off and why.' },
+  { title: 'Diagnose the behaviour', bg: LAGOON, text: 'We separate what people cannot do from what they choose not to do.' },
+  { title: 'Design the intervention', bg: LEAF, text: 'Defaults, prompts, pricing, messages and changes to the service, each aimed at a barrier we found.' },
+  { title: 'Test and measure', bg: SUN, text: 'We test with the people it is for, and track take-up and use with our impact measurement team.' },
+];
+
+const PRACTICES = [
+  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A financial inclusion plan for merchants and first-time users' },
+  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'A digital inclusion plan for a newly digitised public service' },
+  { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A registration and use plan for the people hardest to reach' },
+  { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Use cases that bring small businesses into open finance' },
+];
+
+const INSTITUTIONS = [
+  'Central banks and financial regulators',
+  'Ministries and digital government agencies',
+  'Identity authorities',
+  'Payment switch operators',
+  'Banks, mobile money providers and fintechs',
+  'Development partners and funders',
+];
+
+const HIDDEN = { position: 'absolute', width: '1px', height: '1px', margin: '-1px', padding: '0', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: '0' };
+
+// "Copy email": copies the address so visitors can paste it into their own email; falls back to showing it.
+function useCopy(email) {
+  const [state, setState] = useState('idle');
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const done = () => {
+    setState('copied');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), 2500);
+    try { if (window.plausible) window.plausible('Email copied'); } catch (e) { /* analytics is optional */ }
+  };
+  const fallback = () => {
+    try {
+      const t = document.createElement('textarea');
+      t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(t);
+      if (ok) { done(); return; }
+    } catch (e) { /* fall through to showing the address */ }
+    setState('failed');
+  };
+  const copy = () => {
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(email).then(done, fallback); return; } } catch (e) { /* use the fallback */ }
+    fallback();
+  };
+  const label = state === 'failed' ? email : (state === 'copied' ? 'Email copied' : 'Copy email');
+  const status = state === 'copied' ? `Email address copied: ${email}` : (state === 'failed' ? `Copy this address: ${email}` : '');
+  return { copy, copied: state === 'copied', label, status };
 }
 
-// "Copy email": copies the address so visitors can paste it into their own email. Falls back to showing the address.
-copyVals(email) {
-const st = this.state || {};
-const done = () => {
-this.setState({ copied: true, copyFailed: false });
-clearTimeout(this._ct);
-this._ct = setTimeout(() => this.setState({ copied: false }), 2500);
-try { if (window.plausible) window.plausible('Email copied'); } catch (e) {}
+const LeadBlock = ({ lead }) => {
+  const email = (lead && lead.email) || '';
+  const book = (lead && lead.book) || '/contact/';
+  const c = useCopy(email);
+  return (
+    <section id="lead" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
+      <div style={{ maxWidth: '1296px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap', gap: '28px 48px', alignItems: 'center' }}>
+        <img src="/images/team/monica-fluke.webp" alt="Monica Fluke" width="168" height="168" loading="lazy" style={{ width: '168px', height: '168px', borderRadius: '50%', border: `1px solid ${LINE}`, objectFit: 'cover', display: 'block' }} />
+        <div style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <p style={kicker(NAVY)}>Workstream lead</p>
+          <h2 style={{ margin: '0', fontSize: '28px', fontWeight: '700', color: NAVY }}>Monica Fluke</h2>
+          <p style={{ margin: '0', fontSize: '16px', fontWeight: '600' }}>Manager</p>
+          <p style={{ margin: '4px 0 0', fontSize: '16px', lineHeight: '1.6', maxWidth: '760px' }}>Monica leads our inclusion workstream. She combines payments strategy and research with behavioural science, helping institutions understand why people and merchants do or do not adopt digital payments, and what to do about it. She holds an MSc in Economics (Behavioural Economics) from Tilburg University, and was a behavioural economics consultant at FourteenX before payments consulting. Based in Johannesburg.</p>
+          <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px 16px', alignItems: 'center' }}>
+            <a className="pl-book" href={book} target={/^https?:/.test(book) ? '_blank' : '_self'} rel="noopener" style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" /></svg>
+              Schedule a meeting
+            </a>
+            {email ? (
+              <>
+                <button type="button" onClick={c.copy} title={email} style={{ background: '#ffffff', color: NAVY, border: `1.5px solid ${NAVY}`, fontFamily: 'inherit', fontSize: '16px', fontWeight: '700', padding: '0 22px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                  {c.copied
+                    ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                    : <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9.5" height="9.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 3V2.5A1 1 0 0 0 10 1.5H2.5A1 1 0 0 0 1.5 2.5V10A1 1 0 0 0 2.5 11H3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>}
+                  {c.label}
+                </button>
+                <span role="status" style={HIDDEN}>{c.status}</span>
+              </>
+            ) : null}
+            <MoreLink href="/people/monica-fluke/">View profile</MoreLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
-const fallback = () => {
-try {
-const t = document.createElement('textarea');
-t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-document.body.appendChild(t); t.select();
-const ok = document.execCommand('copy');
-document.body.removeChild(t);
-if (ok) { done(); return; }
-} catch (e) {}
-this.setState({ copyFailed: true });
-};
-const copy = () => {
-try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(email).then(done, fallback); return; } } catch (e) {}
-fallback();
-};
-return {
-email: email, hasEmail: !!email, copyEmail: copy, copied: !!st.copied, notCopied: !st.copied,
-copyLabel: st.copyFailed ? email : (st.copied ? 'Email copied' : 'Copy email'),
-copyStatus: st.copied ? 'Email address copied: ' + email : (st.copyFailed ? 'Copy this address: ' + email : '')
-};
-}
 
-renderVals() {
-const LEAD = this.props.lead || { slug: '', email: '', book: '/contact/' };
-const lead = LEAD;
-return Object.assign({ book: lead.book, bookTarget: /^https?:/.test(lead.book || '') ? '_blank' : '_self' }, this.copyVals(lead.email || ''));
-}
+export default function Inclusion({ lead, experience = [], insight = false }) {
+  return (
+    <Page>
+      <Hero
+        crumb="Inclusion"
+        kicker="Workstream 04 · Deliver · Sustain"
+        title="Getting everyone using digital and financial services"
+        lead="Digital public infrastructure and digital financial services only change lives when people use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
+        strip={SUNSET}
+      />
 
-render() {
-const v = this.renderVals() || {};
-return (<><div style={{fontFamily: "'Montserrat', system-ui, sans-serif", color: "#404041", background: "#ffffff", width: "100%"}}>{" "}<section style={{background: "#092847", color: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex", flexWrap: "wrap", alignItems: "stretch", gap: "48px"}}><div style={{flex: "1 1 640px", minWidth: "0", padding: "clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)", display: "flex", flexDirection: "column", gap: "22px"}}><nav aria-label="Breadcrumb" style={{fontSize: "14px", fontWeight: "500", color: "#C9D6E3"}}><a href="/what-we-do/" style={{color: "#C9D6E3"}}>{"What we do"}</a>{" "}<span aria-hidden="true">{"/"}</span>{" Inclusion"}</nav><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#F7C941"}}>{"Workstream 04 · Deliver · Sustain"}</p><h1 style={{margin: "0", fontSize: "clamp(36px, 4vw, 54px)", lineHeight: "1.1", fontWeight: "700", letterSpacing: "-0.02em", color: "#ffffff", maxWidth: "820px"}}>{"Getting everyone using digital and financial services"}</h1><p style={{margin: "0", fontSize: "clamp(17px, 1.4vw, 19px)", lineHeight: "1.6", color: "#C9D6E3", maxWidth: "700px"}}>{"Digital public infrastructure only changes lives when people use it. Our inclusion workstream helps governments, regulators, service providers and their development partners bring people, merchants and institutions into digital and financial services, and keep them there. We work in two areas, digital inclusion and financial inclusion, and use behavioural economics to understand why people do or do not take up a service, and what would change that."}</p><ul aria-label="Areas of inclusion" style={{listStyle: "none", padding: "0", margin: "4px 0 0", display: "flex", flexWrap: "wrap", gap: "10px"}}><li><a href="#digital-inclusion" style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px", border: "1.5px solid #ffffff", color: "#ffffff", textDecoration: "none", fontSize: "15px", fontWeight: "700"}}>{"Digital inclusion"}</a></li><li><a href="#financial-inclusion" style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px", border: "1.5px solid #ffffff", color: "#ffffff", textDecoration: "none", fontSize: "15px", fontWeight: "700"}}>{"Financial inclusion"}</a></li><li><a href="#behavioural-economics" style={{display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px", border: "1.5px solid #ffffff", color: "#ffffff", textDecoration: "none", fontSize: "15px", fontWeight: "700"}}>{"Behavioural economics"}</a></li></ul></div><div className="dp-wide" style={{flex: "0 1 240px", minHeight: "280px", display: "flex", background: "#F79B5A"}}><img src="/images/patterns/hero-strip-weave.svg" alt="" style={{width: "100%", objectFit: "cover", objectPosition: "left center", display: "block"}} /></div></div></section>{" "}<section style={{padding: "clamp(62px, 7.22vw, 104px) 0 clamp(58px, 6.67vw, 96px)", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}><div style={{maxWidth: "720px", display: "flex", flexDirection: "column", gap: "12px", marginBottom: "48px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#137BB0"}}>{"Two areas of inclusion"}</p><h2 style={{margin: "0", fontSize: "clamp(30px, 3.2vw, 44px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"Digital inclusion and financial inclusion"}</h2><p style={{margin: "8px 0 0", fontSize: "17px", lineHeight: "1.6"}}>{"The two go together: people need to be online, and able to prove who they are, before they can pay, save, borrow or receive money digitally."}</p></div>{" "}<div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: "24px"}}><div id="digital-inclusion" style={{scrollMarginTop: "24px", background: "#ffffff", border: "1px solid #D5DDE5", borderTop: "4px solid #4EC2C2", padding: "clamp(28px, 3vw, 40px)", display: "flex", flexDirection: "column", gap: "14px"}}><h3 style={{margin: "0", fontSize: "clamp(24px, 2.2vw, 30px)", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"Digital inclusion"}</h3><p style={{margin: "0", fontSize: "17px", lineHeight: "1.6"}}>{"Bringing people online and into digital public services, so no one is left behind as services move online."}</p><p style={{margin: "8px 0 0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#137BB0"}}>{"What we help with"}</p><ul style={{margin: "0", padding: "0 0 0 20px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "16px", lineHeight: "1.5", color: "#092847"}}><li>{"Take-up plans for newly digitised public services"}</li><li>{"Assisted channels and agents for people who are offline or less confident"}</li><li>{"Access to digital identity for the people hardest to register"}</li><li>{"Services designed for basic phones, local languages and low literacy"}</li><li>{"Awareness, trust and digital skills campaigns"}</li></ul></div><div id="financial-inclusion" style={{scrollMarginTop: "24px", background: "#ffffff", border: "1px solid #D5DDE5", borderTop: "4px solid #1A97D4", padding: "clamp(28px, 3vw, 40px)", display: "flex", flexDirection: "column", gap: "14px"}}><h3 style={{margin: "0", fontSize: "clamp(24px, 2.2vw, 30px)", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"Financial inclusion"}</h3><p style={{margin: "0", fontSize: "17px", lineHeight: "1.6"}}>{"Bringing people, merchants and small businesses into the formal financial system, and helping them use it."}</p><p style={{margin: "8px 0 0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#137BB0"}}>{"What we help with"}</p><ul style={{margin: "0", padding: "0 0 0 20px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "16px", lineHeight: "1.5", color: "#092847"}}><li>{"Financial inclusion strategies and roadmaps"}</li><li>{"Digital payments for merchants and first-time users"}</li><li>{"Agent networks for cash-in and cash-out"}</li><li>{"Government payments delivered to people digitally"}</li><li>{"Products that close the gap for women, rural communities and small businesses"}</li></ul></div></div></div></section>{" "}<section id="behavioural-economics" style={{scrollMarginTop: "24px", padding: "clamp(58px, 6.67vw, 96px) 0", background: "#E8F4FA"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex", flexWrap: "wrap", gap: "48px 64px"}}><div style={{flex: "1 1 340px", display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#092847"}}>{"Behavioural economics"}</p><h2 style={{margin: "0", fontSize: "clamp(30px, 3.2vw, 44px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"Designed for how people really behave"}</h2><p style={{margin: "8px 0 0", fontSize: "17px", lineHeight: "1.6"}}>{"Access is not the same as use. Many people who could use a digital service do not, for reasons that the system alone does not fix: trust, habit, cost, confidence and convenience. We use behavioural economics to find those reasons and design around them."}</p></div><ol style={{flex: "2 1 600px", listStyle: "none", padding: "0", margin: "0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: "16px"}}><li style={{background: "#ffffff", padding: "26px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1A97D4", lineHeight: "1"}}>{"01"}</p><h3 style={{margin: "0", fontSize: "19px", fontWeight: "700", color: "#092847"}}>{"Map the journey"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.55"}}>{"We follow people and merchants through every step of using a service, to see where they drop off and why."}</p></li><li style={{background: "#ffffff", padding: "26px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1A97D4", lineHeight: "1"}}>{"02"}</p><h3 style={{margin: "0", fontSize: "19px", fontWeight: "700", color: "#092847"}}>{"Diagnose the behaviour"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.55"}}>{"We use the capability, opportunity, motivation and behaviour (COM-B) framework to separate what people cannot do from what they choose not to do."}</p></li><li style={{background: "#ffffff", padding: "26px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1A97D4", lineHeight: "1"}}>{"03"}</p><h3 style={{margin: "0", fontSize: "19px", fontWeight: "700", color: "#092847"}}>{"Design the intervention"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.55"}}>{"Defaults, prompts, pricing, messages and changes to the service itself, each aimed at a barrier we found."}</p></li><li style={{background: "#ffffff", padding: "26px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#1A97D4", lineHeight: "1"}}>{"04"}</p><h3 style={{margin: "0", fontSize: "19px", fontWeight: "700", color: "#092847"}}>{"Test and measure"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.55"}}>{"We test what works with the people it is for, and track take-up and use over time with our impact measurement team."}</p></li></ol></div></section>{" "}<section style={{padding: "clamp(58px, 6.67vw, 96px) 0", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}><div style={{maxWidth: "720px", display: "flex", flexDirection: "column", gap: "12px", marginBottom: "40px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#137BB0"}}>{"Across our practices"}</p><h2 style={{margin: "0", fontSize: "clamp(28px, 3vw, 40px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"What inclusion looks like in each practice"}</h2></div>{" "}<div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: "24px"}}><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "26px", display: "flex", flexDirection: "column", gap: "12px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#1A97D4" /></svg><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Payments and digital financial services"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"A financial inclusion plan for merchants and first-time users."}</p><a href="/what-we-do/payments-and-digital-financial-services/" style={{marginTop: "auto", color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "26px", display: "flex", flexDirection: "column", gap: "12px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#4EC2C2" /></svg><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"E-government services"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"A digital inclusion plan for a newly digitised public service."}</p><a href="/what-we-do/e-government-services/" style={{marginTop: "auto", color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "26px", display: "flex", flexDirection: "column", gap: "12px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#5FBF86" /></svg><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Identity"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"A registration and use plan for the people hardest to reach."}</p><a href="/what-we-do/identity/" style={{marginTop: "auto", color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "26px", display: "flex", flexDirection: "column", gap: "12px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#F7C941" /></svg><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Open Economy"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Use cases that bring small businesses into open finance."}</p><a href="/what-we-do/open-economy/" style={{marginTop: "auto", color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div></div></div></section>{" "}<section style={{padding: "0 0 clamp(58px, 6.67vw, 96px)", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: "48px 64px"}}><div style={{display: "flex", flexDirection: "column", gap: "16px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#137BB0"}}>{"Who we work with"}</p><h2 style={{margin: "0", fontSize: "clamp(26px, 2.6vw, 34px)", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"The institutions that bring services to people"}</h2><ul style={{listStyle: "none", padding: "0", margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: "10px"}}><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Central banks and financial regulators"}</li><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Ministries and digital government agencies"}</li><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Identity authorities"}</li><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Payment switch operators"}</li><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Banks, mobile money providers and fintechs"}</li><li style={{fontSize: "14px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "9px 14px"}}>{"Development partners and funders"}</li></ul></div><div style={{background: "#092847", color: "#ffffff", padding: "clamp(32px, 4vw, 44px)", display: "flex", flexDirection: "column", gap: "14px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#F7C941"}}>{"Global South DPI Learning Network"}</p><h2 style={{margin: "0", fontSize: "clamp(24px, 2.2vw, 30px)", lineHeight: "1.25", fontWeight: "700", color: "#ffffff"}}>{"Learn from the countries that went first"}</h2><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6", color: "#C9D6E3"}}>{"We connect clients with peers who have brought people into digital and financial services in their own countries, directly and through our Global South DPI Learning Network."}</p><a href="/learning-network/" style={{marginTop: "auto", color: "#ffffff", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the network "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div></div></section>{" "}<section style={{padding: "0 0 96px", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}><div style={{borderTop: "1px solid #D5DDE5", paddingTop: "48px", display: "flex", flexWrap: "wrap", gap: "32px 48px", alignItems: "center"}}><img src="/images/team/monica-fluke.webp" alt="Monica Fluke" style={{width: "160px", height: "160px", flex: "none", borderRadius: "50%", border: "1px solid #D5DDE5", objectFit: "cover", display: "block"}} /><div style={{flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#137BB0"}}>{"Workstream lead"}</p><h2 style={{margin: "0", fontSize: "28px", fontWeight: "700", color: "#092847"}}>{"Monica Fluke"}</h2><p style={{margin: "0", fontSize: "16px", fontWeight: "600", color: "#404041"}}>{"Manager"}</p><p style={{margin: "4px 0 0", fontSize: "16px", lineHeight: "1.6", maxWidth: "720px"}}>{"Monica leads our inclusion workstream. She combines payments strategy and research with behavioural science, helping institutions understand why people and merchants do or do not adopt digital payments, and what to do about it. Her behavioural work uses customer journey mapping, the COM-B framework and behavioural intervention design, and she holds an MSc in Economics (Behavioural Economics) from Tilburg University. Before payments consulting she was a behavioural economics consultant at FourteenX. Based in Johannesburg."}</p><div style={{marginTop: "14px", display: "flex", flexWrap: "wrap", gap: "12px 16px", alignItems: "center"}}><a className="pl-book" href={v.book} target={v.bookTarget} rel="noopener" style={{background: "#092847", color: "#ffffff", textDecoration: "none", fontSize: "16px", fontWeight: "700", padding: "0 24px", height: "50px", display: "inline-flex", alignItems: "center", gap: "10px"}}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" /></svg>{"Schedule a meeting"}</a>{v.hasEmail ? (<><button type="button" onClick={v.copyEmail} title={v.email} style={{background: "#ffffff", color: "#092847", border: "1.5px solid #092847", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", padding: "0 22px", height: "50px", display: "inline-flex", alignItems: "center", gap: "10px", cursor: "pointer"}}>{v.notCopied ? (<><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9.5" height="9.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 3V2.5A1 1 0 0 0 10 1.5H2.5A1 1 0 0 0 1.5 2.5V10A1 1 0 0 0 2.5 11H3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg></>) : null}{v.copied ? (<><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2" /></svg></>) : null}{v.copyLabel}</button><span role="status" style={{position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: "0", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: "0"}}>{v.copyStatus}</span></>) : null}<a href="/people/monica-fluke/" style={{color: "#092847", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "8px"}}>{"View profile "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div></div></div></div></section>{" "}<section style={{padding: "clamp(58px, 6.67vw, 96px) 0", background: "#E8F4FA"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}><div style={{display: "flex", flexWrap: "wrap", gap: "16px 48px", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "40px"}}><h2 style={{margin: "0", fontSize: "clamp(28px, 3vw, 40px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"Inclusion experience and insights"}</h2><div style={{display: "flex", flexWrap: "wrap", gap: "4px 28px"}}><a className="inc-all" href="/experience/?ws=Inclusion" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"All inclusion experience "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a><a href="/insights/" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"All insights "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div></div>{" "}<div style={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(420px, 100%), 1fr))", gap: "24px"}}><article style={{background: "#ffffff", minWidth: "0", overflow: "hidden", display: "flex", flexDirection: "column"}}><img src="/images/patterns/insight-field.svg" alt="" style={{width: "100%", minWidth: "0", height: "200px", objectFit: "cover", display: "block"}} /><div style={{flex: "1", padding: "24px 26px 22px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "600", color: "#4F5B66"}}>{"Experience · Nigeria · 2026 to 2027"}</p><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.35", fontWeight: "700", color: "#092847"}}>{"A financial inclusion strategy for Nigeria's Bank of Agriculture"}</h3><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"A financial inclusion strategy and product review focused on smallholder farmers, especially women."}</p><p style={{margin: "0", paddingTop: "4px", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{"Specialists: Betty Chiwayu, Tochukwu Egesi"}</p><a href="/experience/bank-of-agriculture/" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center"}}>{"View details"}</a></div></article><article style={{background: "#ffffff", minWidth: "0", overflow: "hidden", display: "flex", flexDirection: "column"}}><img src="/images/patterns/insight-zigzag.svg" alt="" style={{width: "100%", minWidth: "0", height: "200px", objectFit: "cover", display: "block"}} /><div style={{flex: "1", padding: "24px 26px 22px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "600", color: "#4F5B66"}}>{"Experience · Cameroon, Egypt, Mauritius, Nigeria and Zimbabwe · 2025"}</p><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.35", fontWeight: "700", color: "#092847"}}>{"Gender intentionality in instant payment systems"}</h3><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"How instant payment systems can be designed and run to close the gender gap in digital financial services."}</p><p style={{margin: "0", paddingTop: "4px", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{"Specialists: Tochukwu Egesi, Ashish Chakrabarti"}</p><a href="/experience/gender-ips/" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center"}}>{"View details"}</a></div></article><article style={{background: "#ffffff", minWidth: "0", overflow: "hidden", display: "flex", flexDirection: "column"}}><img src="/images/patterns/insight-strip.svg" alt="" style={{width: "100%", minWidth: "0", height: "200px", objectFit: "cover", display: "block"}} /><div style={{flex: "1", padding: "24px 26px 22px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "600", color: "#4F5B66"}}>{"Experience · Côte d'Ivoire · 2023"}</p><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.35", fontWeight: "700", color: "#092847"}}>{"Sustaining rural mobile money agents"}</h3><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"Differentiated commissions and tiered know-your-agent requirements to keep rural mobile money agents in business."}</p><p style={{margin: "0", paddingTop: "4px", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{"Specialists: Alexandra Essirard"}</p><a href="/experience/cgap-rural-agents/" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center"}}>{"View details"}</a></div></article>{((this.props.published || []).indexOf("what-makes-an-instant-payment-system-inclusive") > -1 || !this.props.published) ? (<article style={{background: "#ffffff", minWidth: "0", overflow: "hidden", display: "flex", flexDirection: "column"}}><img src="/images/patterns/insight-strip.svg" alt="" style={{width: "100%", minWidth: "0", height: "200px", objectFit: "cover", display: "block"}} /><div style={{flex: "1", padding: "24px 26px 22px", display: "flex", flexDirection: "column", gap: "10px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "600", color: "#4F5B66"}}>{"Research · Payments"}</p><h3 style={{margin: "0", fontSize: "19px", lineHeight: "1.35", fontWeight: "700", color: "#092847"}}>{"What makes an instant payment system inclusive?"}</h3><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"An instant payment system can be fast, cheap to run and widely connected, and still leave people out. Inclusion depends on choices about who can take part, what it costs and which payments it carries."}</p><p style={{margin: "0", paddingTop: "4px", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{"Written by Betty Chiwayu and Tochukwu Egesi"}</p><a href="/insights/what-makes-an-instant-payment-system-inclusive/" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center"}}>{"Read the research"}</a></div></article>) : null}</div></div></section>{" "}<section style={{padding: "clamp(58px, 6.67vw, 96px) 0", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}><div style={{display: "flex", flexWrap: "wrap", gap: "16px 48px", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "40px"}}><div style={{maxWidth: "720px", display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#137BB0"}}>{"Joined up"}</p><h2 style={{margin: "0", fontSize: "clamp(28px, 3vw, 40px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"How inclusion connects to our other workstreams"}</h2></div><a href="/what-we-do/#workstreams" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"All seven workstreams "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div>{" "}<div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "20px"}}><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#1A97D4" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Strategy"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Inclusion goals and targets written into national and institutional strategies from the start."}</p></div><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#1A97D4" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Policy"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Rules, pricing and consumer protection that make services open and safe for first-time users."}</p></div><a className="ws-link" href="/what-we-do/programme-management/" style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px", color: "#404041", textDecoration: "none"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#4EC2C2" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Programme management"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Inclusion plans delivered alongside the system itself, not left until after go-live."}</p></a><a className="ws-link" href="/what-we-do/impact-measurement/" style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px", color: "#404041", textDecoration: "none"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#5FBF86" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Impact measurement"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Baselines and results frameworks that track who uses a service, not only who can."}</p></a><div style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#5FBF86" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"Research and insight"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"Surveys and diagnostics that show who is left out, and why."}</p></div><a className="ws-link" href="/what-we-do/ai/" style={{background: "#ffffff", border: "1px solid #D5DDE5", padding: "24px", display: "flex", flexDirection: "column", gap: "10px", color: "#404041", textDecoration: "none"}}><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill="#F79B5A" /></svg><h3 style={{margin: "0", fontSize: "18px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{"AI"}</h3><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.6"}}>{"AI services in local languages and for low literacy, designed so no one is shut out."}</p></a></div></div></section>{" "}</div></>);
-}
+      <Section id="what-we-do" kicker="What we do" title="Two areas of inclusion, one aim" lead="The two go together: people need to be online, and able to prove who they are, before they can pay, save, borrow or receive money digitally.">
+        <div className="or-split">
+          <ListPanel
+            id="digital-inclusion"
+            accent={LAGOON}
+            kicker="Digital inclusion"
+            title="Bringing people online and into digital public services"
+            text="So no one is left behind as services move online."
+            rows={DIGITAL}
+          />
+          <ListPanel
+            id="financial-inclusion"
+            dark
+            accent={SUN}
+            kicker="Financial inclusion"
+            title="Bringing people and businesses into the financial system"
+            text="People, merchants and small businesses, and helping them use it."
+            rows={FINANCIAL}
+          />
+        </div>
+      </Section>
+
+      <Section id="behavioural-economics" bg={MIST} kicker="Behavioural economics" title="Designed for how people really behave" lead="Access is not the same as use. Many people who could use a digital service do not, because of trust, habit, cost, confidence or convenience. We find those reasons and design around them.">
+        <ol className="or-row" style={{ '--n': 4, listStyle: 'none', margin: '0', padding: '0' }}>
+          {STEPS.map((s, i) => (
+            <li key={s.title} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <Chevron first={i === 0} bg={s.bg} label={`Step ${i + 1}`} title={s.title} />
+              <p style={{ margin: '0', paddingRight: '20px', fontSize: '15.5px', lineHeight: '1.55' }}>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div style={{ marginTop: '32px', background: NAVY, borderLeft: `6px solid ${SUNSET}`, padding: '20px 24px', display: 'flex', flexWrap: 'wrap', gap: '6px 24px', alignItems: 'baseline' }}>
+          <span style={{ fontSize: '13px', fontWeight: '700', letterSpacing: '0.14em', textTransform: 'uppercase', color: SUN }}>COM-B</span>
+          <span style={{ flex: '1 1 420px', fontSize: '16px', lineHeight: '1.55', color: ON_NAVY }}>Our diagnosis uses the capability, opportunity, motivation and behaviour framework, so every intervention answers a barrier we have found, not one we assumed.</span>
+        </div>
+      </Section>
+
+      <Section id="who-for" kicker="Who we do it for" title="In every practice, with the institutions that reach people">
+        <div className="or-split">
+          <ul aria-label="Inclusion in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {PRACTICES.map((p) => (
+              <li key={p.name}>
+                <a className="ws-link" href={p.href} style={{ border: `1px solid ${LINE}`, padding: '18px 20px', display: 'flex', gap: '16px', alignItems: 'center', color: NAVY, textDecoration: 'none' }}>
+                  <Mark colour={p.colour} />
+                  <span style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '17px', fontWeight: '700', lineHeight: '1.3' }}>{p.name}</span>
+                    <span style={{ fontSize: '15px', lineHeight: '1.5', color: '#404041' }}>{p.line}</span>
+                  </span>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div style={{ background: MIST, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={kicker(NAVY)}>Who we work with</p>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>The institutions that bring services to people</h3>
+            <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px 24px' }}>
+              {INSTITUTIONS.map((t) => (
+                <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill="#ffffff" stroke={NAVY} /><span>{t}</span></li>
+              ))}
+            </ul>
+            <p style={{ margin: '8px 0 0', paddingTop: '16px', borderTop: `1px solid ${LINE}`, fontSize: '15.5px', lineHeight: '1.55' }}>We also connect you with peers who have brought people into digital and financial services in their own countries, through our Global South DPI Learning Network.</p>
+            <div style={{ marginTop: 'auto' }}><MoreLink href="/learning-network/">Explore the network</MoreLink></div>
+          </div>
+        </div>
+      </Section>
+
+      <LeadBlock lead={lead} />
+
+      {experience.length || insight ? (
+        <Section
+          id="experience"
+          kicker="Selected experience"
+          title="Inclusion work our specialists have led"
+          aside={(
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 28px' }}>
+              <MoreLink href="/experience/?ws=Inclusion">All inclusion experience</MoreLink>
+              <MoreLink href="/insights/">All insights</MoreLink>
+            </div>
+          )}
+        >
+          <ExperienceCards items={experience} min={260}>
+            {insight ? (
+              <a className="ws-link" href="/insights/what-makes-an-instant-payment-system-inclusive/" style={{ background: NAVY, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px', color: ON_NAVY, textDecoration: 'none' }}>
+                <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: SUN }}>Research · Payments</p>
+                <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.35', fontWeight: '700', color: '#ffffff' }}>What makes an instant payment system inclusive?</h3>
+                <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>A fast, widely connected system can still leave people out. Inclusion depends on who can take part, what it costs and which payments it carries.</p>
+                <span className="ws-more" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>Read the research <Arrow /></span>
+              </a>
+            ) : null}
+          </ExperienceCards>
+        </Section>
+      ) : null}
+
+      <WorkstreamStrip current="Inclusion" />
+      <Band text="Want more people using your service? Tell us who is being left out and we will bring the right specialists." />
+    </Page>
+  );
 }

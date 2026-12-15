@@ -1,7 +1,7 @@
 // Programme management workstream page (Toch, 15 December 2026; tightened the same day): what programme management
 // means at Open Republic, from the first diagnostic to transition and close-out, across all four practices.
-// Knowledge transfer moved here from How we work. The worked example is Liberia's National Electronic Payment
-// Switch, already a published Experience entry (/experience/liberia-neps/).
+// Knowledge transfer moved here from How we work. The roadmap shows a typical technology-based programme (payment
+// system, identity system or open economy); Toch asked that no client or country be named there.
 import React from 'react';
 import {
   NAVY, DEEP, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, MUTED, LINE, ON_NAVY, WRAP, CHIP, kicker, H2, LEAD,
@@ -21,22 +21,23 @@ const STAGES = [
     items: ['Knowledge transfer', 'Transition', 'Close-out'] },
 ];
 
-// After the programme roadmap for the switch (phases and workstreams as run for the central bank)
+// A typical technology-based programme: a payment switch, an identity system or an open economy platform.
+// Durations are typical ranges; phases 1 and 2 overlap.
 const PHASES = [
-  { label: 'Phase 0', title: 'Inception', when: 'Sep to Oct 2025', bg: NAVY, fg: '#ffffff', accent: NAVY,
-    groups: [{ items: ['Project inception', 'Governance and work plan'] }] },
-  { label: 'Phase 1', title: 'Assess and plan', when: 'Oct 2025 to Apr 2026', bg: DEEP, fg: '#ffffff', accent: DEEP,
+  { label: 'Phase 0', title: 'Inception', when: '1 to 2 months', bg: NAVY, fg: '#ffffff', accent: NAVY,
+    groups: [{ items: ['Programme inception', 'Governance and work plan'] }] },
+  { label: 'Phase 1', title: 'Assess and plan', when: '4 to 6 months', bg: DEEP, fg: '#ffffff', accent: DEEP,
     groups: [
-      { label: 'Technology and strategy', items: ['Technology approach assessment', 'Business strategy', 'Assessment of non-bank financial institutions', 'Technology selection'] },
+      { label: 'Technology and strategy', items: ['Technology approach assessment', 'Business strategy and needs assessment', 'Assessment of participants and users', 'Technology selection'] },
       { label: 'Programme and ecosystem', items: ['Programme strategy and alignment', 'Implementation planning', 'Change management'] },
     ] },
-  { label: 'Phase 2', title: 'Procure and prepare', when: 'Feb 2026 to Jan 2027', bg: LAGOON, fg: NAVY, accent: LAGOON,
+  { label: 'Phase 2', title: 'Procure and prepare', when: '9 to 12 months', bg: LAGOON, fg: NAVY, accent: LAGOON,
     groups: [
-      { label: 'Technology and vendors', items: ['Technology procurement', 'Vendor and programme management'] },
-      { label: 'Programme and ecosystem', items: ['Legal, regulatory and risk frameworks', 'Setting up the NEPS unit', 'Organisational readiness'] },
+      { label: 'Technology and vendors', items: ['Requests for proposals and vendor selection', 'Contracting support', 'Vendor and programme management'] },
+      { label: 'Programme and ecosystem', items: ['Legal, regulatory and risk frameworks', 'Setting up the operating unit', 'Organisational readiness', 'Go-to-market strategy'] },
     ] },
-  { label: 'Phase 3', title: 'Hand over', when: 'Feb to Mar 2027', bg: LEAF, fg: NAVY, accent: LEAF,
-    groups: [{ items: ['Transition and close-out', 'Handover to the NEPS unit'] }] },
+  { label: 'Phase 3', title: 'Hand over', when: '2 to 3 months', bg: LEAF, fg: NAVY, accent: LEAF,
+    groups: [{ items: ['Knowledge transfer', 'Transition and close-out', 'Handover to the operating unit'] }] },
 ];
 
 const KT_PHASES = [
@@ -55,20 +56,20 @@ const KT_INCLUDES = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A national payment switch or instant payment system' },
-  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'A government service platform or data exchange' },
-  { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A digital identity roll-out and the agency that runs it' },
-  { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking or open finance roll-out' },
+  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A payment switch, an instant payment system or a DFS programme' },
+  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'An e-government system, service platform or data exchange' },
+  { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A digital identity system and the agency that runs it' },
+  { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking, open finance or open data implementation' },
 ];
 
-export default function ProgrammeManagement({ liberia = true }) {
+export default function ProgrammeManagement() {
   return (
     <Page>
       <Hero
         crumb="Programme management"
         kicker="Workstream 03 · Deliver"
         title="Programme management, from diagnosis to handover"
-        lead="National payment switches, identity systems and data exchanges bring together a public institution, several vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
+        lead="Payment systems, digital financial services (DFS) programmes, identity systems, e-government solutions and open economy implementations bring together public institutions, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
         strip={LAGOON}
       />
 
@@ -92,20 +93,20 @@ export default function ProgrammeManagement({ liberia = true }) {
         </ol>
       </Section>
 
-      {/* A programme in practice: the switch roadmap */}
+      {/* A typical technology programme: the roadmap */}
       <section id="in-practice" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
         <div style={WRAP}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '40px' }}>
-            <div style={{ maxWidth: '720px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 48px', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '40px' }}>
+            <div style={{ maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(NAVY)}>A programme in practice</p>
-              <h2 style={H2}>Liberia's National Electronic Payment Switch</h2>
-              <p style={{ ...LEAD, marginTop: '4px' }}>Our specialists help the Central Bank of Liberia manage the programme, from design and procurement to launch. The switch will connect government, banks, microfinance institutions, mobile money operators and fintechs, with a steering committee chaired by the central bank.</p>
-              {liberia ? <div><MoreLink href="/experience/liberia-neps/">View the experience</MoreLink></div> : null}
+              <h2 style={H2}>What a typical technology programme looks like</h2>
+              <p style={{ ...LEAD, marginTop: '4px' }}>A payment switch, an identity system or an open finance platform brings together a public institution, the providers who will connect to it, technology vendors and funders, usually under a steering committee the client chairs. A typical programme runs in four phases, with technology and the wider ecosystem moving side by side.</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: MUTED }}>Programmes without a technology build follow a different flow, which we shape with you.</p>
             </div>
-            <ul aria-label="The programme at a glance" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', gap: '40px' }}>
-              {[['4', 'phases'], ['17', 'workstreams'], ['19', 'months']].map(([n, l]) => (
+            <ul aria-label="The programme at a glance" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', gap: '32px' }}>
+              {[['4', 'phases'], ['2', 'parallel tracks'], ['18 to 24', 'months']].map(([n, l]) => (
                 <li key={l} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <span style={{ fontSize: 'clamp(36px, 3.6vw, 48px)', fontWeight: '700', lineHeight: '1', color: NAVY }}>{n}</span>
+                  <span style={{ fontSize: 'clamp(36px, 3.6vw, 48px)', fontWeight: '700', lineHeight: '1', color: NAVY, whiteSpace: 'nowrap' }}>{n}</span>
                   <span style={{ fontSize: '14px', fontWeight: '600', color: MUTED }}>{l}</span>
                 </li>
               ))}

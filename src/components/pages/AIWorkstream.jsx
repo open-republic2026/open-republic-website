@@ -1,4 +1,5 @@
-// AI workstream page (Toch, 15 December 2026; tightened the same day): AI strategy and implementation support for
+// Artificial intelligence workstream page (Toch, 15 December 2026; tightened the same day). The first mention on the
+// page is spelled out, then AI. AI strategy and implementation support for
 // clients, and the role AI will play in payments, identity and digital public infrastructure as a whole.
 import React from 'react';
 import { NAVY, SUNSET, SUN, MIST, LAGOON, LEAF, SKY, Page, Hero, Section, ListPanel, Steps, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
@@ -39,10 +40,10 @@ export default function AIWorkstream({ ethiopia = false }) {
   return (
     <Page>
       <Hero
-        crumb="AI"
+        crumb="Artificial intelligence"
         kicker="Workstream 07 · Shape · Deliver"
-        title="Making AI work for digital public infrastructure"
-        lead="We help our clients set their AI strategy and put it into practice. We also help whole ecosystems work out what role AI should play in payments, identity and public services, and the rules it needs."
+        title="Making artificial intelligence work for digital public infrastructure"
+        lead="We help our clients set their artificial intelligence (AI) strategy and put it into practice. We also help whole ecosystems work out what role AI should play in payments, identity and public services, and the rules it needs."
         strip={SUNSET}
       />
 
@@ -87,7 +88,7 @@ export default function AIWorkstream({ ethiopia = false }) {
         <Steps items={APPROACH} />
       </Section>
 
-      <WorkstreamStrip current="AI" />
+      <WorkstreamStrip current="Artificial intelligence" />
       <Band text="Thinking about AI in your institution or your market? Tell us where you are and we will bring the right specialists." />
     </Page>
   );

@@ -1,7 +1,24 @@
 // Impact measurement workstream page (Toch, 15 December 2026; tightened the same day).
-// Always "impact measurement", never "monitoring and evaluation".
+// Always "impact measurement", never "monitoring and evaluation". Covers digital public infrastructure (our
+// distinction) and, beyond it, digital financial services (Toch, 15 December 2026).
 import React from 'react';
-import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, Chevron, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Chevron, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
+
+const DPI = [
+  ['Payment systems', 'Payment strategies, switches and instant payment systems'],
+  ['Digital identity', 'Coverage, use and trust, and who is still missing'],
+  ['E-government', 'Services reached, time saved and costs cut'],
+  ['Data sharing', 'Uptake and outcomes of open banking and open finance'],
+  ['Readiness and maturity', 'Where a country stands, and how fast it is moving'],
+];
+
+const DFS = [
+  ['Mobile money and agents', 'Reach, use and the health of agent networks'],
+  ['Credit, savings and insurance', 'Who takes up digital products, and how they fare'],
+  ['Merchant payments', 'Acceptance, costs and sales for small businesses'],
+  ['Government payments', 'Social transfers paid digitally, and what changed for recipients'],
+  ['Inclusion programmes', 'Programmes and facilities funded by donors and foundations'],
+];
 
 const CHAIN = [
   { title: 'Access', bg: SKY, text: 'Who can use the system or service, and who still cannot.' },
@@ -28,11 +45,35 @@ export default function ImpactMeasurement({ experience = [] }) {
         crumb="Impact measurement"
         kicker="Workstream 05 · Sustain"
         title="Showing what has changed, and for whom"
-        lead="Digital public infrastructure is built to change lives. We show whether it does, with baselines, results frameworks and evaluations that tell governments, regulators, service providers and their funders what is working, for whom and why."
+        lead="Digital public infrastructure (DPI) and digital financial services (DFS) are built to change lives. We show whether they do, with baselines, results frameworks and evaluations that tell governments, regulators, providers and their funders what is working, for whom and why."
         strip={LEAF}
       />
 
-      <Section id="what-we-measure" kicker="What we measure" title="From access to real change in people's lives" lead="A system that is live is not yet a system that is used. We measure the whole chain, so you can see where people drop out.">
+      <Section id="where" kicker="Where we measure" title="Rooted in DPI, open to all of DFS" lead="Our specialists design and run DPI, so we know what to measure and where the data sits. We bring the same rigour to impact assessment across digital financial services, well beyond DPI.">
+        <div className="or-split">
+          <ListPanel
+            id="dpi"
+            dark
+            accent={SUN}
+            kicker="Digital public infrastructure"
+            title="DPI impact assessment"
+            text="For central banks, ministries, agencies, operators and their funders."
+            rows={DPI}
+            footer="Measured by specialists who also design DPI, so the measures fit the system."
+          />
+          <ListPanel
+            id="dfs"
+            accent={LEAF}
+            kicker="Digital financial services"
+            title="DFS impact assessment"
+            text="For providers, regulators, foundations and donors."
+            rows={DFS}
+            footer="From a single product to a programme across several countries."
+          />
+        </div>
+      </Section>
+
+      <Section id="what-we-measure" bg={MIST} kicker="What we measure" title="From access to real change in people's lives" lead="A system that is live is not yet a system that is used. We measure the whole chain, so you can see where people drop out.">
         <ol className="or-row" style={{ '--n': 4, listStyle: 'none', margin: '0', padding: '0' }}>
           {CHAIN.map((c, i) => (
             <li key={c.title} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -47,12 +88,12 @@ export default function ImpactMeasurement({ experience = [] }) {
         </div>
       </Section>
 
-      <Section id="approach" bg={MIST} kicker="How we work" title="Planned with the programme, not added at the end">
-        <Steps items={APPROACH} chipBg="#ffffff" />
+      <Section id="approach" kicker="How we work" title="Planned with the programme, not added at the end">
+        <Steps items={APPROACH} />
       </Section>
 
       {experience.length ? (
-        <Section id="experience" kicker="Selected experience" title="Impact measurement our specialists have led" aside={<MoreLink href="/experience/?ws=Impact%20measurement">All impact measurement experience</MoreLink>}>
+        <Section id="experience" bg={MIST} kicker="Selected experience" title="Impact measurement our specialists have led" aside={<MoreLink href="/experience/?ws=Impact%20measurement">All impact measurement experience</MoreLink>}>
           <ExperienceCards items={experience} />
         </Section>
       ) : null}

@@ -1,4 +1,4 @@
-// Building blocks for the workstream pages (Programme management, Impact measurement, AI; 15 December 2026).
+// Building blocks for the workstream pages (Programme management, Inclusion, Impact measurement, AI; 15 December 2026).
 // Colours, type and spacing follow the rest of the site; the chevrons and grids that change on phones are
 // classes in global.css (or-chev, or-row, or-road, or-stage, or-split).
 import React from 'react';
@@ -137,8 +137,9 @@ export const Steps = ({ items, chipBg = MIST }) => (
 );
 
 // Experience entries from Sanity (only cleared entries reach the page); each card opens its entry.
-export const ExperienceCards = ({ items }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '20px' }}>
+// Extra cards (an insight, say) can follow as children; min sets the narrowest card.
+export const ExperienceCards = ({ items, min = 320, children }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: '20px' }}>
     {items.map((p) => (
       <a key={p.slug} className="ws-link" href={`/experience/${p.slug}/`} style={{ background: '#ffffff', border: `1px solid ${LINE}`, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px', color: TEXT, textDecoration: 'none' }}>
         <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: MUTED }}>{`Experience · ${p.meta}`}</p>
@@ -147,10 +148,12 @@ export const ExperienceCards = ({ items }) => (
         <span className="ws-more" style={{ marginTop: 'auto', paddingTop: '6px', color: DEEP, fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>View details <Arrow /></span>
       </a>
     ))}
+    {children}
   </div>
 );
 
-// All seven workstreams, with the current one marked: a quick way across to the others.
+// All seven workstreams, with the current one marked: a quick way across to the others. AI is spelled out here,
+// since on most pages this is its first mention (Toch: "artificial intelligence" first, then AI).
 const WORKSTREAMS = [
   ['01', 'Strategy', '/what-we-do/#workstreams'],
   ['02', 'Policy', '/what-we-do/#workstreams'],
@@ -158,17 +161,17 @@ const WORKSTREAMS = [
   ['04', 'Inclusion', '/what-we-do/inclusion/'],
   ['05', 'Impact measurement', '/what-we-do/impact-measurement/'],
   ['06', 'Research and insight', '/what-we-do/#workstreams'],
-  ['07', 'AI', '/what-we-do/ai/'],
+  ['07', 'Artificial intelligence', '/what-we-do/ai/'],
 ];
 export const WorkstreamStrip = ({ current }) => (
   <nav aria-label="Our seven workstreams" style={{ background: '#ffffff', borderTop: `1px solid ${LINE}` }}>
     <div style={{ ...WRAP, paddingTop: '36px', paddingBottom: '44px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <p style={kicker(DEEP)}>Our seven workstreams</p>
-      <ul style={{ listStyle: 'none', padding: '0', margin: '0', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      <ul className="or-strip" style={{ listStyle: 'none', padding: '0', margin: '0' }}>
         {WORKSTREAMS.map(([n, name, href]) => {
           const here = name === current;
-          const style = { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '0 13px', fontSize: '14.5px', fontWeight: '700', textDecoration: 'none', border: `1.5px solid ${here ? NAVY : LINE}`, background: here ? NAVY : '#ffffff', color: here ? '#ffffff' : NAVY };
-          const num = <span style={{ color: here ? SUN : DEEP }}>{n}</span>;
+          const style = { height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '76px', padding: '12px 14px', fontSize: '15px', lineHeight: '1.3', fontWeight: '700', textDecoration: 'none', border: `1.5px solid ${here ? NAVY : LINE}`, background: here ? NAVY : '#ffffff', color: here ? '#ffffff' : NAVY };
+          const num = <span style={{ fontSize: '13px', color: here ? SUN : DEEP }}>{n}</span>;
           return (
             <li key={n}>
               {here

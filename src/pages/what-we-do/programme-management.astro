@@ -1,10 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProgrammeManagement from '../../components/pages/ProgrammeManagement.jsx';
-import { loadContent } from '../../lib/content.js';
-const c = await loadContent();
-const liberia = (c.projects || []).some((p) => p.slug === 'liberia-neps');
 ---
-<Base title="Programme management" description="Programme management from diagnosis to handover: technology assessments, vendor selection, programme and vendor management, change management, go-to-market, knowledge transfer, transition and close-out." active="what">
-  <ProgrammeManagement liberia={liberia} />
+<Base title="Programme management" description="Programme management for payment systems, DFS programmes, identity systems, e-government solutions and open economy implementations, from diagnosis to knowledge transfer, transition and close-out." active="what">
+  <ProgrammeManagement />
 </Base>

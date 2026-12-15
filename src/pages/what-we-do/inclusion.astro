@@ -1,9 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Inclusion from '../../components/pages/Inclusion.jsx';
+import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
+const experience = pickExperience(c.projects, ['bank-of-agriculture', 'gender-ips', 'cgap-rural-agents']);
+const insight = (c.insights || []).some((i) => i.slug === 'what-makes-an-instant-payment-system-inclusive');
 ---
 <Base title="Inclusion" description="Digital inclusion and financial inclusion: getting people, merchants and institutions using digital and financial services, with behavioural economics behind every plan." active="what">
-  <Inclusion client:load published={(c.insights || []).map((i) => i.slug)} lead={practiceLead(c, "monica-fluke")} />
+  <Inclusion client:load experience={experience} insight={insight} lead={practiceLead(c, "monica-fluke")} />
 </Base>
