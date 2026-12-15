@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import ResearchInsight from '../../components/pages/ResearchInsight.jsx';
+import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
+import { loadContent } from '../../lib/content.js';
+const c = await loadContent();
+const experience = pickExperience(c.projects, ['siips-2026', 'afi-ips-landscape', 'gsma-open-banking', 'cgap-g2p-choice', 'fsca-banking-competition', 'standard-bank-trade-barometer']);
+---
+<Base title="Research and insight" description="Market studies, diagnostics, surveys and data analysis on payments, identity, digital government and the open economy, for public decisions and business ones." active="what">
+  <ResearchInsight experience={experience} />
+</Base>

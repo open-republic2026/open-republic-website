@@ -1,4 +1,5 @@
-// Building blocks for the workstream pages (Programme management, Inclusion, Impact measurement, AI; 15 December 2026).
+// Building blocks for the workstream pages (Strategy, Programme management, Inclusion, Impact measurement, Research and
+// insight, AI; 15 December 2026).
 // Colours, type and spacing follow the rest of the site; the chevrons and grids that change on phones are
 // classes in global.css (or-chev, or-row, or-road, or-stage, or-split).
 import React from 'react';
@@ -155,12 +156,12 @@ export const ExperienceCards = ({ items, min = 320, children }) => (
 // All seven workstreams, with the current one marked: a quick way across to the others. AI is spelled out here,
 // since on most pages this is its first mention (Toch: "artificial intelligence" first, then AI).
 const WORKSTREAMS = [
-  ['01', 'Strategy', '/what-we-do/#workstreams'],
+  ['01', 'Strategy', '/what-we-do/strategy/'],
   ['02', 'Policy', '/what-we-do/#workstreams'],
   ['03', 'Programme management', '/what-we-do/programme-management/'],
   ['04', 'Inclusion', '/what-we-do/inclusion/'],
   ['05', 'Impact measurement', '/what-we-do/impact-measurement/'],
-  ['06', 'Research and insight', '/what-we-do/#workstreams'],
+  ['06', 'Research and insight', '/what-we-do/research-and-insight/'],
   ['07', 'Artificial intelligence', '/what-we-do/ai/'],
 ];
 export const WorkstreamStrip = ({ current }) => (

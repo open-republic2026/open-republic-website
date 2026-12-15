@@ -1,0 +1,125 @@
+// Strategy workstream page (Toch, 15 December 2026), in the same style as Programme management and Impact measurement.
+// Experience cards come from cleared Experience entries tagged Strategy; nothing here names a client that is not on the site.
+import React from 'react';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow } from './WorkstreamParts.jsx';
+
+const NATIONAL = [
+  ['Payment strategies', 'National payment and e-payments strategies, from the diagnostic to the action plan'],
+  ['Financial inclusion', 'Strategies that bring more people and small businesses into formal finance'],
+  ['E-government and DPI', 'Roadmaps that make identity, payments, data sharing and online services work together'],
+  ['Open economy', 'The order in which to open up banking, finance and data, and the rules each step needs'],
+  ['Regional integration', 'Joining up payment infrastructure across the countries of a region'],
+];
+
+const INSTITUTIONAL = [
+  ['Business plans', 'For switches and instant payment systems, including those becoming companies of their own'],
+  ['Strategic plans', 'Five- to fifteen-year plans for operators, development banks and providers'],
+  ['Operating models', 'The structure, governance, people and processes that deliver the plan'],
+  ['Growth and market entry', 'Where to compete, with which products and partners'],
+  ['Options and business cases', 'The costs, benefits and risks behind an investment decision'],
+];
+
+const CONTAINS = [
+  ['A diagnostic built on data', 'Where the market, the infrastructure and the law stand today, and who is left out.'],
+  ['Lessons from comparable countries', 'What worked elsewhere, and what will and will not travel.'],
+  ['Choices, not wish lists', 'A short set of priorities, with the options weighed and the reasons on record.'],
+  ['A costed action plan', 'Every action with an owner, a cost, a sequence and a deadline.'],
+  ['Governance that works', 'Who steers, who decides and how problems get solved between institutions.'],
+  ['A results framework', 'Baselines and targets from the first year, so progress can be shown.'],
+];
+
+const APPROACH = [
+  { title: 'Start from the evidence', text: 'A diagnostic of the market, the infrastructure, the law and the people the strategy must serve. Where there was a strategy before, we evaluate it first.', colour: SKY,
+    outputs: ['Diagnostic', 'Evaluation of the last strategy', 'Benchmarks'] },
+  { title: 'Agree the direction', text: 'A vision and a few priorities, tested with the institutions that will deliver them.', colour: LAGOON,
+    outputs: ['Vision and pillars', 'Options analysis', 'Validation workshops'] },
+  { title: 'Plan the delivery', text: 'Actions with owners, costs and a sequence, and the governance to keep them moving.', colour: LEAF,
+    outputs: ['Action plan', 'Costing', 'Governance and operating model'] },
+  { title: 'Measure and renew', text: 'A results framework from day one, and reviews that keep the strategy current.', colour: SUN,
+    outputs: ['Results framework', 'Midterm review', 'End-term evaluation'] },
+];
+
+const NEXT = [
+  ['Programme management', 'Running the programmes that deliver it, for governments, foundations and donors.', '/what-we-do/programme-management/'],
+  ['Inclusion', 'Plans and campaigns that get everyone using what the strategy promises.', '/what-we-do/inclusion/'],
+  ['Impact measurement', 'Showing what has changed, and shaping the next strategy.', '/what-we-do/impact-measurement/'],
+];
+
+export default function Strategy({ experience = [] }) {
+  return (
+    <Page>
+      <Hero
+        crumb="Strategy"
+        kicker="Workstream 01 · Shape · Sustain"
+        title="Strategies that institutions can deliver"
+        lead="National and institutional strategies, roadmaps, business plans and operating models for central banks, ministries, payment system operators, providers and their funders. Each one comes with the costs, owners and results framework that turn it into action."
+        strip={SKY}
+      />
+
+      <Section id="what" kicker="What we help shape" title="From national strategies to the institutions that deliver them" lead="Our specialists have written national strategies and the business plans of the infrastructure behind them, so each side is shaped with the other in mind.">
+        <div className="or-split">
+          <ListPanel
+            id="national"
+            dark
+            accent={SUN}
+            kicker="For governments and regulators"
+            title="National strategies and roadmaps"
+            text="For central banks, ministries, agencies and the development partners who fund them."
+            rows={NATIONAL}
+            footer="Where there was a strategy before, we start by evaluating it."
+          />
+          <ListPanel
+            id="institutional"
+            accent={SKY}
+            kicker="For operators, providers and funders"
+            title="Institutional strategy"
+            text="For switches, instant payment systems, banks, fintechs and development finance institutions."
+            rows={INSTITUTIONAL}
+            footer="From a single business unit to a national operator."
+          />
+        </div>
+      </Section>
+
+      <Section id="contains" bg={MIST} kicker="Built to be delivered" title="What every strategy we write includes" lead="A strategy is only as good as what happens next. These are the parts that make the difference.">
+        <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '16px' }}>
+          {CONTAINS.map(([t, d]) => (
+            <li key={t} style={{ background: '#ffffff', padding: '22px 24px', display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+              <Tick />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <h3 style={{ margin: '0', fontSize: '17px', lineHeight: '1.35', fontWeight: '700', color: NAVY }}>{t}</h3>
+                <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{d}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div style={{ marginTop: '32px', background: NAVY, borderLeft: `6px solid ${SUNSET}`, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ margin: '0', fontSize: '13px', fontWeight: '700', letterSpacing: '0.14em', textTransform: 'uppercase', color: SUN }}>After the strategy</p>
+          <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: ON_NAVY, maxWidth: '820px' }}>The same team can carry the work on, so nothing is lost between the strategy and its delivery.</p>
+          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '12px 32px' }}>
+            {NEXT.map(([t, d, href]) => (
+              <li key={t}>
+                <a href={href} className="or-next" style={{ display: 'flex', flexDirection: 'column', gap: '4px', color: '#ffffff', textDecoration: 'none', minHeight: '44px' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: '700' }}>{t} <Arrow /></span>
+                  <span style={{ fontSize: '14.5px', lineHeight: '1.5', color: ON_NAVY }}>{d}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section id="approach" kicker="How we work" title="Written with the people who will deliver it">
+        <Steps items={APPROACH} />
+      </Section>
+
+      {experience.length ? (
+        <Section id="experience" bg={MIST} kicker="Selected experience" title="Strategies our specialists have shaped" aside={<MoreLink href="/experience/?ws=Strategy">All strategy experience</MoreLink>}>
+          <ExperienceCards items={experience} />
+        </Section>
+      ) : null}
+
+      <WorkstreamStrip current="Strategy" />
+      <Band text="Planning a national strategy, a roadmap or a business plan? Tell us where you are and the right specialist will get back to you." />
+    </Page>
+  );
+}
