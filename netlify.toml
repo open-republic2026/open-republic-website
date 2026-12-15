@@ -1,6 +1,7 @@
 # Netlify settings for the Open Republic website.
 [build]
-  command = "npm run build"
+  # build-guard stops Sanity-triggered builds while they are paused (see scripts/build-guard.mjs)
+  command = "node scripts/build-guard.mjs && npm run build"
   publish = "dist"
 
 [build.environment]

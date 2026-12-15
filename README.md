@@ -122,6 +122,7 @@ Suggested goals:
 | `SANITY_SEED`, `SANITY_WRITE_TOKEN` | First deploy only | Loads the design's content into Sanity; remove afterwards |
 | `SITE_PUBLIC` | At launch | Set to `true` to switch off the private preview gate (see below) |
 | `SHEETS_WEBHOOK_URL` | No | Web app address of the Google Sheet "Open Republic website submissions" (secret); every form submission and newsletter sign-up is copied there, one tab per form |
+| `PAUSE_HOOK_BUILDS` | No | Set to `true` before publishing many Sanity documents at once. Builds started by Sanity publishes then stop straight away and show as failed, which uses no deploy credits; builds from GitHub pushes still run. Delete it afterwards and publish once more (or push) to build everything in one deploy. A file named `HOOK_BUILDS_PAUSED` at the root of the repository does the same |
 
 ### Copies of submissions in Google Sheets
 
