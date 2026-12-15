@@ -1,101 +1,93 @@
-// AI workstream page (Toch, 15 December 2026): AI strategy and implementation support for clients, and the role of
-// AI in payment and digital public infrastructure ecosystems.
+// AI workstream page (Toch, 15 December 2026; tightened the same day): AI strategy and implementation support for
+// clients, and the role AI will play in payments, identity and digital public infrastructure as a whole.
 import React from 'react';
-import { Page, Hero, Section, Cards, Steps, PracticeCards, Joined, Band } from './WorkstreamParts.jsx';
+import { NAVY, SUNSET, SUN, MIST, LAGOON, LEAF, SKY, Page, Hero, Section, ListPanel, Steps, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
 
-const AREAS = [
-  {
-    id: 'for-your-institution', title: 'AI in your institution', colour: '#F79B5A',
-    text: 'Helping central banks, ministries, agencies, operators and service providers decide where AI adds value, and put it to work safely.',
-    list: [
-      'AI strategy: where AI can help, what to do first and the business case',
-      'Implementation support: choosing use cases, getting data ready and selecting vendors and tools',
-      'Pilots that prove value before you scale',
-      'Governance and responsible AI: policies, risk, data protection and human oversight',
-      'Skills, operating models and change management for your teams',
-    ],
-  },
-  {
-    id: 'in-your-ecosystem', title: 'AI in your ecosystem', colour: '#1A97D4',
-    text: 'Helping regulators, operators and their partners think through the role AI will play across payments and digital public infrastructure as a whole.',
-    list: [
-      'What AI means for payment systems: fraud detection, risk and dispute handling',
-      'AI in identity: faster verification, and new risks from synthetic identities and deepfakes',
-      'AI in public services: assistants in local languages and for people with low literacy',
-      'Rules and supervision for AI used by banks, fintechs and public bodies',
-      'Data sharing and consent when shared data trains AI models',
-    ],
-  },
+const INSTITUTION = [
+  ['AI strategy', 'Where AI adds value, what comes first and the business case'],
+  ['Use cases and data', 'The right use cases, and the data to support them'],
+  ['Vendors and pilots', 'Choosing tools and partners, and proving value before you scale'],
+  ['Governance', 'Policies, risk, data protection and human oversight'],
+  ['Skills', 'Training and new ways of working for your teams'],
+];
+
+const ECOSYSTEM = [
+  ['Payments', 'Fraud detection, risk scoring and dispute handling across the system'],
+  ['Identity', 'Faster verification, and defences against synthetic identities and deepfakes'],
+  ['Public services', 'Assistants in local languages and for people with low literacy'],
+  ['Data sharing', 'Consent and data protection when shared data trains AI models'],
+  ['Rules and supervision', 'What regulators expect of AI used by the institutions they oversee'],
 ];
 
 const QUESTIONS = [
-  { title: 'Where should we start?', text: 'Which problems AI can solve for us today, and which can wait.' },
-  { title: 'Is our data ready?', text: 'What data we have, what we can use, and what we must protect.' },
-  { title: 'Build, buy or partner?', text: 'How to choose vendors and tools, and what to keep in-house.' },
-  { title: 'What are the risks?', text: 'Bias, fraud, privacy and over-reliance, and the safeguards for each.' },
-  { title: 'What should we require of others?', text: 'What a regulator or operator should expect of AI used by the institutions it oversees.' },
-  { title: 'Who gets left behind?', text: 'How to use AI in services without shutting out people who are offline or less confident.' },
+  ['Where should we start?', 'The problems AI can solve for you now, and the ones that can wait.'],
+  ['Is our data ready?', 'What you have, what you can use and what you must protect.'],
+  ['Build, buy or partner?', 'How to choose tools and vendors, and what to keep in-house.'],
+  ['What could go wrong?', 'Bias, fraud, privacy and over-reliance, and a safeguard for each.'],
+  ['What should we expect of others?', 'Rules for AI used by the banks, fintechs and agencies you oversee.'],
+  ['Who could be left out?', 'How to use AI in services without shutting out people who are offline.'],
 ];
 
 const APPROACH = [
-  { title: 'Assess readiness', text: 'Your data, systems, skills and rules, and the opportunities and risks they open.' },
-  { title: 'Set the strategy', text: 'A short list of priorities, a roadmap and the governance to go with it.' },
-  { title: 'Pilot and prove', text: 'Small, measured pilots that show what works before money is committed at scale.' },
-  { title: 'Scale and govern', text: 'Support to roll out what works, with oversight and knowledge transfer to your team.' },
+  { title: 'Assess readiness', text: 'Your data, systems, skills and rules, and the risks they carry.', colour: SKY },
+  { title: 'Set the strategy', text: 'A short list of priorities, a roadmap and the governance to match.', colour: LAGOON },
+  { title: 'Pilot and prove', text: 'Small, measured pilots before you commit at scale.', colour: LEAF },
+  { title: 'Scale and hand over', text: 'Roll-out with oversight, and knowledge transfer to your team.', colour: SUN },
 ];
 
-export default function AIWorkstream() {
+export default function AIWorkstream({ ethiopia = false }) {
   return (
     <Page>
       <Hero
         crumb="AI"
         kicker="Workstream 07 · Shape · Deliver"
-        title="AI that works for the systems people rely on"
-        intro="Artificial intelligence is changing how payment systems, identity and public services are built, run and used. We help our clients think through their AI strategy and support them to put it into practice, and we help whole ecosystems work out what role AI should play in payments and digital public infrastructure."
-        chips={[
-          { href: '#for-your-institution', label: 'AI in your institution' },
-          { href: '#in-your-ecosystem', label: 'AI in your ecosystem' },
-          { href: '#questions', label: 'Questions we help answer' },
-        ]}
-        stripColour="#F79B5A"
+        title="Making AI work for digital public infrastructure"
+        lead="We help our clients set their AI strategy and put it into practice. We also help whole ecosystems work out what role AI should play in payments, identity and public services, and the rules it needs."
+        strip={SUNSET}
       />
 
-      <Section kicker="Two areas" title="For your institution and for your ecosystem" lead="AI is a choice for each institution, and a shared question for every market. We work on both.">
-        <Cards items={AREAS} min={420} listTitle="What we help with" />
-      </Section>
-
-      <Section id="questions" bg="#E8F4FA" kicker="Questions we help answer" title="Practical questions, before the technology">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '16px' }}>
-          {QUESTIONS.map((q) => (
-            <div key={q.title} style={{ background: '#ffffff', padding: '26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.3', fontWeight: '700', color: '#092847' }}>{q.title}</h3>
-              <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55' }}>{q.text}</p>
-            </div>
-          ))}
+      <Section id="what-we-do" kicker="What we do" title="For your institution and for your ecosystem">
+        <div className="or-split">
+          <ListPanel
+            id="for-your-institution"
+            accent={SUNSET}
+            kicker="For your institution"
+            title="AI strategy and implementation support"
+            text="For central banks, ministries, agencies, operators and service providers."
+            rows={INSTITUTION}
+            footer="Knowledge transfer is part of every engagement, so your team can run what we set up together."
+          />
+          <ListPanel
+            id="in-your-ecosystem"
+            dark
+            accent={SUN}
+            kicker="For your ecosystem"
+            title="The role of AI in digital public infrastructure"
+            text="For regulators, operators and the partners who build with them."
+            rows={ECOSYSTEM}
+            footer={ethiopia ? (
+              <span>Our specialists developed Ethiopia's National Digital Payments Strategy 2.0, which brings in new technologies including AI. <a href="/experience/ethiopia-ndps-2/" style={{ color: '#ffffff' }}>View the experience</a></span>
+            ) : null}
+          />
         </div>
       </Section>
 
+      <Section id="questions" bg={MIST} kicker="Questions we help answer" title="Practical questions come before the technology">
+        <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '32px 40px' }}>
+          {QUESTIONS.map(([q, a]) => (
+            <li key={q} style={{ borderTop: `2px solid ${NAVY}`, paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.3', fontWeight: '700', color: NAVY }}>{q}</h3>
+              <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55' }}>{a}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
       <Section id="approach" kicker="How we work" title="From readiness to responsible scale">
-        <Steps items={APPROACH} min={240} />
+        <Steps items={APPROACH} />
       </Section>
 
-      <Section id="across-practices" bg="#E8F4FA" kicker="Across our practices" title="What AI looks like in each practice">
-        <PracticeCards lines={{
-          pay: 'AI-assisted fraud detection and dispute handling for an instant payment system, and the rules that go with it.',
-          egov: 'An AI strategy for citizen-facing public services, with assistants in local languages.',
-          id: 'Safeguards for identity verification against synthetic identities and deepfakes.',
-          oe: 'Rules for using shared data in AI models, with consent and data protection built in.',
-        }} />
-      </Section>
-
-      <Joined name="AI" items={[
-        ['Strategy', 'AI priorities written into national and institutional strategies.'],
-        ['Policy', 'Rules and supervision for AI in financial services and government.'],
-        ['Programme management', 'AI tools bought, piloted and rolled out like any other system.'],
-        ['Inclusion', 'AI that widens access rather than shutting people out.'],
-        ['Impact measurement', 'Evidence of what AI tools change, and for whom.'],
-      ]} />
-
+      <WorkstreamStrip current="AI" />
       <Band text="Thinking about AI in your institution or your market? Tell us where you are and we will bring the right specialists." />
     </Page>
   );

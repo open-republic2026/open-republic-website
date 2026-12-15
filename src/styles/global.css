@@ -79,3 +79,14 @@ button[disabled]{opacity:.7;cursor:progress!important}
 .pr-faq summary{list-style:none}.pr-faq summary::-webkit-details-marker{display:none}.pr-faq summary::after{content:"";position:absolute;right:6px;top:50%;width:12px;height:12px;margin-top:-9px;border-right:2.5px solid #137BB0;border-bottom:2.5px solid #137BB0;transform:rotate(45deg);transition:transform .15s ease}.pr-faq[open] summary::after{transform:rotate(-135deg);margin-top:-3px}.pr-faq summary:hover{color:#137BB0!important}
 /* Headings break into even lines, so no heading ends on a single short word */
 h1,h2,h3{text-wrap:balance}
+/* Workstream pages (Programme management, Impact measurement, AI; 15 December 2026) */
+.or-chev{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,18px 50%);padding:12px 30px 12px 34px}
+.or-chev-first{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);padding:12px 30px 12px 20px}
+.or-row{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:24px 6px}
+.or-road{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr) minmax(0,2fr) minmax(0,.8fr);gap:12px 6px;align-items:start}
+.or-road>.or-lane2{margin-top:8px}
+.or-ws p{text-wrap:pretty}
+.or-stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px 48px;align-items:center}
+.or-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:24px}
+@media (max-width:960px){.or-row,.or-road{grid-template-columns:1fr}.or-row{gap:20px}.or-road>*{grid-column:auto!important;grid-row:auto!important}.or-road .or-chev{margin-top:20px}.or-road>:first-child .or-chev{margin-top:0}.or-chev,.or-chev-first{clip-path:none;padding:12px 20px}}
+@media (max-width:760px){.or-stage{grid-template-columns:1fr}}

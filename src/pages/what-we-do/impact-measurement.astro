@@ -1,7 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ImpactMeasurement from '../../components/pages/ImpactMeasurement.jsx';
+import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
+import { loadContent } from '../../lib/content.js';
+const c = await loadContent();
+const experience = pickExperience(c.projects, ['adfi-mel', 'uganda-neps-review', 'rwanda-rnps']);
 ---
 <Base title="Impact measurement" description="Baselines, results frameworks and evaluations that show what digital public infrastructure has changed, for whom and why." active="what">
-  <ImpactMeasurement />
+  <ImpactMeasurement experience={experience} />
 </Base>
