@@ -75,7 +75,7 @@ export default function Strategy({ experience = [] }) {
             title="Institutional strategy"
             text="For switches, instant payment systems, banks, fintechs and development finance institutions."
             rows={INSTITUTIONAL}
-            footer="From a single business unit to a national operator."
+            footer="Plans that boards can approve, funders can back and teams can deliver."
           />
         </div>
       </Section>

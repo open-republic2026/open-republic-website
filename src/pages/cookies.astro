@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cookies from '../components/pages/Cookies.jsx';
+import EnglishOnly from '../components/astro/EnglishOnly.astro';
 ---
 <Base title="Cookie notice" description="How the Open Republic website uses cookies." active="legal">
-  <Cookies />
+  <EnglishOnly><Cookies /></EnglishOnly>
 </Base>

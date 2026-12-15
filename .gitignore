@@ -7,3 +7,7 @@ dist/
 !.env.example
 .DS_Store
 .sanity-fixture.json
+
+# Working files from scripts/i18n/extract.mjs (see scripts/i18n/README.md)
+scripts/i18n/strings.json
+scripts/i18n/todo-*.json

@@ -1,0 +1,7 @@
+---
+// Text that stays in English when a visitor picks French or Portuguese (see public/i18n/translate.js): the legal
+// pages and the newsletter editions. The note above it shows only in those languages.
+const { note = 'This page is available in English only.', wrap = true } = Astro.props;
+---
+<div class="or-en-only" role="note"><p style={wrap ? 'max-width: 1296px; margin: 0 auto; padding: 12px clamp(20px, 4vw, 48px)' : 'margin: 0; padding: 12px 16px'}>{note}</p></div>
+<div translate="no" lang="en"><slot /></div>

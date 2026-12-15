@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Privacy from '../components/pages/Privacy.jsx';
+import EnglishOnly from '../components/astro/EnglishOnly.astro';
 ---
 <Base title="Privacy notice" description="How Open Republic collects, uses and protects personal information." active="legal">
-  <Privacy />
+  <EnglishOnly><Privacy /></EnglishOnly>
 </Base>

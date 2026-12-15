@@ -2,6 +2,7 @@
 // One page per insight: news, newsletter issue, research, podcast or event. Matches the "Insight page" design on the canvas.
 import Base from '../../layouts/Base.astro';
 import PortableText from '../../components/astro/PortableText.astro';
+import EnglishOnly from '../../components/astro/EnglishOnly.astro';
 import SubscribeButton from '../../components/SubscribeButton.jsx';
 import { loadContent, insightCards, personHref, KIND, newsletterEditions } from '../../lib/content.js';
 import { NEWSLETTERS, newsletterHref, NEWSLETTER_OFFERS, offerFor } from '../../lib/newsletters.js';
@@ -145,7 +146,7 @@ const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
             </div>
           )}
 
-          <PortableText value={i.body} />
+          {kind === 'newsletter' ? <EnglishOnly note="Our weekly newsletters are written in English." wrap={false}><PortableText value={i.body} /></EnglishOnly> : <PortableText value={i.body} />}
 
           {kind === 'news' && (
             <div style="background: #E8F4FA; padding: clamp(24px, 3vw, 32px); display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
