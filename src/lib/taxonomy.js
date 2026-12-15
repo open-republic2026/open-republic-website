@@ -40,7 +40,7 @@ export const PRACTICES = [
 // People's practices ("Talk to me about" on the meetings page): the four practices plus presidential delivery
 export const PERSON_PRACTICES = PRACTICES.concat([{ key: 'pd', title: 'Presidential delivery' }]);
 
-export const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight'];
+export const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight', 'AI'];
 
 export const INSIGHT_KINDS = [
   { key: 'news', title: 'News' },
