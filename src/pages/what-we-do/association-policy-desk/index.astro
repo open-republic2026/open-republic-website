@@ -1,9 +1,9 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import AssociationPolicyDesk from '../../../components/pages/AssociationPolicyDesk.jsx';
-import { loadContent } from '../../../lib/content.js';
+import { loadContent, practiceLead } from '../../../lib/content.js';
 const c = await loadContent();
 ---
 <Base title="Association Policy Desk" description="Policy support for fintech, payments, digital financial services and banking associations across the Global South, including Africa. Free policy tracking on Policy Atlas, a policy response for a flat fee of US$5,000, or an annual retainer of US$70,000 with 12 policy responses, two deep dives and preparation for the regulator." active="what">
-  <AssociationPolicyDesk client:load email={c.settings.email || "hello@open-republic.co"} />
+  <AssociationPolicyDesk client:load email={c.settings.email || "hello@open-republic.co"} lead={practiceLead(c, "alexandra-essirard")} />
 </Base>

@@ -76,6 +76,12 @@ export const PLANS = [
   },
 ];
 
+// Alexandra Essirard leads the whole policy workstream, the Policy Retainer and the Association Policy Desk (Toch,
+// 17 December 2026: "the overall lead for policy ... put her across the three"). The Policy page and the Association
+// Policy Desk page show the same lead section.
+export const POLICY_LEAD = { slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' };
+export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Association Policy Desk. She specialises in digital finance, financial inclusion and payment systems in francophone Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
+
 export const AREAS = [
   'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',
   'Digital identity', 'Data protection and privacy', 'E-government services', 'Virtual assets',
@@ -437,13 +443,8 @@ export default class PolicyRetainer extends React.Component {
         </div>
       </section>
 
-      {/* Policy Retainer lead (Toch, 17 December 2026: Alex is in charge of the Policy Retainer) */}
-      <LeadBlock
-        kicker="Policy Retainer lead"
-        person={{ slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' }}
-        lead={this.props.lead}
-        bio="Alexandra leads our Policy Retainer. She specialises in digital finance, financial inclusion and payment systems in francophone Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan."
-      />
+      {/* Policy Retainer lead: Alexandra, who leads the whole policy workstream (see POLICY_LEAD above) */}
+      <LeadBlock kicker="Policy Retainer lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
 
       {/* Closing band */}
       <section className="dp-band" style={{ background: DEEP, color: '#ffffff' }}>

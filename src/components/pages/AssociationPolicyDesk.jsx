@@ -12,9 +12,9 @@
 import React from 'react';
 import {
   NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, MUTED, ON_NAVY, WRAP, H2, LEAD, CHIP, kicker,
-  Page, Hero, Section, ListPanel, Chevron, Tick, Arrow, MoreLink, Band,
+  Page, Hero, Section, ListPanel, Chevron, Tick, Arrow, MoreLink, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
-import { AREAS } from './PolicyRetainer.jsx';
+import { AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './PolicyRetainer.jsx';
 import CountryOptions from '../CountryOptions.jsx';
 
 export const NAME = 'Association Policy Desk';
@@ -293,6 +293,9 @@ export default class AssociationPolicyDesk extends React.Component {
             </div>
           </div>
         </section>
+
+        {/* Lead: Alexandra, who leads the whole policy workstream (Toch, 17 December 2026) */}
+        <LeadBlock kicker="Association Policy Desk lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
 
         <Band text="Facing a policy change that affects your members?" />
       </Page>

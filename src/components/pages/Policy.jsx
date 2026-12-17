@@ -7,9 +7,9 @@
 import React from 'react';
 import {
   NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
-  Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow,
+  Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow, LeadBlock,
 } from './WorkstreamParts.jsx';
-import { PLANS, AREAS } from './PolicyRetainer.jsx';
+import { PLANS, AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './PolicyRetainer.jsx';
 import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './AssociationPolicyDesk.jsx';
 
 const RETAINER = '/what-we-do/policy-retainer/';
@@ -64,7 +64,7 @@ const WHO = [
   'Fintech, payments and banking associations, through the Association Policy Desk',
 ];
 
-export default function Policy({ experience = [] }) {
+export default function Policy({ experience = [], lead }) {
   return (
     <Page>
       <Hero
@@ -102,6 +102,9 @@ export default function Policy({ experience = [] }) {
       <Section id="approach" bg={MIST} kicker="How we work" title="Drafted with the people who will apply them" lead="Every rule is tested with those who will apply it and those it affects, before it is final.">
         <Steps items={APPROACH} chipBg="#ffffff" />
       </Section>
+
+      {/* Workstream lead (Toch, 17 December 2026): Alexandra leads all of policy, including both products below */}
+      <LeadBlock person={POLICY_LEAD} lead={lead} bio={POLICY_LEAD_BIO} bg="#ffffff" />
 
       {/* The Policy Retainer, in brief; the full offer, plans and sign-up are on its own page */}
       <section id="policy-retainer" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
