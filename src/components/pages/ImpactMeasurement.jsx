@@ -49,7 +49,7 @@ export default function ImpactMeasurement({ experience = [] }) {
         strip={LEAF}
       />
 
-      <Section id="where" kicker="Where we measure" title="Rooted in DPI, open to all of DFS" lead="Our specialists design and run DPI, so we know what to measure and where the data sits. We bring the same rigour to impact assessment across digital financial services, well beyond DPI.">
+      <Section id="where" kicker="Where we measure" title="DPI and DFS programmes" lead="Our specialists design and run DPI, so we know what to measure and where the data sits. We bring the same rigour to impact assessment across digital financial services, well beyond DPI.">
         <div className="or-split">
           <ListPanel
             id="dpi"

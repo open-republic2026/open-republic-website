@@ -4,6 +4,6 @@ import PolicyRetainer from '../../../components/pages/PolicyRetainer.jsx';
 import { loadContent, practiceLead } from '../../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Policy Retainer" description="We track policy in your markets every week, write deep dives on what matters to you and help you engage policymakers. For payment companies, fintechs, mobile money providers, banks, foundations, NGOs and development partners. Policy tracking in up to two countries is free." active="what">
+<Base title="Policy Retainer" description="We track policy in your markets every week, write deep dives on what matters to you and help you engage policymakers. For private companies and development partners working on digital public infrastructure. Policy tracking in one country is free." active="what">
   <PolicyRetainer client:load lead={practiceLead(c, "alexandra-essirard")} email={c.settings.email || "hello@open-republic.co"} />
 </Base>

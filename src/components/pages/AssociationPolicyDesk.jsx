@@ -15,6 +15,7 @@ import {
   Page, Hero, Section, ListPanel, Chevron, Tick, Arrow, MoreLink, Band,
 } from './WorkstreamParts.jsx';
 import { AREAS } from './PolicyRetainer.jsx';
+import CountryOptions from '../CountryOptions.jsx';
 
 export const NAME = 'Association Policy Desk';
 export const HREF = '/what-we-do/association-policy-desk/';
@@ -141,7 +142,7 @@ export default class AssociationPolicyDesk extends React.Component {
           parent={['Policy', '/what-we-do/policy/']}
           kicker={`${NAME} · For industry associations`}
           title="Your association's policy team, whenever policymakers act"
-          lead="When a government introduces a new policy or regulation, your members expect their association to respond, often within weeks and without a policy team of its own. We act as your policy secretariat: we track policy developments in your country, write your policy response and prepare you to engage the regulator. For fintech, payments, digital financial services and banking associations."
+          lead="When a government introduces a new policy or regulation, your members expect their association to respond, often within weeks and without a policy team of its own. We act as your policy desk: we track policy developments in your country, write your policy response and prepare you to engage the regulator. For fintech, payments, digital financial services and banking associations."
           strip={SUN}
         />
 
@@ -259,7 +260,7 @@ export default class AssociationPolicyDesk extends React.Component {
               <div style={field}><label htmlFor="ap-name" style={label}>Your name{req}</label><input id="ap-name" name="name" type="text" autoComplete="name" required style={input} /></div>
               <div style={field}><label htmlFor="ap-title" style={label}>Job title</label><input id="ap-title" name="job_title" type="text" autoComplete="organization-title" style={input} /></div>
               <div style={field}><label htmlFor="ap-org" style={label}>Association{req}</label><input id="ap-org" name="association" type="text" autoComplete="organization" required style={input} /></div>
-              <div style={field}><label htmlFor="ap-country" style={label}>Country{req}</label><input id="ap-country" name="country" type="text" autoComplete="country-name" required style={input} /></div>
+              <div style={field}><label htmlFor="ap-country" style={label}>Country{req}</label><select id="ap-country" name="country" autoComplete="country-name" required defaultValue="" data-sort-options="" style={input}><CountryOptions /></select></div>
               <div style={field}><label htmlFor="ap-email" style={label}>Work email{req}</label><input id="ap-email" name="email" type="email" autoComplete="email" required style={input} /></div>
               <div style={field}><label htmlFor="ap-phone" style={label}>Phone or WhatsApp (optional)</label><input id="ap-phone" name="phone" type="tel" autoComplete="tel" style={input} /></div>
 

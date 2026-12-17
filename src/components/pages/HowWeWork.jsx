@@ -16,7 +16,7 @@ const STAGES = [
   { title: 'Close out', colour: SUN, text: 'We hand everything over in full, hold a close-out conversation and ask you to rate our work.',
     get: 'A complete handover, and a rating we act on.' },
   { title: 'Stay', colour: SUNSET, text: 'We check in after 90 days, stay available to your team and keep you connected to peers who have faced the same choices.',
-    get: 'Aftercare and a peer network that outlasts the engagement.' },
+    get: 'Post-project support and a peer network that outlasts the engagement.' },
 ];
 
 // The lifecycle tags are the ones on each workstream page and on What we do
@@ -66,7 +66,7 @@ export default function HowWeWork() {
         crumb="How we work"
         parent={['About', '/about/']}
         kicker="How we work"
-        title="From the first conversation to aftercare"
+        title="From the first conversation to long after handover"
         lead="Clients choose us for specialists who have done this work before, who work alongside their teams and who stay with them across the whole life of a programme. This is how we work, and what you can hold us to."
         strip={SKY}
       />

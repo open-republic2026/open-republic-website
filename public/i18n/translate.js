@@ -182,12 +182,31 @@
         if (el.__orDone) continue;
         if (!el.__orSeen && !el.hasAttribute('ssr')) el.__orSeen = Date.now();
         var late = el.__orSeen && Date.now() - el.__orSeen > 2000;
-        if (hydrated(el) || late || !el.isConnected) { el.__orDone = true; walk(el); } else waiting++;
+        if (hydrated(el) || late || !el.isConnected) { el.__orDone = true; walk(el); sortOptions(el); } else waiting++;
       }
       if (!waiting) { done(); return; }
       if (Date.now() - started > 15000) { done(); return; }
       setTimeout(check, 30);
     })();
+  }
+
+  // Country lists (select[data-sort-options]) come in English alphabetical order. Once their names are translated,
+  // put them back in alphabetical order for the reader's language, keeping the prompt option first and the choice.
+  function sortOptions(root) {
+    if (!root.querySelectorAll) return;
+    var lists = root.querySelectorAll('select[data-sort-options]');
+    for (var i = 0; i < lists.length; i++) {
+      var sel = lists[i];
+      if (skipped(sel)) continue;
+      var opts = Array.prototype.filter.call(sel.options, function (o) { return o.value; });
+      var sorted = opts.slice().sort(function (a, b) { return a.text.localeCompare(b.text, lang); });
+      var same = true;
+      for (var k = 0; k < opts.length; k++) if (opts[k] !== sorted[k]) { same = false; break; }
+      if (same) continue;
+      var keep = sel.value;
+      for (var m = 0; m < sorted.length; m++) sel.appendChild(sorted[m]);
+      sel.value = keep;
+    }
   }
 
   function translateTitle() {
@@ -197,6 +216,7 @@
 
   function start() {
     walk(document.body);
+    sortOptions(document.body);
     translateTitle();
     islands(show);
     new MutationObserver(function (list) {

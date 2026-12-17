@@ -111,7 +111,7 @@ export default function Policy({ experience = [] }) {
               <p style={kicker(SUN)}>Policy Retainer</p>
               <h2 style={{ ...H2, color: '#ffffff' }}>For companies and funders: stay ahead of the rules in your markets</h2>
               <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer tracks them every week in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For payment companies and private switches, fintechs, mobile money providers, banks and card schemes, and the foundations, NGOs and development partners working on digital public infrastructure.</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For private companies and development partners working on digital public infrastructure.</p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
               <a href={RETAINER} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore the Policy Retainer <Arrow /></a>
@@ -138,6 +138,7 @@ export default function Policy({ experience = [] }) {
                     <span style={{ fontSize: '24px', fontWeight: '700' }}>{p.price}</span>
                     {p.per ? <span style={{ fontSize: '15px', color: ON_NAVY }}>{p.per}</span> : null}
                   </p>
+                  {p.trial ? <p style={{ margin: '0', fontSize: '14.5px', fontWeight: '700', color: SUN }}>{p.trial}</p> : p.key === 'tracker' ? <p style={{ margin: '0', fontSize: '14.5px', fontWeight: '700', color: ON_NAVY }}>{p.note}</p> : null}
                   <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: ON_NAVY }}>{p.who}</p>
                   <a href={`${RETAINER}?plan=${p.key}#sign-up`} className="or-next" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px' }}><span>{p.cta}</span> <Arrow /></a>
                 </li>
@@ -162,7 +163,7 @@ export default function Policy({ experience = [] }) {
             <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(NAVY)}>{DESK}</p>
               <h2 style={H2}>For industry associations: a policy team whenever policymakers act</h2>
-              <p style={{ ...LEAD, marginTop: '4px' }}>When a government introduces a new policy, regulation or strategy, fintech, payments, digital financial services and banking associations have to respond for their members. We act as their policy secretariat, across the Global South, including Africa.</p>
+              <p style={{ ...LEAD, marginTop: '4px' }}>When a government introduces a new policy, regulation or strategy, fintech, payments, digital financial services and banking associations have to respond for their members. We act as their policy desk, across the Global South, including Africa.</p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
               <a href={DESK_HREF} style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Learn more <Arrow /></a>

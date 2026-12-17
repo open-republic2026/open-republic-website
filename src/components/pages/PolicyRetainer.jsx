@@ -1,7 +1,7 @@
 // Policy Retainer (Toch, 14 December 2026): a product for the private sector (payment companies and private switches,
 // fintechs including open banking, mobile money providers, banks and card schemes) and for foundations, NGOs and
 // development partners working on digital public infrastructure; not for governments. Three plans: Policy Tracker
-// (free, a weekly email for up to two countries, no deep dives), Policy Advisory (US$55,000 a year: a whole subregion,
+// (free forever, a weekly email for one country, no deep dives; Toch, 17 Dec 2026: one country, not two), Policy Advisory (US$55,000 a year: a whole subregion,
 // Policy Atlas, one deep dive a month of four to eight pages, advice) and Policy Engagement (US$70,000 a year: adds
 // policymaker introductions, meetings, leadership preparation and one public report a year). Policy Atlas is the
 // online policy portal paid clients get at sign-up, with every policy issue in their markets over time.
@@ -9,6 +9,7 @@
 // "Policy Retainer" by netlify/lib/sheets.mjs); visitors land on /what-we-do/policy-retainer/thanks/.
 import React from 'react';
 import { LeadBlock } from './WorkstreamParts.jsx';
+import CountryOptions from '../CountryOptions.jsx';
 
 const NAVY = '#092847';
 const DEEP = '#137BB0';
@@ -35,18 +36,21 @@ const tick = (fill, stroke) => (<svg width="20" height="20" viewBox="0 0 22 22" 
 
 export const PLANS = [
   {
-    key: 'tracker', name: 'Policy Tracker', price: 'Free', per: '', note: 'No fee', value: 'Policy Tracker (free)',
-    who: 'For teams that want to follow policy in one or two markets.',
+    key: 'tracker', name: 'Policy Tracker', price: 'Free', per: '', note: 'Forever, for one country', value: 'Policy Tracker (free)',
+    formPrice: 'Free forever',
+    who: 'For teams that want to follow policy in one market.',
     plus: '',
     items: [
       'A weekly policy tracking email',
-      'Up to two countries in one region',
+      'One country',
       'Built around your teams and your policy focus areas',
     ],
     cta: 'Start free tracking',
   },
   {
-    key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (US$55,000 a year)',
+    key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (first month free, then US$55,000 a year)',
+    // Toch, 17 Dec 2026: clients can try Policy Advisory free for one month; Policy Tracker is free forever
+    trial: 'Try it free for one month', formPrice: 'First month free, then US$55,000 a year',
     who: 'For organisations working across a whole region.',
     plus: 'Everything in Policy Tracker, plus:',
     items: [
@@ -55,7 +59,7 @@ export const PLANS = [
       'One deep dive a month, of four to eight pages',
       'Policy advice and support from our specialists',
     ],
-    cta: 'Choose Policy Advisory',
+    cta: 'Start your free month',
   },
   {
     key: 'engagement', name: 'Policy Engagement', price: 'US$70,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Engagement (US$70,000 a year)',
@@ -110,7 +114,7 @@ export default class PolicyRetainer extends React.Component {
     const bookTarget = /^https?:/.test(book) ? '_blank' : '_self';
     const email = this.props.email || 'hello@open-republic.co';
     const plan = this.state.plan;
-    const planOpts = PLANS.map((p) => ({ id: `pr-plan-${p.key}`, value: p.value, name: p.name, price: p.per ? `${p.price} ${p.per}` : p.price }))
+    const planOpts = PLANS.map((p) => ({ id: `pr-plan-${p.key}`, value: p.value, name: p.name, price: p.formPrice || (p.per ? `${p.price} ${p.per}` : p.price) }))
       .concat([{ id: 'pr-plan-unsure', value: 'Not sure yet', name: 'Not sure yet', price: 'We will help you choose' }]);
 
     return (<><div style={{ fontFamily: "'Montserrat', system-ui, sans-serif", color: TEXT, background: '#ffffff', width: '100%' }}>
@@ -123,7 +127,7 @@ export default class PolicyRetainer extends React.Component {
             <p style={kicker(SUN)}>{'Policy Retainer'}</p>
             <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Stay ahead of the policy that shapes your markets'}</h1>
             <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer keeps you ahead of them: every week we track the policy activity in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For payment companies and private switches, fintechs (open banking included), mobile money providers, banks and card schemes, and the foundations, non-governmental organisations (NGOs) and development partners working on digital public infrastructure. Policy tracking in up to two countries is free.'}</p>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies and development partners working on digital public infrastructure. Policy tracking in one country is free.'}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '6px' }}>
               <a href="#sign-up" onClick={() => this.pick(PLANS[0].value)} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 28px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Start free policy tracking '}{arrow}</a>
               <a href="#plans" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>{'Compare the plans'}</a>
@@ -164,7 +168,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '48px' }}>
             <p style={kicker(DEEP)}>{'Plans'}</p>
             <h2 id="pr-plans-h" style={h2}>{'Start free, and grow as you need'}</h2>
-            <p style={lead}>{'Every plan starts with a call to agree your markets and your focus areas. The free plan is a weekly email for up to two countries. The paid plans cover every country in your subregion and add Policy Atlas, deep dives and advice from our specialists.'}</p>
+            <p style={lead}>{'Every plan starts with a call to agree your markets and your focus areas. The free plan is a weekly email for one country, free forever. The paid plans cover every country in your subregion and add Policy Atlas, deep dives and advice from our specialists, and you can try Policy Advisory free for one month.'}</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '24px', alignItems: 'stretch' }}>
             {PLANS.map((p) => {
@@ -176,6 +180,7 @@ export default class PolicyRetainer extends React.Component {
                     <span style={{ fontSize: 'clamp(34px, 3.4vw, 44px)', lineHeight: '1', fontWeight: '700', letterSpacing: '-0.02em', color: dark ? '#ffffff' : NAVY, fontVariantNumeric: 'tabular-nums' }}>{p.price}</span>
                     <span style={{ fontSize: '14.5px', fontWeight: '600', color: dark ? '#C9D6E3' : MUTED }}>{p.note}</span>
                   </p>
+                  {p.trial ? <p style={{ margin: '0', alignSelf: 'flex-start', background: '#FDF3D0', color: NAVY, fontSize: '14px', fontWeight: '700', padding: '6px 12px' }}>{p.trial}</p> : null}
                   <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: dark ? '#ffffff' : TEXT }}>{p.who}</p>
                   <div style={{ borderTop: `1px solid ${dark ? 'rgba(255,255,255,0.18)' : LINE}`, paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: '1' }}>
                     {p.plus ? <p style={{ margin: '0', fontSize: '14px', fontWeight: '700', color: dark ? '#ffffff' : NAVY }}>{p.plus}</p> : null}
@@ -309,7 +314,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(DEEP)}>{'Where we track'}</p>
             <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Choose your region'}</h2>
-            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'Start with up to two countries for free, or cover every country in a subregion with Policy Advisory or Policy Engagement.'}</p>
+            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'Track one country free, for as long as you like, or try Policy Advisory free for one month and cover every country in a subregion.'}</p>
             <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{REGIONS.map((r) => <li key={r} style={{ ...chip, background: '#ffffff', border: `1.5px solid ${NAVY}`, padding: '8px 14px' }}>{r}</li>)}</ul>
             <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: '1.55', color: MUTED }}>{'Working in other emerging markets? '}<a href="#sign-up" style={{ color: NAVY, fontWeight: '600' }}>{'Tell us where'}</a>{'.'}</p>
           </div>
@@ -383,7 +388,7 @@ export default class PolicyRetainer extends React.Component {
             <div style={field}><label htmlFor="pr-email" style={label}>{'Work email'}{req}</label><input id="pr-email" name="email" type="email" autoComplete="email" required style={input} /></div>
             <div style={field}><label htmlFor="pr-phone" style={label}>{'Phone or WhatsApp (optional)'}</label><input id="pr-phone" name="phone" type="tel" autoComplete="tel" style={input} /></div>
             <div style={field}><label htmlFor="pr-region" style={label}>{'Region'}{req}</label><select id="pr-region" name="region" required defaultValue="" style={input}><option value="">{'Choose one'}</option>{REGIONS.map((r) => <option key={r}>{r}</option>)}<option>{'More than one region'}</option><option>{'Another region'}</option></select></div>
-            <div style={field}><label htmlFor="pr-countries" style={label}>{'Countries to track'}</label><input id="pr-countries" name="countries" type="text" aria-describedby="pr-countries-hint" style={input} /><p id="pr-countries-hint" style={hint}>{'For the free plan, up to two. For the paid plans, leave it blank and we will cover the whole subregion.'}</p></div>
+            <div style={field}><label htmlFor="pr-countries" style={label}>{'Country to track'}</label><select id="pr-countries" name="countries" defaultValue="" aria-describedby="pr-countries-hint" data-sort-options="" style={input}><CountryOptions /></select><p id="pr-countries-hint" style={hint}>{'On the free plan, we track one country. On the paid plans, leave this blank and we will cover the whole subregion.'}</p></div>
 
             <fieldset style={{ gridColumn: '1 / -1', border: '0', margin: '0', padding: '0', minWidth: '0' }}>
               <legend style={{ ...label, marginBottom: '12px', padding: '0' }}>{'Policy areas your teams care about'}</legend>
@@ -415,7 +420,8 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
               ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. The Policy Retainer is tracking built around your own markets and focus areas, sent only to your team, with deep dives and engagement on top.'],
-              ['What does the free plan include?', 'A weekly policy tracking email for up to two countries in one region, built around your focus areas. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
+              ['What does the free plan include?', 'A weekly policy tracking email for one country, built around your focus areas, free for as long as you want it. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
+              ['Can we try Policy Advisory before we commit?', 'Yes. Your first month of Policy Advisory is free, so your team can try everything it includes before you decide. If you do not continue, you can stay on Policy Tracker for free.'],
               ['What is Policy Atlas?', 'Policy Atlas is the online policy portal that comes with Policy Advisory and Policy Engagement. You get access when you sign up, and it keeps every policy issue we track in your markets in one place, so you can follow each issue over time by country and policy area, with your deep dives alongside.'],
               ['Can we change our countries or focus areas?', 'Yes. Tell us what has changed in your business and we will adjust what we track.'],
               ['How do introductions to policymakers work?', 'With Policy Engagement, we introduce you to the policymakers involved in the issues that matter to you, set up the meetings and prepare your leadership with a briefing beforehand. Introductions depend on our capacity and our reach in each market.'],
