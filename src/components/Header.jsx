@@ -72,7 +72,10 @@ function buildMenus(site, features) {
       featured: features.insights || [],
     },
     {
-      key: 'network', label: 'DPI Network', href: '/learning-network/',
+      key: 'network', label: 'DPI Network', title: 'Global South DPI Learning Network', href: '/learning-network/',
+      // A short explainer, so that "Register your institution" makes sense (Toch, 17 December 2026). Same words as the
+      // network page's introduction, so the translations already exist.
+      intro: 'Countries building digital public infrastructure (DPI) learn fastest from the people and institutions that have already built it. Our Global South DPI Learning Network brings them into our projects as Senior Advisors and peer exchange partners, paid for their time, and brings members together every quarter to learn from each other.',
       groups: [
         { label: 'The network', links: [
           ['About the network', '/learning-network/'],
@@ -132,6 +135,7 @@ function Panel({ menu, path }) {
         <div className="or-mm-main">
           <a className="or-mm-title" href={menu.href}>{menu.title || menu.label}<Arrow /></a>
           <div className="or-mm-groups">
+            {menu.intro ? <p className="or-mm-intro">{menu.intro}</p> : null}
             {menu.groups.map((g) => {
               // Long lists run in two columns, filled top to bottom
               const rows = g.links.length > 4 ? Math.ceil(g.links.length / 2) : g.links.length;
@@ -208,6 +212,7 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
               <summary className={m.key === here ? 'is-on' : undefined}>{m.label}<Chevron size={12} /></summary>
               <div className="or-acc-body">
                 <a className="or-acc-top" href={m.href}>{m.title || m.label}<Arrow size={16} /></a>
+                {m.intro ? <p className="or-acc-intro">{m.intro}</p> : null}
                 <div className="or-acc-groups">
                   {m.groups.concat(m.featured.length ? [{ label: 'Featured', links: m.featured.map((f) => [f.title, f.href]) }] : []).map((g) => (
                     <div className="or-acc-group" key={g.label}>

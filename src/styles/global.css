@@ -158,6 +158,7 @@ h1,h2,h3{text-wrap:balance}
 .or-mm-title:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .or-mm-title:hover svg{transform:translateX(4px)}
 .or-mm-groups{display:flex;flex-wrap:wrap;gap:28px clamp(36px,4.4vw,72px)}
+.or-mm-intro{flex:1 1 340px;max-width:500px;margin:0;font-size:16px;line-height:1.65;color:#404041}
 .or-mm-label{margin:0 0 14px;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4F5B66}
 .or-mm-group ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;gap:13px 44px;align-content:start}
 .or-mm-group a{color:#092847;text-decoration:none;font-size:15.5px;line-height:1.4;font-weight:500}
@@ -183,6 +184,7 @@ h1,h2,h3{text-wrap:balance}
 .or-acc>summary:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
 .or-acc-body{padding:2px 0 22px;display:flex;flex-direction:column;gap:18px}
 .or-acc-top{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#137BB0;font-size:16px;font-weight:700;text-decoration:none}
+.or-acc-intro{margin:0;max-width:640px;font-size:15px;line-height:1.6;color:#404041}
 .or-acc-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 40px}
 .or-acc-group .or-mm-label{margin-bottom:4px}
 .or-acc-group ul{list-style:none;margin:0;padding:0}
