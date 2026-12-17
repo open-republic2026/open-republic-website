@@ -150,12 +150,22 @@ export function advisorCards(c) {
   return advisorsOf(c).map((p) => ({ name: p.name, title: p.title || 'Senior Advisor', location: p.basedIn || '', photo: p.photo, href: personHref(p.slug) }));
 }
 
+// Team members' work address (Toch, 17 December 2026): their first name at open-republic.co, for example
+// alexandra@open-republic.co, unless their Sanity entry has its own address. Used by every "Copy email" button.
+// The contact form still sends only to addresses entered in Sanity (netlify/functions/submission-created.mjs).
+export function workEmail(p) {
+  if (p.email) return p.email;
+  const first = String(p.firstName || (p.name || '').split(' ')[0] || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+  return first ? `${first}@open-republic.co` : '';
+}
+
 export function personProfile(c, p) {
   const book = p.bookingUrl || '/contact/';
   return {
     name: p.name, first: p.firstName || p.name.split(' ')[0], title: p.title, photo: p.photo, linkedin: p.linkedin || '',
     // Senior Advisors: no "Copy email" (empty address) and no "Schedule a meeting" (team: false)
-    email: p.kind === 'advisor' ? '' : (p.email || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
+    email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
     tags: p.expertise || [], edu: p.education || [],
     highlights: experienceHighlights(c, p.slug),
@@ -234,8 +244,8 @@ export function meetProps(c) {
       const book = p.bookingUrl || '/contact/';
       return {
         k: p.slug, name: p.name, title: p.title, hub: p.hub, tz: p.timeZone, utc: p.utcLabel, photo: p.photo, href: personHref(p.slug),
-        // "Copy email" on each card: their own address, else the general one (as on the profile pages)
-        email: p.email || site(c).email || 'hello@open-republic.co',
+        // "Copy email" on each card: their work address (first name at open-republic.co), as on the profile pages
+        email: workEmail(p) || site(c).email || 'hello@open-republic.co',
         // "Talk to me about": the practices and workstreams ticked on their Sanity entry
         langs: p.languages || [], practices: p.practices || [], workstreams: p.workstreams || [], book, target: external(book) ? '_blank' : '_self',
       };
@@ -374,10 +384,10 @@ export function mediaCards(c) {
 }
 
 // Practice pages: the practice lead's booking page (else the contact form, with them chosen) and email for "Copy email"
-// ("Copy email" shows for everyone: until a person's own address is in Sanity it copies the general address)
+// ("Copy email" copies their work address, first name at open-republic.co; see workEmail above)
 export function practiceLead(c, slug) {
   const p = c.people.find((x) => x.slug === slug) || {};
-  return { slug, email: p.email || c.settings.email || 'hello@open-republic.co', book: p.bookingUrl || `/contact/?to=${slug}` };
+  return { slug, email: workEmail(p) || c.settings.email || 'hello@open-republic.co', book: p.bookingUrl || `/contact/?to=${slug}` };
 }
 
 // Careers: every application goes through Zoho Recruit. A role links to its own Zoho Recruit job page, else to the

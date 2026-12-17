@@ -43,7 +43,7 @@ export const PLANS = [
     items: [
       'A weekly policy tracking email',
       'One country',
-      'Built around your teams and your policy focus areas',
+      'Tracks the issues in your areas of policy interest',
     ],
     cta: 'Start free tracking',
   },
@@ -80,7 +80,7 @@ export const PLANS = [
 // 17 December 2026: "the overall lead for policy ... put her across the three"). The Policy page and the Association
 // Policy Desk page show the same lead section.
 export const POLICY_LEAD = { slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' };
-export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Association Policy Desk. She specialises in digital finance, financial inclusion and payment systems in francophone Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
+export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Association Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
 
 export const AREAS = [
   'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',
@@ -426,7 +426,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
               ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. The Policy Retainer is tracking built around your own markets and focus areas, sent only to your team, with deep dives and engagement on top.'],
-              ['What does the free plan include?', 'A weekly policy tracking email for one country, built around your focus areas, free for as long as you want it. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
+              ['What does the free plan include?', 'A weekly policy tracking email for one country, focused on the issues in your areas of policy interest, free for as long as you want it. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
               ['Can we try Policy Advisory before we commit?', 'Yes. Your first month of Policy Advisory is free, so your team can try everything it includes before you decide. If you do not continue, you can stay on Policy Tracker for free.'],
               ['What is Policy Atlas?', 'Policy Atlas is the online policy portal that comes with Policy Advisory and Policy Engagement. You get access when you sign up, and it keeps every policy issue we track in your markets in one place, so you can follow each issue over time by country and policy area, with your deep dives alongside.'],
               ['Can we change our countries or focus areas?', 'Yes. Tell us what has changed in your business and we will adjust what we track.'],
