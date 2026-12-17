@@ -2,8 +2,9 @@
 body{margin:0;background:#ffffff;font-family:'Montserrat',system-ui,sans-serif;color:#404041;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 a{color:#137BB0}a:hover{color:#092847}
-@media (max-width:1240px){.dp-links{display:none!important}.dp-menu{display:inline-flex!important}.dp-wide{display:none!important}}
-@media (max-width:560px){.dp-cta{display:none!important}}.dp-toggle:checked ~ .dp-panel{display:block!important}.dp-toggle:checked ~ div .dp-ico-open{display:none!important}.dp-toggle:checked ~ div .dp-ico-close{display:inline!important}.dp-toggle:focus-visible ~ div .dp-menu{outline:3px solid #1A97D4;outline-offset:2px}@media (min-width:1241px){.dp-toggle:checked ~ .dp-panel,.dp-panel{display:none!important}}
+@media (max-width:1240px){.dp-wide{display:none!important}}
+@media (max-width:1099px){.or-nav{display:none!important}.dp-menu{display:inline-flex!important}}
+@media (max-width:560px){.dp-cta{display:none!important}}.dp-toggle:checked ~ .dp-panel{display:block!important}.dp-toggle:checked ~ div .dp-ico-open{display:none!important}.dp-toggle:checked ~ div .dp-ico-close{display:inline!important}.dp-toggle:focus-visible ~ div .dp-menu{outline:3px solid #1A97D4;outline-offset:2px}@media (min-width:1100px){.dp-toggle:checked ~ .dp-panel,.dp-panel{display:none!important}.dp-toggle{visibility:hidden}}
 .dp-drift{background:url(/images/patterns/hubs-field.svg) repeat;background-size:540px auto;animation:dp-drift 90s linear infinite}
 @keyframes dp-drift{from{background-position:0 0}to{background-position:-540px -390px}}
 .dp-flow{animation:dp-flow 30s linear infinite;will-change:transform}
@@ -109,10 +110,6 @@ h1,h2,h3{text-wrap:balance}
 .or-lang a[aria-current="true"]{font-weight:700;box-shadow:inset 3px 0 0 #1A97D4}
 .or-lang-code{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#4F5B66}
 .or-en-only{display:none;background:#E8F4FA;color:#092847;font-size:14.5px;font-weight:600;line-height:1.5}html[data-lang="fr"] .or-en-only,html[data-lang="pt"] .or-en-only{display:block}
-/* Desktop header in French and Portuguese, whose menu labels are longer: tighter spacing, and the menu button until the row fits */
-@media (min-width:1241px) and (max-width:1300px){.dp-links{gap:20px!important}}
-@media (min-width:1241px){html[data-lang=fr] .dp-links,html[data-lang=pt] .dp-links{gap:20px!important}html[data-lang=fr] .dp-links a,html[data-lang=pt] .dp-links a{font-size:14px!important}html[data-lang=fr] .or-hrow,html[data-lang=pt] .or-hrow{gap:16px!important}html[data-lang=fr] .dp-cta,html[data-lang=pt] .dp-cta{padding:0 18px!important;font-size:14.5px!important}html[data-lang=fr] .or-lang>summary,html[data-lang=pt] .or-lang>summary{padding:0 10px!important;gap:6px!important}html[data-lang=pt] .dp-links{gap:18px!important}html[data-lang=pt] .or-hrow>a>span{font-size:11px!important}}
-@media (min-width:1241px) and (max-width:1299px){html[data-lang=fr] .dp-links,html[data-lang=pt] .dp-links{display:none!important}html[data-lang=fr] .dp-menu,html[data-lang=pt] .dp-menu{display:inline-flex!important}html[data-lang=fr] .dp-toggle:checked ~ .dp-panel,html[data-lang=pt] .dp-toggle:checked ~ .dp-panel{display:block!important}}
 /* How we work stages: the "You get" boxes line up across the row (three rows per stage, shared with its neighbours) */
 @supports (grid-template-rows:subgrid){.or-sub{display:grid!important;grid-row:span 3;grid-template-rows:subgrid;row-gap:14px!important}}
 
@@ -138,3 +135,57 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:759px){.ft-top{justify-content:flex-start!important}}
 /* Sections reached from an in-page link take focus (see Base.astro), without a focus ring on the whole section */
 [data-anchor]:focus{outline:none}
+
+/* Header menus (Toch, 17 December 2026: simpler, in the style of McKinsey and 60 Decibels). See Header.jsx.
+   From 1100px: five menu buttons, each opening a full-width panel with a title and arrow, labelled link columns and a
+   grey Featured column. Below 1100px: the menu button and an accordion with the same links. */
+.or-nav{margin-left:clamp(12px,2.4vw,40px);align-self:stretch}
+.or-nav>ul{list-style:none;margin:0;padding:0;height:100%;display:flex;align-items:stretch;gap:clamp(16px,2vw,32px)}
+.or-nav>ul>li{display:block}
+.or-mm>summary{list-style:none;display:flex;align-items:center;gap:8px;height:84px;box-sizing:border-box;padding:3px 2px 0;color:#404041;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer;user-select:none;border-bottom:3px solid transparent}
+.or-mm>summary::-webkit-details-marker{display:none}
+.or-mm>summary:hover{color:#092847;border-bottom-color:#B8C4D0}
+.or-mm>summary.is-on{color:#092847;font-weight:700;border-bottom-color:#1A97D4}
+.or-mm[open]>summary{color:#092847;border-bottom-color:#092847}
+.or-mm>summary:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
+.or-mm-chev{flex:0 0 auto;transition:transform .15s ease}
+.or-mm[open] .or-mm-chev,.or-acc[open] .or-mm-chev{transform:rotate(180deg)}
+.or-mm-panel{position:absolute;left:0;right:0;top:100%;z-index:80;margin-top:1px;background:#ffffff;box-shadow:0 1px 0 #D5DDE5 inset,0 28px 48px rgba(9,40,71,.18)}
+.or-mm-in{max-width:1296px;margin:0 auto;padding:0 clamp(20px,4vw,48px);box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(32px,4vw,64px)}
+.or-mm-main{flex:1 1 auto;min-width:0;padding:36px 0 44px;display:flex;flex-direction:column;gap:30px}
+.or-mm-title{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;color:#092847;text-decoration:none;font-size:28px;line-height:1.2;font-weight:700}
+.or-mm-title svg{color:#1A97D4;transition:transform .15s ease}
+.or-mm-title:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.or-mm-title:hover svg{transform:translateX(4px)}
+.or-mm-groups{display:flex;flex-wrap:wrap;gap:28px clamp(36px,4.4vw,72px)}
+.or-mm-label{margin:0 0 14px;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4F5B66}
+.or-mm-group ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;gap:13px 44px;align-content:start}
+.or-mm-group a{color:#092847;text-decoration:none;font-size:15.5px;line-height:1.4;font-weight:500}
+.or-mm-group a:hover{color:#137BB0;text-decoration:underline;text-underline-offset:3px}
+.or-mm-group a[aria-current="page"],.or-acc-group a[aria-current="page"]{font-weight:700;color:#137BB0}
+.or-mm-feat{flex:0 0 340px;box-sizing:border-box;padding:36px 30px 32px;background:#F1F4F7}
+.or-mm-feat ul{list-style:none;margin:0;padding:0}
+.or-mm-feat li+li{border-top:1px solid #D5DDE5}
+.or-mm-card{display:flex;flex-direction:column;gap:6px;padding:16px 0;text-decoration:none}
+.or-mm-feat li:first-child .or-mm-card{padding-top:2px}
+.or-mm-kicker{font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#137BB0}
+.or-mm-card-t{font-size:16px;line-height:1.35;font-weight:700;color:#092847}
+.or-mm-card-d{font-size:14px;line-height:1.5;color:#4F5B66}
+.or-mm-card:hover .or-mm-card-t{text-decoration:underline;text-underline-offset:3px}
+.or-mm-panel a:focus-visible,.or-mob a:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+@media (max-width:1240px){.or-mm-feat{flex-basis:290px;padding-left:24px;padding-right:24px}.or-mm-title{font-size:25px}}
+/* The same menus as an accordion, under the menu button */
+.or-mob{max-width:1296px;margin:0 auto;padding:4px clamp(20px,4vw,48px) 24px;box-sizing:border-box;display:flex;flex-direction:column}
+.or-acc{border-bottom:1px solid #D5DDE5}
+.or-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;color:#092847;font-size:18px;font-weight:600;cursor:pointer;user-select:none}
+.or-acc>summary::-webkit-details-marker{display:none}
+.or-acc>summary.is-on{font-weight:700;box-shadow:inset 3px 0 0 #1A97D4;padding-left:14px}
+.or-acc>summary:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
+.or-acc-body{padding:2px 0 22px;display:flex;flex-direction:column;gap:18px}
+.or-acc-top{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#137BB0;font-size:16px;font-weight:700;text-decoration:none}
+.or-acc-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 40px}
+.or-acc-group .or-mm-label{margin-bottom:4px}
+.or-acc-group ul{list-style:none;margin:0;padding:0}
+.or-acc-group a{display:flex;align-items:center;min-height:44px;color:#092847;text-decoration:none;font-size:16px;line-height:1.35}
+/* French and Portuguese menu labels are longer: a little tighter between 1100px and 1279px so the row still fits */
+@media (min-width:1100px) and (max-width:1279px){html[data-lang=fr] .or-nav,html[data-lang=pt] .or-nav{margin-left:8px}html[data-lang=fr] .or-nav>ul,html[data-lang=pt] .or-nav>ul{gap:16px}html[data-lang=fr] .or-mm>summary,html[data-lang=pt] .or-mm>summary{font-size:14.5px;gap:6px}html[data-lang=fr] .dp-cta,html[data-lang=pt] .dp-cta{padding:0 16px!important}}

@@ -324,6 +324,23 @@ export function insightCards(c) {
   });
 }
 
+// The Featured column of the Experience and Insights menus in the header: the first two projects in the Experience
+// order set in Sanity, and the two newest insights. Both follow the content, so the menus never go stale.
+export function menuFeatures(c) {
+  const projects = [...c.projects]
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+    .slice(0, 2)
+    .map((pr) => ({
+      title: pr.title, href: `/experience/${pr.slug}/`,
+      kicker: [(pr.workstreams || [])[0] || PRACTICE_LABEL[pr.practice] || '', placeLabel(pr.countries)].filter(Boolean).join(' · '),
+    }));
+  const insights = insightCards(c).slice(0, 2).map((i) => ({
+    title: i.title, href: i.url, external: i.target === '_blank',
+    kicker: [i.typeLabel, i.dateLabel].filter(Boolean).join(' · '),
+  }));
+  return { projects, insights };
+}
+
 // Newsletter issues: the Insights of type Newsletter, matched to their newsletter by label (the newsletter's name)
 // or, failing that, by practice, newest first. The edition line comes from the issue's first paragraph, which
 // newsletter.py writes as "Issue 3, covering 7 to 13 December 2026." (or "Moving Money, November 2026." for a pilot).

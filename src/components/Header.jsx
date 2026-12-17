@@ -1,27 +1,232 @@
-// Generated from the design canvas (Header.dc.html) by dc2jsx.py, then kept as source.
+// The site header (Toch, 17 December 2026: simpler, in the style of McKinsey and 60 Decibels). Five menus replace the
+// eight links. Each opens a panel with the section's title and an arrow to its main page, its links in labelled
+// columns and a grey Featured column on the right.
+// The header is plain HTML (React only renders it at build time). Each menu is a <details> element, so it opens with
+// a click, Enter or Space before any script has run. The small script after the header in Base.astro keeps one menu
+// open at a time and closes it on a click outside, on Escape (focus goes back to the menu button) or when focus
+// leaves it. Below 1100px the menu button shows the same menus as an accordion, all closed so the list stays short;
+// the section of the current page is marked with a blue bar.
 import React from 'react';
+import { NEWSLETTERS } from '../lib/newsletters.js';
 
-export default class Header extends React.Component {
-renderVals() {
-const a = this.props.active ?? 'home';
-const pages = [
-['about', 'About', '/about/'],
-['what', 'What we do', '/what-we-do/'],
-['projects', 'Experience', '/experience/'],
-['how', 'How we work', '/how-we-work/'],
-['people', 'People', '/people/'],
-['insights', 'Insights', '/insights/'],
-['network', 'DPI Network', '/learning-network/'],
-['careers', 'Careers', '/careers/']
-];
-return {
-launch: this.props.launch !== false,
-links: pages.map(([k, label, href]) => ({ label, href, on: k === a, off: k !== a }))
-};
+const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight'];
+
+// Which menu the current page belongs to. Clients and partners pages say "about" but now sit under Experience.
+const SECTION = { what: 'what', projects: 'projects', insights: 'insights', network: 'network', about: 'about', how: 'about', people: 'about', careers: 'about' };
+
+function buildMenus(site, features) {
+  const contact = [['Schedule a meeting', '/schedule-a-meeting/'], [site.email || 'hello@open-republic.co', `mailto:${site.email || 'hello@open-republic.co'}`, { raw: true }]];
+  if (site.linkedin) contact.push(['LinkedIn', site.linkedin]);
+  return [
+    {
+      key: 'what', label: 'What we do', href: '/what-we-do/',
+      groups: [
+        { label: 'Practices', links: [
+          ['Payments and DFS', '/what-we-do/payments-and-digital-financial-services/'],
+          ['E-government services', '/what-we-do/e-government-services/'],
+          ['Identity', '/what-we-do/identity/'],
+          ['Open Economy', '/what-we-do/open-economy/'],
+        ] },
+        { label: 'Workstreams', links: [
+          ['Strategy', '/what-we-do/strategy/'],
+          ['Policy', '/what-we-do/policy/'],
+          ['Programme management', '/what-we-do/programme-management/'],
+          ['Inclusion', '/what-we-do/inclusion/'],
+          ['Impact measurement', '/what-we-do/impact-measurement/'],
+          ['Research and insight', '/what-we-do/research-and-insight/'],
+          ['Artificial intelligence', '/what-we-do/ai/'],
+        ] },
+      ],
+      featured: [
+        { title: 'Policy Retainer', text: 'Policy tracking and advice for companies. Tracking in one country is free.', href: '/what-we-do/policy-retainer/' },
+        { title: 'Association Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/association-policy-desk/' },
+        { title: 'Presidential delivery', text: "Delivery units that turn a head of state's digital priorities into results.", href: '/what-we-do/presidential-delivery/' },
+      ],
+    },
+    {
+      key: 'projects', label: 'Experience', href: '/experience/',
+      groups: [
+        { label: 'Our work', links: [['All projects', '/experience/'], ['Clients and partners', '/partners/']] },
+        { label: 'By workstream', links: WORKSTREAMS.map((w) => [w, `/experience/?ws=${encodeURIComponent(w)}`]) },
+      ],
+      featured: features.projects || [],
+    },
+    {
+      key: 'insights', label: 'Insights', href: '/insights/',
+      groups: [
+        { label: 'Our insights', links: [['All insights', '/insights/'], ['Newsletters', '/insights/newsletters/']] },
+        // Newsletter names stay in English in every language
+        { label: 'Weekly newsletters', links: NEWSLETTERS.map((n) => [n.name, `/insights/newsletters/${n.key}/`, { raw: true }]) },
+      ],
+      featured: features.insights || [],
+    },
+    {
+      key: 'network', label: 'DPI Network', href: '/learning-network/',
+      groups: [
+        { label: 'The network', links: [
+          ['About the network', '/learning-network/'],
+          ['Member institutions', '/learning-network/members/'],
+          ['Learning sessions', '/learning-network/#learning-sessions'],
+          ['Suggest a topic', '/learning-network/#suggest-topic'],
+        ] },
+      ],
+      featured: [
+        { title: 'Register your institution', text: "Bring your institution's experience to our projects as a peer exchange partner, paid up to US$5,000 per assignment.", href: '/learning-network/register/' },
+        { title: 'Join us as a Senior Advisor', text: 'Join our project teams, from start to end or for specific workstreams, at US$500 a day.', href: '/learning-network/#senior-advisors' },
+      ],
+    },
+    {
+      key: 'about', label: 'About', title: 'About us', href: '/about/',
+      groups: [
+        { label: 'Our firm', links: [['About Open Republic', '/about/'], ['How we work', '/how-we-work/'], ['People', '/people/'], ['Careers', '/careers/']] },
+        { label: 'Contact', links: contact },
+      ],
+      featured: [
+        { title: 'Have a project? Talk to us', text: 'Tell us what you are working on, and we will bring in the right specialists.', href: '/contact/' },
+        { title: 'Apply for a job', text: 'Join our team of specialists, young professionals and business services staff, across our nine hubs.', href: '/careers/#roles' },
+      ],
+    },
+  ];
 }
 
-render() {
-const v = this.renderVals() || {};
-return (<><header style={{position: "relative", fontFamily: "'Montserrat', system-ui, sans-serif", color: "#404041", background: "#ffffff", borderBottom: "1px solid #D5DDE5", width: "100%"}}>{v.launch ? (<><div className="or-launch" style={{background: "#137BB0", color: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "6px clamp(20px, 4vw, 48px)", minHeight: "44px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "6px 18px", boxSizing: "border-box"}}><p style={{margin: "0", fontSize: "14.5px", lineHeight: "1.4", fontWeight: "600", color: "#ffffff", textAlign: "center"}}>{"Open Republic has launched."}</p><button type="button" data-welcome-open="true" className="or-launch-btn" style={{border: "0", cursor: "pointer", fontFamily: "inherit", background: "#ffffff", color: "#092847", textDecoration: "none", fontSize: "14px", fontWeight: "700", padding: "0 14px", height: "32px", display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap"}}>{"Be part of it "}<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button></div></div></>) : null}{" "}<input type="checkbox" id="dp-menu-toggle" className="dp-toggle" aria-label="Menu" aria-controls="dp-mobile-menu" style={{position: "absolute", top: "0", left: "0", opacity: "0", width: "1px", height: "1px", margin: "0", pointerEvents: "none"}} />{" "}<div className="or-hrow" style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", height: "84px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", boxSizing: "border-box"}}><a href="/" aria-label="Open Republic, an AfricaNenda venture: home" style={{display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "7px", textDecoration: "none", lineHeight: "1"}}><img src="/images/logo/wordmark-navy.svg" alt="" style={{width: "165px", height: "auto", display: "block"}} /><span style={{display: "block", fontSize: "11.5px", fontWeight: "500", color: "#4F5B66", whiteSpace: "nowrap", letterSpacing: "0.01em"}}>{"An AfricaNenda venture"}</span></a><nav aria-label="Main" className="dp-links" style={{display: "flex", gap: "28px", alignItems: "center"}}>{(v.links || []).map((link, i1) => (<React.Fragment key={i1}>{link?.on ? (<><a href={link?.href} aria-current="page" style={{color: "#092847", textDecoration: "none", fontSize: "14.5px", fontWeight: "700", whiteSpace: "nowrap", padding: "8px 0", boxShadow: "inset 0 -2px 0 #1A97D4"}}>{link?.label}</a></>) : null}{link?.off ? (<><a href={link?.href} style={{color: "#404041", textDecoration: "none", fontSize: "14.5px", fontWeight: "500", whiteSpace: "nowrap", padding: "8px 0"}}>{link?.label}</a></>) : null}</React.Fragment>))}</nav><div style={{display: "flex", alignItems: "center", gap: "12px"}}><details className="or-lang" translate="no"><summary aria-label="Language: English"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M1.6 8h12.8M8 1.4c1.9 1.8 2.8 4 2.8 6.6S9.9 12.8 8 14.6M8 1.4C6.1 3.2 5.2 5.4 5.2 8s.9 4.8 2.8 6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg><span data-lang-current="true">{"EN"}</span><svg className="or-lang-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></summary><ul><li><a href="?lang=en" data-lang="en" lang="en" hrefLang="en"><span>{"English"}</span><span className="or-lang-code">{"EN"}</span></a></li><li><a href="?lang=fr" data-lang="fr" lang="fr" hrefLang="fr"><span>{"Français"}</span><span className="or-lang-code">{"FR"}</span></a></li><li><a href="?lang=pt" data-lang="pt" lang="pt" hrefLang="pt"><span>{"Português"}</span><span className="or-lang-code">{"PT"}</span></a></li></ul></details><a className="dp-cta" href="/contact/" style={{background: "#092847", color: "#ffffff", textDecoration: "none", fontSize: "15px", fontWeight: "600", padding: "0 22px", height: "46px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap"}}>{"Talk to us"}</a><label htmlFor="dp-menu-toggle" className="dp-menu" aria-hidden="true" style={{display: "none", width: "46px", height: "46px", border: "1px solid #D5DDE5", background: "#ffffff", alignItems: "center", justifyContent: "center", cursor: "pointer", boxSizing: "border-box"}}><svg className="dp-ico-open" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#092847" strokeWidth="2" /></svg>{" "}<svg className="dp-ico-close" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{display: "none"}}><path d="M2 2l12 12M14 2L2 14" stroke="#092847" strokeWidth="2" /></svg></label></div></div>{" "}<nav id="dp-mobile-menu" className="dp-panel" aria-label="Main menu" style={{display: "none", borderTop: "1px solid #D5DDE5", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "8px clamp(20px, 4vw, 48px) 24px", display: "flex", flexDirection: "column", boxSizing: "border-box"}}>{(v.links || []).map((link, i2) => (<React.Fragment key={i2}>{link?.on ? (<><a href={link?.href} aria-current="page" style={{color: "#092847", textDecoration: "none", fontSize: "18px", fontWeight: "700", padding: "0 0 0 14px", minHeight: "52px", display: "flex", alignItems: "center", borderBottom: "1px solid #D5DDE5", boxShadow: "inset 3px 0 0 #1A97D4"}}>{link?.label}</a></>) : null}{link?.off ? (<><a href={link?.href} style={{color: "#092847", textDecoration: "none", fontSize: "18px", fontWeight: "500", minHeight: "52px", display: "flex", alignItems: "center", borderBottom: "1px solid #D5DDE5"}}>{link?.label}</a></>) : null}</React.Fragment>))}<a href="/partners/" style={{color: "#092847", textDecoration: "none", fontSize: "18px", fontWeight: "500", minHeight: "52px", display: "flex", alignItems: "center", borderBottom: "1px solid #D5DDE5"}}>{"Clients and partners"}</a><a href="/contact/" style={{marginTop: "20px", background: "#092847", color: "#ffffff", textDecoration: "none", fontSize: "16px", fontWeight: "700", height: "52px", display: "flex", alignItems: "center", justifyContent: "center"}}>{"Talk to us"}</a><a href="/schedule-a-meeting/" style={{marginTop: "10px", background: "#ffffff", color: "#092847", border: "1.5px solid #092847", textDecoration: "none", fontSize: "16px", fontWeight: "700", height: "52px", display: "flex", alignItems: "center", justifyContent: "center"}}>{"Schedule a meeting"}</a></div></nav></header></>);
+const Chevron = ({ size = 10 }) => (
+  <svg className="or-mm-chev" width={size} height={Math.round(size * 0.6)} viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+);
+const Arrow = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+);
+
+const isExternal = (href) => /^https?:\/\//.test(href);
+const linkProps = (href) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
+// A link is the current page when its address (without a ?filter or #section) is the page's own
+const current = (href, path) => (!/[?#]/.test(href) && href === path ? 'page' : undefined);
+
+function Label({ children, raw }) {
+  return raw ? <span translate="no">{children}</span> : children;
 }
+
+function Featured({ items }) {
+  if (!items.length) return null;
+  return (
+    <div className="or-mm-feat">
+      <p className="or-mm-label">Featured</p>
+      <ul>
+        {items.map((f) => (
+          <li key={f.href}>
+            <a className="or-mm-card" href={f.href} {...linkProps(f.href)}>
+              {f.kicker ? <span className="or-mm-kicker">{f.kicker}</span> : null}
+              <span className="or-mm-card-t">{f.title}</span>
+              {f.text ? <span className="or-mm-card-d">{f.text}</span> : null}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Panel({ menu, path }) {
+  return (
+    <div className="or-mm-panel">
+      <div className="or-mm-in">
+        <div className="or-mm-main">
+          <a className="or-mm-title" href={menu.href}>{menu.title || menu.label}<Arrow /></a>
+          <div className="or-mm-groups">
+            {menu.groups.map((g) => {
+              // Long lists run in two columns, filled top to bottom
+              const rows = g.links.length > 4 ? Math.ceil(g.links.length / 2) : g.links.length;
+              return (
+                <div className="or-mm-group" key={g.label}>
+                  <p className="or-mm-label">{g.label}</p>
+                  <ul style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
+                    {g.links.map(([label, href, o = {}]) => (
+                      <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label></a></li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <Featured items={menu.featured} />
+      </div>
+    </div>
+  );
+}
+
+export default function Header({ active = 'home', launch = true, path = '/', site = {}, features = {} }) {
+  const here = String(path || '/').startsWith('/partners') ? 'projects' : SECTION[active];
+  const menus = buildMenus(site, features);
+  return (
+    <header style={{ position: 'relative', fontFamily: "'Montserrat', system-ui, sans-serif", color: '#404041', background: '#ffffff', borderBottom: '1px solid #D5DDE5', width: '100%' }}>
+      {launch !== false ? (
+        <div className="or-launch" style={{ background: '#137BB0', color: '#ffffff' }}>
+          <div style={{ maxWidth: '1296px', margin: '0 auto', padding: '6px clamp(20px, 4vw, 48px)', minHeight: '44px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '6px 18px', boxSizing: 'border-box' }}>
+            <p style={{ margin: '0', fontSize: '14.5px', lineHeight: '1.4', fontWeight: '600', color: '#ffffff', textAlign: 'center' }}>Open Republic has launched.</p>
+            <button type="button" data-welcome-open="true" className="or-launch-btn" style={{ border: '0', cursor: 'pointer', fontFamily: 'inherit', background: '#ffffff', color: '#092847', textDecoration: 'none', fontSize: '14px', fontWeight: '700', padding: '0 14px', height: '32px', display: 'inline-flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>Be part of it <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button>
+          </div>
+        </div>
+      ) : null}
+      <input type="checkbox" id="dp-menu-toggle" className="dp-toggle" aria-label="Menu" aria-controls="dp-mobile-menu" style={{ position: 'absolute', top: '0', left: '0', opacity: '0', width: '1px', height: '1px', margin: '0', pointerEvents: 'none' }} />
+      <div className="or-hrow" style={{ maxWidth: '1296px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)', height: '84px', display: 'flex', alignItems: 'center', gap: '20px', boxSizing: 'border-box' }}>
+        <a href="/" aria-label="Open Republic, an AfricaNenda venture: home" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '7px', textDecoration: 'none', lineHeight: '1', flex: '0 0 auto' }}>
+          <img src="/images/logo/wordmark-navy.svg" alt="" style={{ width: '165px', height: 'auto', display: 'block' }} />
+          <span style={{ display: 'block', fontSize: '11.5px', fontWeight: '500', color: '#4F5B66', whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>An AfricaNenda venture</span>
+        </a>
+        <nav aria-label="Main" className="or-nav">
+          <ul>
+            {menus.map((m) => (
+              <li key={m.key}>
+                <details className="or-mm">
+                  <summary className={m.key === here ? 'is-on' : undefined} aria-current={m.key === here ? 'true' : undefined}>{m.label}<Chevron /></summary>
+                  <Panel menu={m} path={path} />
+                </details>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: 'auto' }}>
+          <details className="or-lang" translate="no">
+            <summary aria-label="Language: English"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M1.6 8h12.8M8 1.4c1.9 1.8 2.8 4 2.8 6.6S9.9 12.8 8 14.6M8 1.4C6.1 3.2 5.2 5.4 5.2 8s.9 4.8 2.8 6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg><span data-lang-current="true">EN</span><svg className="or-lang-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></summary>
+            <ul>
+              <li><a href="?lang=en" data-lang="en" lang="en" hrefLang="en"><span>English</span><span className="or-lang-code">EN</span></a></li>
+              <li><a href="?lang=fr" data-lang="fr" lang="fr" hrefLang="fr"><span>Français</span><span className="or-lang-code">FR</span></a></li>
+              <li><a href="?lang=pt" data-lang="pt" lang="pt" hrefLang="pt"><span>Português</span><span className="or-lang-code">PT</span></a></li>
+            </ul>
+          </details>
+          <a className="dp-cta" href="/contact/" style={{ background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '600', padding: '0 22px', height: '46px', display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Talk to us</a>
+          <label htmlFor="dp-menu-toggle" className="dp-menu" aria-hidden="true" style={{ display: 'none', width: '46px', height: '46px', border: '1px solid #D5DDE5', background: '#ffffff', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxSizing: 'border-box' }}>
+            <svg className="dp-ico-open" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#092847" strokeWidth="2" /></svg>
+            <svg className="dp-ico-close" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'none' }}><path d="M2 2l12 12M14 2L2 14" stroke="#092847" strokeWidth="2" /></svg>
+          </label>
+        </div>
+      </div>
+      <nav id="dp-mobile-menu" className="dp-panel" aria-label="Main menu" style={{ display: 'none', borderTop: '1px solid #D5DDE5', background: '#ffffff' }}>
+        <div className="or-mob">
+          {menus.map((m) => (
+            <details className="or-acc" name="or-acc" key={m.key}>
+              <summary className={m.key === here ? 'is-on' : undefined}>{m.label}<Chevron size={12} /></summary>
+              <div className="or-acc-body">
+                <a className="or-acc-top" href={m.href}>{m.title || m.label}<Arrow size={16} /></a>
+                <div className="or-acc-groups">
+                  {m.groups.concat(m.featured.length ? [{ label: 'Featured', links: m.featured.map((f) => [f.title, f.href]) }] : []).map((g) => (
+                    <div className="or-acc-group" key={g.label}>
+                      <p className="or-mm-label">{g.label}</p>
+                      <ul>
+                        {g.links.map(([label, href, o = {}]) => (
+                          <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label></a></li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
+          ))}
+          <a href="/contact/" style={{ marginTop: '24px', background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Talk to us</a>
+          <a href="/schedule-a-meeting/" style={{ marginTop: '10px', background: '#ffffff', color: '#092847', border: '1.5px solid #092847', textDecoration: 'none', fontSize: '16px', fontWeight: '700', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Schedule a meeting</a>
+        </div>
+      </nav>
+    </header>
+  );
 }
