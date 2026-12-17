@@ -18,6 +18,8 @@ var HEADERS = {
     'Requested by', 'Email', 'Practice areas', 'Ways to take part', 'Consent', 'Page'],
   'Policy Retainer': ['Received', 'Plan', 'Name', 'Job title', 'Organisation', 'Type of organisation', 'Email',
     'Phone or WhatsApp', 'Region', 'Countries', 'Policy areas', 'Message', 'Consent', 'Page'],
+  'Association Policy Desk': ['Received', 'What they need', 'Name', 'Job title', 'Association', 'Country', 'Email',
+    'Phone or WhatsApp', 'Issue and deadline', 'Consent', 'Page'],
   'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up', 'Newsletters']
 };
 var TABS = Object.keys(HEADERS);

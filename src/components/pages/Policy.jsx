@@ -2,13 +2,15 @@
 // style, that includes the Policy Retainer and links to its own page for the detail. Public-sector policy work (laws,
 // regulations, scheme rules, oversight) comes first; the Policy Retainer is for companies, foundations, NGOs and
 // development partners, not governments. Its plans and policy areas come from PolicyRetainer.jsx, so the two pages
-// stay in step. Experience cards come from cleared Experience entries tagged Policy.
+// stay in step. Experience cards come from cleared Experience entries tagged Policy. The Association Policy Desk
+// (Toch, 17 December 2026) has a short section with Learn more; its offers come from AssociationPolicyDesk.jsx.
 import React from 'react';
 import {
   NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
   Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow,
 } from './WorkstreamParts.jsx';
 import { PLANS, AREAS } from './PolicyRetainer.jsx';
+import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './AssociationPolicyDesk.jsx';
 
 const RETAINER = '/what-we-do/policy-retainer/';
 
@@ -59,6 +61,7 @@ const WHO = [
   'Regional bodies and economic communities',
   'Payment system operators and switches',
   'Companies, foundations and development partners, through the Policy Retainer',
+  'Fintech, payments and banking associations, through the Association Policy Desk',
 ];
 
 export default function Policy({ experience = [] }) {
@@ -149,6 +152,37 @@ export default function Policy({ experience = [] }) {
               {AREAS.map((a) => <li key={a} style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', border: '1px solid rgba(255,255,255,0.35)', padding: '7px 12px' }}>{a}</li>)}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* The Association Policy Desk, in brief; the full offer and the request form are on its own page */}
+      <section id="associations" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
+        <div style={{ ...WRAP, display: 'flex', flexDirection: 'column', gap: '36px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <p style={kicker(NAVY)}>{DESK}</p>
+              <h2 style={H2}>For industry associations: a policy team whenever the rules change</h2>
+              <p style={{ ...LEAD, marginTop: '4px' }}>When a government taxes mobile money or a regulator drafts new rules, fintech, payments, digital financial services and banking associations have to respond for their members. We act as their policy secretariat, across the Global South, including Africa.</p>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+              <a href={DESK_HREF} style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Learn more <Arrow /></a>
+              <a href={`${DESK_HREF}?type=response#request`} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: `1.5px solid ${NAVY}` }}>Request a policy response</a>
+            </div>
+          </div>
+          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: '16px' }}>
+            {DESK_OFFERS.map((o) => (
+              <li key={o.key} style={{ background: '#ffffff', borderTop: `4px solid ${o.featured ? SUN : SKY}`, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <h3 style={{ margin: '0', fontSize: '20px', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>{o.name}</h3>
+                <p style={{ margin: '0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px', color: NAVY }}>
+                  <span style={{ fontSize: '26px', fontWeight: '700' }}>{o.price}</span>
+                  <span style={{ fontSize: '15px', fontWeight: '600', color: '#4F5B66' }}>{o.per}</span>
+                </p>
+                <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55', fontWeight: '600', color: NAVY }}>{o.who}</p>
+                <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55' }}>{o.short}</p>
+              </li>
+            ))}
+          </ul>
+          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6' }}>Prices are in US dollars. <a href={DESK_HREF} style={{ color: NAVY, fontWeight: '700' }}>See everything the Association Policy Desk includes</a></p>
         </div>
       </section>
 

@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AssociationPolicyDesk from '../../../components/pages/AssociationPolicyDesk.jsx';
+import { loadContent } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Association Policy Desk" description="Policy support for fintech, payments, digital financial services and banking associations across the Global South, including Africa. A policy response for a flat fee of US$5,000, or an annual retainer of US$70,000 with weekly tracking of your country, deep dives and support to engage the regulator." active="what">
+  <AssociationPolicyDesk client:load email={c.settings.email || "hello@open-republic.co"} />
+</Base>

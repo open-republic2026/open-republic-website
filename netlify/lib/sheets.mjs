@@ -31,6 +31,11 @@ const FORMS = {
     ['type', 'Type of organisation'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['region', 'Region'],
     ['countries', 'Countries'], ['areas', 'Policy areas'], ['message', 'Message'], ['consent', 'Consent'],
   ]],
+  'association-policy': ['Association Policy Desk', [
+    ['choice', 'What they need'], ['name', 'Name'], ['job_title', 'Job title'], ['association', 'Association'],
+    ['country', 'Country'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['issue', 'Issue and deadline'],
+    ['consent', 'Consent'],
+  ]],
   newsletter: ['Newsletter sign-ups', [
     ['email', 'Email'], ['language', 'Language'], ['source', 'Where they signed up'], ['newsletters', 'Newsletters'],
   ]],
