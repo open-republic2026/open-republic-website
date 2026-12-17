@@ -1,6 +1,6 @@
-// Policy Retainer (Toch, 14 December 2026): a product for the private sector (payment companies and private switches,
-// fintechs including open banking, mobile money providers, banks and card schemes) and for foundations, NGOs and
-// development partners working on digital public infrastructure; not for governments. Three plans: Policy Tracker
+// Policy Retainer (Toch, 14 December 2026): a product for private companies only (payment companies and private
+// switches, fintechs including open banking, mobile money providers, banks and card schemes). Toch, 17 December 2026:
+// companies only, not foundations, NGOs, development partners or governments. Three plans: Policy Tracker
 // (free forever, a weekly email for one country, no deep dives; Toch, 17 Dec 2026: one country, not two), Policy Advisory (US$55,000 a year: a whole subregion,
 // Policy Atlas, one deep dive a month of four to eight pages, advice) and Policy Engagement (US$70,000 a year: adds
 // policymaker introductions, meetings, leadership preparation and one public report a year). Policy Atlas is the
@@ -51,7 +51,7 @@ export const PLANS = [
     key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (first month free, then US$55,000 a year)',
     // Toch, 17 Dec 2026: clients can try Policy Advisory free for one month; Policy Tracker is free forever
     trial: 'Try it free for one month', formPrice: 'First month free, then US$55,000 a year',
-    who: 'For organisations working across a whole region.',
+    who: 'For companies working across a whole region.',
     plus: 'Everything in Policy Tracker, plus:',
     items: [
       'Every country in your chosen subregion, for example all of East Africa',
@@ -63,7 +63,7 @@ export const PLANS = [
   },
   {
     key: 'engagement', name: 'Policy Engagement', price: 'US$70,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Engagement (US$70,000 a year)',
-    who: 'For organisations that want to help shape policy, not only follow it.',
+    who: 'For companies that want to help shape policy, not only follow it.',
     plus: 'Everything in Policy Advisory, plus:',
     items: [
       'Introductions to the policymakers in your markets',
@@ -90,11 +90,11 @@ export const AREAS = [
 const REGIONS = ['East Africa', 'West Africa', 'Southern Africa', 'Central Africa', 'North Africa'];
 const WHO = [
   'Payment companies and private switches', 'Fintechs, including open banking and open finance', 'Mobile money providers',
-  'Banks and card schemes', 'Foundations and NGOs', 'Development partners and funders',
+  'Banks and card schemes',
 ];
 const ORG_TYPES = [
   'Payment company or private switch', 'Fintech, including open banking and open finance', 'Mobile money provider',
-  'Bank or card scheme', 'Foundation', 'Non-governmental organisation (NGO)', 'Development partner or funder', 'Other',
+  'Bank or card scheme', 'Other company',
 ];
 
 export default class PolicyRetainer extends React.Component {
@@ -133,7 +133,7 @@ export default class PolicyRetainer extends React.Component {
             <p style={kicker(SUN)}>{'Policy Retainer'}</p>
             <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Stay ahead of the policy that shapes your markets'}</h1>
             <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer keeps you ahead of them: every week we track the policy activity in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies and development partners working on digital public infrastructure. Policy tracking in one country is free.'}</p>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies working on digital public infrastructure. Policy tracking in one country is free.'}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '6px' }}>
               <a href="#sign-up" onClick={() => this.pick(PLANS[0].value)} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 28px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Start free policy tracking '}{arrow}</a>
               <a href="#plans" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>{'Compare the plans'}</a>
@@ -329,7 +329,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: '48px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '40px 64px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p style={kicker(DEEP)}>{'Who it is for'}</p>
-              <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Built for the private sector and its partners'}</h2>
+              <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Built for the private sector'}</h2>
               <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{WHO.map((w) => <li key={w} style={chip}>{w}</li>)}</ul>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -357,7 +357,7 @@ export default class PolicyRetainer extends React.Component {
           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '420px' }}>
             <p style={kicker(NAVY)}>{'Get started'}</p>
             <h2 id="pr-signup-h" style={h2}>{'Start your Policy Retainer'}</h2>
-            <p style={lead}>{'Tell us about your organisation and the markets you care about. We will set up a short call to agree your countries and focus areas; your weekly policy tracking starts once we have agreed them.'}</p>
+            <p style={lead}>{'Tell us about your company and the markets you care about. We will set up a short call to agree your countries and focus areas; your weekly policy tracking starts once we have agreed them.'}</p>
             <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>{'Prefer to talk first?'}</h3>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads our Policy Retainer, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
@@ -389,8 +389,8 @@ export default class PolicyRetainer extends React.Component {
 
             <div style={field}><label htmlFor="pr-name" style={label}>{'Your name'}{req}</label><input id="pr-name" name="name" type="text" autoComplete="name" required style={input} /></div>
             <div style={field}><label htmlFor="pr-title" style={label}>{'Job title'}</label><input id="pr-title" name="job_title" type="text" autoComplete="organization-title" style={input} /></div>
-            <div style={field}><label htmlFor="pr-org" style={label}>{'Organisation'}{req}</label><input id="pr-org" name="organisation" type="text" autoComplete="organization" required style={input} /></div>
-            <div style={field}><label htmlFor="pr-type" style={label}>{'Type of organisation'}{req}</label><select id="pr-type" name="type" required defaultValue="" style={input}><option value="">{'Choose one'}</option>{ORG_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
+            <div style={field}><label htmlFor="pr-org" style={label}>{'Company'}{req}</label><input id="pr-org" name="organisation" type="text" autoComplete="organization" required style={input} /></div>
+            <div style={field}><label htmlFor="pr-type" style={label}>{'Type of company'}{req}</label><select id="pr-type" name="type" required defaultValue="" style={input}><option value="">{'Choose one'}</option>{ORG_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
             <div style={field}><label htmlFor="pr-email" style={label}>{'Work email'}{req}</label><input id="pr-email" name="email" type="email" autoComplete="email" required style={input} /></div>
             <div style={field}><label htmlFor="pr-phone" style={label}>{'Phone or WhatsApp (optional)'}</label><input id="pr-phone" name="phone" type="tel" autoComplete="tel" style={input} /></div>
             <div style={field}><label htmlFor="pr-region" style={label}>{'Region'}{req}</label><select id="pr-region" name="region" required defaultValue="" style={input}><option value="">{'Choose one'}</option>{REGIONS.map((r) => <option key={r}>{r}</option>)}<option>{'More than one region'}</option><option>{'Another region'}</option></select></div>
