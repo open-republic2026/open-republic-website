@@ -1,5 +1,5 @@
 // The site header (Toch, 17 December 2026: simpler, in the style of McKinsey and 60 Decibels). Five menus replace the
-// eight links. Each opens a panel with the section's title and an arrow to its main page, its links in labelled
+// eight links, About us first and What we do named Expertise (Toch, same day). Each opens a panel with the section's title and an arrow to its main page, its links in labelled
 // columns and a grey Featured column on the right.
 // The header is plain HTML (React only renders it at build time). Each menu is a <details> element, so it opens with
 // a click, Enter or Space before any script has run. The small script after the header in Base.astro keeps one menu
@@ -19,7 +19,18 @@ function buildMenus(site, features) {
   if (site.linkedin) contact.push(['LinkedIn', site.linkedin]);
   return [
     {
-      key: 'what', label: 'What we do', href: '/what-we-do/',
+      key: 'about', label: 'About us', href: '/about/',
+      groups: [
+        { label: 'Our firm', links: [['About Open Republic', '/about/'], ['How we work', '/how-we-work/'], ['People', '/people/'], ['Careers', '/careers/']] },
+        { label: 'Contact', links: contact },
+      ],
+      featured: [
+        { title: 'Have a project? Talk to us', text: 'Tell us what you are working on, and we will bring in the right specialists.', href: '/contact/' },
+        { title: 'Apply for a job', text: 'Join our team of specialists, young professionals and business services staff, across our nine hubs.', href: '/careers/#roles' },
+      ],
+    },
+    {
+      key: 'what', label: 'Expertise', href: '/what-we-do/',
       groups: [
         { label: 'Practices', links: [
           ['Payments and DFS', '/what-we-do/payments-and-digital-financial-services/'],
@@ -73,17 +84,6 @@ function buildMenus(site, features) {
       featured: [
         { title: 'Register your institution', text: "Bring your institution's experience to our projects as a peer exchange partner, paid up to US$5,000 per assignment.", href: '/learning-network/register/' },
         { title: 'Join us as a Senior Advisor', text: 'Join our project teams, from start to end or for specific workstreams, at US$500 a day.', href: '/learning-network/#senior-advisors' },
-      ],
-    },
-    {
-      key: 'about', label: 'About', title: 'About us', href: '/about/',
-      groups: [
-        { label: 'Our firm', links: [['About Open Republic', '/about/'], ['How we work', '/how-we-work/'], ['People', '/people/'], ['Careers', '/careers/']] },
-        { label: 'Contact', links: contact },
-      ],
-      featured: [
-        { title: 'Have a project? Talk to us', text: 'Tell us what you are working on, and we will bring in the right specialists.', href: '/contact/' },
-        { title: 'Apply for a job', text: 'Join our team of specialists, young professionals and business services staff, across our nine hubs.', href: '/careers/#roles' },
       ],
     },
   ];

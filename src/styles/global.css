@@ -114,7 +114,7 @@ h1,h2,h3{text-wrap:balance}
 @supports (grid-template-rows:subgrid){.or-sub{display:grid!important;grid-row:span 3;grid-template-rows:subgrid;row-gap:14px!important}}
 
 /* Footer (Toch, 17 December 2026): French and Portuguese labels are longer, which pushed the newsletter onto its own
-   line and left a wide gap after the logo. From 1280px it is one row in every language: only the What we do column
+   line and left a wide gap after the logo. From 1280px it is one row in every language: only the Expertise (What we do) column
    may wrap its longer labels. Between 760px and 1279px the logo and newsletter share the first row and the link
    columns the second. */
 @media (min-width:1280px){
@@ -122,8 +122,8 @@ h1,h2,h3{text-wrap:balance}
   .ft-brand{flex:0 0 190px!important}
   .ft-cols{flex:0 1 auto!important;min-width:0;flex-wrap:nowrap!important;gap:32px 36px!important}
   .ft-col{flex:0 0 auto!important}
-  .ft-col:first-child{flex:0 1 auto!important;min-width:0}
-  .ft-col:not(:first-child) a{white-space:nowrap}
+  .ft-col-wrap{flex:0 1 auto!important;min-width:0}
+  .ft-col:not(.ft-col-wrap) a{white-space:nowrap}
   .ft-nl{flex:0 0 300px!important;margin-left:0!important}
 }
 @media (min-width:760px) and (max-width:1279px){
@@ -188,4 +188,4 @@ h1,h2,h3{text-wrap:balance}
 .or-acc-group ul{list-style:none;margin:0;padding:0}
 .or-acc-group a{display:flex;align-items:center;min-height:44px;color:#092847;text-decoration:none;font-size:16px;line-height:1.35}
 /* French and Portuguese menu labels are longer: a little tighter between 1100px and 1279px so the row still fits */
-@media (min-width:1100px) and (max-width:1279px){html[data-lang=fr] .or-nav,html[data-lang=pt] .or-nav{margin-left:8px}html[data-lang=fr] .or-nav>ul,html[data-lang=pt] .or-nav>ul{gap:16px}html[data-lang=fr] .or-mm>summary,html[data-lang=pt] .or-mm>summary{font-size:14.5px;gap:6px}html[data-lang=fr] .dp-cta,html[data-lang=pt] .dp-cta{padding:0 16px!important}}
+@media (min-width:1100px) and (max-width:1279px){html[data-lang=fr] .or-nav,html[data-lang=pt] .or-nav{margin-left:8px}html[data-lang=fr] .or-nav>ul,html[data-lang=pt] .or-nav>ul{gap:12px}html[data-lang=fr] .or-mm>summary,html[data-lang=pt] .or-mm>summary{font-size:14.5px;gap:6px}html[data-lang=fr] .dp-cta,html[data-lang=pt] .dp-cta{padding:0 16px!important}}
