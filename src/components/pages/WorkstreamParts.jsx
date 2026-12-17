@@ -2,7 +2,7 @@
 // insight, AI; 15 December 2026).
 // Colours, type and spacing follow the rest of the site; the chevrons and grids that change on phones are
 // classes in global.css (or-chev, or-row, or-road, or-stage, or-split).
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const NAVY = '#092847';
 export const DEEP = '#137BB0';
@@ -197,6 +197,79 @@ export const Band = ({ text }) => (
     </div>
   </section>
 );
+
+const HIDDEN = { position: 'absolute', width: '1px', height: '1px', margin: '-1px', padding: '0', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: '0' };
+
+// "Copy email": copies the address so visitors can paste it into their own email; falls back to showing it.
+function useCopy(email) {
+  const [state, setState] = useState('idle');
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const done = () => {
+    setState('copied');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), 2500);
+    try { if (window.plausible) window.plausible('Email copied'); } catch (e) { /* analytics is optional */ }
+  };
+  const fallback = () => {
+    try {
+      const t = document.createElement('textarea');
+      t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(t);
+      if (ok) { done(); return; }
+    } catch (e) { /* fall through to showing the address */ }
+    setState('failed');
+  };
+  const copy = () => {
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(email).then(done, fallback); return; } } catch (e) { /* use the fallback */ }
+    fallback();
+  };
+  const label = state === 'failed' ? email : (state === 'copied' ? 'Email copied' : 'Copy email');
+  const status = state === 'copied' ? `Email address copied: ${email}` : (state === 'failed' ? `Copy this address: ${email}` : '');
+  return { copy, copied: state === 'copied', label, status };
+}
+
+// Workstream lead (Toch, 17 December 2026: Betty leads Programme management and Inclusion, Monica leads Research and
+// insight): photo, name, title and a short bio, with "Schedule a meeting", "Copy email" and the profile link.
+// `lead` comes from practiceLead() in content.js. The page must load on the client (client:load) for "Copy email".
+export const LeadBlock = ({ person, bio, lead, kicker: k = 'Workstream lead', bg = MIST }) => {
+  const email = (lead && lead.email) || '';
+  const book = (lead && lead.book) || '/contact/';
+  const c = useCopy(email);
+  return (
+    <section id="lead" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: bg }}>
+      <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', gap: '28px 48px', alignItems: 'center' }}>
+        <img src={`/images/team/${person.slug}.webp`} alt={person.name} width="168" height="168" loading="lazy" style={{ width: '168px', height: '168px', borderRadius: '50%', border: `1px solid ${LINE}`, objectFit: 'cover', display: 'block' }} />
+        <div style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <p style={kicker(NAVY)}>{k}</p>
+          <h2 style={{ margin: '0', fontSize: '28px', fontWeight: '700', color: NAVY }}>{person.name}</h2>
+          <p style={{ margin: '0', fontSize: '16px', fontWeight: '600' }}>{person.title}</p>
+          <p style={{ margin: '4px 0 0', fontSize: '16px', lineHeight: '1.6', maxWidth: '760px' }}>{bio}</p>
+          <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px 16px', alignItems: 'center' }}>
+            <a className="pl-book" href={book} target={/^https?:/.test(book) ? '_blank' : '_self'} rel="noopener" style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" /></svg>
+              Schedule a meeting
+            </a>
+            {email ? (
+              <>
+                <button type="button" onClick={c.copy} title={email} style={{ background: '#ffffff', color: NAVY, border: `1.5px solid ${NAVY}`, fontFamily: 'inherit', fontSize: '16px', fontWeight: '700', padding: '0 22px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                  {c.copied
+                    ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                    : <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9.5" height="9.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 3V2.5A1 1 0 0 0 10 1.5H2.5A1 1 0 0 0 1.5 2.5V10A1 1 0 0 0 2.5 11H3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>}
+                  {c.label}
+                </button>
+                <span role="status" style={HIDDEN}>{c.status}</span>
+              </>
+            ) : null}
+            <MoreLink href={`/people/${person.slug}/`}>View profile</MoreLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 // Turns Experience entries into card data, keeping only the ones that are published.
 export const pickExperience = (projects, slugs) => slugs

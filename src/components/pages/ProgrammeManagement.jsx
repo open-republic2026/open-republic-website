@@ -2,10 +2,11 @@
 // means at Open Republic, from the first diagnostic to transition and close-out, across all four practices.
 // Knowledge transfer moved here from How we work. The roadmap shows a typical technology-based programme (payment
 // system, identity system or open economy); Toch asked that no client or country be named there.
+// Betty leads the workstream (Toch, 17 December 2026); her block keeps "Copy email", so the page loads on the client.
 import React from 'react';
 import {
   NAVY, DEEP, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, MUTED, LINE, ON_NAVY, WRAP, CHIP, kicker, H2, LEAD,
-  Page, Hero, Section, Badge, Chevron, Tick, Mark, Arrow, MoreLink, WorkstreamStrip, Band,
+  Page, Hero, Section, Badge, Chevron, Tick, Mark, Arrow, MoreLink, WorkstreamStrip, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
 
 const STAGES = [
@@ -62,7 +63,7 @@ const PRACTICES = [
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking, open finance or open data implementation' },
 ];
 
-export default function ProgrammeManagement() {
+export default function ProgrammeManagement({ lead }) {
   return (
     <Page>
       <Hero
@@ -198,6 +199,12 @@ export default function ProgrammeManagement() {
           </div>
         </div>
       </Section>
+
+      <LeadBlock
+        person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}
+        lead={lead}
+        bio="Betty leads our programme management and inclusion workstreams. She manages complex payments and financial inclusion programmes, including the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national switch, and the design of Uganda's second National Financial Inclusion Strategy. She also brings financial modelling, market sizing and evaluation experience. Based in Harare."
+      />
 
       <WorkstreamStrip current="Programme management" />
       <Band text="Planning a programme? Tell us where it stands and we will scope the next step with you." />

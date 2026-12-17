@@ -1,10 +1,11 @@
 // Inclusion workstream page. Redesigned on 15 December 2026 (Toch) to match the Programme management, Impact
 // measurement and AI pages: the same hero, panels, phase arrows, linked rows, workstream strip and band
-// (WorkstreamParts.jsx). The workstream lead block keeps "Copy email", so the page still loads on the client.
-import React, { useEffect, useRef, useState } from 'react';
+// (WorkstreamParts.jsx). The workstream lead block (Betty, from 17 December 2026) keeps "Copy email", so the page
+// still loads on the client.
+import React from 'react';
 import {
   NAVY, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, LINE, ON_NAVY, kicker,
-  Page, Hero, Section, ListPanel, Chevron, Tick, Mark, Arrow, MoreLink, ExperienceCards, WorkstreamStrip, Band,
+  Page, Hero, Section, ListPanel, Chevron, Tick, Mark, Arrow, MoreLink, ExperienceCards, WorkstreamStrip, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
 
 const DIGITAL = [
@@ -45,76 +46,6 @@ const INSTITUTIONS = [
   'Banks, mobile money providers and fintechs',
   'Development partners and funders',
 ];
-
-const HIDDEN = { position: 'absolute', width: '1px', height: '1px', margin: '-1px', padding: '0', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: '0' };
-
-// "Copy email": copies the address so visitors can paste it into their own email; falls back to showing it.
-function useCopy(email) {
-  const [state, setState] = useState('idle');
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const done = () => {
-    setState('copied');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState('idle'), 2500);
-    try { if (window.plausible) window.plausible('Email copied'); } catch (e) { /* analytics is optional */ }
-  };
-  const fallback = () => {
-    try {
-      const t = document.createElement('textarea');
-      t.value = email; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(t);
-      if (ok) { done(); return; }
-    } catch (e) { /* fall through to showing the address */ }
-    setState('failed');
-  };
-  const copy = () => {
-    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(email).then(done, fallback); return; } } catch (e) { /* use the fallback */ }
-    fallback();
-  };
-  const label = state === 'failed' ? email : (state === 'copied' ? 'Email copied' : 'Copy email');
-  const status = state === 'copied' ? `Email address copied: ${email}` : (state === 'failed' ? `Copy this address: ${email}` : '');
-  return { copy, copied: state === 'copied', label, status };
-}
-
-const LeadBlock = ({ lead }) => {
-  const email = (lead && lead.email) || '';
-  const book = (lead && lead.book) || '/contact/';
-  const c = useCopy(email);
-  return (
-    <section id="lead" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
-      <div style={{ maxWidth: '1296px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap', gap: '28px 48px', alignItems: 'center' }}>
-        <img src="/images/team/monica-fluke.webp" alt="Monica Fluke" width="168" height="168" loading="lazy" style={{ width: '168px', height: '168px', borderRadius: '50%', border: `1px solid ${LINE}`, objectFit: 'cover', display: 'block' }} />
-        <div style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <p style={kicker(NAVY)}>Workstream lead</p>
-          <h2 style={{ margin: '0', fontSize: '28px', fontWeight: '700', color: NAVY }}>Monica Fluke</h2>
-          <p style={{ margin: '0', fontSize: '16px', fontWeight: '600' }}>Manager</p>
-          <p style={{ margin: '4px 0 0', fontSize: '16px', lineHeight: '1.6', maxWidth: '760px' }}>Monica leads our inclusion workstream. She combines payments strategy and research with behavioural science, helping institutions understand why people and merchants do or do not adopt digital payments, and what to do about it. She holds an MSc in Economics (Behavioural Economics) from Tilburg University, and was a behavioural economics consultant at FourteenX before payments consulting. Based in Johannesburg.</p>
-          <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px 16px', alignItems: 'center' }}>
-            <a className="pl-book" href={book} target={/^https?:/.test(book) ? '_blank' : '_self'} rel="noopener" style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" strokeWidth="1.6" /></svg>
-              Schedule a meeting
-            </a>
-            {email ? (
-              <>
-                <button type="button" onClick={c.copy} title={email} style={{ background: '#ffffff', color: NAVY, border: `1.5px solid ${NAVY}`, fontFamily: 'inherit', fontSize: '16px', fontWeight: '700', padding: '0 22px', height: '50px', display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
-                  {c.copied
-                    ? <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                    : <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9.5" height="9.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 3V2.5A1 1 0 0 0 10 1.5H2.5A1 1 0 0 0 1.5 2.5V10A1 1 0 0 0 2.5 11H3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>}
-                  {c.label}
-                </button>
-                <span role="status" style={HIDDEN}>{c.status}</span>
-              </>
-            ) : null}
-            <MoreLink href="/people/monica-fluke/">View profile</MoreLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
 
 export default function Inclusion({ lead, experience = [], insight = false }) {
   return (
@@ -194,7 +125,11 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         </div>
       </Section>
 
-      <LeadBlock lead={lead} />
+      <LeadBlock
+        person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}
+        lead={lead}
+        bio="Betty leads our inclusion and programme management workstreams. Her financial inclusion work includes the design of Uganda's second National Financial Inclusion Strategy, the National Bank of Rwanda's roadmap for digitising savings groups and CGAP research on how payment choice affects women who receive government payments. She led AfricaNenda's State of Inclusive Instant Payment Systems in Africa 2026 report. Based in Harare."
+      />
 
       {experience.length || insight ? (
         <Section

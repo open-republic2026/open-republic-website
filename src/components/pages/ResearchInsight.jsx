@@ -1,8 +1,9 @@
 // Research and insight workstream page (Toch, 15 December 2026), in the same style as Programme management and
 // Impact measurement. The figures in the "primary data" callout come from published Experience entries
 // (State of Inclusive Instant Payment Systems in Africa 2026 and the Africa Trade Barometer); keep them in step.
+// Monica leads the workstream (Toch, 17 December 2026); her block keeps "Copy email", so the page loads on the client.
 import React from 'react';
-import { NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Mark, Arrow } from './WorkstreamParts.jsx';
+import { NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Mark, Arrow, LeadBlock } from './WorkstreamParts.jsx';
 import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
 
 const PUBLIC = [
@@ -41,7 +42,7 @@ const APPROACH = [
     outputs: ['Reports and briefs', 'Dashboards', 'Datasets'] },
 ];
 
-export default function ResearchInsight({ experience = [] }) {
+export default function ResearchInsight({ experience = [], lead }) {
   return (
     <Page>
       <Hero
@@ -117,6 +118,12 @@ export default function ResearchInsight({ experience = [] }) {
           ))}
         </ul>
       </Section>
+
+      <LeadBlock
+        person={{ slug: 'monica-fluke', name: 'Monica Fluke', title: 'Manager' }}
+        lead={lead}
+        bio="Monica leads our research and insight workstream. She led a landscape study of instant payment systems in Africa for the Alliance for Financial Inclusion, managed a GSMA white paper on how open banking can strengthen mobile money ecosystems and contributed to AfricaNenda's State of Inclusive Instant Payment Systems in Africa reports. She brings behavioural science to her research, from customer journey mapping to the design of behavioural interventions. Based in Johannesburg."
+      />
 
       <WorkstreamStrip current="Research and insight" />
       <Band text="Need evidence before a big decision? Tell us the question and the right specialist will get back to you." />
