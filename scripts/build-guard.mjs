@@ -6,11 +6,24 @@
 // Two ways to pause:
 // - set the Netlify environment variable PAUSE_HOOK_BUILDS to "true" (delete it to resume), or
 // - commit a file named HOOK_BUILDS_PAUSED at the root of the repository (delete it to resume).
+//
+// Uploading a picture or file to Sanity (a newsletter photo, for example) can also call the hook, but changes
+// no page until a document that uses it is published, so those builds always stop here.
 import { existsSync } from 'node:fs';
 
 const env = process.env;
 const fromHook = Boolean(env.INCOMING_HOOK_TITLE || env.INCOMING_HOOK_URL || env.INCOMING_HOOK_BODY);
 const paused = env.PAUSE_HOOK_BUILDS === 'true' || existsSync('HOOK_BUILDS_PAUSED');
+
+// The hook body is the Sanity document that changed, when the webhook sends it
+let changed = null;
+try { changed = JSON.parse(env.INCOMING_HOOK_BODY || ''); } catch { changed = null; }
+const assetOnly = Boolean(changed) && (/^sanity\.(image|file)Asset$/.test(changed._type || '') || /^(image|file)-[0-9a-f]{40}/.test(changed._id || ''));
+
+if (fromHook && assetOnly) {
+  console.error(`[build-guard] Sanity asset ${changed._id || ''} was uploaded; no page changes until a document that uses it is published, so this build stops here.`);
+  process.exit(1);
+}
 
 if (fromHook && paused) {
   console.error(

@@ -7,7 +7,7 @@ import '../styles/global.css';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import WelcomeModal from '../components/WelcomeModal.jsx';
-import { loadContent, site as siteOf, menuFeatures } from '../lib/content.js';
+import { loadContent, site as siteOf } from '../lib/content.js';
 
 interface Props {
   title: string;
@@ -20,7 +20,6 @@ interface Props {
 const { title, description, active = 'home', image = '/images/og-default.png', noindex = false, type = 'website' } = Astro.props;
 const c = await loadContent();
 const site = siteOf(c);
-const features = menuFeatures(c);
 const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital public infrastructure transformation' : `${title} | Open Republic`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = new URL(image, Astro.site).toString();
@@ -131,12 +130,12 @@ const org = {
   </head>
   <body>
     <a class="dp-skip" href="#main">Skip to content</a>
-    <Header active={active} launch={site.launchWelcome} path={Astro.url.pathname} site={site} features={features} />
+    <Header active={active} launch={site.launchWelcome} path={Astro.url.pathname} site={site} />
     <script is:inline>
       // Header menus (see Header.jsx). Each is a <details> element that opens on its own; this keeps one open at a time
       // (the language menu included) and closes it on a click outside, on Escape (focus back to its button, without
-      // scrolling) or when focus moves out of it. A click on a link in a menu or the mobile menu closes it too, so a
-      // link to a section of the same page does not leave the menu over the page.
+      // scrolling) or when focus moves out of it. A click on a link in a menu closes it too, so a link to a section of
+      // the same page does not leave the menu over the page. The phone menu is handled at the end.
       (function () {
         var sel = '.or-mm, .or-lang';
         function all() { return document.querySelectorAll(sel); }
@@ -146,8 +145,6 @@ const org = {
         document.addEventListener('click', function (e) {
           var open = document.querySelector('.or-mm[open]');
           if (open && (!open.contains(e.target) || (e.target.closest && e.target.closest('.or-mm-panel a')))) open.open = false;
-          var mob = document.getElementById('dp-menu-toggle');
-          if (mob && mob.checked && e.target.closest && e.target.closest('#dp-mobile-menu a')) mob.checked = false;
         });
         document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
@@ -161,12 +158,77 @@ const org = {
           var open = document.querySelector('.or-mm[open]');
           if (open && !open.contains(e.target)) open.open = false;
         });
-        // The accordion in the mobile menu: one section open at a time, for browsers without <details name>
-        var acc = document.querySelectorAll('.or-acc');
-        for (var j = 0; j < acc.length; j++) acc[j].addEventListener('toggle', function (e) {
-          if (!e.currentTarget.open) return;
-          for (var k = 0; k < acc.length; k++) if (acc[k] !== e.currentTarget && acc[k].open) acc[k].open = false;
+      })();
+      // The phone menu, below 1100px (Toch, 17 December 2026: like McKinsey's). The menu button opens a full-screen
+      // <dialog> with a main page (the five sections) and one page per section. Opening a section shows its page and
+      // moves focus to its title; "Main menu", Escape or the phone's back gesture go back to the main page, and from
+      // there Escape or the close button close the menu, with focus back on the menu button. The page behind cannot
+      // scroll while it is open. A click on any link closes it, and so does widening the window to the desktop menu.
+      (function () {
+        var dr = document.getElementById('or-drawer');
+        var btn = document.querySelector('.or-burger');
+        if (!dr || !btn || typeof dr.showModal !== 'function') return;
+        var root = document.documentElement;
+        function focusOn(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } }
+        function show(key, focusEl) {
+          var views = dr.querySelectorAll('[data-dr-view]');
+          for (var i = 0; i < views.length; i++) views[i].hidden = views[i].getAttribute('data-dr-view') !== key;
+          var items = dr.querySelectorAll('[data-dr-open]');
+          for (var j = 0; j < items.length; j++) items[j].setAttribute('aria-expanded', items[j].getAttribute('data-dr-open') === key ? 'true' : 'false');
+          dr.setAttribute('data-view', key);
+          dr.scrollTop = 0;
+          focusOn(focusEl);
+        }
+        function back() {
+          var key = dr.getAttribute('data-view');
+          show('main', dr.querySelector('[data-dr-open="' + key + '"]'));
+        }
+        function unlock() { root.classList.remove('or-dr-lock'); btn.setAttribute('aria-expanded', 'false'); }
+        function close() { unlock(); if (dr.open) dr.close(); }
+        // The current language is marked in the language links
+        var lang = root.getAttribute('data-lang') || 'en';
+        var ll = dr.querySelectorAll('.or-dr-lang [data-lang]');
+        for (var i = 0; i < ll.length; i++) if (ll[i].getAttribute('data-lang') === lang) ll[i].setAttribute('aria-current', 'true');
+        btn.addEventListener('click', function () {
+          show('main');
+          root.classList.add('or-dr-lock');
+          btn.setAttribute('aria-expanded', 'true');
+          dr.showModal();
+          focusOn(dr.querySelector('[data-dr-open]'));
         });
+        dr.addEventListener('close', function () { unlock(); show('main'); });
+        dr.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest ? e.target : null;
+          if (!t) return;
+          var item = t.closest('[data-dr-open]');
+          if (item) {
+            var key = item.getAttribute('data-dr-open');
+            var page = document.getElementById('or-dr-' + key);
+            show(key, page && page.querySelector('.or-dr-title'));
+            return;
+          }
+          if (t.closest('[data-dr-back]')) { back(); return; }
+          if (t.closest('[data-dr-close]') || t.closest('a')) close();
+        });
+        // Escape on a section page goes back to the main page instead of closing the menu. The keydown is handled
+        // first; the cancel event (also sent by the phone's back gesture) is held back in the same case.
+        var held = false;
+        dr.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape' || dr.getAttribute('data-view') === 'main') return;
+          e.preventDefault();
+          held = true;
+          setTimeout(function () { held = false; }, 0);
+          back();
+        });
+        dr.addEventListener('cancel', function (e) {
+          if (held) { e.preventDefault(); return; }
+          if (dr.getAttribute('data-view') !== 'main') { e.preventDefault(); back(); }
+        });
+        if (window.matchMedia) {
+          var wide = window.matchMedia('(min-width: 1100px)');
+          var onWide = function () { if (wide.matches && dr.open) close(); };
+          if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
+        }
       })();
     </script>
     <main id="main">

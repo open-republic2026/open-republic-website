@@ -1,11 +1,15 @@
 // The site header (Toch, 17 December 2026: simpler, in the style of McKinsey and 60 Decibels). Five menus replace the
 // eight links, About us first and What we do named Expertise (Toch, same day). Each opens a panel with the section's title and an arrow to its main page, its links in labelled
-// columns and a grey Featured column on the right.
+// columns and, for About us, Expertise and DPI Network, a grey Featured column on the right (Toch took it off Experience
+// and Insights the same evening).
 // The header is plain HTML (React only renders it at build time). Each menu is a <details> element, so it opens with
 // a click, Enter or Space before any script has run. The small script after the header in Base.astro keeps one menu
 // open at a time and closes it on a click outside, on Escape (focus goes back to the menu button) or when focus
-// leaves it. Below 1100px the menu button shows the same menus as an accordion, all closed so the list stays short;
-// the section of the current page is marked with a blue bar.
+// leaves it.
+// Below 1100px the menu button opens a full-screen navy menu, the way McKinsey's works on a phone (Toch, 17 December
+// 2026): the five sections in large white type, each opening its own white page of links with "Main menu" to go back,
+// then Talk to us, Schedule a meeting and the languages. It is a <dialog>, so the page behind it cannot be reached
+// while it is open; the script in Base.astro opens it and moves between its pages.
 import React from 'react';
 import { NEWSLETTERS } from '../lib/newsletters.js';
 
@@ -14,7 +18,7 @@ const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 
 // Which menu the current page belongs to. Clients and partners pages say "about" but now sit under Experience.
 const SECTION = { what: 'what', projects: 'projects', insights: 'insights', network: 'network', about: 'about', how: 'about', people: 'about', careers: 'about' };
 
-function buildMenus(site, features) {
+function buildMenus(site) {
   const contact = [['Schedule a meeting', '/schedule-a-meeting/'], [site.email || 'hello@open-republic.co', `mailto:${site.email || 'hello@open-republic.co'}`, { raw: true }]];
   if (site.linkedin) contact.push(['LinkedIn', site.linkedin]);
   return [
@@ -60,7 +64,7 @@ function buildMenus(site, features) {
         { label: 'Our work', links: [['All projects', '/experience/'], ['Clients and partners', '/partners/']] },
         { label: 'By workstream', links: WORKSTREAMS.map((w) => [w, `/experience/?ws=${encodeURIComponent(w)}`]) },
       ],
-      featured: features.projects || [],
+      featured: [],
     },
     {
       key: 'insights', label: 'Insights', href: '/insights/',
@@ -69,7 +73,7 @@ function buildMenus(site, features) {
         // Newsletter names stay in English in every language
         { label: 'Weekly newsletters', links: NEWSLETTERS.map((n) => [n.name, `/insights/newsletters/${n.key}/`, { raw: true }]) },
       ],
-      featured: features.insights || [],
+      featured: [],
     },
     {
       key: 'network', label: 'DPI Network', title: 'Global South DPI Learning Network', href: '/learning-network/',
@@ -98,6 +102,18 @@ const Chevron = ({ size = 10 }) => (
 const Arrow = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
 );
+
+const ChevronRight = ({ size = 16 }) => (
+  <svg className="or-dr-chev" width={Math.round(size * 0.6)} height={size} viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+);
+const ChevronLeft = ({ size = 14 }) => (
+  <svg width={Math.round(size * 0.6)} height={size} viewBox="0 0 6 10" aria-hidden="true"><path d="M5 1L1 5l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+);
+const Globe = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M1.6 8h12.8M8 1.4c1.9 1.8 2.8 4 2.8 6.6S9.9 12.8 8 14.6M8 1.4C6.1 3.2 5.2 5.4 5.2 8s.9 4.8 2.8 6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+);
+
+const LANGS = [['en', 'English'], ['fr', 'Français'], ['pt', 'Português']];
 
 const isExternal = (href) => /^https?:\/\//.test(href);
 const linkProps = (href) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
@@ -158,9 +174,9 @@ function Panel({ menu, path }) {
   );
 }
 
-export default function Header({ active = 'home', launch = true, path = '/', site = {}, features = {} }) {
+export default function Header({ active = 'home', launch = true, path = '/', site = {} }) {
   const here = String(path || '/').startsWith('/partners') ? 'projects' : SECTION[active];
-  const menus = buildMenus(site, features);
+  const menus = buildMenus(site);
   return (
     <header style={{ position: 'relative', fontFamily: "'Montserrat', system-ui, sans-serif", color: '#404041', background: '#ffffff', borderBottom: '1px solid #D5DDE5', width: '100%' }}>
       {launch !== false ? (
@@ -171,7 +187,6 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
           </div>
         </div>
       ) : null}
-      <input type="checkbox" id="dp-menu-toggle" className="dp-toggle" aria-label="Menu" aria-controls="dp-mobile-menu" style={{ position: 'absolute', top: '0', left: '0', opacity: '0', width: '1px', height: '1px', margin: '0', pointerEvents: 'none' }} />
       <div className="or-hrow" style={{ maxWidth: '1296px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)', height: '84px', display: 'flex', alignItems: 'center', gap: '20px', boxSizing: 'border-box' }}>
         <a href="/" aria-label="Open Republic, an AfricaNenda venture: home" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '7px', textDecoration: 'none', lineHeight: '1', flex: '0 0 auto' }}>
           <img src="/images/logo/wordmark-navy.svg" alt="" style={{ width: '165px', height: 'auto', display: 'block' }} />
@@ -199,39 +214,66 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
             </ul>
           </details>
           <a className="dp-cta" href="/contact/" style={{ background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '600', padding: '0 22px', height: '46px', display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Talk to us</a>
-          <label htmlFor="dp-menu-toggle" className="dp-menu" aria-hidden="true" style={{ display: 'none', width: '46px', height: '46px', border: '1px solid #D5DDE5', background: '#ffffff', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxSizing: 'border-box' }}>
-            <svg className="dp-ico-open" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#092847" strokeWidth="2" /></svg>
-            <svg className="dp-ico-close" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ display: 'none' }}><path d="M2 2l12 12M14 2L2 14" stroke="#092847" strokeWidth="2" /></svg>
-          </label>
+          <button type="button" className="or-burger" aria-label="Open the menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="or-drawer">
+            <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#092847" strokeWidth="2" /></svg>
+          </button>
         </div>
       </div>
-      <nav id="dp-mobile-menu" className="dp-panel" aria-label="Main menu" style={{ display: 'none', borderTop: '1px solid #D5DDE5', background: '#ffffff' }}>
-        <div className="or-mob">
-          {menus.map((m) => (
-            <details className="or-acc" name="or-acc" key={m.key}>
-              <summary className={m.key === here ? 'is-on' : undefined}>{m.label}<Chevron size={12} /></summary>
-              <div className="or-acc-body">
-                <a className="or-acc-top" href={m.href}>{m.title || m.label}<Arrow size={16} /></a>
-                {m.intro ? <p className="or-acc-intro">{m.intro}</p> : null}
-                <div className="or-acc-groups">
-                  {m.groups.concat(m.featured.length ? [{ label: 'Featured', links: m.featured.map((f) => [f.title, f.href]) }] : []).map((g) => (
-                    <div className="or-acc-group" key={g.label}>
-                      <p className="or-mm-label">{g.label}</p>
-                      <ul>
-                        {g.links.map(([label, href, o = {}]) => (
-                          <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label></a></li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </details>
-          ))}
-          <a href="/contact/" style={{ marginTop: '24px', background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Talk to us</a>
-          <a href="/schedule-a-meeting/" style={{ marginTop: '10px', background: '#ffffff', color: '#092847', border: '1.5px solid #092847', textDecoration: 'none', fontSize: '16px', fontWeight: '700', height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Schedule a meeting</a>
+      <dialog id="or-drawer" className="or-drawer" aria-label="Main menu">
+        <div className="or-dr-bar">
+          <a href="/" className="or-dr-logo" aria-label="Open Republic, an AfricaNenda venture: home">
+            <img src="/images/logo/wordmark-white.svg" alt="" width="150" height="23" />
+            <span>An AfricaNenda venture</span>
+          </a>
+          <button type="button" className="or-dr-close" data-dr-close="true" aria-label="Close the menu">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.8" /></svg>
+          </button>
         </div>
-      </nav>
+        <div className="or-dr-main" data-dr-view="main">
+          <ul className="or-dr-list">
+            {menus.map((m) => (
+              <li key={m.key}>
+                <button type="button" className={m.key === here ? 'or-dr-item is-on' : 'or-dr-item'} data-dr-open={m.key} aria-controls={`or-dr-${m.key}`} aria-expanded="false">
+                  <span>{m.label}</span><ChevronRight size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="or-dr-ctas">
+            <a className="or-dr-cta" href="/contact/">Talk to us</a>
+            <a className="or-dr-cta or-dr-cta-line" href="/schedule-a-meeting/">Schedule a meeting</a>
+          </div>
+          <div className="or-dr-lang">
+            <p><Globe /><span>Language</span></p>
+            <ul translate="no">
+              {LANGS.map(([code, name]) => (
+                <li key={code}><a href={`?lang=${code}`} data-lang={code} lang={code} hrefLang={code}>{name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {menus.map((m) => (
+          <div className="or-dr-sub" id={`or-dr-${m.key}`} data-dr-view={m.key} key={m.key} hidden>
+            <div className="or-dr-back-row">
+              <button type="button" className="or-dr-back" data-dr-back="true"><ChevronLeft /><span>Main menu</span></button>
+            </div>
+            <div className="or-dr-head">
+              <a className="or-dr-title" href={m.href}>{m.title || m.label}<Arrow size={20} /></a>
+              {m.intro ? <p className="or-dr-intro">{m.intro}</p> : null}
+            </div>
+            {m.groups.concat(m.featured.length ? [{ label: 'Featured', links: m.featured.map((f) => [f.title, f.href]) }] : []).map((g) => (
+              <div className="or-dr-group" key={g.label}>
+                <p className="or-dr-label">{g.label}</p>
+                <ul>
+                  {g.links.map(([label, href, o = {}]) => (
+                    <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label><ChevronRight size={14} /></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </dialog>
     </header>
   );
 }

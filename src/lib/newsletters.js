@@ -51,18 +51,3 @@ export const joinNames = (keys) => {
   return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
 };
 
-// "Work with us": the six calls to action at the end of every newsletter issue, all in one style, the same as in
-// the emails (OFFERS in newsletter.py; keep the wording in step). {team}, {field} and {topic} come from the newsletter.
-export const NEWSLETTER_OFFERS = [
-  { title: 'Commission a project', text: 'Need a strategy, policy, programme, research or impact measurement project in {field}? Tell us what you need and we will put the right team on it.', cta: 'Tell us about your project', href: '/contact/?topic={topic}' },
-  { title: 'Track policy with our Policy Retainer', text: 'Every Monday, the policy activity in the countries and policy areas you choose, by email. Free for one country; paid plans add your whole subregion, deep dives, the Policy Atlas portal and meetings with policymakers.', cta: 'Start free policy tracking', href: '/what-we-do/policy-retainer/?plan=tracker#sign-up' },
-  { title: 'Talk to our specialists', text: 'Have a question about this week\'s news, or something you want to think through? Book a call with our {team}.', cta: 'Schedule a meeting', href: '/schedule-a-meeting/' },
-  { title: 'Join the Global South DPI Learning Network', text: 'Central banks, regulators, identity agencies, switch operators and data protection authorities: share what you have built with peers on our projects, paid up to US$5,000 per assignment.', cta: 'Register your institution', href: '/learning-network/register/' },
-  { title: 'Become a Senior Advisor', text: 'Retired or in work, with experience in payments, identity, digital government or data sharing? Join our project teams on short assignments, at US$500 a day.', cta: 'Apply as a Senior Advisor', href: '/careers/#senior-bench' },
-  { title: 'Work at Open Republic', text: 'We hire specialists, young professionals and business services staff, wherever they are. Exceptional and not sure where you fit? Send us an open application.', cta: 'See open roles', href: '/careers/' },
-];
-export const offerFor = (o, n) => ({
-  ...o,
-  text: o.text.replace('{team}', n.team).replace('{field}', n.field),
-  href: o.href.replace('{topic}', encodeURIComponent(n.topic)),
-});

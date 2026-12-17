@@ -3,8 +3,8 @@ body{margin:0;background:#ffffff;font-family:'Montserrat',system-ui,sans-serif;c
 *{box-sizing:border-box}
 a{color:#137BB0}a:hover{color:#092847}
 @media (max-width:1240px){.dp-wide{display:none!important}}
-@media (max-width:1099px){.or-nav{display:none!important}.dp-menu{display:inline-flex!important}}
-@media (max-width:560px){.dp-cta{display:none!important}}.dp-toggle:checked ~ .dp-panel{display:block!important}.dp-toggle:checked ~ div .dp-ico-open{display:none!important}.dp-toggle:checked ~ div .dp-ico-close{display:inline!important}.dp-toggle:focus-visible ~ div .dp-menu{outline:3px solid #1A97D4;outline-offset:2px}@media (min-width:1100px){.dp-toggle:checked ~ .dp-panel,.dp-panel{display:none!important}.dp-toggle{visibility:hidden}}
+@media (max-width:1099px){.or-nav{display:none!important}.or-burger{display:inline-flex!important}}
+@media (max-width:560px){.dp-cta{display:none!important}}
 /* Homepage hero video (17 Dec 2026): the video sits under a navy shade, darker on the text side; it fades in once it plays and fades out before each restart. */
 .dp-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .dp-hero-video[data-on]{opacity:1}.dp-hero-video[data-on][data-dim]{opacity:0}
@@ -137,7 +137,7 @@ h1,h2,h3{text-wrap:balance}
 
 /* Header menus (Toch, 17 December 2026: simpler, in the style of McKinsey and 60 Decibels). See Header.jsx.
    From 1100px: five menu buttons, each opening a full-width panel with a title and arrow, labelled link columns and a
-   grey Featured column. Below 1100px: the menu button and an accordion with the same links. */
+   grey Featured column (About us, Expertise and DPI Network only). Below 1100px: the menu button and the phone menu. */
 .or-nav{margin-left:clamp(12px,2.4vw,40px);align-self:stretch}
 .or-nav>ul{list-style:none;margin:0;padding:0;height:100%;display:flex;align-items:stretch;gap:clamp(16px,2vw,32px)}
 .or-nav>ul>li{display:block}
@@ -148,7 +148,7 @@ h1,h2,h3{text-wrap:balance}
 .or-mm[open]>summary{color:#092847;border-bottom-color:#092847}
 .or-mm>summary:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
 .or-mm-chev{flex:0 0 auto;transition:transform .15s ease}
-.or-mm[open] .or-mm-chev,.or-acc[open] .or-mm-chev{transform:rotate(180deg)}
+.or-mm[open] .or-mm-chev{transform:rotate(180deg)}
 .or-mm-panel{position:absolute;left:0;right:0;top:100%;z-index:80;margin-top:1px;background:#ffffff;box-shadow:0 1px 0 #D5DDE5 inset,0 28px 48px rgba(9,40,71,.18)}
 .or-mm-in{max-width:1296px;margin:0 auto;padding:0 clamp(20px,4vw,48px);box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(32px,4vw,64px)}
 .or-mm-main{flex:1 1 auto;min-width:0;padding:36px 0 44px;display:flex;flex-direction:column;gap:30px}
@@ -162,7 +162,7 @@ h1,h2,h3{text-wrap:balance}
 .or-mm-group ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;gap:13px 44px;align-content:start}
 .or-mm-group a{color:#092847;text-decoration:none;font-size:15.5px;line-height:1.4;font-weight:500}
 .or-mm-group a:hover{color:#137BB0;text-decoration:underline;text-underline-offset:3px}
-.or-mm-group a[aria-current="page"],.or-acc-group a[aria-current="page"]{font-weight:700;color:#137BB0}
+.or-mm-group a[aria-current="page"]{font-weight:700;color:#137BB0}
 .or-mm-feat{flex:0 0 340px;box-sizing:border-box;padding:36px 30px 32px;background:#F1F4F7}
 .or-mm-feat ul{list-style:none;margin:0;padding:0}
 .or-mm-feat li+li{border-top:1px solid #D5DDE5}
@@ -172,21 +172,65 @@ h1,h2,h3{text-wrap:balance}
 .or-mm-card-t{font-size:16px;line-height:1.35;font-weight:700;color:#092847}
 .or-mm-card-d{font-size:14px;line-height:1.5;color:#4F5B66}
 .or-mm-card:hover .or-mm-card-t{text-decoration:underline;text-underline-offset:3px}
-.or-mm-panel a:focus-visible,.or-mob a:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
+.or-mm-panel a:focus-visible{outline:3px solid #1A97D4;outline-offset:3px}
 @media (max-width:1240px){.or-mm-feat{flex-basis:290px;padding-left:24px;padding-right:24px}.or-mm-title{font-size:25px}}
-/* The same menus as an accordion, under the menu button */
-.or-mob{max-width:1296px;margin:0 auto;padding:4px clamp(20px,4vw,48px) 24px;box-sizing:border-box;display:flex;flex-direction:column}
-.or-acc{border-bottom:1px solid #D5DDE5}
-.or-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;color:#092847;font-size:18px;font-weight:600;cursor:pointer;user-select:none}
-.or-acc>summary::-webkit-details-marker{display:none}
-.or-acc>summary.is-on{font-weight:700;box-shadow:inset 3px 0 0 #1A97D4;padding-left:14px}
-.or-acc>summary:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
-.or-acc-body{padding:2px 0 22px;display:flex;flex-direction:column;gap:18px}
-.or-acc-top{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#137BB0;font-size:16px;font-weight:700;text-decoration:none}
-.or-acc-intro{margin:0;max-width:640px;font-size:15px;line-height:1.6;color:#404041}
-.or-acc-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 40px}
-.or-acc-group .or-mm-label{margin-bottom:4px}
-.or-acc-group ul{list-style:none;margin:0;padding:0}
-.or-acc-group a{display:flex;align-items:center;min-height:44px;color:#092847;text-decoration:none;font-size:16px;line-height:1.35}
+/* The phone menu (Toch, 17 December 2026: "see how McKinsey implemented the hamburger for the phone"). Below 1100px the
+   menu button opens a full-screen navy dialog: the five sections in large white type, each opening a white page of its
+   links under a grey "Main menu" bar and a light blue title band, then Talk to us, Schedule a meeting and the languages. */
+.or-burger{display:none;width:46px;height:46px;margin:0;padding:0;border:1px solid #D5DDE5;background:#ffffff;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+.or-burger:hover{border-color:#092847}
+.or-burger:focus-visible{outline:3px solid #1A97D4;outline-offset:2px}
+html.or-dr-lock,html.or-dr-lock body{overflow:hidden}
+.or-drawer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;box-sizing:border-box;background:#092847;color:#ffffff;overflow-y:auto;overscroll-behavior:contain;font-family:'Montserrat',system-ui,sans-serif}
+.or-drawer:not([open]){display:none}
+.or-drawer[open]{animation:or-dr-open .2s ease-out}
+.or-drawer::backdrop{background:#092847}
+.or-drawer[data-view]:not([data-view="main"]){background:#ffffff}
+.or-drawer [hidden]{display:none!important}
+.or-dr-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;padding:0 clamp(20px,4vw,48px);background:#092847;border-bottom:1px solid rgba(255,255,255,.14)}
+.or-dr-logo{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-decoration:none;line-height:1}
+.or-dr-logo img{width:150px;height:auto;display:block}
+.or-dr-logo span{font-size:11px;font-weight:500;color:#C9D6E3;letter-spacing:.01em;white-space:nowrap}
+.or-dr-close{flex:0 0 auto;width:46px;height:46px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#ffffff;border:1px solid rgba(255,255,255,.45);cursor:pointer}
+.or-dr-close:hover{border-color:#ffffff}
+.or-dr-main{padding:6px clamp(20px,4vw,48px) 40px;display:flex;flex-direction:column;gap:32px}
+.or-dr-list{list-style:none;margin:0;padding:0}
+.or-dr-item{width:100%;min-height:66px;margin:0;padding:0;display:flex;align-items:center;justify-content:space-between;gap:16px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.14);color:#ffffff;font-family:inherit;font-size:22px;line-height:1.25;font-weight:700;text-align:left;cursor:pointer}
+.or-dr-item .or-dr-chev{flex:0 0 auto;color:#8FCBEA;transition:transform .15s ease}
+.or-dr-item:hover .or-dr-chev{transform:translateX(3px)}
+.or-dr-item.is-on{box-shadow:inset 4px 0 0 #1A97D4;padding-left:16px}
+.or-dr-ctas{display:flex;flex-direction:column;gap:10px}
+.or-dr-cta{display:flex;align-items:center;justify-content:center;height:52px;background:#ffffff;color:#092847;border:1.5px solid #ffffff;text-decoration:none;font-size:16px;font-weight:700}
+.or-dr-cta:hover{color:#092847;background:#E8F4FA}
+.or-dr-cta-line{background:transparent;color:#ffffff;border-color:rgba(255,255,255,.55)}
+.or-dr-cta-line:hover{color:#ffffff;background:rgba(255,255,255,.08)}
+.or-dr-lang p{margin:0 0 10px;display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#C9D6E3}
+.or-dr-lang ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.or-dr-lang a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);color:#ffffff;text-decoration:none;font-size:15px;font-weight:600}
+.or-dr-lang a:hover{color:#ffffff;border-color:#ffffff}
+.or-dr-lang a[aria-current]{background:#ffffff;color:#092847;border-color:#ffffff}
+.or-dr-sub{min-height:calc(100% - 77px);background:#ffffff;color:#092847;animation:or-dr-in .22s ease-out}
+.or-dr-back-row{background:#F1F4F7;border-bottom:1px solid #D5DDE5}
+.or-dr-back{width:100%;min-height:52px;margin:0;padding:0 clamp(20px,4vw,48px);display:flex;align-items:center;gap:10px;background:none;border:0;color:#092847;font-family:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.or-dr-back:hover span{text-decoration:underline;text-underline-offset:3px}
+.or-dr-head{padding:22px clamp(20px,4vw,48px) 24px;background:#E8F4FA;display:flex;flex-direction:column;gap:12px}
+.or-dr-title{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;color:#092847;text-decoration:none;font-size:24px;line-height:1.2;font-weight:700}
+.or-dr-title svg{flex:0 0 auto;color:#137BB0}
+.or-dr-title:hover{color:#092847;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.or-dr-intro{margin:0;max-width:640px;font-size:15px;line-height:1.6;color:#404041}
+.or-dr-group{padding:24px clamp(20px,4vw,48px) 0}
+.or-dr-group:last-child{padding-bottom:44px}
+.or-dr-label{margin:0 0 4px;font-size:12px;line-height:1.3;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4F5B66}
+.or-dr-group ul{list-style:none;margin:0;padding:0}
+.or-dr-group li{border-bottom:1px solid #D5DDE5}
+.or-dr-group a{min-height:54px;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;color:#092847;text-decoration:none;font-size:17px;line-height:1.35;font-weight:500}
+.or-dr-group a .or-dr-chev{flex:0 0 auto;color:#137BB0}
+.or-dr-group a:hover{color:#137BB0}
+.or-dr-group a[aria-current="page"]{font-weight:700;color:#137BB0}
+.or-drawer a:focus-visible,.or-drawer button:focus-visible{outline:3px solid #1A97D4;outline-offset:-3px}
+.or-dr-bar a:focus-visible,.or-dr-bar button:focus-visible,.or-dr-main a:focus-visible,.or-dr-main button:focus-visible{outline-color:#8FCBEA}
+@keyframes or-dr-open{from{opacity:0}to{opacity:1}}
+@keyframes or-dr-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.or-drawer[open],.or-dr-sub{animation:none}.or-dr-item .or-dr-chev{transition:none}}
 /* French and Portuguese menu labels are longer: a little tighter between 1100px and 1279px so the row still fits */
 @media (min-width:1100px) and (max-width:1279px){html[data-lang=fr] .or-nav,html[data-lang=pt] .or-nav{margin-left:8px}html[data-lang=fr] .or-nav>ul,html[data-lang=pt] .or-nav>ul{gap:12px}html[data-lang=fr] .or-mm>summary,html[data-lang=pt] .or-mm>summary{font-size:14.5px;gap:6px}html[data-lang=fr] .dp-cta,html[data-lang=pt] .dp-cta{padding:0 16px!important}}

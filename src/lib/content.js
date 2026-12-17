@@ -37,7 +37,7 @@ export const QUERY = `{
   },
   "hubs": *[_type == "hub" && !(_id in path("drafts.**"))] | order(order asc) { city, country, lat, lon, timeZone, utcLabel, order },
   "insights": *[_type == "insight" && !(_id in path("drafts.**"))] | order(date desc) {
-    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, pattern, featured,
+    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, pattern, featured,
     imagePosition, cta, externalUrl, "file": file.asset->url, summary, "authors": authors[]->slug.current, keyPoints, practice, countries,
     "body": body[]{ ..., _type == "figure" => { ..., "url": asset->url } },
     episode, duration, "audio": audio.asset->url, guests[]{ name, role }, listenLinks[]{ label, url }, eventDate, eventWhen, eventTime, eventWhere, eventFormat
@@ -66,7 +66,7 @@ export async function loadContent() {
         ...i, body: i.body || [],
         // Card picture (16:9) and page band, cropped around the hotspot set in Sanity; without a picture, the brand pattern
         image: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 960, 540) : (i.pattern || 'insight-field'),
-        banner: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 1920, 440) : '',
+        banner: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 1920, 640) : '',
       })),
       roles: c.roles || [],
       mentions: c.mentions || [],
@@ -314,6 +314,7 @@ export function insightCards(c) {
     const photo = (i.image || '').startsWith('http');
     return {
       slug: i.slug, title: i.title, url, href: url, target: external(url) ? '_blank' : '_self', kicker: i.label ? `${k[0]} · ${i.label}` : k[0],
+      photo, imageAlt: photo ? (i.imageAlt || '') : '', imageCredit: photo ? (i.imageCredit || '') : '',
       cta: i.cta || k[2], image: img, img, banner: i.banner || img, imagePosition: photo ? 'center' : (i.imagePosition || 'center'), pos: photo ? 'center' : (i.imagePosition || 'center'),
       filter: k[1], typeLabel: k[0], featured: !!i.featured,
       summary: i.summary || '', date: i.date || '', dateLabel: i.kind === 'event' ? (i.eventWhen || longDate(i.date)) : longDate(i.date),
@@ -322,23 +323,6 @@ export function insightCards(c) {
       isMedia: false, notMedia: true, hasSummary: !!i.summary, outlet: '', logo: '', noLogo: true,
     };
   });
-}
-
-// The Featured column of the Experience and Insights menus in the header: the first two projects in the Experience
-// order set in Sanity, and the two newest insights. Both follow the content, so the menus never go stale.
-export function menuFeatures(c) {
-  const projects = [...c.projects]
-    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
-    .slice(0, 2)
-    .map((pr) => ({
-      title: pr.title, href: `/experience/${pr.slug}/`,
-      kicker: [(pr.workstreams || [])[0] || PRACTICE_LABEL[pr.practice] || '', placeLabel(pr.countries)].filter(Boolean).join(' · '),
-    }));
-  const insights = insightCards(c).slice(0, 2).map((i) => ({
-    title: i.title, href: i.url, external: i.target === '_blank',
-    kicker: [i.typeLabel, i.dateLabel].filter(Boolean).join(' · '),
-  }));
-  return { projects, insights };
 }
 
 // Newsletter issues: the Insights of type Newsletter, matched to their newsletter by label (the newsletter's name)
