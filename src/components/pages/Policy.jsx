@@ -161,17 +161,17 @@ export default function Policy({ experience = [] }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(NAVY)}>{DESK}</p>
-              <h2 style={H2}>For industry associations: a policy team whenever the rules change</h2>
-              <p style={{ ...LEAD, marginTop: '4px' }}>When a government taxes mobile money or a regulator drafts new rules, fintech, payments, digital financial services and banking associations have to respond for their members. We act as their policy secretariat, across the Global South, including Africa.</p>
+              <h2 style={H2}>For industry associations: a policy team whenever policymakers act</h2>
+              <p style={{ ...LEAD, marginTop: '4px' }}>When a government introduces a new policy, regulation or strategy, fintech, payments, digital financial services and banking associations have to respond for their members. We act as their policy secretariat, across the Global South, including Africa.</p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
               <a href={DESK_HREF} style={{ background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Learn more <Arrow /></a>
               <a href={`${DESK_HREF}?type=response#request`} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: `1.5px solid ${NAVY}` }}>Request a policy response</a>
             </div>
           </div>
-          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))', gap: '16px' }}>
+          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px' }}>
             {DESK_OFFERS.map((o) => (
-              <li key={o.key} style={{ background: '#ffffff', borderTop: `4px solid ${o.featured ? SUN : SKY}`, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <li key={o.key} style={{ background: '#ffffff', borderTop: `4px solid ${o.featured ? SUN : o.key === 'tracker' ? LAGOON : SKY}`, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h3 style={{ margin: '0', fontSize: '20px', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>{o.name}</h3>
                 <p style={{ margin: '0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px', color: NAVY }}>
                   <span style={{ fontSize: '26px', fontWeight: '700' }}>{o.price}</span>
