@@ -5,7 +5,7 @@ import RegisterAsk from '../components/RegisterAsk.jsx';
 import { loadContent, mapProps, stripProps, insightCards, mentionsProps } from '../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Open Republic" description="Specialist professional services firm for digital public infrastructure transformation. Our mission is a world where every person can pay, prove who they are and reach public services, simply and safely." active="home">
+<Base title="Open Republic" description="Specialist professional services firm for digital public infrastructure transformation, from the first strategy to lasting impact. An AfricaNenda venture." active="home">
   <Main client:load map={mapProps(c)} strip={stripProps(c)} latest={insightCards(c).slice(0, 3)} mentions={mentionsProps(c)} />
   <RegisterAsk client:load />
 </Base>

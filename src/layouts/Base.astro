@@ -8,21 +8,25 @@ import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import WelcomeModal from '../components/WelcomeModal.jsx';
 import { loadContent, site as siteOf } from '../lib/content.js';
+import { shareCard } from '../lib/share.js';
 
 interface Props {
   title: string;
   description: string;
   active?: string;
   image?: string;
+  imageAlt?: string;
   noindex?: boolean;
   type?: string;
 }
-const { title, description, active = 'home', image = '/images/og-default.png', noindex = false, type = 'website' } = Astro.props;
+const { title, description, active = 'home', image, imageAlt, noindex = false, type = 'website' } = Astro.props;
 const c = await loadContent();
 const site = siteOf(c);
 const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital public infrastructure transformation' : `${title} | Open Republic`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImage = new URL(image, Astro.site).toString();
+// The picture apps show when the link is shared: the page's own (a newsletter photo), else its share card (src/lib/share.js)
+const ogImage = new URL(image || shareCard(Astro.url.pathname), Astro.site).toString();
+const ogImageAlt = imageAlt || fullTitle;
 const plausibleScript = import.meta.env.PUBLIC_PLAUSIBLE_SCRIPT_URL || '';
 const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN || '';
 const org = {
@@ -37,12 +41,16 @@ const org = {
   areaServed: 'Emerging markets',
   sameAs: site.linkedin ? [site.linkedin] : [],
 };
+// The site's name for Google, shown above each result (as "McKinsey & Company" is above theirs)
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Open Republic', alternateName: 'Open Republic, an AfricaNenda venture', url: Astro.site?.toString() };
+const isHome = Astro.url.pathname === '/';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <!-- Language (English, French or Portuguese): read before the page shows, so a translated page does not flash English. See public/i18n/translate.js. -->
+    <script is:inline>/* Private preview: the key in ?access= is kept in a cookie by the gate (netlify/edge-functions/private-preview.js), so take it out of the address bar */(function(){try{var u=new URL(location.href);if(u.searchParams.has("access")){u.searchParams.delete("access");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}catch(e){}})();</script>
     <script is:inline>(function(){var l="en";try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="fr"||q==="pt"){localStorage.setItem("or-lang",q);l=q;}else{l=localStorage.getItem("or-lang")||"en";}}catch(e){}if(l!=="fr"&&l!=="pt")l="en";var r=document.documentElement;r.setAttribute("data-lang",l);if(l!=="en"){r.lang=l;r.classList.add("or-tr-wait");setTimeout(function(){r.classList.remove("or-tr-wait");},2500);}})();</script>
     <script is:inline defer src="/i18n/translate.js"></script>
     <script is:inline>
@@ -113,9 +121,14 @@ const org = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(website)} />}
     {plausibleScript && (
       <>
         <script async src={plausibleScript}></script>

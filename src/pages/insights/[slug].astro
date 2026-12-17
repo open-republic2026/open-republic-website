@@ -6,6 +6,7 @@ import EnglishOnly from '../../components/astro/EnglishOnly.astro';
 import SubscribeButton from '../../components/SubscribeButton.jsx';
 import { loadContent, insightCards, personHref, KIND, newsletterEditions } from '../../lib/content.js';
 import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
+import { newsletterCard } from '../../lib/share.js';
 export async function getStaticPaths() {
   const c = await loadContent();
   return c.insights.map((i) => ({ params: { slug: i.slug }, props: { insight: i } }));
@@ -26,6 +27,10 @@ const otherEditions = editions.filter((e) => e.slug !== i.slug);
 const more = nl && otherEditions.length
   ? otherEditions.slice(0, 3).map((e) => cards.find((x) => x.slug === e.slug)).filter(Boolean)
   : cards.filter((x) => x.slug !== i.slug).slice(0, 3);
+// Shared links show the edition's photo, cropped to the 1200 x 630 that apps expect, as a JPEG every app can read;
+// an edition without one shows its newsletter's card
+const fp = i.hotspot && typeof i.hotspot.x === 'number' ? `&crop=focalpoint&fp-x=${i.hotspot.x.toFixed(3)}&fp-y=${i.hotspot.y.toFixed(3)}` : '';
+const shareImage = i.imageUrl ? `${i.imageUrl}?w=1200&h=630&fit=crop${fp}&fm=jpg&q=82` : (nl ? newsletterCard(nl.key) : undefined);
 const moreTitle = nl && otherEditions.length ? `More from ${nl.name}` : 'More from Open Republic';
 const moreLink = nl && otherEditions.length ? [newsletterHref(nl.key), 'All editions'] : ['/insights/', 'All insights'];
 const typeLabel = KIND[kind][0];
@@ -63,7 +68,7 @@ const wrap = 'max-width: 1296px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48p
 const dd = 'margin: 4px 0 0; font-size: 17px; line-height: 1.45; font-weight: 600; color: #092847';
 const dt = 'font-size: 13px; font-weight: 700; color: #4F5B66';
 ---
-<Base title={i.title} description={i.summary || i.title} active="insights" type="article" image={card?.image?.endsWith('.svg') ? undefined : card?.image}>
+<Base title={i.title} description={i.summary || i.title} active="insights" type="article" image={shareImage} imageAlt={(i.imageUrl && card?.imageAlt) || undefined}>
   <article>
     <section style="background: #092847; color: #ffffff">
       <div style={`${wrap}; padding-top: 40px; padding-bottom: clamp(44px, 5.5vw, 80px); display: flex; flex-direction: column; gap: 20px`}>

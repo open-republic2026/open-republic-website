@@ -10,11 +10,12 @@ const { person } = Astro.props;
 const c = await loadContent();
 const profile = personProfile(c, person);
 // search and sharing description: whole sentences, up to about 300 characters, never cut mid-word
+// Search engines and link previews show about 160 characters: end at a full stop inside that, else at a word
 function summary(t) {
-  if (t.length <= 300) return t;
-  const cut = t.slice(0, 300);
+  if (t.length <= 160) return t;
+  const cut = t.slice(0, 160);
   const end = cut.lastIndexOf('. ');
-  return end > 80 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '...';
+  return end > 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;]$/, '') + '...';
 }
 ---
 <Base title={person.name} description={summary((person.kind === 'advisor' ? `${person.name}, Senior Advisor in Open Republic's Global South DPI Learning Network. ` : `${person.name}, ${person.title} at Open Republic. `) + (person.intro || ''))} active="people" type="profile">

@@ -42,8 +42,8 @@ export const Badge = ({ n, colour = SUN }) => (
 );
 
 // A phase arrow. The arrow shape is a class, so phones can drop it when the phases stack.
-export const Chevron = ({ first, bg, fg = NAVY, label, title }) => (
-  <div className={first ? 'or-chev or-chev-first' : 'or-chev'} style={{ background: bg, color: fg, minHeight: '68px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px' }}>
+export const Chevron = ({ first, bg, fg = NAVY, label, title, minHeight = '68px' }) => (
+  <div className={first ? 'or-chev or-chev-first' : 'or-chev'} style={{ background: bg, color: fg, minHeight, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px' }}>
     {label ? <span style={{ fontSize: '12px', fontWeight: '700', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{label}</span> : null}
     <span style={{ fontSize: '17px', fontWeight: '700', lineHeight: '1.25' }}>{title}</span>
   </div>
@@ -53,13 +53,17 @@ export const Page = ({ children }) => (
   <div className="or-ws" style={{ fontFamily: "'Montserrat', system-ui, sans-serif", color: TEXT, background: '#ffffff', width: '100%' }}>{children}</div>
 );
 
-export const Hero = ({ crumb, parent = ['What we do', '/what-we-do/'], kicker: k, title, lead, strip = LAGOON }) => (
+// The breadcrumb starts at Expertise, the menu's name for /what-we-do/ (Toch, 17 December 2026); a page with no crumb
+// (Expertise itself) has none.
+export const Hero = ({ crumb, parent = ['Expertise', '/what-we-do/'], kicker: k, title, lead, strip = LAGOON }) => (
   <section style={{ background: NAVY, color: '#ffffff' }}>
     <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
       <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: ON_NAVY }}>
-          <a href={parent[1]} style={{ color: ON_NAVY }}>{parent[0]}</a>{' '}<span aria-hidden="true">/</span>{` ${crumb}`}
-        </nav>
+        {crumb ? (
+          <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: ON_NAVY }}>
+            <a href={parent[1]} style={{ color: ON_NAVY }}>{parent[0]}</a>{' '}<span aria-hidden="true">/</span>{` ${crumb}`}
+          </nav>
+        ) : null}
         <p style={kicker(SUN)}>{k}</p>
         <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px' }}>{title}</h1>
         <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: ON_NAVY, maxWidth: '700px' }}>{lead}</p>
@@ -73,6 +77,18 @@ export const Hero = ({ crumb, parent = ['What we do', '/what-we-do/'], kicker: k
       </div>
     </div>
   </section>
+);
+
+// Links to the sections of a long page, under the hero (the same bar as "Within About" on About).
+export const PageNav = ({ label = 'On this page', links }) => (
+  <nav aria-label={label} style={{ borderBottom: `1px solid ${LINE}`, background: '#ffffff' }}>
+    <div style={{ ...WRAP, paddingTop: '20px', paddingBottom: '20px', display: 'flex', flexWrap: 'wrap', gap: '8px 32px', alignItems: 'center' }}>
+      <p style={{ margin: '0 8px 0 0', fontSize: '13px', fontWeight: '700', letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>{label}</p>
+      {links.map(([t, href]) => (
+        <a key={href} href={href} style={{ color: NAVY, fontSize: '16px', fontWeight: '600', textUnderlineOffset: '6px', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}>{t}</a>
+      ))}
+    </div>
+  </nav>
 );
 
 // A page section: kicker, heading and an optional lead on the left, an optional aside on the right, then the content.
@@ -120,12 +136,12 @@ export const ListPanel = ({ dark, accent = SKY, kicker: k, title, text, rows, fo
 };
 
 // Numbered steps under a navy rule, with optional "what you get" chips.
-export const Steps = ({ items, chipBg = MIST }) => (
+export const Steps = ({ items, chipBg = MIST, as: H = 'h3' }) => (
   <ol style={{ listStyle: 'none', padding: '0', margin: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(230px, 100%), 1fr))', gap: '32px' }}>
     {items.map((s, i) => (
       <li key={s.title} style={{ borderTop: `2px solid ${NAVY}`, paddingTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <Badge n={String(i + 1).padStart(2, '0')} colour={s.colour || SUN} />
-        <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.3', fontWeight: '700', color: NAVY }}>{s.title}</h3>
+        <H style={{ margin: '0', fontSize: '19px', lineHeight: '1.3', fontWeight: '700', color: NAVY }}>{s.title}</H>
         <p style={{ margin: '0', fontSize: '15.5px', lineHeight: '1.55' }}>{s.text}</p>
         {s.outputs ? (
           <ul aria-label={`${s.title}: what you get`} style={{ listStyle: 'none', padding: '0', margin: '2px 0 0', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>

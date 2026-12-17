@@ -6,6 +6,6 @@ import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 const experience = pickExperience(c.projects, ['ethiopia-ndps-2', 'burundi-nsps', 'uganda-neps-2', 'ethswitch-roadmap', 'raast-business-plan', 'mozambique-nfis-2']);
 ---
-<Base title="Strategy" description="National and institutional strategies, roadmaps, business plans and operating models for payments, identity, digital government and the open economy, each with the costs, owners and results framework that turn it into action." active="what">
+<Base title="Strategy" description="National and institutional strategies, roadmaps, business plans and operating models, each with the costs, owners and results that turn it into action." active="what">
   <Strategy client:load experience={experience} lead={practiceLead(c, "chinonso-ezebuiro")} />
 </Base>

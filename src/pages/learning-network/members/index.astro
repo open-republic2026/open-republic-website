@@ -5,7 +5,7 @@ import RegisterAsk from '../../../components/RegisterAsk.jsx';
 import { loadContent, membersProps } from '../../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Network members" description="The institutions and Senior Advisors of the Global South DPI Learning Network, who share their experience of digital public infrastructure on our projects and in our learning sessions." active="network">
+<Base title="Network members" description="The institutions and Senior Advisors of the Global South DPI Learning Network, who share their experience of digital public infrastructure with their peers." active="network">
   <LearningNetworkMembers client:load members={membersProps(c)} />
   <RegisterAsk client:load />
 </Base>

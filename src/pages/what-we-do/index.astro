@@ -4,6 +4,6 @@ import WhatWeDo from '../../components/pages/WhatWeDo.jsx';
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="What we do" description="We work alongside governments, regulators and service providers on payments, identity, open data and digital government: four practices, each bringing strategy, research, policy and delivery expertise." active="what">
-  <WhatWeDo pdLead={practiceLead(c, "tochukwu-egesi")} />
+<Base title="Expertise" description="Four practices and seven workstreams: payments, e-government, identity and the open economy, with strategy, policy, delivery and impact measurement in each." active="what">
+  <WhatWeDo pdLead={practiceLead(c, "tochukwu-egesi")} people={(c.people || []).filter((p) => p.kind !== 'advisor').map((p) => ({ slug: p.slug, name: p.name, title: p.title }))} />
 </Base>
