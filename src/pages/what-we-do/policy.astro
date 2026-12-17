@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Policy from '../../components/pages/Policy.jsx';
+import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
+import { loadContent } from '../../lib/content.js';
+const c = await loadContent();
+const experience = pickExperience(c.projects, ['eac-cross-border-oversight', 'ecowas-epss', 'rwanda-fintech-joint-oversight', 'pesalink', 'mastercard-east-africa-policy', 'fsca-banking-competition']);
+---
+<Base title="Policy" description="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, and a Policy Retainer that keeps companies and funders ahead of the rules in their markets." active="what">
+  <Policy experience={experience} />
+</Base>

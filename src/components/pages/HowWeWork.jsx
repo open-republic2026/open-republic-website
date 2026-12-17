@@ -20,7 +20,7 @@ const STAGES = [
 ];
 
 // The lifecycle tags are the ones on each workstream page and on What we do
-const POLICY = ['02', 'Policy', '/what-we-do/#workstreams'];
+const POLICY = ['02', 'Policy', '/what-we-do/policy/'];
 const STRATEGY = ['01', 'Strategy', '/what-we-do/strategy/'];
 const PROGRAMMES = ['03', 'Programme management', '/what-we-do/programme-management/'];
 const INCLUSION = ['04', 'Inclusion', '/what-we-do/inclusion/'];

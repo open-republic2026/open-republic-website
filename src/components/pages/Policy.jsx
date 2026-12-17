@@ -1,0 +1,194 @@
+// Policy workstream page (Toch, 17 December 2026): "a broader policy page like the other workstreams", in the same
+// style, that includes the Policy Retainer and links to its own page for the detail. Public-sector policy work (laws,
+// regulations, scheme rules, oversight) comes first; the Policy Retainer is for companies, foundations, NGOs and
+// development partners, not governments. Its plans and policy areas come from PolicyRetainer.jsx, so the two pages
+// stay in step. Experience cards come from cleared Experience entries tagged Policy.
+import React from 'react';
+import {
+  NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
+  Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow,
+} from './WorkstreamParts.jsx';
+import { PLANS, AREAS } from './PolicyRetainer.jsx';
+
+const RETAINER = '/what-we-do/policy-retainer/';
+
+const NATIONAL = [
+  ['Laws and regulations', 'Payment system laws, directives and regulations, from the first draft to the final text'],
+  ['Oversight and licensing', 'Oversight frameworks, licensing regimes and cooperation between regulators'],
+  ['Regional harmonisation', 'Common rules, passporting and oversight across the countries of a region'],
+  ['Regulatory assessments', 'Where the rules help or hold back the market, benchmarked against international standards'],
+  ['Guidance and tax', 'Guidance for new business models, and tax rules that keep digital payments affordable'],
+];
+
+const SCHEME = [
+  ['Scheme rules', 'Governance, participation, operations, settlement and risk rules for instant payment systems and switches'],
+  ['Service level agreements', 'The agreements between operators and the systems they run'],
+  ['Governance', 'Boards, committees and decision rights for payment infrastructure, including regional oversight bodies'],
+  ['Risk and operations', 'Operational and risk management frameworks for new systems'],
+  ['Interoperability', 'Standards and rules that let every provider connect, including the move to ISO 20022'],
+];
+
+const APPROACH = [
+  { title: 'Start from what is in place', colour: SKY, text: 'A review of the laws, rules and institutions that exist, benchmarked against international standards and comparable countries.',
+    outputs: ['Regulatory assessment', 'Benchmarks', 'Gap analysis'] },
+  { title: 'Weigh the options', colour: LAGOON, text: 'Policy options with their costs, risks and effect on the market, including options that need no new law.',
+    outputs: ['Options paper', 'Impact assessment', 'Stakeholder interviews'] },
+  { title: 'Draft and consult', colour: LEAF, text: 'We draft the text with the authority, then test it with the market, other regulators and the people it affects.',
+    outputs: ['Draft law or regulation', 'Consultation', 'Validation workshops'] },
+  { title: 'Put it into practice', colour: SUN, text: 'Guidance, roadmaps and training so the rules are applied, and a review once they are in force.',
+    outputs: ['Guidance and checklists', 'Implementation roadmap', 'Capacity building'] },
+];
+
+const RETAINER_STEPS = [
+  { bg: SKY, label: 'Track', title: 'Weekly policy tracker', text: 'Every week, the laws, regulations, consultations and statements in your markets, by email.' },
+  { bg: LAGOON, label: 'Understand', title: 'Deep dives', text: 'Four to eight pages on what a change means for you and what you could do next.' },
+  { bg: LEAF, label: 'Follow', title: 'Policy Atlas', text: 'Your online policy portal, with every policy issue in your markets over time.' },
+  { bg: SUN, label: 'Engage', title: 'Policymaker engagement', text: 'Introductions, meetings set up for you and briefings for your leadership.' },
+];
+
+const PRACTICES = [
+  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'Payment system laws, scheme rules, oversight and cross-border arrangements' },
+  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'Policy and legal frameworks for digital government and public services' },
+  { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'Rules for digital identity, data protection and privacy' },
+  { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Open banking, open finance and data-sharing rules, and the order to bring them in' },
+];
+
+const WHO = [
+  'Central banks, regulators and supervisors',
+  'Ministries and government agencies',
+  'Regional bodies and economic communities',
+  'Payment system operators and switches',
+  'Companies, foundations and development partners, through the Policy Retainer',
+];
+
+export default function Policy({ experience = [] }) {
+  return (
+    <Page>
+      <Hero
+        crumb="Policy"
+        kicker="Workstream 02 · Shape · Deliver"
+        title="Policy that works in practice"
+        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies and the funders behind them, our Policy Retainer tracks the rules in their markets every week."
+        strip={LAGOON}
+      />
+
+      <Section id="what" kicker="What we help shape" title="From national law to the rules of a payment scheme" lead="Our specialists have drafted laws and scheme rules and helped build the systems they govern, so every rule is written with how it will work on the ground in mind.">
+        <div className="or-split">
+          <ListPanel
+            id="national"
+            dark
+            accent={SUN}
+            kicker="For governments, regulators and regional bodies"
+            title="Laws, regulations and oversight"
+            text="For central banks, ministries, regulators and the regional bodies that set common rules."
+            rows={NATIONAL}
+            footer="Drafted with the authority, consulted on with the market."
+          />
+          <ListPanel
+            id="schemes"
+            accent={LAGOON}
+            kicker="For payment systems and their operators"
+            title="Scheme rules and governance"
+            text="For switches, instant payment systems and the institutions that own and run them."
+            rows={SCHEME}
+            footer="Rules agreed with the participants who will follow them."
+          />
+        </div>
+      </Section>
+
+      <Section id="approach" bg={MIST} kicker="How we work" title="Drafted with the people who will apply them" lead="Every rule is tested with those who will apply it and those it affects, before it is final.">
+        <Steps items={APPROACH} chipBg="#ffffff" />
+      </Section>
+
+      {/* The Policy Retainer, in brief; the full offer, plans and sign-up are on its own page */}
+      <section id="policy-retainer" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
+        <div style={{ ...WRAP, display: 'flex', flexDirection: 'column', gap: '40px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <p style={kicker(SUN)}>Policy Retainer</p>
+              <h2 style={{ ...H2, color: '#ffffff' }}>For companies and funders: stay ahead of the rules in your markets</h2>
+              <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer tracks them every week in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For payment companies and private switches, fintechs, mobile money providers, banks and card schemes, and the foundations, NGOs and development partners working on digital public infrastructure.</p>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+              <a href={RETAINER} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore the Policy Retainer <Arrow /></a>
+              <a href={`${RETAINER}?plan=tracker#sign-up`} style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>Start free policy tracking</a>
+            </div>
+          </div>
+
+          <ol className="or-row" style={{ '--n': 4, listStyle: 'none', margin: '0', padding: '0' }}>
+            {RETAINER_STEPS.map((s, i) => (
+              <li key={s.title} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <Chevron first={i === 0} bg={s.bg} label={s.label} title={s.title} />
+                <p style={{ margin: '0', paddingRight: '24px', fontSize: '15.5px', lineHeight: '1.55', color: ON_NAVY }}>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.18)', paddingTop: '32px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <h3 style={{ margin: '0', fontSize: '14px', fontWeight: '700', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#ffffff' }}>Three plans</h3>
+            <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' }}>
+              {PLANS.map((p) => (
+                <li key={p.key} style={{ background: 'rgba(255,255,255,0.06)', borderTop: `4px solid ${p.featured ? SUN : p.key === 'tracker' ? LAGOON : SKY}`, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <h4 style={{ margin: '0', fontSize: '20px', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>{p.name}</h4>
+                  <p style={{ margin: '0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px', color: '#ffffff' }}>
+                    <span style={{ fontSize: '24px', fontWeight: '700' }}>{p.price}</span>
+                    {p.per ? <span style={{ fontSize: '15px', color: ON_NAVY }}>{p.per}</span> : null}
+                  </p>
+                  <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: ON_NAVY }}>{p.who}</p>
+                  <a href={`${RETAINER}?plan=${p.key}#sign-up`} className="or-next" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px' }}><span>{p.cta}</span> <Arrow /></a>
+                </li>
+              ))}
+            </ul>
+            <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>Prices are in US dollars. <a href={`${RETAINER}#plans`} style={{ color: '#ffffff', fontWeight: '700' }}>Compare what each plan includes</a></p>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h3 style={{ margin: '0', fontSize: '14px', fontWeight: '700', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#ffffff' }}>Policy areas we track</h3>
+            <ul aria-label="Policy areas we track" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {AREAS.map((a) => <li key={a} style={{ fontSize: '14px', fontWeight: '600', color: '#ffffff', border: '1px solid rgba(255,255,255,0.35)', padding: '7px 12px' }}>{a}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {experience.length ? (
+        <Section id="experience" kicker="Selected experience" title="Policy work our specialists have led" aside={<MoreLink href="/experience/?ws=Policy">All policy experience</MoreLink>}>
+          <ExperienceCards items={experience} />
+        </Section>
+      ) : null}
+
+      <Section id="who-for" bg={MIST} kicker="Who we do it for" title="In every practice, and across the market">
+        <div className="or-split">
+          <ul aria-label="Policy in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {PRACTICES.map((p) => (
+              <li key={p.name}>
+                <a className="ws-link" href={p.href} style={{ background: '#ffffff', border: `1px solid ${LINE}`, padding: '18px 20px', display: 'flex', gap: '16px', alignItems: 'center', color: NAVY, textDecoration: 'none' }}>
+                  <Mark colour={p.colour} />
+                  <span style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <span style={{ fontSize: '17px', fontWeight: '700', lineHeight: '1.3' }}>{p.name}</span>
+                    <span style={{ fontSize: '15px', lineHeight: '1.5', color: '#404041' }}>{p.line}</span>
+                  </span>
+                  <Arrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div style={{ background: '#ffffff', borderTop: `4px solid ${SUNSET}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={kicker(NAVY)}>Who we work with</p>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>Those who make the rules, and those who follow them</h3>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>We draft rules with the authorities, and help the market understand and respond to them, always openly and with each country's interest first.</p>
+            <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {WHO.map((t) => (
+                <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill={MIST} stroke={NAVY} /><span>{t}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      <WorkstreamStrip current="Policy" />
+      <Band text="Drafting a law, a regulation or the rules of a payment scheme? Tell us where you are and the right specialist will get back to you." />
+    </Page>
+  );
+}

@@ -157,7 +157,7 @@ export const ExperienceCards = ({ items, min = 320, children }) => (
 // since on most pages this is its first mention (Toch: "artificial intelligence" first, then AI).
 const WORKSTREAMS = [
   ['01', 'Strategy', '/what-we-do/strategy/'],
-  ['02', 'Policy', '/what-we-do/#workstreams'],
+  ['02', 'Policy', '/what-we-do/policy/'],
   ['03', 'Programme management', '/what-we-do/programme-management/'],
   ['04', 'Inclusion', '/what-we-do/inclusion/'],
   ['05', 'Impact measurement', '/what-we-do/impact-measurement/'],
