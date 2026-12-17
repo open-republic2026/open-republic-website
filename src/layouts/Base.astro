@@ -87,5 +87,40 @@ const org = {
     </main>
     <Footer client:idle site={site} />
     <WelcomeModal client:load enabled={site.launchWelcome} />
+    <script is:inline>
+      // In-page links (Toch, 17 December 2026: "sometimes it works, sometimes it doesn't"). The browser jumps once, but
+      // translation, fonts and pictures can still change the height of what sits above the section a moment later,
+      // which leaves the reader short of it. This lands on the section and keeps it in place while the page settles,
+      // until the reader scrolls. The skip link keeps the browser's own behaviour, which also moves focus.
+      (function () {
+        function find(hash) { try { return hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (e) { return null; } }
+        var stop = 0;
+        function hold(el) {
+          var mine = ++stop, n = 0;
+          function off() { stop++; }
+          window.addEventListener('wheel', off, { passive: true, once: true });
+          window.addEventListener('touchstart', off, { passive: true, once: true });
+          window.addEventListener('keydown', off, { once: true });
+          (function again() {
+            if (mine !== stop) return;
+            var want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+            if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: 'start' });
+            if (++n < 8) setTimeout(again, 250);
+          })();
+        }
+        document.addEventListener('click', function (e) {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!a || a.classList.contains('dp-skip')) return;
+          var href = a.getAttribute('href'), el = find(href);
+          if (!el) return;
+          e.preventDefault();
+          if (location.hash !== href) history.pushState(null, '', href);
+          el.scrollIntoView({ block: 'start' });
+          hold(el);
+        });
+        window.addEventListener('load', function () { var el = find(location.hash); if (el) hold(el); });
+      })();
+    </script>
   </body>
 </html>

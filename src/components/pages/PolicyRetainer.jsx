@@ -8,6 +8,7 @@
 // Written in the code, not Sanity. The sign-up is the Netlify form "policy-retainer" (copied to the Google Sheet tab
 // "Policy Retainer" by netlify/lib/sheets.mjs); visitors land on /what-we-do/policy-retainer/thanks/.
 import React from 'react';
+import { LeadBlock } from './WorkstreamParts.jsx';
 
 const NAVY = '#092847';
 const DEEP = '#137BB0';
@@ -348,7 +349,7 @@ export default class PolicyRetainer extends React.Component {
             <p style={lead}>{'Tell us about your organisation and the markets you care about. We will set up a short call to agree your countries and focus areas; your weekly policy tracking starts once we have agreed them.'}</p>
             <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>{'Prefer to talk first?'}</h3>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Tochukwu Egesi, our Managing Partner, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads our Policy Retainer, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
               <a href={book} target={bookTarget} rel={bookTarget === '_blank' ? 'noopener' : undefined} style={{ alignSelf: 'flex-start', marginTop: '4px', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', padding: '0 20px', height: '48px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3.5M11 1v3.5" stroke="currentColor" strokeWidth="1.6" /></svg>{'Schedule a meeting'}</a>
             </div>
           </div>
@@ -429,6 +430,14 @@ export default class PolicyRetainer extends React.Component {
           </div>
         </div>
       </section>
+
+      {/* Policy Retainer lead (Toch, 17 December 2026: Alex is in charge of the Policy Retainer) */}
+      <LeadBlock
+        kicker="Policy Retainer lead"
+        person={{ slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' }}
+        lead={this.props.lead}
+        bio="Alexandra leads our Policy Retainer. She specialises in digital finance, financial inclusion and payment systems in francophone Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan."
+      />
 
       {/* Closing band */}
       <section className="dp-band" style={{ background: DEEP, color: '#ffffff' }}>

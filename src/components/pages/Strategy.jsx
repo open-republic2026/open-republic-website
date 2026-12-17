@@ -1,7 +1,8 @@
 // Strategy workstream page (Toch, 15 December 2026), in the same style as Programme management and Impact measurement.
 // Experience cards come from cleared Experience entries tagged Strategy; nothing here names a client that is not on the site.
+// Chinonso leads the workstream (Toch, 17 December 2026); his block keeps "Copy email", so the page loads on the client.
 import React from 'react';
-import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow } from './WorkstreamParts.jsx';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
 
 const NATIONAL = [
   ['Payment strategies', 'National payment and e-payments strategies, from the diagnostic to the action plan'],
@@ -45,7 +46,7 @@ const NEXT = [
   ['Impact measurement', 'Showing what has changed, and shaping the next strategy.', '/what-we-do/impact-measurement/'],
 ];
 
-export default function Strategy({ experience = [] }) {
+export default function Strategy({ experience = [], lead }) {
   return (
     <Page>
       <Hero
@@ -112,8 +113,14 @@ export default function Strategy({ experience = [] }) {
         <Steps items={APPROACH} />
       </Section>
 
+      <LeadBlock
+        person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}
+        lead={lead}
+        bio="Chinonso leads our strategy workstream. He works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia. He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch. Based in Lagos."
+      />
+
       {experience.length ? (
-        <Section id="experience" bg={MIST} kicker="Selected experience" title="Strategies our specialists have shaped" aside={<MoreLink href="/experience/?ws=Strategy">All strategy experience</MoreLink>}>
+        <Section id="experience" kicker="Selected experience" title="Strategies our specialists have shaped" aside={<MoreLink href="/experience/?ws=Strategy">All strategy experience</MoreLink>}>
           <ExperienceCards items={experience} />
         </Section>
       ) : null}

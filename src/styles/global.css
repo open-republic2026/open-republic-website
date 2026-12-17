@@ -115,3 +115,24 @@ h1,h2,h3{text-wrap:balance}
 @media (min-width:1241px) and (max-width:1299px){html[data-lang=fr] .dp-links,html[data-lang=pt] .dp-links{display:none!important}html[data-lang=fr] .dp-menu,html[data-lang=pt] .dp-menu{display:inline-flex!important}html[data-lang=fr] .dp-toggle:checked ~ .dp-panel,html[data-lang=pt] .dp-toggle:checked ~ .dp-panel{display:block!important}}
 /* How we work stages: the "You get" boxes line up across the row (three rows per stage, shared with its neighbours) */
 @supports (grid-template-rows:subgrid){.or-sub{display:grid!important;grid-row:span 3;grid-template-rows:subgrid;row-gap:14px!important}}
+
+/* Footer (Toch, 17 December 2026): French and Portuguese labels are longer, which pushed the newsletter onto its own
+   line and left a wide gap after the logo. From 1280px it is one row in every language: only the What we do column
+   may wrap its longer labels. Between 760px and 1279px the logo and newsletter share the first row and the link
+   columns the second. */
+@media (min-width:1280px){
+  .ft-top{flex-wrap:nowrap!important;gap:40px!important}
+  .ft-brand{flex:0 0 190px!important}
+  .ft-cols{flex:0 1 auto!important;min-width:0;flex-wrap:nowrap!important;gap:32px 36px!important}
+  .ft-col{flex:0 0 auto!important}
+  .ft-col:first-child{flex:0 1 auto!important;min-width:0}
+  .ft-col:not(:first-child) a{white-space:nowrap}
+  .ft-nl{flex:0 0 300px!important;margin-left:0!important}
+}
+@media (min-width:760px) and (max-width:1279px){
+  .ft-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:40px 48px!important}
+  .ft-brand{grid-column:1;grid-row:1;max-width:none!important}
+  .ft-nl{grid-column:2;grid-row:1;margin-left:0!important;max-width:none!important}
+  .ft-cols{grid-column:1/-1;grid-row:2;justify-content:space-between}
+}
+@media (max-width:759px){.ft-top{justify-content:flex-start!important}}
