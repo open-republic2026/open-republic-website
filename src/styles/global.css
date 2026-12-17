@@ -5,12 +5,11 @@ a{color:#137BB0}a:hover{color:#092847}
 @media (max-width:1240px){.dp-wide{display:none!important}}
 @media (max-width:1099px){.or-nav{display:none!important}.dp-menu{display:inline-flex!important}}
 @media (max-width:560px){.dp-cta{display:none!important}}.dp-toggle:checked ~ .dp-panel{display:block!important}.dp-toggle:checked ~ div .dp-ico-open{display:none!important}.dp-toggle:checked ~ div .dp-ico-close{display:inline!important}.dp-toggle:focus-visible ~ div .dp-menu{outline:3px solid #1A97D4;outline-offset:2px}@media (min-width:1100px){.dp-toggle:checked ~ .dp-panel,.dp-panel{display:none!important}.dp-toggle{visibility:hidden}}
-.dp-drift{background:url(/images/patterns/hubs-field.svg) repeat;background-size:540px auto;animation:dp-drift 90s linear infinite}
-@keyframes dp-drift{from{background-position:0 0}to{background-position:-540px -390px}}
-.dp-flow{animation:dp-flow 30s linear infinite;will-change:transform}
-@keyframes dp-flow{from{transform:translateX(0)}to{transform:translateX(-600px)}}
-.dp-paused .dp-flow,.dp-paused .dp-drift{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.dp-flow,.dp-drift{animation:none}}
+/* Homepage hero video (17 Dec 2026): the video sits under a navy shade, darker on the text side; it fades in once it plays and fades out before each restart. */
+.dp-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.dp-hero-video[data-on]{opacity:1}.dp-hero-video[data-on][data-dim]{opacity:0}
+.dp-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,40,71,.9) 0%,rgba(9,40,71,.78) 40%,rgba(9,40,71,.42) 72%,rgba(9,40,71,.26) 100%)}
+@media (max-width:760px){.dp-hero-shade{background:linear-gradient(180deg,rgba(9,40,71,.8) 0%,rgba(9,40,71,.88) 100%)}}
 .dp-marquee{animation:dp-marquee 70s linear infinite;will-change:transform}
 @keyframes dp-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .dp-strip:hover .dp-marquee,.dp-strip:focus-within .dp-marquee,.dp-paused .dp-marquee{animation-play-state:paused}
