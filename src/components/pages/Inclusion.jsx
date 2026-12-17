@@ -157,7 +157,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
       ) : null}
 
       <WorkstreamStrip current="Inclusion" />
-      <Band text="Want more people using your service? Tell us who is being left out and we will bring the right specialists." />
+      <Band text="Want more people using your service?" />
     </Page>
   );
 }

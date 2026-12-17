@@ -126,7 +126,7 @@ export default function Strategy({ experience = [], lead }) {
       ) : null}
 
       <WorkstreamStrip current="Strategy" />
-      <Band text="Planning a national strategy, a roadmap or a business plan? Tell us where you are and the right specialist will get back to you." />
+      <Band text="Planning a national strategy, a roadmap or a business plan?" />
     </Page>
   );
 }

@@ -207,7 +207,7 @@ export default function ProgrammeManagement({ lead }) {
       />
 
       <WorkstreamStrip current="Programme management" />
-      <Band text="Planning a programme? Tell us where it stands and we will scope the next step with you." />
+      <Band text="Planning a programme?" />
     </Page>
   );
 }

@@ -181,7 +181,7 @@ export default function PresidentialDelivery({ lead }) {
         </div>
       </Section>
 
-      <Band text="Want your government's digital priorities delivered? Tell us where things stand and we will talk it through with you." />
+      <Band text="Want your government's digital priorities delivered?" />
     </Page>
   );
 }

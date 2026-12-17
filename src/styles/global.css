@@ -136,3 +136,5 @@ h1,h2,h3{text-wrap:balance}
   .ft-cols{grid-column:1/-1;grid-row:2;justify-content:space-between}
 }
 @media (max-width:759px){.ft-top{justify-content:flex-start!important}}
+/* Sections reached from an in-page link take focus (see Base.astro), without a focus ring on the whole section */
+[data-anchor]:focus{outline:none}

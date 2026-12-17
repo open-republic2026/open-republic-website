@@ -35,7 +35,7 @@ export default function SubscribeDialog({ startStep = 'email', email: email0 = '
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = overflow;
-      try { if (back.current && back.current.focus) back.current.focus(); } catch (e) {}
+      try { if (back.current && back.current.focus) back.current.focus({ preventScroll: true }); } catch (e) {}
     };
   }, []);
   // Move focus to the first control of each step

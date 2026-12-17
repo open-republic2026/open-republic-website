@@ -188,7 +188,7 @@ export default function Policy({ experience = [] }) {
       </Section>
 
       <WorkstreamStrip current="Policy" />
-      <Band text="Drafting a law, a regulation or the rules of a payment scheme? Tell us where you are and the right specialist will get back to you." />
+      <Band text="Drafting a law, a regulation or the rules of a payment scheme?" />
     </Page>
   );
 }

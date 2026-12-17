@@ -255,7 +255,8 @@ export default function WelcomeModal({ enabled = true }) {
     setOpen(false);
     track(how || 'close');
     const el = back.current;
-    if (el && el.focus) setTimeout(() => el.focus(), 0);
+    // Give focus back without scrolling, so closing the popup never moves the reader away from where they are
+    if (el && el.focus) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 0);
   };
 
   // First visit: open after a short pause, unless closed before or on a thank-you page.

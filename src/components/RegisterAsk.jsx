@@ -36,7 +36,7 @@ export default class RegisterAsk extends React.Component {
   }
   close() {
     document.removeEventListener('keydown', this.onKey);
-    this.setState({ open: false }, () => { try { if (this.opener) this.opener.focus(); } catch (e) {} });
+    this.setState({ open: false }, () => { try { if (this.opener) this.opener.focus({ preventScroll: true }); } catch (e) {} });
   }
   render() {
     if (!this.state.open) return null;

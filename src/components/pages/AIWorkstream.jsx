@@ -89,7 +89,7 @@ export default function AIWorkstream({ ethiopia = false }) {
       </Section>
 
       <WorkstreamStrip current="Artificial intelligence" />
-      <Band text="Thinking about AI in your institution or your market? Tell us where you are and we will bring the right specialists." />
+      <Band text="Thinking about AI in your institution or your market?" />
     </Page>
   );
 }

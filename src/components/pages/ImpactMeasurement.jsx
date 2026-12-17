@@ -99,7 +99,7 @@ export default function ImpactMeasurement({ experience = [] }) {
       ) : null}
 
       <WorkstreamStrip current="Impact measurement" />
-      <Band text="Need to show what your programme has changed? Tell us about it and the right specialist will get back to you." />
+      <Band text="Need to show what your programme has changed?" />
     </Page>
   );
 }

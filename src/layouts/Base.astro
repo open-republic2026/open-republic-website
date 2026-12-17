@@ -45,6 +45,55 @@ const org = {
     <!-- Language (English, French or Portuguese): read before the page shows, so a translated page does not flash English. See public/i18n/translate.js. -->
     <script is:inline>(function(){var l="en";try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="fr"||q==="pt"){localStorage.setItem("or-lang",q);l=q;}else{l=localStorage.getItem("or-lang")||"en";}}catch(e){}if(l!=="fr"&&l!=="pt")l="en";var r=document.documentElement;r.setAttribute("data-lang",l);if(l!=="en"){r.lang=l;r.classList.add("or-tr-wait");setTimeout(function(){r.classList.remove("or-tr-wait");},2500);}})();</script>
     <script is:inline defer src="/i18n/translate.js"></script>
+    <script is:inline>
+      // In-page links such as Our mission or AfricaNenda on About (Toch, 17 December 2026: "sometimes you click, it stays
+      // at the top"). Three things used to undo the jump:
+      // 1. A popup that opened after the click (the first-visit welcome) gave focus back to the link when it closed, and
+      //    the browser scrolled back up to the link. Focus now moves to the section itself, without scrolling.
+      // 2. A click made while the page was still arriving found no section yet. This runs in the head, so it catches
+      //    every click and finishes the jump once the section has arrived.
+      // 3. Fonts and pictures above the section change its position a moment later. The section is held in place
+      //    while the page settles (up to 4 seconds), until the reader scrolls, presses a key or clicks.
+      // The skip link keeps the browser's own behaviour.
+      (function () {
+        var run = 0, pending = null, moved = false, ev = ['wheel', 'touchmove', 'keydown', 'mousedown'];
+        for (var k = 0; k < ev.length; k++) window.addEventListener(ev[k], function () { moved = true; }, { capture: true, passive: true, once: true });
+        function find(hash) { try { return hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (e) { return null; } }
+        function align(el) {
+          var want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+          if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: 'start' });
+        }
+        function hold(el) {
+          var mine = ++run, until = Date.now() + 4000;
+          function stop() { if (mine === run) run++; }
+          function check() { if (mine === run && Date.now() < until) align(el); }
+          for (var i = 0; i < ev.length; i++) window.addEventListener(ev[i], stop, { capture: true, passive: true, once: true });
+          document.addEventListener('load', check, true);
+          try { document.fonts.ready.then(check); } catch (e) {}
+          (function tick() { if (mine !== run || Date.now() >= until) { document.removeEventListener('load', check, true); return; } check(); setTimeout(tick, 200); })();
+        }
+        function go(el) {
+          el.scrollIntoView({ block: 'start' });
+          if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); el.setAttribute('data-anchor', ''); }
+          try { el.focus({ preventScroll: true }); } catch (e) {}
+          hold(el);
+        }
+        document.addEventListener('click', function (e) {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var a = e.target && e.target.closest ? e.target.closest('a[href*="#"]') : null;
+          if (!a || a.classList.contains('dp-skip') || a.target === '_blank') return;
+          if (a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search || a.hash.length < 2) return;
+          var el = find(a.hash);
+          if (!el && document.readyState !== 'loading') return;
+          e.preventDefault();
+          if (location.hash !== a.hash) { try { history.pushState(null, '', a.hash); } catch (x) { location.hash = a.hash; return; } }
+          if (el) go(el); else pending = a.hash;
+        });
+        document.addEventListener('DOMContentLoaded', function () { var el = find(pending); pending = null; if (el) go(el); });
+        // Arriving with a section in the address (from another page): hold it while the page settles, unless the reader has moved.
+        window.addEventListener('load', function () { var el = find(location.hash); if (el && !moved) hold(el); });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -87,40 +136,5 @@ const org = {
     </main>
     <Footer client:idle site={site} />
     <WelcomeModal client:load enabled={site.launchWelcome} />
-    <script is:inline>
-      // In-page links (Toch, 17 December 2026: "sometimes it works, sometimes it doesn't"). The browser jumps once, but
-      // translation, fonts and pictures can still change the height of what sits above the section a moment later,
-      // which leaves the reader short of it. This lands on the section and keeps it in place while the page settles,
-      // until the reader scrolls. The skip link keeps the browser's own behaviour, which also moves focus.
-      (function () {
-        function find(hash) { try { return hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (e) { return null; } }
-        var stop = 0;
-        function hold(el) {
-          var mine = ++stop, n = 0;
-          function off() { stop++; }
-          window.addEventListener('wheel', off, { passive: true, once: true });
-          window.addEventListener('touchstart', off, { passive: true, once: true });
-          window.addEventListener('keydown', off, { once: true });
-          (function again() {
-            if (mine !== stop) return;
-            var want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-            if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: 'start' });
-            if (++n < 8) setTimeout(again, 250);
-          })();
-        }
-        document.addEventListener('click', function (e) {
-          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
-          if (!a || a.classList.contains('dp-skip')) return;
-          var href = a.getAttribute('href'), el = find(href);
-          if (!el) return;
-          e.preventDefault();
-          if (location.hash !== href) history.pushState(null, '', href);
-          el.scrollIntoView({ block: 'start' });
-          hold(el);
-        });
-        window.addEventListener('load', function () { var el = find(location.hash); if (el) hold(el); });
-      })();
-    </script>
   </body>
 </html>

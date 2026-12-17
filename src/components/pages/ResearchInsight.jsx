@@ -126,7 +126,7 @@ export default function ResearchInsight({ experience = [], lead }) {
       />
 
       <WorkstreamStrip current="Research and insight" />
-      <Band text="Need evidence before a big decision? Tell us the question and the right specialist will get back to you." />
+      <Band text="Need evidence before a big decision?" />
     </Page>
   );
 }
