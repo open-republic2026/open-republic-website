@@ -21,7 +21,7 @@ const chev = '<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><
 const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"></path></svg>';
 const short = (d) => (d ? new Date(d + 'T12:00:00Z') : null);
 ---
-<Base title={`${n.name}: ${n.tagline}`} description={`${n.name}: ${n.tagline}. A free newsletter from Open Republic's ${n.team}, by email every Monday.`} active="insights">
+<Base title={`${n.name}: ${n.tagline}`} description={`${n.name}: ${n.tagline}. A free newsletter from Open Republic's ${n.team}, by email every ${n.day}.`} active="insights">
   <section style="background: #092847; color: #ffffff">
     <div style={`${wrap}; display: flex; flex-wrap: wrap; align-items: stretch; gap: 48px`}>
       <div id="subscribe" style="flex: 1 1 640px; min-width: 0; padding: 40px 0 clamp(48px, 5.5vw, 80px); display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 80px">
@@ -37,7 +37,7 @@ const short = (d) => (d ? new Date(d + 'T12:00:00Z') : null);
         <div style="margin-top: 8px">
           <SubscribeInline client:idle keys={[n.key]} name={n.name} source={'newsletter-' + n.key} />
         </div>
-        <p style="margin: -6px 0 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">Every Monday, by email, in English. Change or stop any time.</p>
+        <p style="margin: -6px 0 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">Every {n.day}, by email, in English. Change or stop any time.</p>
       </div>
       <div class="dp-wide" aria-hidden="true" style={`flex: 0 1 260px; min-height: 320px; display: flex; border-top: 8px solid ${n.colour}`}>
         <img src={n.pattern} alt="" style="width: 100%; object-fit: cover; display: block" />
@@ -59,7 +59,7 @@ const short = (d) => (d ? new Date(d + 'T12:00:00Z') : null);
         ) : (
           <div style={`background: #E8F4FA; border-top: 4px solid ${n.colour}; padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 12px; align-items: flex-start`}>
             <h2 style="margin: 0; font-size: 26px; line-height: 1.25; font-weight: 700; color: #092847">The first edition is on its way</h2>
-            <p style="margin: 0; font-size: 17px; line-height: 1.6">Subscribe above and it will reach your inbox on a Monday. Every edition will also be published here.</p>
+            <p style="margin: 0; font-size: 17px; line-height: 1.6">Subscribe above and it will reach your inbox on a {n.day}. Every edition will also be published here.</p>
           </div>
         )}
 

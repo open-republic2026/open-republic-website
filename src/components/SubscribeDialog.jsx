@@ -75,6 +75,9 @@ export default function SubscribeDialog({ startStep = 'email', email: email0 = '
     }
   };
   const named = joinNames(preselect);
+  // Each newsletter has its own day; one named newsletter says its day, otherwise the four days together
+  const one = preselect.length === 1 ? NEWSLETTERS.find((n) => n.key === preselect[0]) : null;
+  const when = one ? `Every ${one.day}, by email.` : 'By email, one newsletter a day from Monday to Thursday.';
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: "'Montserrat', system-ui, sans-serif" }}>
@@ -87,7 +90,7 @@ export default function SubscribeDialog({ startStep = 'email', email: email0 = '
         {step === 'email' && (
           <form onSubmit={goOn} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px', margin: 0 }}>
             <p id={`${id}-title`} style={title}>{named ? `Subscribe to ${named}` : 'Subscribe to our newsletters'}</p>
-            <p style={text}>{named ? 'Every Monday, by email. Enter your address, then choose your language. You can add our other newsletters on the next step.' : 'Every Monday, by email. Enter your address, then choose your language and newsletters.'}</p>
+            <p style={text}>{named ? `${when} Enter your address, then choose your language. You can add our other newsletters on the next step.` : `${when} Enter your address, then choose your language and newsletters.`}</p>
             <label htmlFor={`${id}-email`} style={{ fontSize: '14px', fontWeight: 600, color: NAVY, marginTop: '4px' }}>Email address</label>
             <input id={`${id}-email`} type="email" autoComplete="email" placeholder="name@organisation.org" value={email} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} aria-invalid={emailError ? 'true' : 'false'} aria-describedby={`${id}-email-error`} style={{ height: '52px', padding: '0 16px', fontFamily: 'inherit', fontSize: '16px', color: NAVY, border: `1.5px solid ${emailError ? '#A3342C' : '#6B7A8C'}`, background: '#ffffff', boxSizing: 'border-box', width: '100%' }} />
             <p id={`${id}-email-error`} role="alert" style={{ margin: 0, fontSize: '14px', lineHeight: 1.4, color: '#A3342C' }}>{emailError}</p>

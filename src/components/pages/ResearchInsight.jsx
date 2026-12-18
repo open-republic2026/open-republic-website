@@ -105,7 +105,7 @@ export default function ResearchInsight({ experience = [], lead }) {
         </Section>
       ) : null}
 
-      <Section id="newsletters" kicker="Insight every week" title="Four newsletters from our practices" lead="Every Monday, each of our practices picks the development that mattered most for Africa that week and explains why, then rounds up the rest of the week's news." aside={<MoreLink href="/insights/newsletters/">All newsletters</MoreLink>}>
+      <Section id="newsletters" kicker="Insight every week" title="Four newsletters from our practices" lead="Every day from Monday to Thursday, one of our practices picks the development that mattered most for Africa in the week before and explains why, then rounds up the rest of that week's news." aside={<MoreLink href="/insights/newsletters/">All newsletters</MoreLink>}>
         <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>
           {NEWSLETTERS.map((n) => (
             <li key={n.key}>
