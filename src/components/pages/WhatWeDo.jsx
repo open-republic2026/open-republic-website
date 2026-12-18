@@ -1,40 +1,13 @@
-// Expertise (/what-we-do/), redesigned 17 December 2026 (Toch: "can be better designed, just following the styles that
+// Expertise (/what-we-do/), redesigned 17 December 2026 (the four practices keep their earlier rows, Toch 18 December) (Toch: "can be better designed, just following the styles that
 // we have in the most recent pages") with the shared parts the workstream, policy and presidential delivery pages use.
 // The practice and workstream copy is the page's earlier copy, and the presidential delivery and policy blocks reuse
 // the words of their own pages and the homepage, so most of it is already translated. As on the presidential delivery
 // page: no clients, budgets, funders or track record. The Policy Retainer is for private companies only.
 import React from 'react';
 import {
-  NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, TEXT, MUTED, WRAP, H2, LEAD, CHIP, kicker,
+  NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, TEXT, MUTED, WRAP, H2, LEAD, kicker,
   Page, Hero, PageNav, Section, Badge, Chevron, Arrow, MoreLink, Band,
 } from './WorkstreamParts.jsx';
-
-const PRACTICES = [
-  {
-    id: 'payments', name: 'Payments and digital financial services', colour: SKY, href: '/what-we-do/payments-and-digital-financial-services/',
-    text: 'Payments that every person can use, simply and safely. We help public institutions and service providers shape payment systems that serve everyone, from national strategy and regulation to inclusion and impact measurement.',
-    help: ['National payment strategies and roadmaps', 'Market research and diagnostics', 'Payment law, regulation and scheme rules', 'Implementation support for instant payment systems', 'Financial inclusion: people, merchants and government payments', 'Business strategy for payment operators', 'Virtual assets policy'],
-    with: ['Central banks and regional monetary bodies', 'Public and private switches', 'Banks, fintechs and card schemes', 'Mobile money providers', 'Development partners and funders'],
-  },
-  {
-    id: 'egov', name: 'E-government services', colour: LAGOON, href: '/what-we-do/e-government-services/',
-    text: 'Strategy, delivery units and policy support for digital government and public services that people can reach, trust and use online.',
-    help: ['Digital government strategies', 'Policy and legal frameworks', 'Service design and redesign', 'Delivery and programme offices', 'Take-up, inclusion and evaluation'],
-    with: ['Ministries and digital government agencies', 'Revenue and public service agencies', 'Offices at the centre of government', 'Development partners and funders'],
-  },
-  {
-    id: 'identity', name: 'Identity', colour: LEAF, href: '/what-we-do/identity/',
-    text: 'Policy, strategy and inclusion support for digital identity that everyone can get, trust and use, as the foundation for payments, public services and data sharing.',
-    help: ['Identity strategies and policy', 'Inclusive registration and use', 'Data protection and trust frameworks', 'Using identity across payments and services', 'Impact measurement'],
-    with: ['National identity authorities', 'Ministries and regulators', 'Financial institutions that rely on identity', 'Development partners and funders'],
-  },
-  {
-    id: 'open-economy', name: 'Open Economy', colour: SUN, href: '/what-we-do/open-economy/',
-    text: 'From open banking to open finance, open data and an open economy: the policy, standards and market support that let data move safely, with consent.',
-    help: ['Open banking and open finance frameworks', 'Data sharing standards', 'Consent and data protection', 'Open data policy', 'Market research and take-up'],
-    with: ['Central banks and financial regulators', 'Data protection authorities', 'Banks, fintechs and data users', 'Development partners and funders'],
-  },
-];
 
 // The lifecycle, as on How we work
 const LIFECYCLE = [
@@ -97,40 +70,7 @@ const LEADS = [
   ['betty-chiwayu', [['Programme management', '/what-we-do/programme-management/'], ['Inclusion', '/what-we-do/inclusion/']]],
 ];
 
-const SUB = { margin: '0', fontSize: '13px', fontWeight: '700', letterSpacing: '0.12em', textTransform: 'uppercase', color: DEEP };
 const BTN = { textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '12px 24px', minHeight: '52px', boxSizing: 'border-box', lineHeight: '1.3', display: 'inline-flex', alignItems: 'center', gap: '10px' };
-
-const PracticeCard = ({ p }) => (
-  <article id={p.id} style={{ scrollMarginTop: '24px', background: '#ffffff', border: `1px solid ${LINE}`, borderTop: `4px solid ${p.colour}`, padding: 'clamp(24px, 2.8vw, 36px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-        <svg width="16" height="27" viewBox="0 0 20 34" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><path d="M0 11.5L20 0V22.5L0 34Z" fill={p.colour} /></svg>
-        <h3 style={{ margin: '0', fontSize: 'clamp(23px, 2.1vw, 28px)', lineHeight: '1.2', fontWeight: '700', color: NAVY }}>{p.name}</h3>
-      </div>
-      <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>{p.text}</p>
-    </div>
-    <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <h4 style={SUB}>We help with</h4>
-      <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: '9px 28px' }}>
-        {p.help.map((h) => (
-          <li key={h} style={{ display: 'flex', gap: '10px', alignItems: 'baseline', fontSize: '15px', lineHeight: '1.45' }}>
-            <span aria-hidden="true" style={{ flex: 'none', width: '7px', height: '7px', background: p.colour, transform: 'translateY(-2px)' }} />
-            <span>{h}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <h4 style={SUB}>We work with</h4>
-      <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        {p.with.map((w) => <li key={w} style={{ ...CHIP, fontSize: '13.5px', padding: '7px 12px' }}>{w}</li>)}
-      </ul>
-    </div>
-    <div style={{ marginTop: 'auto' }}>
-      <MoreLink href={p.href}>Explore the practice</MoreLink>
-    </div>
-  </article>
-);
 
 const WorkstreamCard = ({ w }) => (
   <li style={{ minWidth: '0' }}>
@@ -215,11 +155,8 @@ export default function WhatWeDo({ pdLead, people = [] }) {
         ['Our leads', '#leads'],
       ]} />
 
-      <Section id="practices" kicker="Four practices" title="Specialists in the systems countries depend on" lead="Each practice brings together specialists who have built and run these systems, and draws on all seven workstreams.">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(520px, 100%), 1fr))', gap: '24px' }}>
-          {PRACTICES.map((p) => <PracticeCard key={p.id} p={p} />)}
-        </div>
-      </Section>
+      {/* The practices as they were before the redesign (Toch, 18 December 2026: "this part of this page should go back to how it was before") */}
+      <section id="practices" style={{scrollMarginTop: "24px", padding: "clamp(58px, 6.67vw, 96px) 0 clamp(43px, 5.0vw, 72px)", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex", flexDirection: "column", gap: "0"}}><div id="payments" style={{borderTop: "2px solid #092847", padding: "40px 0 48px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "32px 48px"}}><div style={{display: "flex", flexDirection: "column", gap: "14px"}}><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M0 11.5L20 0V22.5L0 34Z" fill="#1A97D4" /></svg><h2 style={{margin: "0", fontSize: "28px", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"Payments and digital financial services"}</h2><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6"}}>{"Payments that every person can use, simply and safely. We help public institutions and service providers shape payment systems that serve everyone, from national strategy and regulation to inclusion and impact measurement."}</p><a href="/what-we-do/payments-and-digital-financial-services/" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We help with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"National payment strategies and roadmaps"}</li><li>{"Market research and diagnostics"}</li><li>{"Payment law, regulation and scheme rules"}</li><li>{"Implementation support for instant payment systems"}</li><li>{"Financial inclusion: people, merchants and government payments"}</li><li>{"Business strategy for payment operators"}</li><li>{"Virtual assets policy"}</li></ul></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We work with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Central banks and regional monetary bodies"}</li><li>{"Public and private switches"}</li><li>{"Banks, fintechs and card schemes"}</li><li>{"Mobile money providers"}</li><li>{"Development partners and funders"}</li></ul></div></div><div id="egov" style={{borderTop: "2px solid #092847", padding: "40px 0 48px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "32px 48px"}}><div style={{display: "flex", flexDirection: "column", gap: "14px"}}><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M0 11.5L20 0V22.5L0 34Z" fill="#4EC2C2" /></svg><h2 style={{margin: "0", fontSize: "28px", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"E-government services"}</h2><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6"}}>{"Strategy, delivery units and policy support for digital government and public services that people can reach, trust and use online."}</p><a href="/what-we-do/e-government-services/" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We help with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Digital government strategies"}</li><li>{"Policy and legal frameworks"}</li><li>{"Service design and redesign"}</li><li>{"Delivery and programme offices"}</li><li>{"Take-up, inclusion and evaluation"}</li></ul></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We work with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Ministries and digital government agencies"}</li><li>{"Revenue and public service agencies"}</li><li>{"Offices at the centre of government"}</li><li>{"Development partners and funders"}</li></ul></div></div><div id="identity" style={{borderTop: "2px solid #092847", padding: "40px 0 48px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "32px 48px"}}><div style={{display: "flex", flexDirection: "column", gap: "14px"}}><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M0 11.5L20 0V22.5L0 34Z" fill="#5FBF86" /></svg><h2 style={{margin: "0", fontSize: "28px", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"Identity"}</h2><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6"}}>{"Policy, strategy and inclusion support for digital identity that everyone can get, trust and use, as the foundation for payments, public services and data sharing."}</p><a href="/what-we-do/identity/" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We help with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Identity strategies and policy"}</li><li>{"Inclusive registration and use"}</li><li>{"Data protection and trust frameworks"}</li><li>{"Using identity across payments and services"}</li><li>{"Impact measurement"}</li></ul></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We work with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"National identity authorities"}</li><li>{"Ministries and regulators"}</li><li>{"Financial institutions that rely on identity"}</li><li>{"Development partners and funders"}</li></ul></div></div><div id="open-economy" style={{borderTop: "2px solid #092847", padding: "40px 0 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: "32px 48px"}}><div style={{display: "flex", flexDirection: "column", gap: "14px"}}><svg width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M0 11.5L20 0V22.5L0 34Z" fill="#F7C941" /></svg><h2 style={{margin: "0", fontSize: "28px", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}>{"Open Economy"}</h2><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6"}}>{"From open banking to open finance, open data and an open economy: the policy, standards and market support that let data move safely, with consent."}</p><a href="/what-we-do/open-economy/" style={{color: "#092847", textDecoration: "none", fontSize: "15px", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "44px"}}>{"Explore the practice "}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We help with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Open banking and open finance frameworks"}</li><li>{"Data sharing standards"}</li><li>{"Consent and data protection"}</li><li>{"Open data policy"}</li><li>{"Market research and take-up"}</li></ul></div><div style={{display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.12em", textTransform: "uppercase", color: "#137BB0"}}>{"We work with"}</p><ul style={{margin: "0", paddingLeft: "18px", fontSize: "15.5px", lineHeight: "1.55", display: "flex", flexDirection: "column", gap: "8px"}}><li>{"Central banks and financial regulators"}</li><li>{"Data protection authorities"}</li><li>{"Banks, fintechs and data users"}</li><li>{"Development partners and funders"}</li></ul></div></div></div></section>
 
       <Section id="workstreams" bg={MIST} kicker="In every practice" title="Seven workstreams across the whole lifecycle" lead="One team can carry your work from the first research to evidence of impact, so nothing is lost between stages.">
         <ol className="or-row" aria-label="The lifecycle" style={{ '--n': 3, listStyle: 'none', margin: '0 0 40px', padding: '0' }}>
