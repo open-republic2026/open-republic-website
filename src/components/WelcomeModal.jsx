@@ -312,7 +312,7 @@ export default function WelcomeModal({ enabled = true }) {
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="or-wel-title" tabIndex={-1} style={{ ...S.dialog, outline: 'none' }}>
         <div style={S.top}>
           <h2 id="or-wel-title" style={S.title}>Welcome to Open Republic</h2>
-          <p style={S.lead}>We are delighted to launch Open Republic, a new specialist firm for digital public infrastructure transformation, backed by the AfricaNenda Foundation.</p>
+          <p style={S.lead}>We are delighted to launch Open Republic, a new specialist firm for digital economy development and transformation, backed by the AfricaNenda Foundation.</p>
         </div>
         <button type="button" aria-label="Close" onClick={() => close('close')} style={S.close}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="2"></path></svg>

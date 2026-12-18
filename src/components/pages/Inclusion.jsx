@@ -125,12 +125,6 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         </div>
       </Section>
 
-      <LeadBlock
-        person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}
-        lead={lead}
-        bio="Betty leads our inclusion and programme management workstreams. Her financial inclusion work includes the design of Uganda's second National Financial Inclusion Strategy, the National Bank of Rwanda's roadmap for digitising savings groups and CGAP research on how payment choice affects women who receive government payments. She led AfricaNenda's State of Inclusive Instant Payment Systems in Africa 2026 report. Based in Harare."
-      />
-
       {experience.length || insight ? (
         <Section
           id="experience"
@@ -155,6 +149,12 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
           </ExperienceCards>
         </Section>
       ) : null}
+
+      <LeadBlock
+        person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}
+        lead={lead}
+        bio="Betty leads our inclusion and programme management workstreams. Her financial inclusion work includes the design of Uganda's second National Financial Inclusion Strategy, the National Bank of Rwanda's roadmap for digitising savings groups and CGAP research on how payment choice affects women who receive government payments. She led AfricaNenda's State of Inclusive Instant Payment Systems in Africa 2026 report. Based in Harare."
+      />
 
       <WorkstreamStrip current="Inclusion" />
       <Band text="Want more people using your service?" />

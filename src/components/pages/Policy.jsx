@@ -2,15 +2,15 @@
 // style, that includes the Policy Retainer and links to its own page for the detail. Public-sector policy work (laws,
 // regulations, scheme rules, oversight) comes first; the Policy Retainer is for private companies only
 // (Toch, 17 December 2026: not foundations, NGOs, development partners or governments). Its plans and policy areas come from PolicyRetainer.jsx, so the two pages
-// stay in step. Experience cards come from cleared Experience entries tagged Policy. The Association Policy Desk
-// (Toch, 17 December 2026) has a short section with Learn more; its offers come from AssociationPolicyDesk.jsx.
+// stay in step. Experience cards come from cleared Experience entries tagged Policy. The Policy Desk
+// (Toch, 17 December 2026) has a short section with Learn more; its offers come from PolicyDesk.jsx.
 import React from 'react';
 import {
   NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
   Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow, LeadBlock,
 } from './WorkstreamParts.jsx';
 import { PLANS, AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './PolicyRetainer.jsx';
-import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './AssociationPolicyDesk.jsx';
+import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './PolicyDesk.jsx';
 
 const RETAINER = '/what-we-do/policy-retainer/';
 
@@ -61,7 +61,7 @@ const WHO = [
   'Regional bodies and economic communities',
   'Payment system operators and switches',
   'Payment companies, fintechs, mobile money providers and banks, through the Policy Retainer',
-  'Fintech, payments and banking associations, through the Association Policy Desk',
+  'Fintech, payments and banking associations, through the Policy Desk',
 ];
 
 export default function Policy({ experience = [], lead }) {
@@ -102,9 +102,6 @@ export default function Policy({ experience = [], lead }) {
       <Section id="approach" bg={MIST} kicker="How we work" title="Drafted with the people who will apply them" lead="Every rule is tested with those who will apply it and those it affects, before it is final.">
         <Steps items={APPROACH} chipBg="#ffffff" />
       </Section>
-
-      {/* Workstream lead (Toch, 17 December 2026): Alexandra leads all of policy, including both products below */}
-      <LeadBlock person={POLICY_LEAD} lead={lead} bio={POLICY_LEAD_BIO} bg="#ffffff" />
 
       {/* The Policy Retainer, in brief; the full offer, plans and sign-up are on its own page */}
       <section id="policy-retainer" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
@@ -159,7 +156,7 @@ export default function Policy({ experience = [], lead }) {
         </div>
       </section>
 
-      {/* The Association Policy Desk, in brief; the full offer and the request form are on its own page */}
+      {/* The Policy Desk, in brief; the full offer and the request form are on its own page */}
       <section id="associations" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
         <div style={{ ...WRAP, display: 'flex', flexDirection: 'column', gap: '36px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -186,7 +183,7 @@ export default function Policy({ experience = [], lead }) {
               </li>
             ))}
           </ul>
-          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6' }}>Prices are in US dollars. <a href={DESK_HREF} style={{ color: NAVY, fontWeight: '700' }}>See everything the Association Policy Desk includes</a></p>
+          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6' }}>Prices are in US dollars. <a href={DESK_HREF} style={{ color: NAVY, fontWeight: '700' }}>See everything the Policy Desk includes</a></p>
         </div>
       </section>
 
@@ -224,6 +221,10 @@ export default function Policy({ experience = [], lead }) {
           </div>
         </div>
       </Section>
+
+      {/* Workstream lead (Toch, 17 December 2026): Alexandra leads all of policy, including both products above.
+          Leads come last on every practice and workstream page (Toch, 17 December 2026). */}
+      <LeadBlock person={POLICY_LEAD} lead={lead} bio={POLICY_LEAD_BIO} bg="#ffffff" />
 
       <WorkstreamStrip current="Policy" />
       <Band text="Drafting a law, a regulation or the rules of a payment scheme?" />

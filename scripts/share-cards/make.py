@@ -2,7 +2,8 @@
 (Toch, 17 December 2026: "when someone shares the link, the thing that shows up makes sense").
 
 Each card is 1200 x 630 pixels, in the house style: the page's kicker in yellow, its headline in white, the wordmark
-and "An AfricaNenda venture" below, and the brand strip on the right (base.png). The words are the pages' own.
+below, and the brand strip on the right (base.png). The words are the pages' own. Cards and preview text do not
+mention AfricaNenda (Toch, 17 December 2026); the site itself still does.
 
 Run from the repository root after changing a headline, then commit the pictures:
     python3 scripts/share-cards/make.py
@@ -20,7 +21,7 @@ WHITE = (255, 255, 255)
 
 # name: (kicker, headline)
 CARDS = {
-    'home': ('Digital public infrastructure transformation', 'We help emerging countries and regions build sustainable digital societies.'),
+    'home': ('Digital economy development and transformation', 'We help emerging countries and regions build sustainable digital societies.'),
     'about': ('About Open Republic', 'A world where every person can pay, prove who they are and reach public services, simply and safely.'),
     'how-we-work': ('How we work', 'From the first conversation to long after handover'),
     'people': ('People', 'The specialists behind Open Republic'),
@@ -53,7 +54,7 @@ CARDS = {
     'ai': ('Artificial intelligence', 'Making artificial intelligence work for digital public infrastructure'),
     'presidential-delivery': ('Presidential Delivery Unit', "Delivery units that turn a head of state's digital priorities into results"),
     'policy-retainer': ('Policy Retainer · For private companies', 'Stay ahead of the policy that shapes your markets'),
-    'association-policy-desk': ('Association Policy Desk', "Your association's policy team, whenever policymakers act"),
+    'policy-desk': ('Policy Desk · For industry associations', "Your association's policy team, whenever policymakers act"),
 }
 
 LEFT, RIGHT_EDGE, KICKER_Y, HEAD_Y, HEAD_BOTTOM = 80, 850, 74, 122, 420

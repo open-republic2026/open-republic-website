@@ -250,6 +250,8 @@ function useCopy(email) {
 // Workstream lead (Toch, 17 December 2026: Betty leads Programme management and Inclusion, Monica leads Research and
 // insight): photo, name, title and a short bio, with "Schedule a meeting", "Copy email" and the profile link.
 // `lead` comes from practiceLead() in content.js. The page must load on the client (client:load) for "Copy email".
+// The lead's section comes last on every practice and workstream page, just before the workstream strip and the
+// closing band, so readers finish on the person to contact (Toch, 17 December 2026).
 export const LeadBlock = ({ person, bio, lead, kicker: k = 'Workstream lead', bg = MIST }) => {
   const email = (lead && lead.email) || '';
   const book = (lead && lead.book) || '/contact/';

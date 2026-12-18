@@ -22,7 +22,7 @@ interface Props {
 const { title, description, active = 'home', image, imageAlt, noindex = false, type = 'website' } = Astro.props;
 const c = await loadContent();
 const site = siteOf(c);
-const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital public infrastructure transformation' : `${title} | Open Republic`;
+const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital economy development and transformation' : `${title} | Open Republic`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 // The picture apps show when the link is shared: the page's own (a newsletter photo), else its share card (src/lib/share.js)
 const ogImage = new URL(image || shareCard(Astro.url.pathname), Astro.site).toString();
@@ -36,13 +36,13 @@ const org = {
   url: Astro.site?.toString(),
   logo: new URL('/images/logo/wordmark-navy.svg', Astro.site).toString(),
   email: site.email,
-  description: 'Specialist professional services firm for digital public infrastructure transformation. An AfricaNenda venture.',
+  description: 'Specialist professional services firm for digital economy development and the digital transformation of societies.',
   parentOrganization: { '@type': 'Organization', name: 'AfricaNenda Foundation' },
   areaServed: 'Emerging markets',
   sameAs: site.linkedin ? [site.linkedin] : [],
 };
 // The site's name for Google, shown above each result (as "McKinsey & Company" is above theirs)
-const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Open Republic', alternateName: 'Open Republic, an AfricaNenda venture', url: Astro.site?.toString() };
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Open Republic', url: Astro.site?.toString() };
 const isHome = Astro.url.pathname === '/';
 ---
 <!doctype html>

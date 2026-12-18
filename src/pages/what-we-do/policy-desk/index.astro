@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PolicyDesk from '../../../components/pages/PolicyDesk.jsx';
+import { loadContent, practiceLead } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Policy Desk" description="A policy desk for fintech, payments, digital financial services and banking associations: free continuous policy tracking, policy responses and a retainer." active="what">
+  <PolicyDesk client:load email={c.settings.email || "hello@open-republic.co"} lead={practiceLead(c, "alexandra-essirard")} />
+</Base>

@@ -32,6 +32,12 @@
   to = "/experience/:splat"
   status = 301
 
+# The Association Policy Desk is now the Policy Desk (Toch, 17 December 2026)
+[[redirects]]
+  from = "/what-we-do/association-policy-desk/*"
+  to = "/what-we-do/policy-desk/:splat"
+  status = 301
+
 # Newsletter sign-up endpoint used by the footer and the Insights page.
 [[redirects]]
   from = "/api/subscribe"

@@ -76,11 +76,11 @@ export const PLANS = [
   },
 ];
 
-// Alexandra Essirard leads the whole policy workstream, the Policy Retainer and the Association Policy Desk (Toch,
+// Alexandra Essirard leads the whole policy workstream, the Policy Retainer and the Policy Desk (Toch,
 // 17 December 2026: "the overall lead for policy ... put her across the three"). The Policy page and the Association
 // Policy Desk page show the same lead section.
 export const POLICY_LEAD = { slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' };
-export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Association Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
+export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
 
 export const AREAS = [
   'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',

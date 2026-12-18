@@ -4,6 +4,6 @@ import About from '../components/pages/About.jsx';
 import { loadContent, peopleCards, mentionsProps, hubsList } from '../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="About us" description="A specialist firm for digital public infrastructure transformation, founded by specialists who have built these systems, backed by the AfricaNenda Foundation." active="about">
+<Base title="About us" description="A specialist firm for digital economy development and the digital transformation of societies, founded by specialists who have built these systems." active="about">
   <About people={peopleCards(c)} mentions={mentionsProps(c)} hubs={hubsList(c)} />
 </Base>

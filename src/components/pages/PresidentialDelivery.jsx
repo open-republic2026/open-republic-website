@@ -138,13 +138,6 @@ export default function PresidentialDelivery({ lead }) {
         </ul>
       </Section>
 
-      <LeadBlock
-        kicker="Presidential delivery lead"
-        person={{ slug: 'tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner' }}
-        lead={lead}
-        bio="Tochukwu co-founded Open Republic and leads our presidential delivery work and our e-government services practice. He has ten years of experience across more than 20 countries, leading national strategies, regional payment system programmes and impact measurement and learning partnerships with governments, central banks and development partners. Based in Dubai."
-      />
-
       <Section id="behind-it" kicker="All our practices behind it" title="Specialists for every building block">
         <div className="or-split">
           <ul aria-label="What each practice brings" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -180,6 +173,13 @@ export default function PresidentialDelivery({ lead }) {
           </div>
         </div>
       </Section>
+
+      <LeadBlock
+        kicker="Presidential delivery lead"
+        person={{ slug: 'tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner' }}
+        lead={lead}
+        bio="Tochukwu co-founded Open Republic and leads our presidential delivery work and our e-government services practice. He has ten years of experience across more than 20 countries, leading national strategies, regional payment system programmes and impact measurement and learning partnerships with governments, central banks and development partners. Based in Dubai."
+      />
 
       <Band text="Want your government's digital priorities delivered?" />
     </Page>

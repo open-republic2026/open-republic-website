@@ -32,8 +32,8 @@ async function sha256(text) {
 // Share pictures and icons: open to everyone (see above)
 const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
 
-const TITLE = 'Open Republic | Digital public infrastructure transformation';
-const DESCRIPTION = 'Specialist professional services firm for digital public infrastructure transformation, from the first strategy to lasting impact. An AfricaNenda venture.';
+const TITLE = 'Open Republic | Digital economy development and transformation';
+const DESCRIPTION = 'Specialist professional services firm for digital economy development and the digital transformation of societies, from the first strategy to lasting impact.';
 
 const holding = (origin) => `<!DOCTYPE html>
 <html lang="en">
