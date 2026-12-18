@@ -144,7 +144,7 @@ export default function WhatWeDo({ pdLead, people = [] }) {
       <Hero
         kicker="Expertise"
         title="Four practices, seven workstreams and specialists in each"
-        lead="We help governments, regulators, service providers and development partners design, build and run the systems their digital economies depend on."
+        lead="We help governments, regulators, service providers and development partners design, build and run the systems and ecosystems their digital economies depend on."
         strip={SKY}
       />
 

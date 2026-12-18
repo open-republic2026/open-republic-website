@@ -19,7 +19,7 @@ const WorkAndStory = () => (
   <div className="or-split">
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <h3 style={{ ...CARD_H, color: NAVY }}>Our work</h3>
-      <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>We work alongside governments, regulators and service providers to design, build and run the systems their digital economies depend on: payments, identity, open data and digital government.</p>
+      <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>We work alongside governments, regulators and service providers to design, build and run the systems and ecosystems their digital economies depend on: payments, identity, open data and digital government.</p>
       <ul aria-label="Our four practices" style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {PRACTICES.map(([name, href, colour]) => (
           <li key={href}>
