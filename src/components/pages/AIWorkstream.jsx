@@ -42,7 +42,7 @@ export default function AIWorkstream({ ethiopia = false }) {
       <Hero
         crumb="Artificial intelligence"
         kicker="Workstream 07 · Shape · Deliver"
-        title="Making artificial intelligence work for digital public infrastructure"
+        title="Making artificial intelligence work for the digital economy"
         lead="We help our clients set their artificial intelligence (AI) strategy and put it into practice. We also help whole ecosystems work out what role AI should play in payments, identity and public services, and the rules it needs."
         strip={SUNSET}
       />
@@ -63,7 +63,7 @@ export default function AIWorkstream({ ethiopia = false }) {
             dark
             accent={SUN}
             kicker="For your ecosystem"
-            title="The role of AI in digital public infrastructure"
+            title="The role of AI in the digital economy"
             text="For regulators, operators and the partners who build with them."
             rows={ECOSYSTEM}
             footer={ethiopia ? (

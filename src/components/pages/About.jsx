@@ -36,7 +36,7 @@ const WorkAndStory = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ background: MIST, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <h3 style={{ ...CARD_H, color: NAVY }}>Our story</h3>
-        <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Open Republic was founded by specialists who have spent their careers building these systems, and is backed by the AfricaNenda Foundation, to put that experience at the service of every country that needs it.</p>
+        <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Open Republic was founded by specialists who have spent their careers helping countries build their digital economies, and is backed by the AfricaNenda Foundation, to put that experience at the service of every country that needs it.</p>
         <MoreLink href="/people/">Meet our specialists</MoreLink>
       </div>
       <div style={{ background: NAVY, color: ON_NAVY, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -76,7 +76,7 @@ const People = ({ people }) => (
         <li style={{ minWidth: '0', background: NAVY, color: ON_NAVY, padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <p style={kicker(SUN)}>Global South DPI Learning Network</p>
           <h3 style={{ margin: '0', fontSize: '20px', lineHeight: '1.3', fontWeight: '700', color: '#ffffff' }}>Peers on your project, from across the Global South</h3>
-          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Senior Advisors and institutions that have built these systems join our project teams.</p>
+          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Senior Advisors and institutions that have done this work in their own countries join our project teams.</p>
           <div style={{ marginTop: 'auto' }}><MoreLink href="/learning-network/" colour="#ffffff">Explore the network</MoreLink></div>
         </li>
       </ul>

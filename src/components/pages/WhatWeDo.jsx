@@ -2,7 +2,7 @@
 // we have in the most recent pages") with the shared parts the workstream, policy and presidential delivery pages use.
 // The practice and workstream copy is the page's earlier copy, and the presidential delivery and policy blocks reuse
 // the words of their own pages and the homepage, so most of it is already translated. As on the presidential delivery
-// page: no clients, budgets, funders or track record. The Policy Retainer is for private companies only.
+// page: no clients, budgets, funders or track record. Corporate Policy Support is for private companies only.
 import React from 'react';
 import {
   NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, TEXT, MUTED, WRAP, H2, LEAD, kicker,
@@ -30,7 +30,7 @@ const WORKSTREAMS = [
   { n: '06', name: 'Research and insight', stages: 'Shape · Sustain', colour: SKY, href: '/what-we-do/research-and-insight/', more: 'Explore research and insight',
     text: 'Market studies, diagnostics, surveys and data analysis that put evidence behind every decision.' },
   { n: '07', name: 'Artificial intelligence', stages: 'Shape · Deliver', colour: LAGOON, href: '/what-we-do/ai/', more: 'Explore AI',
-    text: 'AI strategy and implementation support for our clients, and the role of AI across payments, identity and digital public infrastructure.' },
+    text: 'AI strategy and implementation support for our clients, and the role of AI across payments, identity and the wider digital economy.' },
 ];
 
 // The presidential delivery page's three phases
@@ -44,11 +44,11 @@ const PD_PHASES = [
 // band off the homepage the same evening ("too early to sell there").
 const POLICY = [
   {
-    kicker: 'For companies', name: 'Policy Retainer', colour: SUN,
+    kicker: 'For companies', name: 'Corporate Policy Support', colour: SUN,
     text: 'For payment companies, fintechs, mobile money providers and banks. We track the policy issues that matter to your business, explain what they mean for you and help you engage the policymakers behind the decisions.',
     rows: [['Policy Tracker', 'Free forever, for one country'], ['Policy Advisory', 'A whole subregion, with your first month free'], ['Policy Engagement', 'Meetings with the policymakers in your markets']],
-    primary: ['Start free policy tracking', '/what-we-do/policy-retainer/?plan=tracker#sign-up'],
-    secondary: ['See the plans', '/what-we-do/policy-retainer/'],
+    primary: ['Start free policy tracking', '/what-we-do/corporate-policy-support/?plan=tracker#sign-up'],
+    secondary: ['See the plans', '/what-we-do/corporate-policy-support/'],
   },
   {
     kicker: 'For associations', name: 'Policy Desk', colour: LAGOON,
@@ -67,7 +67,7 @@ const LEADS = [
   ['ashish-chakrabarti', [['Identity', '/what-we-do/identity/']]],
   ['monica-fluke', [['Open Economy', '/what-we-do/open-economy/'], ['Research and insight', '/what-we-do/research-and-insight/']]],
   ['chinonso-ezebuiro', [['Strategy', '/what-we-do/strategy/']]],
-  ['alexandra-essirard', [['Policy', '/what-we-do/policy/'], ['Policy Retainer', '/what-we-do/policy-retainer/'], ['Policy Desk', '/what-we-do/policy-desk/']]],
+  ['alexandra-essirard', [['Policy', '/what-we-do/policy/'], ['Corporate Policy Support', '/what-we-do/corporate-policy-support/'], ['Policy Desk', '/what-we-do/policy-desk/']]],
   ['betty-chiwayu', [['Programme management', '/what-we-do/programme-management/'], ['Inclusion', '/what-we-do/inclusion/']]],
 ];
 
@@ -209,7 +209,7 @@ export default function WhatWeDo({ pdLead, people = [] }) {
         id="policy-solutions"
         kicker="Policy workstream"
         title="Policy solutions"
-        lead="Central banks, regulators and governments are rewriting the rules for payments, digital financial services and digital public infrastructure. We help companies and industry associations keep track of the changes and respond to them."
+        lead="Central banks, regulators and governments are rewriting the rules for payments, digital financial services and the wider digital economy. We help companies and industry associations keep track of the changes and respond to them."
         aside={<MoreLink href="/what-we-do/policy/">Explore policy</MoreLink>}
       >
         <div className="or-split">
@@ -224,7 +224,7 @@ export default function WhatWeDo({ pdLead, people = [] }) {
             <li style={{ minWidth: '0', background: NAVY, color: ON_NAVY, padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(SUN)}>Global South DPI Learning Network</p>
               <h3 style={{ margin: '0', fontSize: '20px', lineHeight: '1.3', fontWeight: '700', color: '#ffffff' }}>Peers on your project, from across the Global South</h3>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Senior Advisors and institutions that have built these systems join our project teams.</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Senior Advisors and institutions that have done this work in their own countries join our project teams.</p>
               <div style={{ marginTop: 'auto' }}><MoreLink href="/learning-network/" colour="#ffffff">Explore the network</MoreLink></div>
             </li>
           </ul>

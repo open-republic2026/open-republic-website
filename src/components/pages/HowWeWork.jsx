@@ -49,7 +49,7 @@ const KT_PHASES = [
 
 const DRAWS_ON = [
   { kicker: 'Global South DPI Learning Network', title: 'Peers on your project, from across the Global South', colour: LAGOON,
-    text: "Institutions that have built these systems join your project as peer exchange partners. We also host quarterly learning sessions, make introductions between institutions working on the same problems and draw on AfricaNenda's network across Africa.",
+    text: "Institutions that have done this work in their own countries join your project as peer exchange partners. We also host quarterly learning sessions, make introductions between institutions working on the same problems and draw on AfricaNenda's network across Africa.",
     link: ['Explore the network', '/learning-network/'] },
   { kicker: 'Research and evidence', title: 'Evidence at every step', colour: SKY,
     text: 'We bring research and data into every engagement, from the diagnostic that shapes a strategy to the evaluation that shows what has changed.',

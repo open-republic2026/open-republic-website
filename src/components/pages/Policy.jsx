@@ -1,7 +1,7 @@
 // Policy workstream page (Toch, 17 December 2026): "a broader policy page like the other workstreams", in the same
-// style, that includes the Policy Retainer and links to its own page for the detail. Public-sector policy work (laws,
-// regulations, scheme rules, oversight) comes first; the Policy Retainer is for private companies only
-// (Toch, 17 December 2026: not foundations, NGOs, development partners or governments). Its plans and policy areas come from PolicyRetainer.jsx, so the two pages
+// style, that includes Corporate Policy Support and links to its own page for the detail. Public-sector policy work (laws,
+// regulations, scheme rules, oversight) comes first; Corporate Policy Support is for private companies only
+// (Toch, 17 December 2026: not foundations, NGOs, development partners or governments). Its plans and policy areas come from CorporatePolicySupport.jsx, so the two pages
 // stay in step. Experience cards come from cleared Experience entries tagged Policy. The Policy Desk
 // (Toch, 17 December 2026) has a short section with Learn more; its offers come from PolicyDesk.jsx.
 import React from 'react';
@@ -9,10 +9,10 @@ import {
   NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
   Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow, LeadBlock,
 } from './WorkstreamParts.jsx';
-import { PLANS, AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './PolicyRetainer.jsx';
+import { PLANS, AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './CorporatePolicySupport.jsx';
 import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './PolicyDesk.jsx';
 
-const RETAINER = '/what-we-do/policy-retainer/';
+const RETAINER = '/what-we-do/corporate-policy-support/';
 
 const NATIONAL = [
   ['Laws and regulations', 'Payment system laws, directives and regulations, from the first draft to the final text'],
@@ -60,7 +60,7 @@ const WHO = [
   'Ministries and government agencies',
   'Regional bodies and economic communities',
   'Payment system operators and switches',
-  'Payment companies, fintechs, mobile money providers and banks, through the Policy Retainer',
+  'Payment companies, fintechs, mobile money providers and banks, through Corporate Policy Support',
   'Fintech, payments and banking associations, through the Policy Desk',
 ];
 
@@ -71,7 +71,7 @@ export default function Policy({ experience = [], lead }) {
         crumb="Policy"
         kicker="Workstream 02 · Shape · Deliver"
         title="Policy that works in practice"
-        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, our Policy Retainer tracks the rules in their markets every week."
+        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets every week."
         strip={LAGOON}
       />
 
@@ -103,18 +103,18 @@ export default function Policy({ experience = [], lead }) {
         <Steps items={APPROACH} chipBg="#ffffff" />
       </Section>
 
-      {/* The Policy Retainer, in brief; the full offer, plans and sign-up are on its own page */}
-      <section id="policy-retainer" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
+      {/* Corporate Policy Support, in brief; the full offer, plans and sign-up are on its own page */}
+      <section id="corporate-policy-support" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
         <div style={{ ...WRAP, display: 'flex', flexDirection: 'column', gap: '40px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <p style={kicker(SUN)}>Policy Retainer</p>
+              <p style={kicker(SUN)}>Corporate Policy Support</p>
               <h2 style={{ ...H2, color: '#ffffff' }}>For companies: stay ahead of the rules in your markets</h2>
-              <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer tracks them every week in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For private companies working on digital public infrastructure.</p>
+              <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support tracks them every week in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For private companies working in the digital economy.</p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
-              <a href={RETAINER} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore the Policy Retainer <Arrow /></a>
+              <a href={RETAINER} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore Corporate Policy Support <Arrow /></a>
               <a href={`${RETAINER}?plan=tracker#sign-up`} style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>Start free policy tracking</a>
             </div>
           </div>

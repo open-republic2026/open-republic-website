@@ -1,12 +1,14 @@
-// Policy Retainer (Toch, 14 December 2026): a product for private companies only (payment companies and private
+// Corporate Policy Support (Toch, 14 December 2026): a product for private companies only (payment companies and private
 // switches, fintechs including open banking, mobile money providers, banks and card schemes). Toch, 17 December 2026:
 // companies only, not foundations, NGOs, development partners or governments. Three plans: Policy Tracker
 // (free forever, a weekly email for one country, no deep dives; Toch, 17 Dec 2026: one country, not two), Policy Advisory (US$55,000 a year: a whole subregion,
 // Policy Atlas, one deep dive a month of four to eight pages, advice) and Policy Engagement (US$70,000 a year: adds
 // policymaker introductions, meetings, leadership preparation and one public report a year). Policy Atlas is the
 // online policy portal paid clients get at sign-up, with every policy issue in their markets over time.
-// Written in the code, not Sanity. The sign-up is the Netlify form "policy-retainer" (copied to the Google Sheet tab
-// "Policy Retainer" by netlify/lib/sheets.mjs); visitors land on /what-we-do/policy-retainer/thanks/.
+// Called the Policy Retainer until Toch renamed it on 18 December 2026; /what-we-do/policy-retainer/ redirects here.
+// Written in the code, not Sanity. The sign-up is still the Netlify form "policy-retainer" (copied to the Google Sheet tab
+// "Policy Retainer" by netlify/lib/sheets.mjs; internal names, kept so nothing breaks); visitors land on
+// /what-we-do/corporate-policy-support/thanks/.
 import React from 'react';
 import { LeadBlock } from './WorkstreamParts.jsx';
 import CountryOptions from '../CountryOptions.jsx';
@@ -76,11 +78,11 @@ export const PLANS = [
   },
 ];
 
-// Alexandra Essirard leads the whole policy workstream, the Policy Retainer and the Policy Desk (Toch,
+// Alexandra Essirard leads the whole policy workstream, Corporate Policy Support and the Policy Desk (Toch,
 // 17 December 2026: "the overall lead for policy ... put her across the three"). The Policy page and the Association
 // Policy Desk page show the same lead section.
 export const POLICY_LEAD = { slug: 'alexandra-essirard', name: 'Alexandra Essirard', title: 'Manager' };
-export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including the Policy Retainer and the Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
+export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including Corporate Policy Support and the Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
 
 export const AREAS = [
   'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',
@@ -97,7 +99,7 @@ const ORG_TYPES = [
   'Bank or card scheme', 'Other company',
 ];
 
-export default class PolicyRetainer extends React.Component {
+export default class CorporatePolicySupport extends React.Component {
   constructor(props) {
     super(props);
     this.state = { plan: '' };
@@ -129,11 +131,11 @@ export default class PolicyRetainer extends React.Component {
       <section style={{ background: NAVY, color: '#ffffff' }}>
         <div style={{ ...wrap, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
           <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-            <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: '#C9D6E3' }}><a href="/what-we-do/" style={{ color: '#C9D6E3' }}>{'Expertise'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' '}<a href="/what-we-do/policy/" style={{ color: '#C9D6E3' }}>{'Policy'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' Policy Retainer'}</nav>
-            <p style={kicker(SUN)}>{'Policy Retainer'}</p>
+            <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: '#C9D6E3' }}><a href="/what-we-do/" style={{ color: '#C9D6E3' }}>{'Expertise'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' '}<a href="/what-we-do/policy/" style={{ color: '#C9D6E3' }}>{'Policy'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' Corporate Policy Support'}</nav>
+            <p style={kicker(SUN)}>{'Corporate Policy Support'}</p>
             <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Stay ahead of the policy that shapes your markets'}</h1>
-            <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Our Policy Retainer keeps you ahead of them: every week we track the policy activity in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies working on digital public infrastructure. Policy tracking in one country is free.'}</p>
+            <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support keeps you ahead of them: every week we track the policy activity in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies working in the digital economy. Policy tracking in one country is free.'}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '6px' }}>
               <a href="#sign-up" onClick={() => this.pick(PLANS[0].value)} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 28px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Start free policy tracking '}{arrow}</a>
               <a href="#plans" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>{'Compare the plans'}</a>
@@ -313,7 +315,7 @@ export default class PolicyRetainer extends React.Component {
         <div style={{ ...wrap, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '56px 64px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(DEEP)}>{'What we track'}</p>
-            <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'The policy behind digital public infrastructure'}</h2>
+            <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'The policy behind the digital economy'}</h2>
             <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'We follow the areas your teams choose, across all four of our practices.'}</p>
             <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{AREAS.map((a) => <li key={a} style={chip}>{a}</li>)}</ul>
           </div>
@@ -334,7 +336,7 @@ export default class PolicyRetainer extends React.Component {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {[
-                ['Specialists who work with policymakers', 'Our specialists have spent their careers alongside central banks, regulators and governments on the systems and rules this retainer follows.'],
+                ['Specialists who work with policymakers', 'Our specialists have spent their careers alongside central banks, regulators and governments on the systems and rules this service follows.'],
                 ['Reach across the ecosystem', 'Through our clients, our partners and our Global South DPI Learning Network, we know the institutions behind the decisions.'],
                 ['Constructive engagement', 'We help you engage policymakers openly and constructively, in line with our commitment to put each country and its people first.'],
               ].map(([t, d]) => (
@@ -356,16 +358,16 @@ export default class PolicyRetainer extends React.Component {
         <div style={{ ...wrap, display: 'flex', flexWrap: 'wrap', gap: '40px 64px', alignItems: 'flex-start' }}>
           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '420px' }}>
             <p style={kicker(NAVY)}>{'Get started'}</p>
-            <h2 id="pr-signup-h" style={h2}>{'Start your Policy Retainer'}</h2>
+            <h2 id="pr-signup-h" style={h2}>{'Get started with Corporate Policy Support'}</h2>
             <p style={lead}>{'Tell us about your company and the markets you care about. We will set up a short call to agree your countries and focus areas; your weekly policy tracking starts once we have agreed them.'}</p>
             <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>{'Prefer to talk first?'}</h3>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads our Policy Retainer, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads Corporate Policy Support, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
               <a href={book} target={bookTarget} rel={bookTarget === '_blank' ? 'noopener' : undefined} style={{ alignSelf: 'flex-start', marginTop: '4px', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', padding: '0 20px', height: '48px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3.5M11 1v3.5" stroke="currentColor" strokeWidth="1.6" /></svg>{'Schedule a meeting'}</a>
             </div>
           </div>
 
-          <form name="policy-retainer" method="POST" action="/what-we-do/policy-retainer/thanks/" data-netlify="true" netlify-honeypot="company-website" className="ln-form" style={{ flex: '2 1 560px', minWidth: '0', background: '#ffffff', padding: 'clamp(24px, 3.5vw, 40px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '22px 24px' }}>
+          <form name="policy-retainer" method="POST" action="/what-we-do/corporate-policy-support/thanks/" data-netlify="true" netlify-honeypot="company-website" className="ln-form" style={{ flex: '2 1 560px', minWidth: '0', background: '#ffffff', padding: 'clamp(24px, 3.5vw, 40px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '22px 24px' }}>
             <input type="hidden" name="form-name" value="policy-retainer" />
             <p style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true"><label>{'Leave this empty '}<input name="company-website" tabIndex="-1" autoComplete="off" /></label></p>
 
@@ -407,7 +409,7 @@ export default class PolicyRetainer extends React.Component {
 
             <div style={{ ...field, gridColumn: '1 / -1' }}><label htmlFor="pr-message" style={label}>{'Anything else we should know?'}</label><textarea id="pr-message" name="message" rows="4" style={{ ...input, height: 'auto', padding: '12px 14px', lineHeight: '1.5', resize: 'vertical' }}></textarea><p style={hint}>{'For example, a policy you are already following, or a decision you are preparing for.'}</p></div>
 
-            <label style={{ gridColumn: '1 / -1', display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14.5px', lineHeight: '1.5' }}><input type="checkbox" name="consent" value="yes" required style={{ width: '20px', height: '20px', margin: '1px 0 0', flex: 'none', accentColor: NAVY }} /><span>{'I agree that Open Republic may keep these details and contact me about the Policy Retainer, as set out in the '}<a href="/privacy/">{'privacy notice'}</a>{'.'}{req}</span></label>
+            <label style={{ gridColumn: '1 / -1', display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '14.5px', lineHeight: '1.5' }}><input type="checkbox" name="consent" value="yes" required style={{ width: '20px', height: '20px', margin: '1px 0 0', flex: 'none', accentColor: NAVY }} /><span>{'I agree that Open Republic may keep these details and contact me about Corporate Policy Support, as set out in the '}<a href="/privacy/">{'privacy notice'}</a>{'.'}{req}</span></label>
             <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', gap: '14px 24px', alignItems: 'center' }}>
               <button type="submit" style={{ height: '54px', padding: '0 32px', fontFamily: 'inherit', fontSize: '16px', fontWeight: '700', color: '#ffffff', background: NAVY, border: 'none', cursor: 'pointer' }}>{'Send'}</button>
               <p style={hint}>{'Fields marked * are required.'}</p>
@@ -425,7 +427,7 @@ export default class PolicyRetainer extends React.Component {
           </div>
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
-              ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. The Policy Retainer is tracking built around your own markets and focus areas, sent only to your team, with deep dives and engagement on top.'],
+              ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. Corporate Policy Support is tracking built around your own markets and focus areas, sent only to your team, with deep dives and engagement on top.'],
               ['What does the free plan include?', 'A weekly policy tracking email for one country, focused on the issues in your areas of policy interest, free for as long as you want it. Deep dives, Policy Atlas and every country in your subregion come with Policy Advisory and Policy Engagement.'],
               ['Can we try Policy Advisory before we commit?', 'Yes. Your first month of Policy Advisory is free, so your team can try everything it includes before you decide. If you do not continue, you can stay on Policy Tracker for free.'],
               ['What is Policy Atlas?', 'Policy Atlas is the online policy portal that comes with Policy Advisory and Policy Engagement. You get access when you sign up, and it keeps every policy issue we track in your markets in one place, so you can follow each issue over time by country and policy area, with your deep dives alongside.'],
@@ -443,8 +445,8 @@ export default class PolicyRetainer extends React.Component {
         </div>
       </section>
 
-      {/* Policy Retainer lead: Alexandra, who leads the whole policy workstream (see POLICY_LEAD above) */}
-      <LeadBlock kicker="Policy Retainer lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
+      {/* Corporate Policy Support lead: Alexandra, who leads the whole policy workstream (see POLICY_LEAD above) */}
+      <LeadBlock kicker="Corporate Policy Support lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
 
       {/* Closing band */}
       <section className="dp-band" style={{ background: DEEP, color: '#ffffff' }}>

@@ -14,7 +14,7 @@ import {
   NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, MUTED, ON_NAVY, WRAP, H2, LEAD, CHIP, kicker,
   Page, Hero, Section, ListPanel, Chevron, Tick, Arrow, MoreLink, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
-import { AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './PolicyRetainer.jsx';
+import { AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './CorporatePolicySupport.jsx';
 import CountryOptions from '../CountryOptions.jsx';
 
 export const NAME = 'Policy Desk';
@@ -105,7 +105,7 @@ const FAQ = [
   ['What if we need more than 12 policy responses in a year?', 'With the annual retainer, you can commission further policy responses at US$4,000 each, instead of the US$5,000 flat fee.'],
   ['How quickly can you respond?', 'We agree the timeline with you when you send the request, so the response is ready before the consultation or the decision closes.'],
   ['Which countries do you cover?', 'Countries across the Global South, including Africa.'],
-  ['How is this different from the Policy Retainer?', 'The Policy Retainer is for individual companies that want to follow policy in their own markets. The Policy Desk is for industry associations that need to respond for their members.'],
+  ['How is this different from Corporate Policy Support?', 'Corporate Policy Support is for individual companies that want to follow policy in their own markets. The Policy Desk is for industry associations that need to respond for their members.'],
 ];
 
 const label = { fontSize: '14px', fontWeight: '600', color: NAVY };

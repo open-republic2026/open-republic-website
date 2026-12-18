@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CorporatePolicySupport from '../../../components/pages/CorporatePolicySupport.jsx';
+import { loadContent, practiceLead } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Corporate Policy Support" description="Policy tracking, deep dives and engagement for private companies working in the digital economy. Track one country for free, forever." active="what">
+  <CorporatePolicySupport client:load lead={practiceLead(c, "alexandra-essirard")} email={c.settings.email || "hello@open-republic.co"} />
+</Base>

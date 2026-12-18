@@ -1,9 +1,0 @@
----
-import Base from '../../../layouts/Base.astro';
-import PolicyRetainer from '../../../components/pages/PolicyRetainer.jsx';
-import { loadContent, practiceLead } from '../../../lib/content.js';
-const c = await loadContent();
----
-<Base title="Policy Retainer" description="Policy tracking, deep dives and engagement for private companies working on digital public infrastructure. Track one country for free, forever." active="what">
-  <PolicyRetainer client:load lead={practiceLead(c, "alexandra-essirard")} email={c.settings.email || "hello@open-republic.co"} />
-</Base>

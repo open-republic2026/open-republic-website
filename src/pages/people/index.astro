@@ -4,6 +4,6 @@ import People from '../../components/pages/People.jsx';
 import { loadContent, peopleCards, advisorCards } from '../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="People" description="Meet the Open Republic team: specialists in payments, digital financial services, digital public infrastructure and programme delivery." active="people">
+<Base title="People" description="Meet the Open Republic team: specialists in payments, digital financial services, the digital economy and programme delivery." active="people">
   <People people={peopleCards(c)} advisors={advisorCards(c)} />
 </Base>

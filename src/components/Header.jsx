@@ -53,7 +53,7 @@ function buildMenus(site) {
         ] },
       ],
       featured: [
-        { title: 'Policy Retainer', text: 'Policy tracking and advice for companies. Tracking in one country is free.', href: '/what-we-do/policy-retainer/' },
+        { title: 'Corporate Policy Support', text: 'Policy tracking and advice for companies. Tracking in one country is free.', href: '/what-we-do/corporate-policy-support/' },
         { title: 'Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/policy-desk/' },
         { title: 'Presidential delivery', text: "Delivery units that turn a head of state's digital priorities into results.", href: '/what-we-do/presidential-delivery/' },
       ],

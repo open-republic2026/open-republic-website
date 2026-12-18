@@ -54,7 +54,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         crumb="Inclusion"
         kicker="Workstream 04 · Deliver · Sustain"
         title="Getting everyone using digital and financial services"
-        lead="Digital public infrastructure and digital financial services only change lives when people use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
+        lead="Digital and financial services only change lives when people use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
         strip={SUNSET}
       />
 

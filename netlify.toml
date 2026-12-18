@@ -32,6 +32,12 @@
   to = "/experience/:splat"
   status = 301
 
+# The Policy Retainer is now Corporate Policy Support (Toch, 18 December 2026)
+[[redirects]]
+  from = "/what-we-do/policy-retainer/*"
+  to = "/what-we-do/corporate-policy-support/:splat"
+  status = 301
+
 # The Association Policy Desk is now the Policy Desk (Toch, 17 December 2026)
 [[redirects]]
   from = "/what-we-do/association-policy-desk/*"

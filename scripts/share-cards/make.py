@@ -25,7 +25,7 @@ CARDS = {
     'about': ('About Open Republic', 'A world where every person can pay, prove who they are and reach public services, simply and safely.'),
     'how-we-work': ('How we work', 'From the first conversation to long after handover'),
     'people': ('People', 'The specialists behind Open Republic'),
-    'careers': ('Careers', 'Help build the systems countries depend on'),
+    'careers': ('Careers', 'Help build the digital economies countries depend on'),
     'contact': ('Contact us', 'Tell us what you are working on'),
     'schedule-a-meeting': ('Schedule a meeting', 'Book time with the right specialist'),
     'experience': ('Experience', 'Our work across emerging markets'),
@@ -51,9 +51,9 @@ CARDS = {
     'inclusion': ('Inclusion', 'Getting everyone using digital and financial services'),
     'impact-measurement': ('Impact measurement', 'Showing what has changed, and for whom'),
     'research-and-insight': ('Research and insight', 'Evidence behind every decision'),
-    'ai': ('Artificial intelligence', 'Making artificial intelligence work for digital public infrastructure'),
+    'ai': ('Artificial intelligence', 'Making artificial intelligence work for the digital economy'),
     'presidential-delivery': ('Presidential Delivery Unit', "Delivery units that turn a head of state's digital priorities into results"),
-    'policy-retainer': ('Policy Retainer · For private companies', 'Stay ahead of the policy that shapes your markets'),
+    'corporate-policy-support': ('Corporate Policy Support · For private companies', 'Stay ahead of the policy that shapes your markets'),
     'policy-desk': ('Policy Desk · For industry associations', "Your association's policy team, whenever policymakers act"),
 }
 

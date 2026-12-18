@@ -30,7 +30,7 @@ const PREFIX = [
   ['/what-we-do/identity/', 'identity'],
   ['/what-we-do/open-economy/', 'open-economy'],
   ['/what-we-do/strategy/', 'strategy'],
-  ['/what-we-do/policy-retainer/', 'policy-retainer'],
+  ['/what-we-do/corporate-policy-support/', 'corporate-policy-support'],
   ['/what-we-do/policy-desk/', 'policy-desk'],
   ['/what-we-do/policy/', 'policy'],
   ['/what-we-do/programme-management/', 'programme-management'],
