@@ -18,8 +18,12 @@
 // - the share pictures and icons are not gated, since they show nothing that is not in a preview anyway;
 // - everyone else still gets the "coming soon" page, which now carries Open Republic's title, description and
 //   picture, so a link shared without the key still looks right.
+//
+// Coming soon page (Toch, 18 December 2026): the Open Republic logo and "Coming soon, launching in March 2027",
+// nothing else; no AfricaNenda and no contact line.
 
-const KEY_HASH = '6df65ece9462638495ddec937faa60707507d7822f0b960b100204a56d883ba0';
+// Key replaced on 18 December 2026 at Toch's request; the earlier link and the cookies it set no longer work.
+const KEY_HASH = '7378c777e9777ae680a68ca719656d7d8035320c351cbd2b000189fe2484e771';
 const COOKIE = 'or_preview';
 const MAX_AGE = 60 * 60 * 24 * 90;
 const NOINDEX = 'noindex, nofollow';
@@ -29,8 +33,8 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Share pictures and icons: open to everyone (see above)
-const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
+// Share pictures and icons, and the logo and fonts of the coming soon page: open to everyone (see above)
+const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png|images\/logo\/wordmark-white\.svg|fonts\/letter\/Montserrat-(Bold|Regular)\.ttf)$/;
 
 const TITLE = 'Open Republic | Digital economy development and transformation';
 const DESCRIPTION = 'Specialist professional services firm for digital economy development and the digital transformation of societies, from the first strategy to lasting impact.';
@@ -61,23 +65,23 @@ const holding = (origin) => `<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
+  @font-face { font-family: Montserrat; font-weight: 400; font-display: swap; src: url(/fonts/letter/Montserrat-Regular.ttf) format("truetype"); }
+  @font-face { font-family: Montserrat; font-weight: 700; font-display: swap; src: url(/fonts/letter/Montserrat-Bold.ttf) format("truetype"); }
   html, body { margin: 0; height: 100%; }
   body { display: flex; align-items: center; justify-content: center; background: #092847; color: #fff;
     font-family: Montserrat, Arial, Helvetica, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .brand { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
-  .tag { font-size: 14px; color: #A9C4DA; margin-top: 4px; }
-  .rule { width: 56px; height: 3px; background: #1A97D4; margin: 28px auto; }
-  p { font-size: 17px; line-height: 1.6; max-width: 34em; margin: 0 auto 12px; }
-  a { color: #fff; }
+  .logo { display: block; width: min(340px, 72vw); height: auto; margin: 0 auto; }
+  .rule { width: 56px; height: 3px; background: #1A97D4; margin: 36px auto 32px; }
+  h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+  p { margin: 12px 0 0; font-size: clamp(17px, 2.4vw, 20px); line-height: 1.5; color: #C9D6E3; }
 </style>
 </head>
 <body>
   <main>
-    <div class="brand">open republic</div>
-    <div class="tag">An AfricaNenda venture</div>
+    <img class="logo" src="/images/logo/wordmark-white.svg" alt="Open Republic" width="340" height="52">
     <div class="rule"></div>
-    <p>Our website is coming soon.</p>
-    <p>In the meantime, write to us at <a href="mailto:hello@open-republic.co">hello@open-republic.co</a>.</p>
+    <h1>Coming soon</h1>
+    <p>Launching in March 2027</p>
   </main>
 </body>
 </html>`;
