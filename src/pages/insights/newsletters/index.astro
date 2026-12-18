@@ -52,6 +52,7 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true
           const last = list[0];
           return (
             <article class="nlh-card in-card" style="border: 1px solid #D5DDE5; background: #ffffff">
+              {/* No pattern in the masthead: Toch, 18 December 2026, "it looks too busy" */}
               <header style={`background: #092847; border-top: 6px solid ${n.colour}; display: flex; align-items: stretch`}>
                 <div style="flex: 1 1 auto; min-width: 0; padding: 22px 24px 24px; display: flex; flex-direction: column; justify-content: center; gap: 8px">
                   <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.35; color: #C9D6E3">
@@ -61,7 +62,6 @@ const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true
                   <h3 style="margin: 0; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; font-weight: 700; color: #ffffff"><a href={newsletterHref(n.key)} class="nlh-name" style="color: inherit; text-decoration: none">{n.name}</a></h3>
                   <p style="margin: 0; font-size: 15.5px; line-height: 1.45; color: #C9D6E3">{n.tagline}</p>
                 </div>
-                <img src={n.pattern} alt="" loading="lazy" class="nlh-mark" style="flex: 0 0 132px; width: 132px; min-height: 100%; object-fit: cover; object-position: left center; display: block" />
               </header>
               <div style="padding: 22px 24px 0; display: flex; flex-direction: column; gap: 10px">
                 <p style="margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4F5B66">What it covers</p>
