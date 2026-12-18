@@ -30,7 +30,7 @@ function buildMenus(site) {
       ],
       featured: [
         { title: 'Have a project? Talk to us', text: 'Tell us what you are working on, and we will bring in the right specialists.', href: '/contact/' },
-        { title: 'Apply for a job', text: 'Join our team of specialists, young professionals and business services staff, across our nine hubs.', href: '/careers/#roles' },
+        { title: 'Apply for a job', text: 'Join our team of specialists, young professionals and business services staff, across our six hubs.', href: '/careers/#roles' },
       ],
     },
     {

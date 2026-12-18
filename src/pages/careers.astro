@@ -4,6 +4,6 @@ import Careers from '../components/pages/Careers.jsx';
 import { loadContent, rolesProps } from '../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Careers" description="Join specialists who work with governments, regulators and service providers on payments, identity, open data and digital government. Nine hubs, one team." active="careers">
+<Base title="Careers" description="Join specialists who work with governments, regulators and service providers on payments, identity, open data and digital government. Six hubs, one team." active="careers">
   <Careers roles={rolesProps(c)} portal={(c.settings && c.settings.careersUrl) || ''} />
 </Base>

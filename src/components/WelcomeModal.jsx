@@ -26,7 +26,7 @@ const OPTIONS = [
   {
     "key": "job",
     "title": "Apply for a job",
-    "text": "Join our team of specialists, young professionals and business services staff, across our nine hubs.",
+    "text": "Join our team of specialists, young professionals and business services staff, across our six hubs.",
     "paid": true,
     "href": "/careers/#roles",
     "group": "more"
