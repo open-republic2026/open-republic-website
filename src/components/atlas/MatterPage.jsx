@@ -40,8 +40,8 @@ function Asks({ org, staff, matter, ask }) {
   if (staff && !org) {
     return (
       <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '15px' }}>
-        <p style={{ margin: 0 }}>Open Republic staff view.</p>
-        <a className="pa-btn" href={`/studio/policy-atlas/intent/edit/id=${matter._id};type=atlasIssue/`}>Edit in the Studio</a>
+        <p style={{ margin: 0 }}>This is how clients see it.</p>
+        <a className="pa-btn" href={`#/studio/matter/${encodeURIComponent(matter._id)}`}>Edit it in the Studio</a>
       </div>
     );
   }
@@ -83,7 +83,7 @@ export default function MatterPage({ slug, data, as, ask }) {
     return () => { live = false; };
   }, [slug, as]);
 
-  const back = <a className="pa-back" href="#/matters"><Back /> All policy matters</a>;
+  const back = <a className="pa-back" href={data.user.staff && !as ? '#/studio/matters' : '#/matters'}><Back /> All policy matters</a>;
   if (state.status === 'loading') return <div className="pa-stack">{back}<p className="pa-loading" role="status" style={{ minHeight: '30vh' }}>Loading…</p></div>;
   if (state.status === 'error') return <div className="pa-stack">{back}<p className="pa-note pa-note-warn">{state.error}</p></div>;
 
@@ -159,7 +159,7 @@ export default function MatterPage({ slug, data, as, ask }) {
             <section><h3>What it is</h3><p>{m.summary}</p></section>
             {m.whyItMatters ? <section><h3>Why it matters</h3><p>{m.whyItMatters}</p></section> : null}
             {m.whatNext ? <section><h3>What happens next</h3><p>{m.whatNext}</p></section> : null}
-            {m.notes ? <section style={{ background: '#F4F8FB', padding: '14px 16px' }}><h3>Internal notes (staff only)</h3><p>{m.notes}</p></section> : null}
+            {m.notes ? <section style={{ background: '#F4F8FB', padding: '14px 16px' }}><h3>Internal notes (team only)</h3><p>{m.notes}</p></section> : null}
           </section>
 
           <section className="pa-card" aria-labelledby="pa-tl">

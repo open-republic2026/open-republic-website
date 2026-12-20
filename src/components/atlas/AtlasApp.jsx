@@ -7,8 +7,10 @@
 // allows, and follow each request to delivery.
 // Pages: Overview (#/), Policy matters (#/matters), one matter (#/matter/<slug>), News (#/news), Events (#/events),
 // Countries (#/countries), Requests (#/requests), Settings (#/settings), set-up steps (#/welcome).
-// Open Republic's team (any open-republic.co address) sees every market, can look at the portal as any client, and
-// manages clients and their requests (#/clients, #/client/<id>).
+// Open Republic's team (any open-republic.co address) gets Policy Atlas Studio instead (Studio.jsx; Toch, same day:
+// "We just need one for Open Republic staff to control", with no Sanity Studio): Review, Policy matters, News, Events,
+// Clients (#/clients, #/client/<id>) and Requests. From a client's page the team can see the portal exactly as that
+// client does, with a bar to go back to the Studio.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, useRoute } from './ui.jsx';
 import SignIn from './SignIn.jsx';
@@ -23,54 +25,74 @@ import Settings from './Settings.jsx';
 import Onboarding from './Onboarding.jsx';
 import Clients, { ClientPage } from './Clients.jsx';
 import RequestDialog from './RequestDialog.jsx';
+import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, Editor } from './Studio.jsx';
 
 const AS_KEY = 'pa-as';
 
-function TopBar({ data, route, as, setAs, onSignOut, setupMode }) {
-  const { user, org, orgs } = data;
-  const tabs = setupMode ? [] : [
-    ['/', 'Overview'],
-    ['/matters', 'Policy matters'],
-    ['/news', 'News'],
-    ['/events', 'Events'],
-    ['/countries', 'Countries'],
-    ['/requests', 'Requests'],
-    ...(user.staff ? [['/clients', 'Clients']] : []),
-  ];
+const CLIENT_TABS = [
+  ['/', 'Overview'],
+  ['/matters', 'Policy matters'],
+  ['/news', 'News'],
+  ['/events', 'Events'],
+  ['/countries', 'Countries'],
+  ['/requests', 'Requests'],
+];
+const STUDIO_TABS = [
+  ['/', 'Review'],
+  ['/studio/matters', 'Policy matters'],
+  ['/studio/news', 'News'],
+  ['/studio/events', 'Events'],
+  ['/clients', 'Clients'],
+  ['/studio/requests', 'Requests'],
+];
+// The tab a page belongs to
+function currentTab(p, studio) {
+  if (!studio) return p.startsWith('/matter/') ? '/matters' : p;
+  if (p.startsWith('/studio/matter/') || p.startsWith('/matter/')) return '/studio/matters';
+  if (p.startsWith('/studio/story/')) return '/studio/news';
+  if (p.startsWith('/studio/event/')) return '/studio/events';
+  if (p.startsWith('/client/')) return '/clients';
+  return p;
+}
+
+function TopBar({ data, route, as, setAs, onSignOut, setupMode, waiting }) {
+  const { user, org } = data;
+  const studio = user.staff && !as;
+  const tabs = setupMode ? [] : studio ? STUDIO_TABS : CLIENT_TABS;
   const p = route.path;
-  const current = p.startsWith('/matter/') ? '/matters' : p.startsWith('/client/') ? '/clients' : p;
+  const current = currentTab(p, studio);
+  const backToStudio = () => { const id = as; setAs(''); window.location.hash = '#/client/' + encodeURIComponent(id); };
   return (
     <header>
       <div className="pa-top">
         <div className="pa-wrap pa-top-in">
-          <a className="pa-brand" href="#/" aria-label="Policy Atlas, overview">
+          <a className="pa-brand" href="#/" aria-label={studio ? 'Policy Atlas Studio, review' : 'Policy Atlas, overview'}>
             <img src="/images/logo/wordmark-white.svg" alt="Open Republic" width="144" height="22" />
             <span className="pa-brand-rule" aria-hidden="true"></span>
-            <span className="pa-brand-name">Policy Atlas</span>
+            <span className="pa-brand-name">Policy Atlas{studio ? <span className="pa-brand-studio"> Studio</span> : null}</span>
           </a>
           {tabs.length ? (
-            <nav className="pa-nav" aria-label="Policy Atlas">
-              {tabs.map(([path, t]) => <a key={path} href={'#' + path} aria-current={current === path ? 'page' : undefined}>{t}</a>)}
+            <nav className="pa-nav" aria-label={studio ? 'Policy Atlas Studio' : 'Policy Atlas'}>
+              {tabs.map(([path, t]) => (
+                <a key={path} href={'#' + path} aria-current={current === path ? 'page' : undefined}>
+                  {t}{studio && path === '/' && waiting ? <span className="pa-count" aria-label={`, ${waiting} waiting`}>{waiting}</span> : null}
+                </a>
+              ))}
               {org && !setupMode ? <a className="pa-nav-phone" href="#/settings" aria-current={p === '/settings' ? 'page' : undefined}>Settings</a> : null}
             </nav>
           ) : null}
           <div className="pa-who">
-            <span className="pa-who-name" title={user.staff ? undefined : org?.name}>{user.staff ? <><strong>Open Republic</strong> · staff</> : <strong>{org?.name}</strong>}</span>
+            <span className="pa-who-name" title={user.staff ? undefined : org?.name}><strong>{user.staff ? 'Open Republic' : org?.name}</strong></span>
             {org && !setupMode ? <a href="#/settings" className="pa-linkbtn pa-who-settings" aria-current={p === '/settings' ? 'page' : undefined}>Settings</a> : null}
             <button type="button" className="pa-linkbtn" onClick={onSignOut}>Sign out</button>
           </div>
         </div>
       </div>
-      {user.staff ? (
+      {user.staff && as ? (
         <div className="pa-as">
-          <div className="pa-wrap" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', minHeight: '46px', padding: '6px clamp(16px,3.4vw,40px)' }}>
-            <label htmlFor="pa-as">View as</label>
-            <select id="pa-as" value={as} onChange={(e) => setAs(e.target.value)}>
-              <option value="">Open Republic: every market</option>
-              {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}{o.active ? '' : ' (access off)'}</option>)}
-            </select>
-            <span style={{ color: '#C9D6E3' }}>{as ? 'You are seeing exactly what this client sees.' : 'Choose a client to see the portal as they do.'}</span>
-            <a href="/studio/policy-atlas/" style={{ marginLeft: 'auto', color: '#fff', fontWeight: 600 }}>Edit in the Studio</a>
+          <div className="pa-wrap pa-as-in">
+            <span>You are seeing Policy Atlas as <strong style={{ color: '#fff' }}>{org?.name || 'this client'}</strong>, exactly as they do.</span>
+            <button type="button" className="pa-linkbtn" onClick={backToStudio}>Back to the Studio</button>
           </div>
         </div>
       ) : null}
@@ -94,6 +116,7 @@ export default function AtlasApp() {
   const [as, setAsState] = useState(() => { try { return sessionStorage.getItem(AS_KEY) || ''; } catch { return ''; } });
   const [state, setState] = useState({ status: 'loading' });
   const [ask, setAsk] = useState(null); // the request dialog: { kind, matter }
+  const [review, setReview] = useState({ items: null, error: '' }); // the team's review list
 
   // reloads quietly: the page stays as it is until the new data arrives
   const load = useCallback(async () => {
@@ -105,6 +128,12 @@ export default function AtlasApp() {
   }, [as]);
 
   useEffect(() => { load(); }, [load]);
+  const loadReview = useCallback(async () => {
+    const r = await api('staff/review');
+    setReview(r.ok ? { items: r.data.items || [], error: '' } : { items: [], error: r.data.error || 'The review list could not load. Please try again.' });
+  }, []);
+  const staff = !!state.data?.user?.staff;
+  useEffect(() => { if (staff) loadReview(); }, [staff, loadReview]);
   // a locked policy matter's button anywhere in the portal opens the upgrade dialog
   useEffect(() => {
     const on = (e) => setAsk({ kind: e.detail?.kind || 'upgrade', matter: null });
@@ -149,10 +178,25 @@ export default function AtlasApp() {
   const { org, user } = data;
   // a new client goes through the set-up steps first; staff can open them for a client from the banner
   const setupMode = !!org && ((!org.onboarded && !user.staff) || (user.staff && route.path === '/welcome'));
-  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter) => setAsk({ kind, matter }) };
+  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter) => setAsk({ kind, matter }), review, reloadReview: loadReview };
   const p = route.path;
+  const after = (prefix) => decodeURIComponent(p.slice(prefix.length));
   let page;
   if (setupMode) page = <Onboarding {...ctx} onDone={() => { window.location.hash = '#/'; load(); }} />;
+  else if (user.staff && !as) {
+    // the team's Studio: no client views, except one policy matter as clients see it
+    if (p === '/studio/matters') page = <StudioMatters {...ctx} />;
+    else if (p.startsWith('/studio/matter/')) page = <Editor {...ctx} kind="matter" id={after('/studio/matter/')} />;
+    else if (p === '/studio/news') page = <StudioNews {...ctx} />;
+    else if (p.startsWith('/studio/story/')) page = <Editor {...ctx} kind="news" id={after('/studio/story/')} />;
+    else if (p === '/studio/events') page = <StudioEvents {...ctx} />;
+    else if (p.startsWith('/studio/event/')) page = <Editor {...ctx} kind="event" id={after('/studio/event/')} />;
+    else if (p === '/studio/requests') page = <StudioRequests {...ctx} />;
+    else if (p === '/clients') page = <Clients {...ctx} />;
+    else if (p.startsWith('/client/')) page = <ClientPage {...ctx} id={after('/client/')} />;
+    else if (p.startsWith('/matter/') || p.startsWith('/issue/')) page = <MatterPage {...ctx} slug={decodeURIComponent(p.slice(p.indexOf('/', 1) + 1))} />;
+    else page = <StudioHome {...ctx} />;
+  }
   else if (p === '/matters' || p === '/issues') page = <Matters {...ctx} />;
   else if (p.startsWith('/matter/') || p.startsWith('/issue/')) page = <MatterPage {...ctx} slug={decodeURIComponent(p.slice(p.indexOf('/', 1) + 1))} />;
   else if (p === '/news') page = <News {...ctx} />;
@@ -160,14 +204,12 @@ export default function AtlasApp() {
   else if (p === '/countries') page = <Countries {...ctx} />;
   else if (p === '/requests' || p === '/deep-dives') page = <Requests {...ctx} />;
   else if (p === '/settings') page = <Settings {...ctx} />;
-  else if (p === '/clients' && user.staff) page = <Clients {...ctx} />;
-  else if (p.startsWith('/client/') && user.staff) page = <ClientPage {...ctx} id={decodeURIComponent(p.slice('/client/'.length))} />;
   else page = <Overview {...ctx} />;
 
   return (
     <div className="pa-shell">
       <a href="#pa-main" className="pa-sr" onClick={(e) => { e.preventDefault(); document.getElementById('pa-main')?.focus(); }}>Skip to content</a>
-      <TopBar data={data} route={route} as={as} setAs={setAs} onSignOut={signOut} setupMode={setupMode && !user.staff} />
+      <TopBar data={data} route={route} as={as} setAs={setAs} onSignOut={signOut} setupMode={setupMode && !user.staff} waiting={review.items ? review.items.length : 0} />
       <main id="pa-main" tabIndex={-1} className="pa-main" style={{ outline: 'none' }}>
         <div className="pa-wrap pa-fade" key={route.path + as}>
           {user.staff && org && !org.onboarded && !setupMode ? (

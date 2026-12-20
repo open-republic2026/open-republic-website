@@ -23,7 +23,7 @@ export default function Clients({ data, route }) {
   const open = data.requests.filter((r) => !['delivered', 'closed'].includes(r.status)).length;
   return (
     <div className="pa-stack">
-      <PageHead kicker="Open Republic · staff" title="Clients" lead={`${plural(data.orgs.length, 'client', 'clients')}, ${plural(data.orgs.filter((o) => o.source === 'sign-up').length, 'self sign-up', 'self sign-ups')}, ${plural(open, 'open request', 'open requests')}. Companies and associations sign up on their own, on the free plan; move them to a paid plan here.`} />
+      <PageHead kicker="Policy Atlas Studio" title="Clients" lead={`${plural(data.orgs.length, 'client', 'clients')}, ${plural(data.orgs.filter((o) => o.source === 'sign-up').length, 'self sign-up', 'self sign-ups')}, ${plural(open, 'open request', 'open requests')}. Companies and associations sign up on their own, on the free plan; move them to a paid plan here.`} />
       <div className="pa-card" style={{ padding: '14px 22px', display: 'flex', flexWrap: 'wrap', gap: '12px 20px', alignItems: 'end' }}>
         <label className="pa-field" style={{ flex: '1 1 220px' }}>Search<input className="pa-input" type="search" value={f.q} placeholder="Name or email" onChange={(e) => set('q', e.target.value)} /></label>
         <label className="pa-field" style={{ minWidth: '220px' }}>Plan<select className="pa-select" value={f.plan} onChange={(e) => set('plan', e.target.value)}><option value="">All</option>{PLANS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>

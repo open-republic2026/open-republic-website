@@ -8,8 +8,9 @@ matters, stage changes and events, for every market a client follows. It writes 
 
 - **News and events go live at once** (published documents).
 - **New policy matters and changes to existing ones wait for the team** for the first month after launch: write them
-  as drafts (`drafts.<id>`), which clients never see; the team approves them by publishing in the Studio
-  (/studio/policy-atlas/). From `APPROVAL_UNTIL` on, publish matters and changes straight away too.
+  as drafts (`drafts.<id>`), which clients never see; the team approves, edits or discards them on the Review page of
+  Policy Atlas Studio (https://open-republic.co/atlas/). From `APPROVAL_UNTIL` on, publish matters and changes
+  straight away too.
 - `APPROVAL_UNTIL`: set to launch day plus one month when Policy Atlas launches. Until it is set, treat every
   matter change as a draft.
 
@@ -45,7 +46,7 @@ matters, stage changes and events, for every market a client follows. It writes 
    attend (`atlasEvent`, id `atlas-event-<slug>`): `title`, `organiser`, `start`, `end`, `city`, `country`,
    `format`, `jurisdictions`, `topics`, `policymakers` (who is listed to speak, or "Check the programme"),
    `summary`, `url`, `registration`. Publish them.
-9. **Summary.** End with a short list: news added, matters drafted or changed (with their Studio links), events
+9. **Summary.** End with a short list: news added, matters drafted or changed (with their links, https://open-republic.co/atlas/#/studio/matter/<id>), events
    added, markets built, anything unclear.
 
 ## Rules

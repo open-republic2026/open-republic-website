@@ -89,6 +89,14 @@ export async function query(groq, params = {}) {
   return (await res.json()).result;
 }
 
+// Drafts too: only the team's Studio reads these (what the tracker left for review)
+export async function queryRaw(groq, params = {}) {
+  const url = `https://${project()}.api.sanity.io/${API}/data/query/${dataset()}?perspective=raw`;
+  const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': 'application/json' }, body: JSON.stringify({ query: groq, params }) });
+  if (!res.ok) throw new Error(`Sanity ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()).result;
+}
+
 // Changes are written to the published documents directly, so they show at once
 export async function mutate(mutations) {
   const url = `https://${project()}.api.sanity.io/${API}/data/mutate/${dataset()}?returnIds=true&visibility=sync`;
@@ -105,7 +113,7 @@ export async function uploadFile(bytes, filename, contentType = 'application/pdf
   return (await res.json()).document._id;
 }
 
-export const db = { query, mutate };
+export const db = { query, raw: queryRaw, mutate };
 
 // The organisation a client signs in for, if their access is on and has not run out
 export async function orgForEmail(email) {
@@ -210,8 +218,7 @@ export function requestEmail({ kind, viewer, matter, message, origin, price, req
     ['Organisation', `${org}${viewer.org ? ' · ' + planName(viewer.org.plan) : ''}`],
     ['Matter', matter ? `${matter.title} (${jurisdictionName(matter.jurisdiction)})` : ''],
     ['Price', price || ''],
-    ['Update the client', viewer.org ? `${origin}/atlas/#/client/${viewer.org._id}` : ''],
-    ['In the Studio', requestId ? `${origin}/studio/policy-atlas/intent/edit/id=${requestId};type=atlasDeepDive/` : ''],
+    ['Update the client', viewer.org ? `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}` : ''],
   ];
   const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(what)}</strong> was requested on Policy Atlas. Reply to this email to answer them directly.</p>${table(rows)}
 <div style="white-space:pre-wrap;border-left:3px solid #1A97D4;padding:8px 0 8px 14px;color:#092847">${esc(message || '(no message)')}</div>`);

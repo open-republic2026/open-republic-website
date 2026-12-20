@@ -21,6 +21,14 @@
 //   POST staff/org      { id, plan, active, subregions, countryLimit, planStart, accessUntil, domains, notes, name }
 //   POST staff/request  { id, status, title, summary, update, notify }
 //   POST staff/upload?id=<request>&name=<file name>   (the PDF as the body) delivers the request
+// and run Policy Atlas Studio, where they manage the content itself (Toch, 20 December 2026: everything from Policy
+// Atlas, not the Sanity Studio; see netlify/lib/atlas-studio.mjs):
+//   GET  staff/review                               drafts waiting for review: new policy matters and changes
+//   POST staff/approve  { id }                      publishes a draft as it stands
+//   POST staff/discard  { id }                      throws a draft away
+//   GET  staff/doc?kind=&id=                        a policy matter, news story or event to edit (its draft if any)
+//   POST staff/save     { kind, id?, ...fields }    adds or changes one, published at once (kind: matter, news, event)
+//   POST staff/delete   { kind, id }
 import {
   configured, validEmail, isStaff, orgForEmail, orgForDomain, whoIs, query, mutate, uploadFile, db, today, now, newKey,
   newId, linkToken, joinToken, readToken, sessionToken, sessionCookie, clearCookie, sendEmail, signInEmail, joinEmail,
@@ -30,6 +38,7 @@ import {
   buildData, buildMatter, setupPatch, newOrgDoc, requestDoc, canAsk, staffOrgPatch, staffRequestPatch, scopeOf,
   REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents,
 } from '../lib/atlas-core.mjs';
+import { reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS } from '../lib/atlas-studio.mjs';
 import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS } from '../../src/lib/atlas/taxonomy.js';
 
 const json = (status, body, headers = {}) => new Response(JSON.stringify(body), {
@@ -301,6 +310,20 @@ export default async (req) => {
       if (op === 'staff/org' && post) return await staffOrg(req);
       if (op === 'staff/request' && post) return await staffRequest(req, origin);
       if (op === 'staff/upload' && post) return await staffUpload(req, url, origin);
+      if (op === 'staff/review' && req.method === 'GET') return json(200, { items: await reviewList(db) });
+      if (op === 'staff/doc' && req.method === 'GET') {
+        const found = await docFor(db, url.searchParams.get('kind') || '', url.searchParams.get('id') || '');
+        return found ? json(200, found) : json(404, { error: 'It was not found. It may have been deleted.' });
+      }
+      if (['staff/save', 'staff/approve', 'staff/discard', 'staff/delete'].includes(op) && post) {
+        const data = await body(req);
+        const id = String(data.id || '').slice(0, 200);
+        const kind = KINDS[data.kind] ? data.kind : '';
+        const r = op === 'staff/save' ? await saveDoc(db, kind, data, { newKey })
+          : op === 'staff/approve' ? await approveDraft(db, id)
+            : op === 'staff/discard' ? await discardDraft(db, id) : await deleteDoc(db, kind, id);
+        return r.error ? json(400, { error: r.error }) : json(200, r);
+      }
     }
     return json(404, { error: 'Not found' });
   } catch (err) {

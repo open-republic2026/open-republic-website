@@ -1,8 +1,9 @@
 ---
 // Login (Toch, 20 December 2026): the header's "Login" button opens this page in place of "Talk to us". The left half
 // says what sets Open Republic apart (we do not stop at the report: we build tools clients run themselves); the right
-// half has every way in: Policy Atlas for associations and for companies, the website Studio for Open Republic staff,
-// and Policy Atlas for Open Republic staff. Each new product adds its login to LOGINS below.
+// half has every way in: Policy Atlas for associations and for companies, and one login for the Open Republic team,
+// Policy Atlas Studio (Toch, same day: "We just need one for Open Republic staff to control", and no Sanity). Each new
+// product adds its login to LOGINS below.
 import Base from '../layouts/Base.astro';
 
 const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -19,10 +20,9 @@ const LOGINS = [
   },
   {
     group: 'Open Republic team',
-    lead: 'Sign in with your open-republic.co account.',
+    lead: 'Sign in with your open-republic.co email.',
     items: [
-      { title: 'Open Republic staff', text: 'The website Studio: people, insights, experience, events and newsletters.', href: '/studio/open-republic/', color: '#F7C941' },
-      { title: 'Policy Atlas for Open Republic staff', text: 'Every client and every market: update requests and deliver deep dives and policy responses.', href: '/atlas/', color: '#5FBF86' },
+      { title: 'Policy Atlas Studio', text: 'Review what the tracker finds, edit policy matters, news and events, and look after clients and their requests.', href: '/atlas/', color: '#F7C941' },
     ],
   },
 ];
