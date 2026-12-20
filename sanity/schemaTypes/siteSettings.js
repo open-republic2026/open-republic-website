@@ -14,7 +14,7 @@ export default defineType({
     defineField({ name: 'phoneWhatsApp', title: 'This number takes WhatsApp messages', type: 'boolean', initialValue: true, description: 'Untick to hide the "WhatsApp us" button.' }),
     defineField({ name: 'insightsHeading', title: 'Insights page: heading', type: 'string', initialValue: 'The latest from Open Republic' }),
     defineField({ name: 'insightsIntro', title: 'Insights page: introduction', type: 'text', rows: 2, initialValue: 'News, research, blogs, events and podcast conversations from our work across emerging markets.' }),
-    defineField({ name: 'careersUrl', title: 'Careers portal (Zoho Recruit)', type: 'url', description: 'The Zoho Recruit careers page. Used by any open role without its own Zoho Recruit link.' }),
+    defineField({ name: 'careersUrl', title: 'Careers page (Dover)', type: 'url', description: 'The Dover careers page (https://jobs.dover.com/open-republic). Used for "See all roles" and by any open role without its own Dover job link.' }),
     defineField({ name: 'introBookingUrl', title: 'Book an introduction: Business Services Lead\'s calendar', type: 'url', description: 'The Business Services Lead\'s booking page (for example a Google Calendar booking page). The "Book an introduction" button on the Schedule a meeting page opens it in a new tab. Leave empty to send people to the contact page.' }),
     defineField({ name: 'extraCountries', title: 'Other countries where our specialists have worked', type: 'array', of: [{ type: 'string' }], options: { list: COUNTRIES }, description: 'Shown on the homepage map alongside project countries and the countries listed on each person.' }),
   ],
