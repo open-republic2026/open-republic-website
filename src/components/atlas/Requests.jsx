@@ -52,7 +52,7 @@ function RequestCard({ r, data, as, focus }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 16px', alignItems: 'center' }}>
         {r.hasFile ? <a className="pa-btn" href={`/api/atlas/file?id=${encodeURIComponent(r._id)}${as ? '&as=' + encodeURIComponent(as) : ''}`}>Download PDF <Arrow /></a> : null}
         {r.deliveredAt ? <span className="pa-muted" style={{ fontSize: '13.5px' }}>Delivered {fmtDate(r.deliveredAt)}</span> : null}
-        {data.user.staff ? <a href={'#/client/' + encodeURIComponent(r.orgId) + '?request=' + encodeURIComponent(r._id)} style={{ fontSize: '14px', fontWeight: 700 }}>Update or deliver</a> : null}
+        {data.user.staff ? <a href={'#/client/' + encodeURIComponent(r.orgId) + '?request=' + encodeURIComponent(r._id)} style={{ fontSize: '14px', fontWeight: 700 }}>Open in the Studio</a> : null}
       </div>
     </li>
   );

@@ -226,7 +226,12 @@ export default function MatterPage({ slug, data, as, ask }) {
           {(m.sectors || []).length ? (
             <section className="pa-card" aria-labelledby="pa-who">
               <div className="pa-card-h"><h2 id="pa-who" className="pa-h2">Who it affects</h2></div>
-              <div className="pa-card-b" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>{m.sectors.map((s) => <span key={s} className={'pa-chip' + ((org?.sectors || []).includes(s) ? ' pa-chip-flag' : '')}>{sectorName(s)}</span>)}</div>
+              <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>{m.sectors.map((s) => <span key={s} className={'pa-chip' + ((org?.sectors || []).includes(s) ? ' pa-chip-flag' : '')}>{sectorName(s)}</span>)}</div>
+                {m.sectors.some((s) => (org?.sectors || []).includes(s)) ? (
+                  <p className="pa-key"><span className="pa-key-swatch" aria-hidden="true"></span>{org.association ? 'Highlighted: the kinds of members you told us you represent.' : 'Highlighted: the kinds of business you told us you are.'}</p>
+                ) : null}
+              </div>
             </section>
           ) : null}
 

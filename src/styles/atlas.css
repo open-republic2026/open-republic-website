@@ -344,3 +344,6 @@
 .pa-filters>.pa-field{min-width:0!important}
 /* on phones a field in a filter row takes the whole line, like the search box above it */
 @media (max-width:560px){.pa-studio-filters>.pa-field,.pa-card>.pa-field{flex:1 1 100%}}
+/* a one-line key under highlighted tags (Toch asked what the yellow meant, 20 Dec 2026) */
+.pa-key{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px;color:#4F5B66;line-height:1.4}
+.pa-key-swatch{flex:none;width:14px;height:14px;background:#FDF3D0;border:1px solid #E9D48A}
