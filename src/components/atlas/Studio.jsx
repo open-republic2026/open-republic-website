@@ -561,7 +561,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
           <ul className="pa-ups pa-card-b">
             {upgrades.map((r) => (
               <li key={r._id}>
-                <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.org}</strong>: {upgradePlans(r, data.orgs).text}</a>
+                <a href={`#/studio/request/${encodeURIComponent(r._id)}`}><strong>{r.org}</strong>: {upgradePlans(r, data.orgs).text}</a>
                 <p className="pa-ups-meta">
                   <span className="pa-muted">Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{r.status === 'received' ? '' : ` · ${requestStatusName(r.status, r.kind, r.region)}`}</span>
                   <ContactDue r={r} />
@@ -612,7 +612,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
               <ul className="pa-links pa-card-b">
                 {open.slice(0, 6).map((r) => (
                   <li key={r._id}>
-                    <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.title}</strong></a><br />
+                    <a href={`#/studio/request/${encodeURIComponent(r._id)}`}><strong>{r.title}</strong></a><br />
                     <span className="pa-muted" style={{ fontSize: '13.5px' }}>{r.org} · {requestKindName(r.kind, r.region)} · {requestStatusName(r.status, r.kind, r.region)} · asked {fmtDate(r.requestedAt)}</span>
                   </li>
                 ))}
@@ -778,9 +778,12 @@ export function StudioEvents({ data, route }) {
 }
 
 export function StudioRequests({ data, route }) {
-  const [f, set] = useFilters('/studio/requests', route.params, ['show', 'kind']);
+  const [f, set] = useFilters('/studio/requests', route.params, ['show', 'kind', 'client']);
   const show = f.show || 'open';
-  const list = data.requests.filter((r) => (show === 'open' ? OPEN(r) : show === 'done' ? !OPEN(r) : true) && (!f.kind || r.kind === f.kind));
+  const list = data.requests.filter((r) => (show === 'open' ? OPEN(r) : show === 'done' ? !OPEN(r) : true) && (!f.kind || r.kind === f.kind) && (!f.client || r.orgId === f.client));
+  // the clients that have asked for something, for the Client filter (a client page links here with its own)
+  const asked = [...new Map(data.requests.map((r) => [r.orgId, (data.orgs.find((o) => o.id === r.orgId) || {}).name || r.org || r.orgId])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const clientName = f.client ? (asked.find(([k]) => k === f.client) || [])[1] || (data.orgs.find((o) => o.id === f.client) || {}).name || '' : '';
   const fresh = data.requests.filter((r) => r.status === 'received').length;
   return (
     <div className="pa-stack">
@@ -788,7 +791,14 @@ export function StudioRequests({ data, route }) {
       <div className="pa-card pa-studio-filters">
         <Seg options={[['open', 'Open'], ['done', 'Delivered or closed'], ['all', 'All']]} value={show} onChange={(k) => set('show', k === 'open' ? '' : k)} label="Which requests" />
         <label className="pa-field" style={{ minWidth: '200px' }}>Kind
-          <select className="pa-select" value={f.kind} onChange={(e) => set('kind', e.target.value)}><option value="">All kinds</option>{REQUEST_KINDS.map(([k, t]) => <option key={k} value={k}>{k === 'upgrade' ? 'Plan upgrades' : t}</option>)}</select>
+          <select className="pa-select" value={f.kind} onChange={(e) => set('kind', e.target.value)}><option value="">All kinds</option>{REQUEST_KINDS.map(([k, t]) => <option key={k} value={k}>{k === 'upgrade' ? 'Plans and regions' : t}</option>)}</select>
+        </label>
+        <label className="pa-field" style={{ minWidth: '240px' }}>Client
+          <select className="pa-select" value={f.client} onChange={(e) => set('client', e.target.value)}>
+            <option value="">All clients</option>
+            {f.client && !asked.some(([k]) => k === f.client) ? <option value={f.client}>{clientName || 'This client'}</option> : null}
+            {asked.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+          </select>
         </label>
       </div>
       <section className="pa-card" aria-label="Requests">
@@ -800,10 +810,10 @@ export function StudioRequests({ data, route }) {
                 {list.map((r) => (
                   <tr key={r._id}>
                     <th scope="row">
-                      <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}>{r.title}</a>
+                      <a href={`#/studio/request/${encodeURIComponent(r._id)}`}>{r.title}</a>
                       <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `${r.region ? 'New region' : 'Plan upgrade'} · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}{r.lead ? ` · Lead: ${r.lead.name}` : ''}</span>
                     </th>
-                    <td>{r.org || '·'}</td>
+                    <td>{r.orgId ? <a href={`#/client/${encodeURIComponent(r.orgId)}`} style={{ fontWeight: 600 }}>{r.org || 'Client'}</a> : '·'}</td>
                     <td>{r.status === 'received' ? <strong>New</strong> : requestStatusName(r.status, r.kind, r.region)}<ContactDue r={r} /></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(r.requestedAt)}<span className="pa-muted" style={{ display: 'block', fontSize: '13px' }}>{r.requestedBy || ''}</span></td>
                   </tr>
@@ -811,7 +821,7 @@ export function StudioRequests({ data, route }) {
               </tbody>
             </table>
           </div>
-        ) : <p className="pa-empty">{show === 'open' ? (f.kind ? 'No open requests of this kind.' : 'No open requests.') : 'No requests here.'}</p>}
+        ) : <p className="pa-empty">{f.client ? `No ${show === 'open' ? 'open ' : ''}requests from ${clientName || 'this client'}${show === 'open' ? '. Choose All to see their earlier ones' : ''}.` : show === 'open' ? (f.kind ? 'No open requests of this kind.' : 'No open requests.') : 'No requests here.'}</p>}
       </section>
     </div>
   );

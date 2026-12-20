@@ -232,7 +232,7 @@ export function requestEmail({ kind, viewer, matter, message, origin, price, req
     ['Policy news', story ? `${story.title} (${day(story.date)}, ${jurisdictionName(story.jurisdiction)})` : ''],
     ['About', about || ''],
     ['Price', price || ''],
-    ['Update the client', viewer.org ? `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}` : ''],
+    ['Update the client', viewer.org ? (requestId ? `${origin}/atlas/#/studio/request/${requestId}` : `${origin}/atlas/#/client/${viewer.org._id}`) : ''],
   ];
   const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(what)}</strong> was requested on Policy Atlas. Reply to this email to answer them directly.</p>${table(rows)}
 <div style="white-space:pre-wrap;border-left:3px solid #1A97D4;padding:8px 0 8px 14px;color:#092847">${esc(message || '(no message)')}</div>`);
@@ -251,7 +251,7 @@ function upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now, re
     ['Plan now', planName(viewer.org.plan)],
     ['Asks for', wants],
     ['Contact them by', byText],
-    ['Open it in the Studio', `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}`],
+    ['Open it in the Studio', requestId ? `${origin}/atlas/#/studio/request/${requestId}` : `${origin}/atlas/#/client/${viewer.org._id}`],
   ];
   const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(org)}</strong> asks to upgrade to <strong>${esc(wants)}</strong>. We told them we would be in touch within ${UPGRADE_CONTACT_HOURS} hours, so please contact them by ${esc(byText)}. Reply to this email to write to them directly.</p>
 <p style="margin:0 0 12px">Next: agree the plan with them, send the invoice and the contract, and once it is signed, switch their plan on their page in Policy Atlas Studio.</p>${table(rows)}
@@ -269,7 +269,7 @@ function regionEmail({ viewer, org, message, origin, requestId, byText, region, 
     ['Regions now', (viewer.org.subregions || []).map(subregionName).join(', ') || '(none set)'],
     ['Asks to add', `${name}${price ? `, ${price}` : ''}`],
     ['Contact them by', byText],
-    ['Open it in the Studio', `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}`],
+    ['Open it in the Studio', requestId ? `${origin}/atlas/#/studio/request/${requestId}` : `${origin}/atlas/#/client/${viewer.org._id}`],
   ];
   const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(org)}</strong> asks to add <strong>${esc(name)}</strong> to Policy Atlas${price ? `, at ${esc(price)}, the same as their first region` : ''}. We told them we would be in touch within ${UPGRADE_CONTACT_HOURS} hours, so please contact them by ${esc(byText)}. Reply to this email to write to them directly.</p>
 <p style="margin:0 0 12px">Next: send the addendum and the invoice. Once it is signed, set the request to "Region added" on their page in Policy Atlas Studio: that adds ${esc(name)} with its countries and regional bodies, and tells them.</p>${table(rows)}

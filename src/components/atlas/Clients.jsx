@@ -1,11 +1,13 @@
 // Policy Atlas, for Open Republic's team only: every client, how they joined, their plan, whether they have finished
-// setting up and their open requests; and one client's page, where the team changes their plan and access, updates
-// their requests and uploads what it has written (Toch, 20 December 2026: "the Open Republic team will draft it, and
-// then we can upload it here... able to make updates to each client's activity").
-import React, { useMemo, useState } from 'react';
+// setting up and their open requests; one client's page, where the team changes their plan and access; and one
+// request's page, where the team updates it and uploads what it has written (Toch, 20 December 2026: "the Open Republic
+// team will draft it, and then we can upload it here"). Clients and requests are kept apart (Toch, 20 December 2026:
+// "If I'm looking at clients... I shouldn't see the requests. If I click on that, it should then take me to the
+// request section"): the client page only counts their requests and links to them under Requests.
+import React, { useEffect, useMemo, useState } from 'react';
 import { PLANS, SUBREGIONS, planName, topicName, jurisdictionName, sectorName, requestKindName, isAssociationPlan, statusesFor, UPGRADE_CONTACT_HOURS, subregionName } from '../../lib/atlas/taxonomy.js';
 import { api, upload, fmtDate, hrefFor, matterHref, and, plural, PageHead, Back, contactBy } from './ui.jsx';
-import { StatusSteps, RequestAbout } from './Requests.jsx';
+import { StatusSteps, RequestAbout, UsageLine } from './Requests.jsx';
 import { upgradePlans, ContactDue } from './Studio.jsx';
 import { TagInput } from './Setup.jsx';
 
@@ -71,14 +73,14 @@ function PlanForm({ o, reload, upgrade }) {
     const r = await api('staff/org', { method: 'POST', body });
     setBusy(false);
     const switched = upgrade && body.plan && body.plan === upgrade.to;
-    setMsg(r.ok ? (switched ? 'Saved. Now set their upgrade request to Plan switched, so they get an email.' : 'Saved.') : r.data.error || 'That did not save.');
+    setMsg(r.ok ? (switched ? 'Saved. Now set their upgrade request to Plan switched (link above), so they get an email.' : 'Saved.') : r.data.error || 'That did not save.');
     if (r.ok) reload();
   };
   return (
     <div className="pa-form">
       {upgrade && upgrade.to && o.plan !== upgrade.to ? (
         <div className="pa-note" style={{ margin: 0 }}>
-          {o.name} asked for <strong>{planName(upgrade.to)}</strong> on {fmtDate(upgrade.r.requestedAt)}. Once the contract is signed, switch the plan here and save.
+          {o.name} asked for <strong>{planName(upgrade.to)}</strong> on {fmtDate(upgrade.r.requestedAt)}. Once the contract is signed, switch the plan here and save, then set <a href={`#/studio/request/${encodeURIComponent(upgrade.r._id)}`}>their request</a> to Plan switched.
           {v.plan !== upgrade.to ? <> <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0 }} onClick={() => set({ plan: upgrade.to })}>Choose {planName(upgrade.to)}</button></> : null}
         </div>
       ) : null}
@@ -177,12 +179,6 @@ function UpgradeSteps({ r, to }) {
   const at = STEP_AT[r.status] ?? 0;
   const due = contactBy(r.requestedAt, UPGRADE_CONTACT_HOURS);
   const plan = to ? planName(to) : 'the new plan';
-  const goToPlan = () => {
-    const el = document.getElementById('pa-plan-select');
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    el.focus({ preventScroll: true });
-  };
   return (
     <div className="pa-note pa-next">
       <p style={{ margin: 0, fontWeight: 700 }}>What to do next</p>
@@ -192,29 +188,40 @@ function UpgradeSteps({ r, to }) {
         {r.region ? (
           <li data-done={at > 2 ? '' : undefined}>Once the addendum is signed, set this request to Region added. Policy Atlas adds {subregionName(r.region)} with its countries and regional bodies, and emails the client.</li>
         ) : (
-          <li data-done={at > 2 ? '' : undefined}>Once it is signed, choose {plan} under Plan and access{['advisory', 'engagement'].includes(to) ? ', pick their subregion' : ''} and save. Then set this request to Plan switched: the client gets an email.</li>
+          <li data-done={at > 2 ? '' : undefined}>Once it is signed, choose {plan} under Plan and access on their client page{['advisory', 'engagement'].includes(to) ? ', pick their subregion' : ''} and save. Then come back here and set this request to Plan switched: the client gets an email.</li>
         )}
       </ol>
-      {at < 3 && !r.region ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0, alignSelf: 'flex-start' }} onClick={goToPlan}>Go to Plan and access</button> : null}
+      {at < 3 && !r.region && r.orgId ? <a href={`#/client/${encodeURIComponent(r.orgId)}?focus=plan`} style={{ fontWeight: 700, alignSelf: 'flex-start' }}>Go to their Plan and access</a> : null}
     </div>
   );
 }
 
 export function ClientPage({ data, id, route, setAs, reload }) {
-  const [notes, setNotes] = useState({}); // each request's last save or upload message
   const o = data.orgs.find((x) => x.id === id);
+  const old = route.params.get('request') || ''; // older links (emails sent before 20 December 2026) named a request here
+  const focusPlan = route.params.get('focus') === 'plan';
+  useEffect(() => {
+    if (old) { window.location.replace('#/studio/request/' + encodeURIComponent(old)); return; }
+    if (!focusPlan) return;
+    const el = document.getElementById('pa-plan-select');
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    el.focus({ preventScroll: true });
+  }, [old, focusPlan]);
   const back = <a className="pa-back" href="#/clients"><Back /> All clients</a>;
   if (!o) return <div className="pa-stack">{back}<p className="pa-note pa-note-warn">This client was not found.</p></div>;
   const requests = data.requests.filter((r) => r.orgId === o.id);
-  const matters = Object.fromEntries(data.matters.map((m) => [m._id, m]));
-  const focus = route.params.get('request') || '';
   const openUp = requests.find((r) => r.kind === 'upgrade' && !r.region && !['delivered', 'closed'].includes(r.status));
   const upgrade = openUp ? { r: openUp, ...upgradePlans(openUp, data.orgs) } : null;
+  const fresh = requests.filter((r) => r.status === 'received').length;
+  const open = requests.filter((r) => !['received', 'delivered', 'closed'].includes(r.status)).length;
+  const done = requests.length - fresh - open;
+  const theirs = (show) => hrefFor('/studio/requests', { client: o.id, show });
   return (
     <div className="pa-stack">
       {back}
       <PageHead kicker={`${o.association ? 'Association' : 'Company'} · ${o.source === 'sign-up' ? `signed up ${fmtDate(o.joined)}` : `added ${fmtDate(o.joined)}`}`} title={o.name}
-        lead={`${planName(o.plan)}${o.planStart ? ` since ${fmtDate(o.planStart)}` : ''}${o.onboarded ? '' : ' · has not finished setting up'}${o.active ? '' : ' · access off'}`}>
+        lead={`${planName(o.plan)}${o.planStart ? ` since ${fmtDate(o.planStart)}` : ''}${o.accessUntil ? `, until ${fmtDate(o.accessUntil)}` : ''}${o.onboarded ? '' : ' · has not finished setting up'}${o.active ? '' : ' · access off'}`}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
           <button type="button" className="pa-btn" onClick={() => { setAs(o.id); window.location.hash = '#/'; }}>See the portal as {o.name.length > 24 ? 'them' : o.name}</button>
           <button type="button" className="pa-btn pa-btn-ghost" onClick={() => { setAs(o.id); window.location.hash = '#/settings'; }}>Change what they track</button>
@@ -222,15 +229,23 @@ export function ClientPage({ data, id, route, setAs, reload }) {
       </PageHead>
       <div className="pa-split">
         <div className="pa-stack">
-          <section className="pa-stack" style={{ gap: '12px' }} aria-labelledby="pa-c-req">
-            <h2 id="pa-c-req" className="pa-h2">Requests · {requests.length}</h2>
-            {requests.length ? <ul className="pa-reqs">{requests.map((r) => <RequestAdmin key={r._id + r.status + (r.updates || []).length + r.hasFile} r={r} matters={matters} reload={reload} focus={focus === r._id}
-              msg={notes[r._id] || ''} setMsg={(t) => setNotes((n) => ({ ...n, [r._id]: t }))} plans={r.kind === 'upgrade' ? upgradePlans(r, data.orgs) : null} />)}</ul>
-              : <section className="pa-card"><p className="pa-empty">No requests yet.</p></section>}
-          </section>
+          <section className="pa-card" aria-labelledby="pa-c-plan"><div className="pa-card-h"><h2 id="pa-c-plan" className="pa-h2">Plan and access</h2></div><div className="pa-card-b"><PlanForm o={o} reload={reload} upgrade={upgrade} /></div></section>
         </div>
         <div className="pa-stack">
-          <section className="pa-card" aria-labelledby="pa-c-plan"><div className="pa-card-h"><h2 id="pa-c-plan" className="pa-h2">Plan and access</h2></div><div className="pa-card-b"><PlanForm o={o} reload={reload} upgrade={upgrade} /></div></section>
+          <section className="pa-card" aria-labelledby="pa-c-req">
+            <div className="pa-card-h"><h2 id="pa-c-req" className="pa-h2">Requests · {requests.length}</h2></div>
+            <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {requests.length ? (
+                <ul className="pa-counts">
+                  <li><a href={theirs('')}><strong>{fresh}</strong> new</a></li>
+                  <li><a href={theirs('')}><strong>{open}</strong> in hand</a></li>
+                  <li><a href={theirs('done')}><strong>{done}</strong> delivered or closed</a></li>
+                </ul>
+              ) : <p className="pa-empty" style={{ padding: 0 }}>No requests yet.</p>}
+              <UsageLine org={o} />
+              {requests.length ? <a className="pa-btn pa-btn-ghost" style={{ alignSelf: 'flex-start' }} href={theirs(fresh + open ? '' : 'all')}>See their requests</a> : null}
+            </div>
+          </section>
           <section className="pa-card" aria-labelledby="pa-c-track">
             <div className="pa-card-h"><h2 id="pa-c-track" className="pa-h2">What they track</h2></div>
             <dl className="pa-review pa-review-stack pa-card-b">
@@ -248,6 +263,41 @@ export function ClientPage({ data, id, route, setAs, reload }) {
             <ul className="pa-links pa-card-b">{o.people.map((x) => <li key={x.key}><strong style={{ color: '#092847' }}>{x.name || x.email}</strong><br /><a href={'mailto:' + x.email}>{x.email}</a></li>)}</ul>
           </section>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// One request, under the Studio's Requests: where it stands, the update for the client, the PDF, and for a plan
+// upgrade or a new region the steps to follow. The client's page is one click away.
+export function StudioRequestPage({ data, id, reload }) {
+  const [msg, setMsg] = useState('');
+  const back = <a className="pa-back" href="#/studio/requests"><Back /> All requests</a>;
+  const r = data.requests.find((x) => x._id === id);
+  if (!r) return <div className="pa-stack">{back}<p className="pa-note pa-note-warn">This request was not found.</p></div>;
+  const o = data.orgs.find((x) => x.id === r.orgId);
+  const matters = Object.fromEntries(data.matters.map((m) => [m._id, m]));
+  const plans = r.kind === 'upgrade' ? upgradePlans(r, data.orgs) : null;
+  const others = data.requests.filter((x) => x.orgId === r.orgId && x._id !== r._id).length;
+  return (
+    <div className="pa-stack">
+      {back}
+      <PageHead kicker={`Request · ${requestKindName(r.kind, r.region)}`} title={r.title}
+        lead={`From ${o ? o.name : r.org || 'a client'}`} />
+      <div className="pa-split">
+        <ul className="pa-reqs">
+          <RequestAdmin key={r._id + r.status + (r.updates || []).length + r.hasFile} r={r} matters={matters} reload={reload} focus={false} msg={msg} setMsg={setMsg} plans={plans} />
+        </ul>
+        {o ? (
+          <section className="pa-card" aria-labelledby="pa-r-client" style={{ alignSelf: 'flex-start' }}>
+            <div className="pa-card-h"><h2 id="pa-r-client" className="pa-h2">Client</h2></div>
+            <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5 }}><a href={`#/client/${encodeURIComponent(o.id)}`} style={{ fontWeight: 700 }}>{o.name}</a><br /><span className="pa-muted">{planName(o.plan)}{o.planStart ? ` since ${fmtDate(o.planStart)}` : ''}{o.accessUntil ? `, until ${fmtDate(o.accessUntil)}` : ''}</span></p>
+              <UsageLine org={o} />
+              {others ? <a href={hrefFor('/studio/requests', { client: o.id, show: 'all' })} style={{ fontSize: '14px', fontWeight: 700 }}>{plural(others, 'other request', 'other requests')} from them</a> : null}
+            </div>
+          </section>
+        ) : null}
       </div>
     </div>
   );

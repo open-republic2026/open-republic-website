@@ -26,7 +26,7 @@ import Settings from './Settings.jsx';
 import Reports, { ReportPage, StudioReport } from './Reports.jsx';
 import Experts from './Experts.jsx';
 import Onboarding from './Onboarding.jsx';
-import Clients, { ClientPage } from './Clients.jsx';
+import Clients, { ClientPage, StudioRequestPage } from './Clients.jsx';
 import RequestDialog from './RequestDialog.jsx';
 import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, Editor } from './Studio.jsx';
 
@@ -71,6 +71,7 @@ function currentTab(p, studio) {
   if (p.startsWith('/studio/story/')) return '/studio/news';
   if (p.startsWith('/studio/event/')) return '/studio/events';
   if (p.startsWith('/client/')) return '/clients';
+  if (p.startsWith('/studio/request/')) return '/studio/requests';
   return p;
 }
 
@@ -159,6 +160,9 @@ export default function AtlasApp() {
   }, []);
   const staff = !!state.data?.user?.staff;
   useEffect(() => { if (staff) loadReview(); }, [staff, loadReview]);
+  // a Studio link followed while looking at the portal as a client ("Open in the Studio") goes back to the Studio
+  const studioPath = route.path.startsWith('/studio/') || route.path.startsWith('/client/') || route.path === '/clients';
+  useEffect(() => { if (staff && as && studioPath) setAs(''); }, [staff, as, studioPath]); // eslint-disable-line react-hooks/exhaustive-deps
   // a locked policy matter's button anywhere in the portal opens the upgrade dialog
   useEffect(() => {
     const on = (e) => setAsk({ kind: e.detail?.kind || 'upgrade', matter: null });
@@ -225,6 +229,7 @@ export default function AtlasApp() {
     else if (p === '/studio/events') page = <StudioEvents {...ctx} />;
     else if (p.startsWith('/studio/event/')) page = <Editor {...ctx} kind="event" id={after('/studio/event/')} />;
     else if (p === '/studio/requests') page = <StudioRequests {...ctx} />;
+    else if (p.startsWith('/studio/request/')) page = <StudioRequestPage {...ctx} id={after('/studio/request/')} />;
     else if (p.startsWith('/studio/report/')) page = <StudioReport {...ctx} id={after('/studio/report/')} />;
     else if (p === '/clients') page = <Clients {...ctx} />;
     else if (p.startsWith('/client/')) page = <ClientPage {...ctx} id={after('/client/')} />;

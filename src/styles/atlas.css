@@ -438,3 +438,9 @@
 .pa-leadby{display:flex;align-items:center;gap:14px;padding:12px 14px;background:#F4F7FA;border-radius:8px}
 .pa-leadby img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
 @media (max-width:420px){.pa-expert{grid-template-columns:72px minmax(0,1fr);padding:16px}.pa-expert-photo{width:72px;height:72px}}
+
+/* A client's requests, counted on their page (the requests themselves are under Requests) */
+.pa-counts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pa-counts a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid #D5DDE5;background:#F7F9FB;color:#092847;text-decoration:none;font-size:13.5px;line-height:1.3;height:100%}
+.pa-counts a:hover{border-color:#137BB0;background:#EAF1F7}
+.pa-counts strong{font-size:24px;line-height:1.1}
