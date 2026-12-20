@@ -44,6 +44,7 @@ export const EVENT_FIELDS = `_id, title, organiser, start, end, city, country, f
   policymakers, summary, url, registration`;
 
 export const REQUEST_FIELDS = `_id, kind, title, status, date, requestedAt, requestedBy, message, summary, price, fromPlan, toPlan,
+  lead{ slug, name, title, country }, about, "story": story->{ _id, title, url, date },
   deliveredAt, "matters": issues[]._ref, "updates": updates | order(date desc){ _key, date, text },
   "hasFile": defined(file.asset), "org": organisation->name, "orgId": organisation._ref`;
 
@@ -356,19 +357,23 @@ export function newOrgDoc({ id, key, name, kind, email, person, today, now }) {
 }
 
 // A request from the portal: a deep dive, a policy response, an introduction, a question or an upgrade
-export function requestDoc({ id, viewer, kind, matter, message, today, now }) {
+export function requestDoc({ id, viewer, kind, matter, message, today, now, lead = null, story = null, about = '' }) {
   const rules = rulesFor(viewer.org?.plan);
   const what = REQUEST_KINDS.find((k) => k[0] === kind)?.[1] || 'Question';
   // an upgrade records the plan the client was on and the one it asked for, so the team sees both at a glance
   const toPlan = kind === 'upgrade' ? UPGRADE_PLAN[viewer.org?.plan] || '' : '';
   const title = toPlan ? `Upgrade to ${planName(toPlan)}`
-    : matter ? `${what}: ${matter.title}` : `${what}: ${clean(message, 90) || 'from the portal'}`;
+    : matter ? `${what}: ${matter.title}` : story ? `${what}: ${story.title}` : about ? `${what}: ${clean(about, 90)}`
+      : `${what}: ${clean(message, 90) || 'from the portal'}`;
   const doc = {
     _id: id, _type: 'atlasDeepDive', kind, title: title.slice(0, 160), status: 'received', date: today, requestedAt: now,
     requestedBy: viewer.email, message: String(message || '').slice(0, 4000),
   };
   if (viewer.org) doc.organisation = { _type: 'reference', _ref: viewer.org._id };
   if (matter) doc.issues = [{ _type: 'reference', _ref: matter._id, _key: matter._id.slice(-12) }];
+  if (story) doc.story = { _type: 'reference', _ref: story._id };
+  if (about) doc.about = about;
+  if (lead) doc.lead = { _type: 'expert', ...lead }; // who the client asked to lead it, as they were when asked
   if (kind === 'policy-response' && rules.responsePrice) doc.price = rules.responsePrice;
   if (kind === 'upgrade' && viewer.org) { doc.fromPlan = viewer.org.plan || ''; doc.toPlan = toPlan; }
   return doc;

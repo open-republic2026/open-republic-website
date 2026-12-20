@@ -2,7 +2,7 @@
 // one policy matter or in general. The request is saved (the client follows it on Requests, the team updates it from
 // the Clients page) and emailed to the team (netlify/functions/atlas.mjs).
 import React, { useEffect, useRef, useState } from 'react';
-import { api, place } from './ui.jsx';
+import { api, place, fmtDate } from './ui.jsx';
 
 function kinds(org) {
   const u = org?.usage || {};
@@ -35,19 +35,36 @@ function upgradeHelp(org) {
   return `${org?.rules?.next || ''} Tell us what you need and we will contact you within 48 hours.`.trim();
 }
 
-export default function RequestDialog({ kind, matter, preset, data, as, onClose, onSent }) {
+// What an expert can be asked to lead, by the plan's own requests (Toch, 20 December 2026: the client picks what the
+// expert should lead, then what it is about: a policy matter, a policy news story from the last two weeks, or other)
+const LEAD_WHAT = { 'deep-dive': 'A deep dive', 'policy-response': 'A policy response', introduction: 'An introduction to policymakers', question: 'An answer to a question' };
+const NEWS_DAYS = 14;
+const PLACEHOLDER = '/images/people/placeholder.svg';
+const daysBack = (today, n) => { const d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+
+export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, lead, data, as, onClose, onSent }) {
+  const [kind, setKind] = useState(kindIn);
+  const [aboutKind, setAboutKind] = useState(''); // lead requests: matter, news or other
+  const [pick, setPick] = useState({ matter: '', news: '', other: '' });
   const [message, setMessage] = useState(preset || ''); // preset: from an expert's card, with their name
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
   const box = useRef(null);
   const all = kinds(data.org);
-  const [title, help] = all[kind] || all.question;
+  const [kindTitle, help] = all[kind] || all.question;
+  const leadKinds = lead ? (data.org?.rules?.asks || []).filter((k) => LEAD_WHAT[k]) : [];
+  const title = lead ? `Ask ${lead.firstName} to lead` : kindTitle;
+  const pickable = lead ? data.matters.filter((m) => !m.locked && m.title).sort((a, b) => a.title.localeCompare(b.title)) : [];
+  const since = daysBack(data.today, NEWS_DAYS);
+  const recent = lead ? (data.news || []).filter((n) => n.date >= since).sort((a, b) => b.date.localeCompare(a.date)) : [];
+  const matter = lead ? (aboutKind === 'matter' ? pickable.find((m) => m.slug === pick.matter) || null : null) : matterIn;
+  const aboutOk = !lead || (aboutKind === 'matter' && !!matter) || (aboutKind === 'news' && !!pick.news) || (aboutKind === 'other' && !!pick.other.trim());
 
   useEffect(() => {
     const before = document.activeElement;
-    const t = box.current?.querySelector('textarea');
+    const t = box.current?.querySelector(lead ? 'select' : 'textarea'); // asking an expert to lead starts with the choices
     t?.focus();
-    if (t) t.selectionStart = t.selectionEnd = t.value.length; // after an expert's name, ready to add more
+    if (t && t.tagName === 'TEXTAREA') t.selectionStart = t.selectionEnd = t.value.length; // after a preset, ready to add more
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); before?.focus?.(); };
@@ -56,7 +73,9 @@ export default function RequestDialog({ kind, matter, preset, data, as, onClose,
   const send = async (e) => {
     e.preventDefault();
     setState('sending');
-    const r = await api('request', { method: 'POST', as, body: { kind, matter: matter?.slug || '', message } });
+    const body = { kind, matter: matter?.slug || '', message };
+    if (lead) Object.assign(body, { lead: lead.slug, news: aboutKind === 'news' ? pick.news : '', about: aboutKind === 'other' ? pick.other : '' });
+    const r = await api('request', { method: 'POST', as, body });
     if (r.ok) { setState('sent'); onSent?.(); return; }
     setState('idle');
     setError(r.data.error || 'Your request could not be sent. Please try again.');
@@ -78,14 +97,55 @@ export default function RequestDialog({ kind, matter, preset, data, as, onClose,
           </div>
         ) : (
           <form className="pa-card-b" onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {matter ? <p style={{ margin: 0, fontSize: '15px' }}><span className="pa-muted">On: </span><strong style={{ color: '#092847' }}>{matter.title}</strong> ({place(matter.jurisdiction)})</p> : null}
+            {lead ? (
+              <>
+                <div className="pa-leadby">
+                  <img src={lead.photo || PLACEHOLDER} alt="" width="56" height="56" onError={(ev) => { if (!ev.currentTarget.src.endsWith(PLACEHOLDER)) ev.currentTarget.src = PLACEHOLDER; }} />
+                  <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.45 }}><strong style={{ color: '#092847' }}>{lead.name}</strong><br /><span className="pa-muted">{lead.title}{lead.country ? `, ${lead.country}` : ''}</span></p>
+                </div>
+                {leadKinds.length > 1 ? (
+                  <label className="pa-field">What should {lead.firstName} lead?
+                    <select className="pa-select" value={kind} onChange={(e) => setKind(e.target.value)}>{leadKinds.map((k) => <option key={k} value={k}>{LEAD_WHAT[k]}</option>)}</select>
+                  </label>
+                ) : <p style={{ margin: 0, fontSize: '15px' }}><span className="pa-muted">To lead: </span><strong style={{ color: '#092847' }}>{LEAD_WHAT[kind] || kindTitle}</strong></p>}
+                <label className="pa-field">What is it about?
+                  <select className="pa-select" value={aboutKind} onChange={(e) => setAboutKind(e.target.value)} required>
+                    <option value="">Choose</option>
+                    <option value="matter">A policy matter</option>
+                    <option value="news">Policy news</option>
+                    <option value="other">Something else</option>
+                  </select>
+                </label>
+                {aboutKind === 'matter' ? (
+                  <label className="pa-field">Which policy matter?
+                    <select className="pa-select" value={pick.matter} onChange={(e) => setPick((x) => ({ ...x, matter: e.target.value }))} required>
+                      <option value="">Choose a policy matter</option>
+                      {pickable.map((m) => <option key={m._id} value={m.slug}>{m.title} ({place(m.jurisdiction)})</option>)}
+                    </select>
+                  </label>
+                ) : null}
+                {aboutKind === 'news' ? (recent.length ? (
+                  <label className="pa-field">Which policy news? <span className="pa-muted" style={{ fontWeight: 500 }}>The last two weeks in your markets</span>
+                    <select className="pa-select" value={pick.news} onChange={(e) => setPick((x) => ({ ...x, news: e.target.value }))} required>
+                      <option value="">Choose a story</option>
+                      {recent.map((n) => <option key={n._id} value={n._id}>{fmtDate(n.date)}: {n.title}</option>)}
+                    </select>
+                  </label>
+                ) : <p className="pa-note" style={{ margin: 0 }}>There is no policy news in your markets from the last two weeks. Choose a policy matter, or something else.</p>) : null}
+                {aboutKind === 'other' ? (
+                  <label className="pa-field">Tell us what it is about
+                    <input className="pa-input" value={pick.other} onChange={(e) => setPick((x) => ({ ...x, other: e.target.value }))} maxLength={300} placeholder="For example: the new licensing rules for payment service providers" required />
+                  </label>
+                ) : null}
+              </>
+            ) : matter ? <p style={{ margin: 0, fontSize: '15px' }}><span className="pa-muted">On: </span><strong style={{ color: '#092847' }}>{matter.title}</strong> ({place(matter.jurisdiction)})</p> : null}
             <p className="pa-muted" style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.55 }}>{help}</p>
             {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
-            <label className="pa-field">Your message
+            <label className="pa-field">{lead ? 'Tell us more' : 'Your message'}
               <textarea className="pa-textarea" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={4000} required />
             </label>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button type="submit" className="pa-btn" disabled={state === 'sending' || !message.trim()}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
+              <button type="submit" className="pa-btn" disabled={state === 'sending' || !message.trim() || !aboutOk}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
               <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
             </div>
           </form>

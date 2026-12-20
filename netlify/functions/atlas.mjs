@@ -42,7 +42,7 @@ import {
 } from '../lib/atlas.mjs';
 import {
   buildData, buildMatter, setupPatch, newOrgDoc, requestDoc, canAsk, staffOrgPatch, staffRequestPatch, scopeOf,
-  REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents,
+  REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents, dayAdd,
 } from '../lib/atlas-core.mjs';
 import { reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS } from '../lib/atlas-studio.mjs';
 import { buildReports, buildReport, staffReports, reportPatch, refreshReport, setReportDay } from '../lib/atlas-reports.mjs';
@@ -187,13 +187,36 @@ async function request(req, viewer, origin) {
     const scope = scopeOf(viewer);
     matter = await query(`*[_type == "atlasIssue" && slug.current == $slug${scope.all ? '' : ' && jurisdiction in $j'}][0]{ _id, title, jurisdiction }`, { slug: String(slug), j: scope.jurisdictions });
   }
+  // Asking one of our experts to lead it (Toch, 20 December 2026): the expert must be based in one of the client's
+  // countries, and the request says what it is about: a policy matter, a recent policy news story, or something else
+  let lead = null;
+  let story = null;
+  let about = '';
+  if (data.lead) {
+    if (kind === 'upgrade') return json(400, { error: 'Choose what you would like them to lead.' });
+    const mine = new Set(countriesOf(viewer.org));
+    let expert;
+    try { expert = (await loadExperts(db)).find((e) => e.slug === String(data.lead) && mine.has(e.code)); } catch { expert = null; }
+    if (!expert) return json(400, { error: 'Choose one of our experts in your countries.' });
+    lead = { slug: expert.slug, name: expert.name, title: expert.title, country: expert.country };
+    if (data.news) {
+      const scope = scopeOf(viewer);
+      story = await query(`*[_type == "atlasNews" && _id == $id && date >= $since${scope.all ? '' : ' && jurisdiction in $j'}][0]{ _id, title, date, jurisdiction }`,
+        { id: String(data.news), since: dayAdd(today(), -31), j: scope.jurisdictions });
+      if (!story) return json(400, { error: 'Choose a policy news story from the last two weeks.' });
+    } else if (!matter) {
+      about = String(data.about || '').trim().slice(0, 300);
+      if (!about) return json(400, { error: 'Say which policy matter or news it is about, or what else it is.' });
+    }
+  }
   if (!message && !matter) return json(400, { error: 'Tell us what you need.' });
-  const doc = requestDoc({ id: newId('atlas-request'), viewer, kind, matter, message, today: today(), now: now() });
+  if (lead && !message) return json(400, { error: 'Tell us what you need.' });
+  const doc = requestDoc({ id: newId('atlas-request'), viewer, kind, matter, message, today: today(), now: now(), lead, story, about });
   await mutate([{ create: doc }]);
   const r = await sendEmail({
     to: { email: teamEmail() },
     replyTo: { email: viewer.email, name: viewer.name || viewer.email },
-    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id, toPlan: doc.toPlan, now: doc.requestedAt }),
+    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id, toPlan: doc.toPlan, now: doc.requestedAt, lead, story, about }),
   });
   if (!r.ok) console.error('atlas request email failed', doc._id);
   return json(200, { ok: true, id: doc._id, price: doc.price || '' });
@@ -313,7 +336,7 @@ export default async (req) => {
     }
     if (op === 'experts' && req.method === 'GET') {
       try {
-        return json(200, { experts: expertsFor(await loadExperts(db), viewer.org ? countriesOf(viewer.org) : []) });
+        return json(200, { experts: expertsFor(await loadExperts(db), viewer.org ? countriesOf(viewer.org) : viewer.staff ? null : []) });
       } catch (e) {
         console.error('experts', e);
         return json(502, { error: 'Our experts could not load just now. Please try again in a moment.' });

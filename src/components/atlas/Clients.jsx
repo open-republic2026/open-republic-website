@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from 'react';
 import { PLANS, SUBREGIONS, planName, topicName, jurisdictionName, sectorName, requestKindName, isAssociationPlan, statusesFor, UPGRADE_CONTACT_HOURS } from '../../lib/atlas/taxonomy.js';
 import { api, upload, fmtDate, hrefFor, matterHref, and, plural, PageHead, Back, contactBy } from './ui.jsx';
-import { StatusSteps } from './Requests.jsx';
+import { StatusSteps, RequestAbout } from './Requests.jsx';
 import { upgradePlans, ContactDue } from './Studio.jsx';
 import { TagInput } from './Setup.jsx';
 
@@ -145,6 +145,7 @@ function RequestAdmin({ r, matters, reload, focus, msg, setMsg, plans }) {
       <StatusSteps status={r.status} kind={r.kind} />
       {upgrade ? <UpgradeSteps r={r} to={plans && plans.to} /> : null}
       {on.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{on.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
+      <RequestAbout r={r} />
       {r.message ? <p className="pa-quote">{r.message}</p> : null}
       {(r.updates || []).length ? <ol className="pa-updates">{r.updates.map((u) => <li key={u._key}><span className="pa-tl-d">{fmtDate(u.date)}</span> {u.text}</li>)}</ol> : null}
       <div className="pa-grid2">

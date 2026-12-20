@@ -186,7 +186,7 @@ export default function AtlasApp() {
   const { org, user } = data;
   // a new client goes through the set-up steps first; staff can open them for a client from the banner
   const setupMode = !!org && ((!org.onboarded && !user.staff) || (user.staff && route.path === '/welcome'));
-  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter, preset) => setAsk({ kind, matter, preset }), review, reloadReview: loadReview };
+  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter, extra) => setAsk({ kind, matter, ...(typeof extra === 'string' ? { preset: extra } : extra || {}) }), review, reloadReview: loadReview };
   const p = route.path;
   const after = (prefix) => decodeURIComponent(p.slice(prefix.length));
   let page;

@@ -26,6 +26,8 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
   const counts = r.counts || {};
   return (
     <article className="pa-report">
+      {/* on paper only: the brand at the top and a line at the end, so a printed or saved report stands on its own */}
+      <p className="pa-print-brand" aria-hidden="true"><img src="/images/logo/wordmark-navy.svg" alt="" width="132" height="20" /><span>Policy Atlas</span></p>
       <header className="pa-report-h">
         <p className="pa-kicker">Weekly policy report{r.org ? ` · ${r.org}` : ''}</p>
         <h1 className="pa-h1">The week of {weekText(r.from, r.to)}</h1>
@@ -99,6 +101,7 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
           </ul>
         </section>
       ) : null}
+      <p className="pa-print-foot" aria-hidden="true">Policy Atlas by Open Republic, for {r.org || 'our client'}. Every story links to its source; this report is not legal advice. <span style={{ whiteSpace: 'nowrap' }}>open-republic.co</span></p>
     </article>
   );
 }
@@ -201,16 +204,18 @@ export function reportState(r, today) {
   return `Needs approval: goes ${r.sendOn === today ? 'today' : `on ${fmtDate(r.sendOn)}`} at ${SEND_TIME}`;
 }
 
+// Always shown on Review, apart from the tracker's finds (Toch, 20 December 2026: "a separate box for the number of
+// reports I need to review and approve")
 export function ReportsWaiting({ reports, today }) {
   const list = (reports || []).filter((r) => r.status !== 'sent');
-  if (!list.length) return null;
   const need = list.filter((r) => r.status === 'draft').length;
   return (
-    <section className="pa-card pa-waiting" aria-labelledby="pa-r-wait">
+    <section id="pa-reports" className="pa-card pa-waiting" aria-labelledby="pa-r-wait">
       <div className="pa-card-h">
-        <h2 id="pa-r-wait" className="pa-h2">Weekly reports{need ? ` to approve · ${need}` : ''}</h2>
-        <span className="pa-muted" style={{ fontSize: '14px' }}>They go at the end of the day, {SEND_TIME}, once approved</span>
+        <h2 id="pa-r-wait" className="pa-h2" tabIndex={-1} style={{ scrollMarginTop: '96px' }}>Weekly policy reports to approve · {need}</h2>
+        <span className="pa-muted" style={{ fontSize: '14px' }}>Open one to read and edit it. It goes at the end of its day, {SEND_TIME}, once approved</span>
       </div>
+      {!list.length ? <p className="pa-empty">No weekly policy reports are waiting. Each client's report appears here first thing on the day they chose.</p> : (
       <ul className="pa-ups pa-card-b">
         {list.map((r) => (
           <li key={r._id}>
@@ -222,6 +227,7 @@ export function ReportsWaiting({ reports, today }) {
           </li>
         ))}
       </ul>
+      )}
     </section>
   );
 }

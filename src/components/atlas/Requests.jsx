@@ -44,6 +44,17 @@ export function allowanceLabels(requests, org) {
   return out;
 }
 
+// Who the client asked to lead it, and what it is about when it is not a policy matter (a news story, or their words)
+export function RequestAbout({ r }) {
+  return (
+    <>
+      {r.lead ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">Asked to lead: </span><strong style={{ color: '#092847' }}>{r.lead.name}</strong>{r.lead.title ? `, ${r.lead.title}` : ''}{r.lead.country ? ` (${r.lead.country})` : ''}</p> : null}
+      {r.story ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On the news: </span>{r.story.url ? <a href={r.story.url} target="_blank" rel="noopener noreferrer">{r.story.title}<span className="pa-sr"> (opens in a new tab)</span></a> : r.story.title}{r.story.date ? <span className="pa-muted"> · {fmtDate(r.story.date)}</span> : null}</p> : null}
+      {r.about ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">About: </span>{r.about}</p> : null}
+    </>
+  );
+}
+
 function RequestCard({ r, data, as, focus, nth }) {
   const byId = Object.fromEntries(data.matters.map((m) => [m._id, m]));
   const matters = (r.matters || []).map((id) => byId[id]).filter(Boolean);
@@ -57,6 +68,7 @@ function RequestCard({ r, data, as, focus, nth }) {
       <h2 className="pa-h2" style={{ fontSize: '18px' }}>{r.title}</h2>
       <StatusSteps status={r.status} kind={r.kind} />
       {matters.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{matters.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
+      <RequestAbout r={r} />
       {r.message ? <p className="pa-quote">{r.message}</p> : null}
       {r.summary ? <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}><strong style={{ color: '#092847' }}>In short: </strong>{r.summary}</p> : null}
       {(r.updates || []).length ? (

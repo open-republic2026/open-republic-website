@@ -45,11 +45,11 @@ export async function loadExperts(db, now = Date.now()) {
 }
 export const clearExperts = () => { cache = { at: 0, list: null }; };
 
-// Everyone, with where each stands for this client: in one of its countries, elsewhere in a subregion it follows, or
-// elsewhere. The page shows those in its markets first.
-export function expertsFor(list, countries = []) {
+// Only the experts based in one of the client's own countries (Toch, 20 December 2026: "we only want to show those
+// whose country indicates the country or the countries of the association or the client"). The team, viewing the
+// portal as no client, sees everyone.
+export function expertsFor(list, countries = null) {
+  if (!countries) return list.map((e) => ({ ...e, where: 'market' }));
   const mine = new Set(countries);
-  const regions = new Set(countries.map(subregionOf).filter(Boolean));
-  const where = (e) => (mine.has(e.code) ? 'market' : regions.has(e.subregion) ? 'subregion' : 'elsewhere');
-  return list.map((e) => ({ ...e, where: where(e) }));
+  return list.filter((e) => mine.has(e.code)).map((e) => ({ ...e, where: 'market' }));
 }

@@ -528,6 +528,15 @@ function ReviewItem({ item, byId, onDone }) {
   );
 }
 
+// The page's own boxes link to a section further down: scroll to it and leave the address (the page) as it is
+const jumpTo = (id) => (e) => {
+  e.preventDefault();
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ block: 'start' });
+  el.focus({ preventScroll: true });
+};
+
 export function StudioHome({ data, review, reload, reloadReview }) {
   const [done, setDone] = useState(useFlash());
   const byId = useMemo(() => Object.fromEntries(data.matters.map((m) => [m._id, m])), [data.matters]);
@@ -562,18 +571,19 @@ export function StudioHome({ data, review, reload, reloadReview }) {
           <p className="pa-hint pa-card-b" style={{ margin: 0 }}>We tell clients we will be in touch within {UPGRADE_CONTACT_HOURS} hours. Open a request for the next steps: contact them, send the invoice and the contract, then switch their plan.</p>
         </section>
       ) : null}
-      <ReportsWaiting reports={review.reports} today={data.today} />
-      <div className="pa-kpis">
-        <a className="pa-kpi" href="#pa-review"><span className="pa-kpi-n">{items ? items.length : '·'}</span><span className="pa-kpi-l">Waiting for review</span><span className="pa-kpi-s">New policy matters and changes</span></a>
+      <div className="pa-kpis pa-kpis-6">
+        <a className="pa-kpi" href="#pa-review" onClick={jumpTo('pa-review')}><span className="pa-kpi-n">{items ? items.length : '·'}</span><span className="pa-kpi-l">Waiting for review</span><span className="pa-kpi-s">New policy matters and changes</span></a>
+        <a className="pa-kpi" href="#pa-reports" onClick={jumpTo('pa-r-wait')}><span className="pa-kpi-n">{items ? (review.reports || []).filter((r) => r.status === 'draft').length : '·'}</span><span className="pa-kpi-l">Reports to approve</span><span className="pa-kpi-s">Weekly policy reports</span></a>
         <a className="pa-kpi" href="#/studio/matters"><span className="pa-kpi-n">{data.matters.length}</span><span className="pa-kpi-l">Policy matters</span><span className="pa-kpi-s">In {plural(markets, 'market', 'markets')}</span></a>
         <a className="pa-kpi" href="#/studio/news"><span className="pa-kpi-n">{news30}</span><span className="pa-kpi-l">News stories</span><span className="pa-kpi-s">In the last 30 days</span></a>
         <a className="pa-kpi" href="#/studio/requests"><span className="pa-kpi-n">{open.length}</span><span className="pa-kpi-l">Open client requests</span><span className="pa-kpi-s">Not yet delivered</span></a>
         <a className="pa-kpi" href="#/clients"><span className="pa-kpi-n">{data.orgs.length}</span><span className="pa-kpi-l">Clients</span><span className="pa-kpi-s">{signedUp ? `${signedUp} signed up on their own` : 'None signed up on their own yet'}</span></a>
       </div>
+      <ReportsWaiting reports={review.reports} today={data.today} />
       <div className="pa-split">
         <section className="pa-stack" style={{ gap: '14px' }} aria-labelledby="pa-review" >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <h2 id="pa-review" className="pa-h2" tabIndex={-1} style={{ scrollMarginTop: '24px' }}>Waiting for review{items && items.length ? ` · ${items.length}` : ''}</h2>
+            <h2 id="pa-review" className="pa-h2" tabIndex={-1} style={{ scrollMarginTop: '96px' }}>Waiting for review{items && items.length ? ` · ${items.length}` : ''}</h2>
             <button type="button" className="pa-linkbtn" style={{ color: '#137BB0' }} onClick={reloadReview}>Check again</button>
           </div>
           {done ? <p className="pa-note" role="status" style={{ margin: 0 }}>{done}</p> : null}
@@ -790,7 +800,7 @@ export function StudioRequests({ data, route }) {
                   <tr key={r._id}>
                     <th scope="row">
                       <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}>{r.title}</a>
-                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `Plan upgrade · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</span>
+                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `Plan upgrade · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}{r.lead ? ` · Lead: ${r.lead.name}` : ''}</span>
                     </th>
                     <td>{r.org || '·'}</td>
                     <td>{r.status === 'received' ? <strong>New</strong> : requestStatusName(r.status, r.kind)}<ContactDue r={r} /></td>
