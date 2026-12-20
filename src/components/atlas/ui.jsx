@@ -220,6 +220,8 @@ export function useRanged(kind, { from, to }, data, as) {
     });
     return () => { live = false; };
   }, [key, covered]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a client with several regions may be looking at one of them (AtlasApp's region bar)
+  const keep = (list) => (list && data.inView ? list.filter(data.inView) : list);
   if (covered) return { list: data[kind], loading: false, error: '' };
-  return got.key === key ? { list: got.list, loading: false, error: got.error } : { list: null, loading: true, error: '' };
+  return got.key === key ? { list: keep(got.list), loading: false, error: got.error } : { list: null, loading: true, error: '' };
 }

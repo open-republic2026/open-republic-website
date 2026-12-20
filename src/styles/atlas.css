@@ -172,7 +172,7 @@
 .pa-loading{min-height:60vh;display:flex;align-items:center;justify-content:center;font-size:15px;color:#4F5B66}
 @media (prefers-reduced-motion:no-preference){.pa-fade{animation:pa-fade .25s ease both}}
 @keyframes pa-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media print{.pa-top,.pa-as,.pa-btn{display:none!important}.pa-body{background:#fff}}
+@media print{.pa-top,.pa-as,.pa-btn,.pa-regionbar{display:none!important}.pa-body{background:#fff}}
 .pa-rows > li.pa-row:first-child{border-top:0}
 
 /* Flags: aimed at you (named) and flagged across your markets */
@@ -188,6 +188,11 @@
 .pa-seg{display:inline-flex;flex-wrap:wrap;border-top:1.5px solid #092847;border-left:1.5px solid #092847}
 .pa-seg button{flex:1 1 auto;font:inherit;font-size:14px;font-weight:600;color:#092847;background:#fff;border:0;border-right:1.5px solid #092847;border-bottom:1.5px solid #092847;padding:0 14px;min-height:42.5px;cursor:pointer}
 .pa-seg button[aria-pressed="true"]{background:#092847;color:#fff}
+/* a client with several regions: which one the portal shows (Toch, 20 Dec 2026) */
+.pa-regionbar{background:#EAF1F7;border-bottom:1px solid #D5DDE5}
+.pa-regionbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:10px!important;padding-bottom:10px!important;font-size:14px;color:#092847}
+.pa-regionbar-l{font-weight:700}
+.pa-seg-sm button{min-height:36px;font-size:13.5px;padding:0 12px}
 .pa-seg button:hover:not([aria-pressed="true"]){background:#E8F4FA}
 
 /* News and events */

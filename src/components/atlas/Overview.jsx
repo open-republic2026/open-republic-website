@@ -163,7 +163,7 @@ export default function Overview({ data, index, ask }) {
                 {(staffAll ? openRequests : requests).length ? (
                   <ul className="pa-links">
                     {(staffAll ? openRequests : requests).slice(0, 4).map((r) => (
-                      <li key={r._id}><a href={staffAll ? `#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}` : hrefFor('/requests', { id: r._id })} style={{ fontWeight: 700 }}>{r.title}</a><br /><span className="pa-muted" style={{ fontSize: '13.5px' }}>{requestKindName(r.kind)} · {requestStatusName(r.status, r.kind)}{staffAll && r.org ? ' · ' + r.org : ''}</span></li>
+                      <li key={r._id}><a href={staffAll ? `#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}` : hrefFor('/requests', { id: r._id })} style={{ fontWeight: 700 }}>{r.title}</a><br /><span className="pa-muted" style={{ fontSize: '13.5px' }}>{requestKindName(r.kind, r.region)} · {requestStatusName(r.status, r.kind, r.region)}{staffAll && r.org ? ' · ' + r.org : ''}</span></li>
                     ))}
                   </ul>
                 ) : <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}>{staffAll ? 'No open requests.' : (org.rules.asks.includes('policy-response') ? `When a matter needs a response, we write the policy response for your association to submit in its own name${org.rules.responsePrice ? `, for a flat fee of ${org.rules.responsePrice}` : ''}.` : org.rules.asks.includes('deep-dive') ? 'When something matters to you, ask us for a deep dive: four to eight pages on what has changed, what it means for you and what you could do next.' : org.rules.next)}</p>}

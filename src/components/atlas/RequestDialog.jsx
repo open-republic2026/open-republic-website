@@ -3,6 +3,7 @@
 // the Clients page) and emailed to the team (netlify/functions/atlas.mjs).
 import React, { useEffect, useRef, useState } from 'react';
 import { api, place, fmtDate } from './ui.jsx';
+import { SUBREGIONS, subregionName, jurisdictionName } from '../../lib/atlas/taxonomy.js';
 
 function kinds(org) {
   const u = org?.usage || {};
@@ -21,6 +22,7 @@ function kinds(org) {
     introduction: ['Ask for an introduction', 'Tell us whom you would like to meet, or the decision you want to influence, and why now. We will come back with who we suggest and how.'],
     question: ['Ask us a question', 'Our policy team will answer by email.'],
     upgrade: [org?.rules?.upgradeTo ? `Upgrade to ${org.rules.upgradeTo}` : 'Ask about upgrading', upgradeHelp(org)],
+    region: ['Add a region', regionHelp(org)],
   };
 }
 
@@ -35,6 +37,14 @@ function upgradeHelp(org) {
   return `${org?.rules?.next || ''} Tell us what you need and we will contact you within 48 hours.`.trim();
 }
 
+// Adding a region on Policy Engagement (Toch, 20 December 2026: "They can add additional regions, but at the same price
+// as the first region... from the portal"). Like an upgrade: we contact them, send an addendum, then add the region.
+function regionHelp(org) {
+  const price = org?.rules?.regionPrice || 'US$70,000';
+  const n = org?.usage?.deepDives?.perRegion;
+  return `Each region is ${price} a year, the same as your first. It brings its countries and their regional bodies into Policy Atlas, ${n ? `${n} more deep dives a year, ` : ''}and its own weekly policy report. We will contact you within 48 hours and send an addendum to your contract; once it is signed, we add the region.`;
+}
+
 // What an expert can be asked to lead, by the plan's own requests (Toch, 20 December 2026: the client picks what the
 // expert should lead, then what it is about: a policy matter, a policy news story from the last two weeks, or other)
 const LEAD_WHAT = { 'deep-dive': 'A deep dive', 'policy-response': 'A policy response', introduction: 'An introduction to policymakers', question: 'An answer to a question' };
@@ -47,6 +57,7 @@ export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, 
   const [aboutKind, setAboutKind] = useState(''); // lead requests: matter, news or other
   const [pick, setPick] = useState({ matter: '', news: '', other: '' });
   const [message, setMessage] = useState(preset || ''); // preset: from an expert's card, with their name
+  const [region, setRegion] = useState('');
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
   const box = useRef(null);
@@ -58,11 +69,15 @@ export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, 
   const since = daysBack(data.today, NEWS_DAYS);
   const recent = lead ? (data.news || []).filter((n) => n.date >= since).sort((a, b) => b.date.localeCompare(a.date)) : [];
   const matter = lead ? (aboutKind === 'matter' ? pickable.find((m) => m.slug === pick.matter) || null : null) : matterIn;
+  const isRegion = kind === 'region';
+  const mine = data.org?.regions || [];
+  const regionOptions = isRegion ? SUBREGIONS.filter((x) => !mine.includes(x[0])) : [];
+  const regionPicked = SUBREGIONS.find((x) => x[0] === region);
   const aboutOk = !lead || (aboutKind === 'matter' && !!matter) || (aboutKind === 'news' && !!pick.news) || (aboutKind === 'other' && !!pick.other.trim());
 
   useEffect(() => {
     const before = document.activeElement;
-    const t = box.current?.querySelector(lead ? 'select' : 'textarea'); // asking an expert to lead starts with the choices
+    const t = box.current?.querySelector(lead || kindIn === 'region' ? 'select' : 'textarea'); // asking an expert to lead starts with the choices
     t?.focus();
     if (t && t.tagName === 'TEXTAREA') t.selectionStart = t.selectionEnd = t.value.length; // after a preset, ready to add more
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -73,7 +88,7 @@ export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, 
   const send = async (e) => {
     e.preventDefault();
     setState('sending');
-    const body = { kind, matter: matter?.slug || '', message };
+    const body = isRegion ? { kind: 'upgrade', region, message } : { kind, matter: matter?.slug || '', message };
     if (lead) Object.assign(body, { lead: lead.slug, news: aboutKind === 'news' ? pick.news : '', about: aboutKind === 'other' ? pick.other : '' });
     const r = await api('request', { method: 'POST', as, body });
     if (r.ok) { setState('sent'); onSent?.(); return; }
@@ -90,7 +105,7 @@ export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, 
         </div>
         {state === 'sent' ? (
           <div className="pa-card-b" role="status" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.55 }}>{kind === 'upgrade'
+            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.55 }}>{kind === 'upgrade' || isRegion
               ? <>Thank you. We will contact you at <strong>{data.user.email}</strong> within 48 hours. Follow each step under <a href="#/requests" onClick={onClose}>Requests</a>.</>
               : <>Thank you. Your request is with our policy team. Follow it under <a href="#/requests" onClick={onClose}>Requests</a>; we will also reply to <strong>{data.user.email}</strong>.</>}</p>
             <button type="button" className="pa-btn" style={{ alignSelf: 'flex-start' }} onClick={onClose}>Close</button>
@@ -138,14 +153,27 @@ export default function RequestDialog({ kind: kindIn, matter: matterIn, preset, 
                   </label>
                 ) : null}
               </>
+            ) : isRegion ? (
+              <>
+                {mine.length ? <p style={{ margin: 0, fontSize: '15px' }}><span className="pa-muted">{mine.length === 1 ? 'Your region now: ' : 'Your regions now: '}</span><strong style={{ color: '#092847' }}>{mine.map(subregionName).join(', ')}</strong></p> : null}
+                {regionOptions.length ? (
+                  <label className="pa-field">Which region?
+                    <select className="pa-select" value={region} onChange={(e) => setRegion(e.target.value)} required>
+                      <option value="">Choose a region</option>
+                      {regionOptions.map((x) => <option key={x[0]} value={x[0]}>{x[1]}</option>)}
+                    </select>
+                  </label>
+                ) : <p className="pa-note" style={{ margin: 0 }}>You already follow every region. Tell us if you need something else.</p>}
+                {regionPicked ? <p className="pa-muted" style={{ margin: 0, fontSize: '14px', lineHeight: 1.55 }}><strong style={{ color: '#092847' }}>{regionPicked[2].length} countries:</strong> {regionPicked[2].map(jurisdictionName).sort().join(', ')}</p> : null}
+              </>
             ) : matter ? <p style={{ margin: 0, fontSize: '15px' }}><span className="pa-muted">On: </span><strong style={{ color: '#092847' }}>{matter.title}</strong> ({place(matter.jurisdiction)})</p> : null}
             <p className="pa-muted" style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.55 }}>{help}</p>
             {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
-            <label className="pa-field">{lead ? 'Tell us more' : 'Your message'}
-              <textarea className="pa-textarea" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={4000} required />
+            <label className="pa-field">{lead ? 'Tell us more' : isRegion ? <span>Anything we should know? <span className="pa-muted" style={{ fontWeight: 500 }}>(optional)</span></span> : 'Your message'}
+              <textarea className="pa-textarea" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={4000} required={!isRegion} />
             </label>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button type="submit" className="pa-btn" disabled={state === 'sending' || !message.trim() || !aboutOk}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
+              <button type="submit" className="pa-btn" disabled={state === 'sending' || (isRegion ? !region : !message.trim()) || !aboutOk}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
               <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
             </div>
           </form>

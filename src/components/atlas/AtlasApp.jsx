@@ -13,6 +13,7 @@
 // client does, with a bar to go back to the Studio.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, useRoute } from './ui.jsx';
+import { regionScope, subregionName } from '../../lib/atlas/taxonomy.js';
 import SignIn from './SignIn.jsx';
 import Overview from './Overview.jsx';
 import Matters from './Matters.jsx';
@@ -30,6 +31,19 @@ import RequestDialog from './RequestDialog.jsx';
 import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, Editor } from './Studio.jsx';
 
 const AS_KEY = 'pa-as';
+
+// The portal's data for one of a client's regions: its countries, its regional bodies, and what is in them
+function inRegion(data, region) {
+  const { countries, jurisdictions } = regionScope(data.org, [region]);
+  const js = new Set(jurisdictions);
+  const inView = (x) => (Array.isArray(x.jurisdictions) ? x.jurisdictions.some((j) => js.has(j)) : js.has(x.jurisdiction));
+  return {
+    ...data, inView, region,
+    org: { ...data.org, countries, subregions: [region], blocs: (data.org.blocs || []).filter((b) => js.has(b)) },
+    matters: (data.matters || []).filter(inView), news: (data.news || []).filter(inView), events: (data.events || []).filter(inView),
+    building: (data.building || []).filter((c) => js.has(c)),
+  };
+}
 
 const CLIENT_TABS = [
   ['/', 'Overview'],
@@ -125,6 +139,9 @@ export default function AtlasApp() {
   const [state, setState] = useState({ status: 'loading' });
   const [ask, setAsk] = useState(null); // the request dialog: { kind, matter }
   const [review, setReview] = useState({ items: null, reports: [], error: '' }); // the team's review list and weekly reports
+  // the region a client with several regions is looking at, remembered on this browser
+  const viewKey = `pa-view-${as || 'me'}`;
+  const [view, setView] = useState(() => { try { return localStorage.getItem(viewKey) || ''; } catch { return ''; } });
 
   // reloads quietly: the page stays as it is until the new data arrives
   const load = useCallback(async () => {
@@ -184,9 +201,17 @@ export default function AtlasApp() {
   }
 
   const { org, user } = data;
+  // A client with several regions sees one region or all of them, starting with the regions the person follows (Toch,
+  // 20 December 2026: one account, regions counted). Settings and Requests always show the whole account.
+  const regions = org?.regions || [];
+  const me = org?.people?.find((x) => x.email === user.email);
+  const shown = regions.length > 1 && !(user.staff && !as) ? (regions.includes(view) ? view : view === 'all' ? 'all' : (me?.emails?.regions?.length === 1 ? me.emails.regions[0] : 'all')) : 'all';
+  const viewData = shown === 'all' ? data : inRegion(data, shown);
+  const pick = (k) => { setView(k); try { localStorage.setItem(viewKey, k); } catch { /* private mode */ } };
   // a new client goes through the set-up steps first; staff can open them for a client from the banner
   const setupMode = !!org && ((!org.onboarded && !user.staff) || (user.staff && route.path === '/welcome'));
-  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter, extra) => setAsk({ kind, matter, ...(typeof extra === 'string' ? { preset: extra } : extra || {}) }), review, reloadReview: loadReview };
+  const whole = ['/settings', '/requests', '/deep-dives', '/welcome'].includes(route.path);
+  const ctx = { data: whole ? data : viewData, index, route, as, reload: load, setAs, ask: (kind, matter, extra) => setAsk({ kind, matter, ...(typeof extra === 'string' ? { preset: extra } : extra || {}) }), review, reloadReview: loadReview };
   const p = route.path;
   const after = (prefix) => decodeURIComponent(p.slice(prefix.length));
   let page;
@@ -222,6 +247,19 @@ export default function AtlasApp() {
     <div className="pa-shell">
       <a href="#pa-main" className="pa-sr" onClick={(e) => { e.preventDefault(); document.getElementById('pa-main')?.focus(); }}>Skip to content</a>
       <TopBar data={data} route={route} as={as} setAs={setAs} onSignOut={signOut} setupMode={setupMode && !user.staff} waiting={(review.items ? review.items.length : 0) + (review.reports || []).filter((x) => x.status === 'draft').length} />
+      {regions.length > 1 && !(user.staff && !as) && !setupMode ? (
+        <div className="pa-regionbar">
+          <div className="pa-wrap pa-regionbar-in">
+            <span id="pa-rb-l" className="pa-regionbar-l">{whole ? 'Your regions' : 'Showing'}</span>
+            {whole ? <span>{regions.map(subregionName).join(', ')}</span> : (
+              <div className="pa-seg pa-seg-sm" role="group" aria-labelledby="pa-rb-l">
+                <button type="button" aria-pressed={shown === 'all'} onClick={() => pick('all')}>All regions</button>
+                {regions.map((k) => <button key={k} type="button" aria-pressed={shown === k} onClick={() => pick(k)}>{subregionName(k)}</button>)}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
       <main id="pa-main" tabIndex={-1} className="pa-main" style={{ outline: 'none' }}>
         <div className="pa-wrap pa-fade" key={route.path + as}>
           {user.staff && org && !org.onboarded && !setupMode ? (

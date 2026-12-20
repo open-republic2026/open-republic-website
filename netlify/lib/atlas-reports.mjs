@@ -16,7 +16,7 @@
 import {
   dayAdd, MATTER_LIST, NEWS_FIELDS, ORG_FIELDS, flagsFor, newsFlags, emailsOf,
 } from './atlas-core.mjs';
-import { hasReport, jurisdictionsFor, jurisdictionName, stageName, REPORT_DAY_DEFAULT } from '../../src/lib/atlas/taxonomy.js';
+import { hasReport, jurisdictionsFor, jurisdictionName, stageName, REPORT_DAY_DEFAULT, regionsOf, regionScope } from '../../src/lib/atlas/taxonomy.js';
 
 // How much each part may hold, so a report stays within two to three pages
 export const CAPS = { week: 10, month: 10, changes: 10, open: 12, actions: 6 };
@@ -31,12 +31,17 @@ const keyOf = (s, i) => `${String(s || 'k').replace(/[^a-zA-Z0-9]/g, '').slice(-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export const reportDayOf = (org) => (org?.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : REPORT_DAY_DEFAULT);
-export const reportId = (orgId, sendOn) => `atlas-report-${String(orgId).replace(/^atlas-org-/, '')}-${sendOn}`;
+export const reportId = (orgId, sendOn, region = '') => `atlas-report-${String(orgId).replace(/^atlas-org-/, '')}-${sendOn}${region ? `-${region}` : ''}`;
+// A client that pays for several regions gets one report per region, each two to three pages (Toch, 20 December 2026:
+// one account, regions counted); '' is the one report of a client with a single region
+export const reportRegions = (org) => { const r = regionsOf(org); return r.length > 1 ? r : ['']; };
+// The client as one region's report sees it: that region's countries and regional bodies only
+export const orgForRegion = (org, region) => (region ? { ...org, countries: regionScope(org, [region]).countries, subregions: [region] } : org);
 // The seven days a report covers: the week up to the day before it goes
 export const periodFor = (sendOn) => ({ from: dayAdd(sendOn, -7), to: dayAdd(sendOn, -1) });
 
 // What the Studio list and the client's Reports page show of a report
-export const REPORT_LIST = `_id, sendOn, from, to, status, createdAt, approvedAt, approvedBy, sentAt, sentTo, soWhat, soWhatBy,
+export const REPORT_LIST = `_id, sendOn, from, to, region, status, createdAt, approvedAt, approvedBy, sentAt, sentTo, soWhat, soWhatBy,
   edited, counts, "orgId": organisation._ref, "org": organisation->name`;
 export const REPORT_FULL = `${REPORT_LIST}, actions, week, month, changes, open, refreshedAt`;
 
@@ -134,23 +139,25 @@ function firstSoWhat(org, { counts, changes, openFor, sendOn }) {
 }
 
 // ---- Making, refreshing, approving and sending ----
-export async function makeReport(db, org, sendOn, now) {
+export async function makeReport(db, org, sendOn, now, region = '') {
   const period = periodFor(sendOn);
-  const { matters, news } = await sources(db, org, period);
-  const c = reportContent(org, matters, news, { ...period, sendOn });
-  const doc = { _id: reportId(org._id, sendOn), _type: 'atlasReport', organisation: { _type: 'reference', _ref: org._id },
-    sendOn, ...period, status: 'draft', createdAt: now, soWhatBy: 'auto', ...c };
+  const scoped = orgForRegion(org, region);
+  const { matters, news } = await sources(db, scoped, period);
+  const c = reportContent(scoped, matters, news, { ...period, sendOn });
+  const doc = { _id: reportId(org._id, sendOn, region), _type: 'atlasReport', organisation: { _type: 'reference', _ref: org._id },
+    sendOn, ...period, ...(region ? { region } : {}), status: 'draft', createdAt: now, soWhatBy: 'auto', ...c };
   await db.mutate([{ createIfNotExists: doc }]);
   return doc;
 }
 
 // Takes a new snapshot (the news that came in since). Text the team or the tracker wrote is kept.
 export async function refreshReport(db, id, now) {
-  const r = await db.query(`*[_type == "atlasReport" && _id == $id][0]{ _id, sendOn, from, to, status, soWhatBy, edited, "org": organisation->{ ${ORG_FIELDS} } }`, { id });
+  const r = await db.query(`*[_type == "atlasReport" && _id == $id][0]{ _id, sendOn, from, to, region, status, soWhatBy, edited, "org": organisation->{ ${ORG_FIELDS} } }`, { id });
   if (!r || !r.org) return { error: 'This report was not found.' };
   if (r.status === 'sent') return { error: 'This report has gone out, so it stays as it was sent.' };
-  const { matters, news } = await sources(db, r.org, { from: r.from, to: r.to });
-  const c = reportContent(r.org, matters, news, { from: r.from, to: r.to, sendOn: r.sendOn });
+  const scoped = orgForRegion(r.org, r.region || '');
+  const { matters, news } = await sources(db, scoped, { from: r.from, to: r.to });
+  const c = reportContent(scoped, matters, news, { from: r.from, to: r.to, sendOn: r.sendOn });
   const set = { week: c.week, month: c.month, changes: c.changes, open: c.open, counts: c.counts, refreshedAt: now };
   if (r.soWhatBy === 'auto' && !r.edited) { set.soWhat = c.soWhat; set.actions = c.actions; }
   await db.mutate([{ patch: { id, set } }]);
@@ -185,10 +192,11 @@ export async function runReports(db, { now, origin, send, compose, auto = false,
   // today's reports, first thing, so the team has the day to read them
   const want = orgs.filter((o) => force || weekdayOf(today) === reportDayOf(o));
   if (want.length) {
-    const have = new Set(await db.query('*[_type == "atlasReport" && _id in $ids]._id', { ids: want.map((o) => reportId(o._id, today)) }));
-    for (const org of want.filter((o) => !have.has(reportId(o._id, today)))) {
-      await makeReport(db, org, today, now);
-      report.push({ org: org._id, what: 'report made', sendOn: today });
+    const todo = want.flatMap((o) => reportRegions(o).map((region) => ({ org: o, region, id: reportId(o._id, today, region) })));
+    const have = new Set(await db.query('*[_type == "atlasReport" && _id in $ids]._id', { ids: todo.map((t) => t.id) }));
+    for (const { org, region, id } of todo.filter((t) => !have.has(t.id))) {
+      await makeReport(db, org, today, now, region);
+      report.push({ org: org._id, what: 'report made', sendOn: today, ...(region ? { region } : {}) });
     }
   }
 
@@ -203,7 +211,11 @@ async function sendAll(db, list, byId, { now, origin, send, compose, auto }) {
   for (const r of list) {
     const org = byId.get(r.orgId);
     if (!org || (r.status !== 'approved' && !auto)) continue;
-    const people = (org.members || []).filter((p) => p.email && emailsOf(org, p.email).report !== false);
+    // everyone who wants the report, and, for one region's report, follows that region (no choice means all regions)
+    const people = (org.members || []).filter((p) => {
+      const e = p.email ? emailsOf(org, p.email) : null;
+      return e && e.report !== false && (!r.region || !e.regions.length || e.regions.includes(r.region));
+    });
     let sent = 0;
     for (const person of people) {
       try {

@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AREAS, TOPICS, TYPES, STAGES, SCOPES, SECTORS, IMPORTANCE, EVENT_FORMATS, BLOCS, AFRICA, AFRICAN_COUNTRIES,
   jurisdictionName, stageName, topicArea, formatName, requestKindName, requestStatusName, REQUEST_KINDS, UPGRADE_PLAN,
-  UPGRADE_CONTACT_HOURS, planName,
+  UPGRADE_CONTACT_HOURS, planName, subregionName,
 } from '../../lib/atlas/taxonomy.js';
 import { COUNTRY_LIST } from '../../lib/country-list.js';
 import {
@@ -33,6 +33,7 @@ export function upgradePlans(r, orgs) {
   const from = r.fromPlan || (orgs.find((o) => o.id === r.orgId) || {}).plan || '';
   const to = r.toPlan || UPGRADE_PLAN[from] || '';
   const short = (k) => planName(k).replace(' (free)', '').replace('Policy Desk: free policy tracking', 'Policy Desk free tracking').replace('Policy Desk: annual retainer', 'the Policy Desk retainer');
+  if (r.region) return { from, to: from, text: `Add ${subregionName(r.region)}` };
   return { from, to, text: from && to ? `${short(from)} to ${short(to)}` : 'Plan upgrade' };
 }
 // "Contact by Tue 22 Dec, 14:41 · 1 day left", until the team marks the request as contacted
@@ -562,7 +563,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
               <li key={r._id}>
                 <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.org}</strong>: {upgradePlans(r, data.orgs).text}</a>
                 <p className="pa-ups-meta">
-                  <span className="pa-muted">Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{r.status === 'received' ? '' : ` · ${requestStatusName(r.status, r.kind)}`}</span>
+                  <span className="pa-muted">Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{r.status === 'received' ? '' : ` · ${requestStatusName(r.status, r.kind, r.region)}`}</span>
                   <ContactDue r={r} />
                 </p>
               </li>
@@ -612,7 +613,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
                 {open.slice(0, 6).map((r) => (
                   <li key={r._id}>
                     <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.title}</strong></a><br />
-                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{r.org} · {requestKindName(r.kind)} · {requestStatusName(r.status, r.kind)} · asked {fmtDate(r.requestedAt)}</span>
+                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{r.org} · {requestKindName(r.kind, r.region)} · {requestStatusName(r.status, r.kind, r.region)} · asked {fmtDate(r.requestedAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -800,10 +801,10 @@ export function StudioRequests({ data, route }) {
                   <tr key={r._id}>
                     <th scope="row">
                       <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}>{r.title}</a>
-                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `Plan upgrade · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}{r.lead ? ` · Lead: ${r.lead.name}` : ''}</span>
+                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `${r.region ? 'New region' : 'Plan upgrade'} · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}{r.lead ? ` · Lead: ${r.lead.name}` : ''}</span>
                     </th>
                     <td>{r.org || '·'}</td>
-                    <td>{r.status === 'received' ? <strong>New</strong> : requestStatusName(r.status, r.kind)}<ContactDue r={r} /></td>
+                    <td>{r.status === 'received' ? <strong>New</strong> : requestStatusName(r.status, r.kind, r.region)}<ContactDue r={r} /></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(r.requestedAt)}<span className="pa-muted" style={{ display: 'block', fontSize: '13px' }}>{r.requestedBy || ''}</span></td>
                   </tr>
                 ))}

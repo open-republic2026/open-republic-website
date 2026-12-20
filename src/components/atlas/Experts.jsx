@@ -61,7 +61,7 @@ export default function Experts({ data, as, ask }) {
   }, [as]);
   const countries = org?.countries || [];
   const markets = countries.length > 3 ? (org.subregions?.length ? and(org.subregions.map((k) => (SUBREGIONS.find((s) => s[0] === k) || [k, k])[1])) : `your ${countries.length} countries`) : and(countries.map(jurisdictionName));
-  const list = state.list || [];
+  const list = (state.list || []).filter((e) => !data.region || countries.includes(e.code)); // one region's view: its experts only
   const kind = askFor(org);
   const lead = org
     ? `The Open Republic team and our Senior Advisors based in ${markets || 'your markets'}: people who know the policymakers and the policy matters there.${kind && kind !== 'upgrade' ? ' Ask one of them to lead your engagement: choose what they should lead and what it is about.' : kind === 'upgrade' ? ' On a paid plan you can ask one of them to lead your engagement.' : ''}`

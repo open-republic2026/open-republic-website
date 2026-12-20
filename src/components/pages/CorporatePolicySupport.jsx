@@ -80,6 +80,7 @@ export const PLANS = [
       'Meetings with them, set up on your behalf',
       'Preparing your leadership for those meetings',
       'One public report a year, built from a deep dive you want to share',
+      'More regions whenever you need them, added from Policy Atlas, each at the same price as the first',
     ],
     cta: 'Choose Policy Engagement',
     featured: true,
@@ -445,6 +446,7 @@ export default class CorporatePolicySupport extends React.Component {
               ['How do introductions to policymakers work?', 'With Policy Engagement, we introduce you to the policymakers involved in the policy matters that are important to you, set up the meetings and prepare your leadership with a briefing beforehand. Introductions depend on our capacity and our reach in each market.'],
               ['What is in the weekly policy report?', 'On Policy Advisory and Policy Engagement, you get a short report every week, on the day you choose: the policy news of the week and of the month, the policy matters still open in your markets, what changed on them, what it all means for your company and anything you need to act on that week. It runs to two or three pages, our team reviews it before it goes out at the end of that day, and every report stays in Policy Atlas.'],
               ['How many deep dives do we get?', 'Six a year on Policy Advisory and eight a year on Policy Engagement, each of four to eight pages. Ask for one from any policy matter in Policy Atlas, which shows how many you have used this plan year.'],
+              ['Can we cover more than one region?', 'Yes. With Policy Engagement, add a region from Policy Atlas whenever you need it, at the same price as your first: US$70,000 a year. Each region brings its countries and regional bodies, eight more deep dives a year and its own weekly policy report. We contact you within 48 hours and send an addendum to your contract; once it is signed, we add the region. Your colleagues keep one account, and each person chooses the regions they follow.'],
               ['What is the public report?', 'Sometimes a deep dive is worth sharing more widely. With Policy Engagement, we turn one deep dive a year into a public report on the subject, published with you.'],
             ].map(([q, a]) => (
               <details key={q} className="pr-faq" style={{ borderTop: `1px solid ${LINE}`, padding: '0' }}>

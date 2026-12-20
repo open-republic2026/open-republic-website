@@ -297,6 +297,27 @@ export const jurisdictionsFor = (org) => {
   return [...countries, ...blocsFor(org, countries)];
 };
 
+// ---- Regions (Toch, 20 December 2026: a company that pays for several regions keeps one account, with the regions
+// counted: deep dives per region, a weekly policy report per region, and each person picks the regions they follow) ----
+export const subregionName = (k) => (SUBREGIONS.find((s) => s[0] === k) || [k, k])[1];
+export const regionCountries = (k) => (SUBREGIONS.find((s) => s[0] === k) || [])[2] || [];
+// The regions a client pays for: only plans that cover whole subregions have any
+export const regionsOf = (org) => (rulesFor(org?.plan).countries === 'subregion' ? (org?.subregions || []).filter((k) => SUBREGIONS.some((s) => s[0] === k)) : []);
+export const regionCount = (org) => Math.max(1, regionsOf(org).length);
+// The countries and regional bodies of some of a client's regions (all of them when keys is empty)
+export function regionScope(org, keys) {
+  const all = countriesOf(org);
+  const want = new Set((keys || []).flatMap(regionCountries));
+  const countries = want.size ? all.filter((c) => want.has(c)) : all;
+  return { countries, jurisdictions: [...countries, ...blocsFor(org, countries)] };
+}
+// The regions a jurisdiction belongs to: a country's own, or those of a regional body's members
+export function regionsOfPlace(code) {
+  const bloc = BLOCS.find((b) => b[0] === code);
+  const members = bloc ? bloc[2] : [code];
+  return SUBREGIONS.filter((s) => s[2].some((c) => members.includes(c))).map((s) => s[0]);
+}
+
 // ---- Plans ----
 // [key, name, who it is for]. Self sign-up starts on the free plan for each; the team moves a client to a paid plan.
 export const PLANS = [
@@ -329,8 +350,11 @@ export const PLAN_RULES = {
   advisory: { countries: 'subregion', deepDives: { per: 'year', n: 6 }, asks: ['deep-dive', 'question', 'upgrade'], upgradeTo: 'Policy Engagement', report: true,
     includes: ['Every country in your subregion and its regional bodies', 'A weekly policy report on the day you choose', 'Six deep dives a year, of four to eight pages each', 'Advice from our specialists'],
     next: 'Policy Engagement adds introductions to policymakers and meetings with them, and eight deep dives a year in place of six.' },
+  // addRegions: Toch, 20 December 2026: on Policy Engagement a client can add regions from Policy Atlas, each at the
+  // same price as the first
   engagement: { countries: 'subregion', deepDives: { per: 'year', n: 8 }, asks: ['deep-dive', 'introduction', 'question'], report: true,
-    includes: ['Everything in Policy Advisory', 'Eight deep dives a year, in place of six', 'Introductions to policymakers and meetings with them', 'Preparation for your leadership', 'One public report a year'] },
+    addRegions: true, regionPrice: 'US$70,000',
+    includes: ['Everything in Policy Advisory', 'Eight deep dives a year, in place of six', 'Introductions to policymakers and meetings with them', 'Preparation for your leadership', 'One public report a year', 'More regions whenever you need them, each at the same price as the first'] },
   'desk-tracking': { countries: 1, blocs: false, responsePrice: 'US$5,000', asks: ['policy-response', 'question', 'upgrade'], upgradeTo: 'the annual retainer',
     includes: ['Policy Atlas for your country', 'Continuous tracking of policy matters, news and events', 'Flags for what could matter to your members'],
     next: 'The annual retainer includes 12 policy responses a year and two deep dives, with preparation for the regulator.' },
@@ -360,7 +384,7 @@ export const REQUEST_KINDS = [
   ['question', 'Question'],
   ['upgrade', 'Plan upgrade'],
 ];
-export const requestKindName = (k) => pick(REQUEST_KINDS, k);
+export const requestKindName = (k, region) => (region ? 'New region' : pick(REQUEST_KINDS, k));
 
 // Where a request stands. The client sees these, with the team's updates.
 export const REQUEST_STATUS = [
@@ -381,8 +405,10 @@ export const UPGRADE_STATUS = [
   ['delivered', 'Plan switched'],
   ['closed', 'Closed'],
 ];
-export const statusesFor = (kind) => (kind === 'upgrade' ? UPGRADE_STATUS : REQUEST_STATUS);
-export const requestStatusName = (k, kind) => pick(statusesFor(kind), k);
+// Adding a region (an upgrade request that names the region) has the same steps, ending with the region added
+export const REGION_STATUS = UPGRADE_STATUS.map(([k, t]) => [k, k === 'delivered' ? 'Region added' : t]);
+export const statusesFor = (kind, region) => (kind === 'upgrade' ? (region ? REGION_STATUS : UPGRADE_STATUS) : REQUEST_STATUS);
+export const requestStatusName = (k, kind, region) => pick(statusesFor(kind, region), k);
 // The plan an upgrade request asks for, and how soon we promised to get in touch
 export const UPGRADE_PLAN = { tracker: 'advisory', advisory: 'engagement', 'desk-tracking': 'desk-retainer' };
 export const UPGRADE_CONTACT_HOURS = 48;

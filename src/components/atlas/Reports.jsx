@@ -5,7 +5,7 @@
 // each prints to two or three pages. The team reads, edits and approves each one in the Studio first (StudioReport).
 // The server side is netlify/lib/atlas-reports.mjs.
 import React, { useEffect, useMemo, useState } from 'react';
-import { WEEKDAYS, stageName, weekSpan } from '../../lib/atlas/taxonomy.js';
+import { WEEKDAYS, stageName, weekSpan, subregionName } from '../../lib/atlas/taxonomy.js';
 import {
   api, fmtDate, place, hrefFor, matterHref, plural, PageHead, Back, RangePicker, readRange, keepRange, rangeDates, rangeLabel,
 } from './ui.jsx';
@@ -49,7 +49,7 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
       {/* on paper only: the brand at the top and a line at the end, so a printed or saved report stands on its own */}
       <p className="pa-print-brand" aria-hidden="true"><img src="/images/logo/wordmark-navy.svg" alt="" width="132" height="20" /><span>Policy Atlas</span></p>
       <header className="pa-report-h">
-        <p className="pa-kicker">Weekly policy report{r.org ? ` · ${r.org}` : ''}</p>
+        <p className="pa-kicker">Weekly policy report{r.org ? ` · ${r.org}` : ''}{r.region ? ` · ${subregionName(r.region)}` : ''}</p>
         <h1 className="pa-h1">The week of {weekText(r.from, r.to)}</h1>
         {status ? <p className="pa-muted" style={{ margin: 0 }}>{status}</p> : null}
       </header>
@@ -145,7 +145,9 @@ export default function Reports({ data, route, as, ask }) {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
   const { from, to } = rangeDates(r, data.today);
-  const shown = useMemo(() => (list || []).filter((x) => (!from || x.sendOn >= from) && (!to || x.sendOn <= to)), [list, from, to]);
+  // With more than one region, the bar at the top picks one region's reports, or all of them
+  const shown = useMemo(() => (list || []).filter((x) => (!from || x.sendOn >= from) && (!to || x.sendOn <= to) && (!data.region || !x.region || x.region === data.region)), [list, from, to, data.region]);
+  const many = (org?.regions || []).length > 1;
   if (!org) return <PageHead kicker="Reports" title="Weekly policy reports" lead="Choose a client to see their reports." />;
   if (!org.report) {
     const plan = org.association ? 'the Policy Desk annual retainer' : 'Policy Advisory and Policy Engagement';
@@ -165,7 +167,7 @@ export default function Reports({ data, route, as, ask }) {
   return (
     <div className="pa-stack">
       <PageHead kicker="Reports" title="Weekly policy reports"
-        lead={`Your report comes every ${dayName(org.reportDay)} at the end of the day (${SEND_TIME}). Each one covers the seven days before: what it means for you, what to watch, the news, and the policy matters still open. You can change the day in Settings.`} />
+        lead={`${many ? `You get one report for each of your ${org.regions.length} regions` : 'Your report comes'} every ${dayName(org.reportDay)} at the end of the day (${SEND_TIME}). Each one covers the seven days before: what it means for you, what to watch, the news, and the policy matters still open. You can change the day in Settings.`} />
       <div className="pa-card pa-studio-filters">
         <RangePicker label="Period" value={r} today={data.today} max={data.today} options={REPORT_RANGES} onChange={(v) => setMany(v)} />
       </div>
@@ -180,7 +182,7 @@ export default function Reports({ data, route, as, ask }) {
               {shown.map((x) => (
                 <li key={x._id}>
                   <a href={'#/report/' + encodeURIComponent(x._id)}>
-                    <span className="pa-reps-t">The week of {weekText(x.from, x.to)}</span>
+                    <span className="pa-reps-t">The week of {weekText(x.from, x.to)}{x.region ? `: ${subregionName(x.region)}` : ''}</span>
                     <span className="pa-reps-m">Sent {fmtDate(x.sendOn)} · {plural(x.counts?.week || 0, 'story', 'stories')} · {plural(x.counts?.changes || 0, 'change', 'changes')} · {plural(x.counts?.open || 0, 'open policy matter', 'open policy matters')}</span>
                     {x.soWhat ? <span className="pa-reps-s">{x.soWhat.length > 240 ? x.soWhat.slice(0, 237).replace(/\s+\S*$/, '') + '…' : x.soWhat}</span> : null}
                   </a>
@@ -239,7 +241,7 @@ export function ReportsWaiting({ reports, today }) {
       <ul className="pa-ups pa-card-b">
         {list.map((r) => (
           <li key={r._id}>
-            <a href={'#/studio/report/' + encodeURIComponent(r._id)}><strong>{r.org}</strong>: the week of {weekText(r.from, r.to)}</a>
+            <a href={'#/studio/report/' + encodeURIComponent(r._id)}><strong>{r.org}</strong>{r.region ? ` (${subregionName(r.region)})` : ''}: the week of {weekText(r.from, r.to)}</a>
             <p className="pa-ups-meta">
               <span className={'pa-due' + (reportLate(r, today) ? ' pa-due-late' : r.status === 'approved' ? ' pa-due-ok' : '')}>{reportState(r, today)}</span>
               <span className="pa-muted">{r.soWhatBy === 'auto' && !r.edited ? 'First draft from the facts: write what it means for them' : r.soWhatBy === 'tracker' ? 'Written by the tracker: read it through' : 'Edited by the team'}</span>

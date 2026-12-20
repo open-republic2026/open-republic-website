@@ -18,7 +18,7 @@
 //   PUBLIC_SANITY_PROJECT_ID: the website's Sanity project
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { ORG_FIELDS } from './atlas-core.mjs';
-import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel, UPGRADE_CONTACT_HOURS, weekSpan } from '../../src/lib/atlas/taxonomy.js';
+import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel, UPGRADE_CONTACT_HOURS, weekSpan, subregionName } from '../../src/lib/atlas/taxonomy.js';
 
 export const COOKIE = 'or_atlas';
 const SESSION_DAYS = 30;
@@ -220,10 +220,10 @@ export function teamNoticeEmail({ what, org, person, email, origin, choices, bui
 }
 
 // To the team: a client asked for something
-export function requestEmail({ kind, viewer, matter, message, origin, price, requestId, toPlan, now, lead = null, story = null, about = '' }) {
+export function requestEmail({ kind, viewer, matter, message, origin, price, requestId, toPlan, now, lead = null, story = null, about = '', region = '' }) {
   const what = requestKindName(kind);
   const org = viewer.org?.name || 'Open Republic (staff)';
-  if (kind === 'upgrade' && viewer.org) return upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now });
+  if (kind === 'upgrade' && viewer.org) return upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now, region, price });
   const rows = [
     ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
     ['Organisation', `${org}${viewer.org ? ' · ' + planName(viewer.org.plan) : ''}`],
@@ -240,9 +240,10 @@ export function requestEmail({ kind, viewer, matter, message, origin, price, req
 }
 
 // To the team: a client asked to move to a paid plan. We promised to contact them within 48 hours (Toch, 20 Dec 2026).
-function upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now }) {
+function upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now, region = '', price = '' }) {
   const by = new Date(new Date(now || Date.now()).getTime() + UPGRADE_CONTACT_HOURS * 3600e3);
   const byText = `${by.toUTCString().slice(0, 22)} GMT`;
+  if (region) return regionEmail({ viewer, org, message, origin, requestId, byText, region, price });
   const wants = toPlan ? planName(toPlan) : 'a paid plan';
   const rows = [
     ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
@@ -258,15 +259,37 @@ function upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now }) 
   return { subject: `Policy Atlas: ${org} asks to upgrade to ${wants}`, html, text: plain(rows) + '\n\n' + (message || '(no message)') };
 }
 
+// To the team: a client on Policy Engagement asks to add a region, at the same price as its first (Toch, 20 Dec 2026)
+function regionEmail({ viewer, org, message, origin, requestId, byText, region, price }) {
+  const name = subregionName(region);
+  const rows = [
+    ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
+    ['Organisation', org],
+    ['Plan', planName(viewer.org.plan)],
+    ['Regions now', (viewer.org.subregions || []).map(subregionName).join(', ') || '(none set)'],
+    ['Asks to add', `${name}${price ? `, ${price}` : ''}`],
+    ['Contact them by', byText],
+    ['Open it in the Studio', `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}`],
+  ];
+  const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(org)}</strong> asks to add <strong>${esc(name)}</strong> to Policy Atlas${price ? `, at ${esc(price)}, the same as their first region` : ''}. We told them we would be in touch within ${UPGRADE_CONTACT_HOURS} hours, so please contact them by ${esc(byText)}. Reply to this email to write to them directly.</p>
+<p style="margin:0 0 12px">Next: send the addendum and the invoice. Once it is signed, set the request to "Region added" on their page in Policy Atlas Studio: that adds ${esc(name)} with its countries and regional bodies, and tells them.</p>${table(rows)}
+<div style="white-space:pre-wrap;border-left:3px solid #1A97D4;padding:8px 0 8px 14px;color:#092847">${esc(message || '(no message)')}</div>`);
+  return { subject: `Policy Atlas: ${org} asks to add ${name}`, html, text: plain(rows) + '\n\n' + (message || '(no message)') };
+}
+
 // To the client: the team updated their request, or delivered it
 export function clientUpdateEmail({ request, text, status, origin }) {
   const delivered = status === 'delivered';
   const upgrade = request.kind === 'upgrade';
   const plan = request.toPlan ? planName(request.toPlan) : 'your new plan';
+  const region = upgrade && request.region ? subregionName(request.region) : '';
+  if (region && delivered) {
+    return { subject: `${region} is now in your Policy Atlas`, ...card([`${region} is now in your Policy Atlas: every policy matter in its countries and regional bodies, its news and events, and your weekly policy report for it.`, ...(text ? [text] : []), 'Each person can choose the regions they follow in Settings.'], 'Open Policy Atlas', `${origin}/atlas/#/`, 'Reply to this email to write to the team.') };
+  }
   const lines = [
     delivered ? (upgrade ? `Your organisation is now on ${plan}. Everything it includes is open to you on Policy Atlas.` : `Your ${requestKindName(request.kind).toLowerCase()} is ready on Policy Atlas: ${request.title}.`) : `There is an update on your request: ${request.title}.`,
     ...(text ? [text] : []),
-    ...(status && !delivered ? [`Where it stands: ${requestStatusName(status, request.kind)}.`] : []),
+    ...(status && !delivered ? [`Where it stands: ${requestStatusName(status, request.kind, request.region)}.`] : []),
   ];
   return { subject: delivered ? (upgrade ? `You are now on ${plan}` : `Ready on Policy Atlas: ${request.title}`) : `Update on Policy Atlas: ${request.title}`, ...card(lines, 'Open your requests', `${origin}/atlas/#/requests`, 'Reply to this email to write to the team.') };
 }
@@ -391,7 +414,7 @@ export function reportEmail({ org, report: r, origin }) {
   const src = (url, t) => (url ? `<a href="${esc(url)}" style="color:#0F6A9A;text-decoration:underline">${esc(t)}</a>` : esc(t));
   const paras = String(r.soWhat || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const html = SHELL(`<tr><td style="padding:24px 28px 0;color:#404041;font-size:16px;line-height:1.55">
-<p style="${KICKER}">Weekly policy report · ${esc(org.name)}</p>
+<p style="${KICKER}">Weekly policy report · ${esc(org.name)}${r.region ? ` · ${esc(subregionName(r.region))}` : ''}</p>
 <p style="margin:0 0 4px;font-size:22px;font-weight:700;color:#092847">The week of ${esc(weekText)}</p></td></tr>
 ${H('What it means for you')}
 <tr><td style="padding:8px 28px 0;color:#092847;font-size:15.5px;line-height:1.6">${paras.map((p) => `<p style="margin:0 0 10px">${esc(p)}</p>`).join('')}</td></tr>
@@ -410,7 +433,7 @@ ${(r.month || []).length ? `${H('News from the past month')}${rows(r.month.map((
 <tr><td style="padding:22px 28px 12px"><a href="${esc(link)}" style="display:inline-block;background:#137BB0;color:#ffffff;font-weight:700;font-size:15px;padding:11px 20px;text-decoration:none">Open the report in Policy Atlas</a></td></tr>`,
   `${esc(org.name)} gets this report every ${esc(['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][org.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : 1])}. Every report is on the Reports page of Policy Atlas. To stop it for yourself, or to change the day, go to <a href="${esc(`${origin}/atlas/#/settings`)}" style="color:#137BB0">Settings</a>.`);
   const text = [
-    `Weekly policy report for ${org.name}: the week of ${weekText}`,
+    `Weekly policy report for ${org.name}${r.region ? `, ${subregionName(r.region)}` : ''}: the week of ${weekText}`,
     `WHAT IT MEANS FOR YOU\n${paras.join('\n\n')}`,
     (r.actions || []).length ? `WHAT TO WATCH THIS WEEK\n${r.actions.map((a) => `- ${a.text}`).join('\n')}` : '',
     `NEWS THIS WEEK\n${(r.week || []).length ? r.week.map((n) => `${n.title}\n${[n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · ')}\n${n.url}`).join('\n\n') : 'No new stories in your markets this week.'}`,
@@ -419,5 +442,5 @@ ${(r.month || []).length ? `${H('News from the past month')}${rows(r.month.map((
     (r.month || []).length ? `NEWS FROM THE PAST MONTH\n${r.month.map((n) => `${n.title} (${day(n.date)})`).join('\n')}` : '',
     `Open the report in Policy Atlas: ${link}`,
   ].filter(Boolean).join('\n\n');
-  return { subject: `Weekly policy report for ${org.name}: ${weekText}`, html, text };
+  return { subject: `Weekly policy report for ${org.name}${r.region ? `, ${subregionName(r.region)}` : ''}: ${weekText}`, html, text };
 }

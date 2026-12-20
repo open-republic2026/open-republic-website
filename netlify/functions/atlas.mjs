@@ -42,12 +42,12 @@ import {
 } from '../lib/atlas.mjs';
 import {
   buildData, buildMatter, setupPatch, newOrgDoc, requestDoc, canAsk, staffOrgPatch, staffRequestPatch, scopeOf,
-  REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents, dayAdd,
+  REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents, dayAdd, regionsPatch,
 } from '../lib/atlas-core.mjs';
 import { reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS } from '../lib/atlas-studio.mjs';
 import { buildReports, buildReport, staffReports, reportPatch, refreshReport, setReportDay } from '../lib/atlas-reports.mjs';
 import { loadExperts, expertsFor } from '../lib/atlas-experts.mjs';
-import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS, hasReport } from '../../src/lib/atlas/taxonomy.js';
+import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS, hasReport, rulesFor, regionsOf, subregionName, SUBREGIONS } from '../../src/lib/atlas/taxonomy.js';
 
 const json = (status, body, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
@@ -175,11 +175,19 @@ async function people(req, viewer, origin) {
 // POST request: checked against the plan, saved for the team (who update it in the portal) and emailed to them
 async function request(req, viewer, origin) {
   const data = await body(req);
-  const kind = REQUEST_KINDS.some((k) => k[0] === data.kind) ? data.kind : 'question';
+  const kind = data.region ? 'upgrade' : REQUEST_KINDS.some((k) => k[0] === data.kind) ? data.kind : 'question';
   const message = String(data.message || '').trim().slice(0, 4000);
   if (!viewer.org) return json(400, { error: 'Open the portal as a client to send a request for them.' });
-  const requests = await query(`*[_type == "atlasDeepDive" && organisation._ref == $o]{ kind, status, date, requestedAt, deliveredAt }`, { o: viewer.org._id });
-  const allowed = canAsk(viewer.org, kind, requests, today());
+  const requests = await query(`*[_type == "atlasDeepDive" && organisation._ref == $o]{ kind, status, date, requestedAt, deliveredAt, region }`, { o: viewer.org._id });
+  // Adding a region (Toch, 20 December 2026: on Policy Engagement, from Policy Atlas, at the same price as the first)
+  const region = data.region ? String(data.region) : '';
+  if (region) {
+    if (!rulesFor(viewer.org.plan).addRegions) return json(403, { error: 'Adding regions comes with Policy Engagement.' });
+    if (!SUBREGIONS.some((s) => s[0] === region)) return json(400, { error: 'Choose a region.' });
+    if (regionsOf(viewer.org).includes(region)) return json(400, { error: `${subregionName(region)} is already in your Policy Atlas.` });
+    if (requests.some((r) => r.kind === 'upgrade' && r.region === region && !['delivered', 'closed'].includes(r.status))) return json(400, { error: `You have already asked to add ${subregionName(region)}. We will be in touch.` });
+  }
+  const allowed = region ? { ok: true } : canAsk(viewer.org, kind, requests, today());
   if (!allowed.ok) return json(403, { error: allowed.why });
   let matter = null;
   const slug = data.matter || data.issue;
@@ -209,14 +217,14 @@ async function request(req, viewer, origin) {
       if (!about) return json(400, { error: 'Say which policy matter or news it is about, or what else it is.' });
     }
   }
-  if (!message && !matter) return json(400, { error: 'Tell us what you need.' });
+  if (!message && !matter && !region) return json(400, { error: 'Tell us what you need.' });
   if (lead && !message) return json(400, { error: 'Tell us what you need.' });
-  const doc = requestDoc({ id: newId('atlas-request'), viewer, kind, matter, message, today: today(), now: now(), lead, story, about });
+  const doc = requestDoc({ id: newId('atlas-request'), viewer, kind, matter, message, today: today(), now: now(), lead, story, about, region });
   await mutate([{ create: doc }]);
   const r = await sendEmail({
     to: { email: teamEmail() },
     replyTo: { email: viewer.email, name: viewer.name || viewer.email },
-    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id, toPlan: doc.toPlan, now: doc.requestedAt, lead, story, about }),
+    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id, toPlan: doc.toPlan, now: doc.requestedAt, lead, story, about, region }),
   });
   if (!r.ok) console.error('atlas request email failed', doc._id);
   return json(200, { ok: true, id: doc._id, price: doc.price || '' });
@@ -278,6 +286,11 @@ async function staffRequest(req, origin) {
   if (!patch.set && !patch.insert) return json(400, { error: 'Nothing to change.' });
   await mutate([{ patch }]);
   const changedStatus = set.status && set.status !== item.status ? set.status : '';
+  // a request to add a region, once done, adds it to the client, with its countries and regional bodies
+  if (changedStatus === 'delivered' && item.kind === 'upgrade' && item.region && item.orgId) {
+    const org = await query(`*[_type == "atlasOrganisation" && _id == $id][0]{ ${ORG_FIELDS} }`, { id: item.orgId });
+    if (org && !(org.subregions || []).includes(item.region)) await mutate([{ patch: { id: org._id, set: regionsPatch(org, [...(org.subregions || []), item.region]) } }]);
+  }
   if (data.notify !== false && (insert.length || changedStatus)) await tellClient({ ...item, ...set }, { text: insert[0]?.text, status: changedStatus, origin });
   return json(200, { ok: true });
 }

@@ -10,6 +10,7 @@ import {
   countriesOf, blocsFor, jurisdictionsFor, rulesFor, planName, planKind, isAssociationPlan, areaName, topicName,
   sectorName, areasOfTopics, TOPICS, SECTORS, DPI, BLOCS, AFRICA, SUBREGIONS, REQUEST_KINDS,
   REQUEST_STATUS, PLANS, freePlanFor, emailDomain, NEWS_EVERY, EMAIL_DEFAULTS, UPGRADE_PLAN, hasReport, REPORT_DAY_DEFAULT,
+  regionCount, regionsOf, regionCountries, subregionName, regionScope,
 } from '../../src/lib/atlas/taxonomy.js';
 import { COUNTRY_LIST } from '../../src/lib/country-list.js';
 
@@ -43,7 +44,7 @@ export const NEWS_FIELDS = `_id, title, date, publisher, url, jurisdiction, summ
 export const EVENT_FIELDS = `_id, title, organiser, start, end, city, country, format, jurisdictions, topics,
   policymakers, summary, url, registration`;
 
-export const REQUEST_FIELDS = `_id, kind, title, status, date, requestedAt, requestedBy, message, summary, price, fromPlan, toPlan,
+export const REQUEST_FIELDS = `_id, kind, title, status, date, requestedAt, requestedBy, message, summary, price, fromPlan, toPlan, region,
   lead{ slug, name, title, country }, about, "story": story->{ _id, title, url, date },
   deliveredAt, "matters": issues[]._ref, "updates": updates | order(date desc){ _key, date, text },
   "hasFile": defined(file.asset), "org": organisation->name, "orgId": organisation._ref`;
@@ -169,7 +170,11 @@ export function usage(org, requests, today) {
   const since = (per) => (per === 'month' ? today.slice(0, 7) + '-01' : planYearStart(org.planStart, today));
   const used = (kind, per) => requests.filter((r) => r.kind === kind && counts(r) && (r.requestedAt || r.date || '') >= since(per)).length;
   const out = {};
-  if (rules.deepDives) out.deepDives = { ...rules.deepDives, used: used('deep-dive', rules.deepDives.per), since: since(rules.deepDives.per) };
+  // deep dives are counted per region a client pays for (Toch, 20 December 2026: one account, regions counted)
+  if (rules.deepDives) {
+    const regions = regionCount(org);
+    out.deepDives = { ...rules.deepDives, n: rules.deepDives.n * regions, perRegion: rules.deepDives.n, regions, used: used('deep-dive', rules.deepDives.per), since: since(rules.deepDives.per) };
+  }
   if (rules.responses) out.responses = { ...rules.responses, used: used('policy-response', rules.responses.per), since: since(rules.responses.per) };
   if (rules.responsePrice) out.responsePrice = rules.responsePrice;
   return out;
@@ -191,6 +196,7 @@ export function describeOrg(org, requests = [], today = '') {
     onboarded: !!org.onboardedAt || !!(org.topics?.length || org.areas?.length || org.sectors?.length),
     accessUntil: org.accessUntil || '', planStart: org.planStart || '', domains: org.domains || [],
     people: (org.members || []).map((m) => ({ key: m._key, name: m.name || '', email: m.email, jobTitle: m.jobTitle || '', emails: emailsOf(org, m.email) })),
+    regions: regionsOf(org),
     usage: today ? usage(org, requests, today) : {},
     report: hasReport(org.plan), reportDay: org.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : REPORT_DAY_DEFAULT,
   };
@@ -357,12 +363,13 @@ export function newOrgDoc({ id, key, name, kind, email, person, today, now }) {
 }
 
 // A request from the portal: a deep dive, a policy response, an introduction, a question or an upgrade
-export function requestDoc({ id, viewer, kind, matter, message, today, now, lead = null, story = null, about = '' }) {
+export function requestDoc({ id, viewer, kind, matter, message, today, now, lead = null, story = null, about = '', region = '' }) {
   const rules = rulesFor(viewer.org?.plan);
   const what = REQUEST_KINDS.find((k) => k[0] === kind)?.[1] || 'Question';
-  // an upgrade records the plan the client was on and the one it asked for, so the team sees both at a glance
-  const toPlan = kind === 'upgrade' ? UPGRADE_PLAN[viewer.org?.plan] || '' : '';
-  const title = toPlan ? `Upgrade to ${planName(toPlan)}`
+  // an upgrade records the plan the client was on and the one it asked for, so the team sees both at a glance; adding
+  // a region keeps the plan and names the region
+  const toPlan = kind === 'upgrade' ? (region ? viewer.org?.plan || '' : UPGRADE_PLAN[viewer.org?.plan] || '') : '';
+  const title = region ? `Add ${subregionName(region)}` : toPlan ? `Upgrade to ${planName(toPlan)}`
     : matter ? `${what}: ${matter.title}` : story ? `${what}: ${story.title}` : about ? `${what}: ${clean(about, 90)}`
       : `${what}: ${clean(message, 90) || 'from the portal'}`;
   const doc = {
@@ -376,6 +383,7 @@ export function requestDoc({ id, viewer, kind, matter, message, today, now, lead
   if (lead) doc.lead = { _type: 'expert', ...lead }; // who the client asked to lead it, as they were when asked
   if (kind === 'policy-response' && rules.responsePrice) doc.price = rules.responsePrice;
   if (kind === 'upgrade' && viewer.org) { doc.fromPlan = viewer.org.plan || ''; doc.toPlan = toPlan; }
+  if (kind === 'upgrade' && region) { doc.region = region; if (rules.regionPrice) doc.price = `${rules.regionPrice} a year`; }
   return doc;
 }
 
@@ -393,6 +401,25 @@ export function canAsk(org, kind, requests, today) {
   return { ok: true, usage: usage(org, requests, today) };
 }
 
+// A client's regions change (the team ticks them, or a request to add one is done): the countries it picked and the
+// regional bodies it chose follow, so a new region comes with all its countries and bodies, and a region taken away
+// takes its own with it
+export function regionsPatch(org, next) {
+  const keys = [...new Set(next)].filter((k) => SUBREGIONS.some((s) => s[0] === k));
+  const set = { subregions: keys };
+  const before = org?.subregions || [];
+  const added = keys.filter((k) => !before.includes(k));
+  const inRegions = new Set(keys.flatMap(regionCountries));
+  if (org?.countries?.length) {
+    set.countries = [...new Set([...org.countries.filter((c) => inRegions.has(c)), ...added.flatMap(regionCountries)])];
+  }
+  if (Array.isArray(org?.blocs)) {
+    const newBlocs = BLOCS.filter(([, , members]) => members.some((c) => added.flatMap(regionCountries).includes(c))).map(([code]) => code);
+    set.blocs = [...new Set([...org.blocs.filter((b) => BLOCS.some(([code, , members]) => code === b && members.some((c) => inRegions.has(c)))), ...newBlocs])];
+  }
+  return set;
+}
+
 // What Open Republic's team can change on a client
 export function staffOrgPatch(body, org, today) {
   const set = {};
@@ -404,7 +431,10 @@ export function staffOrgPatch(body, org, today) {
   }
   if ('domains' in body) set.domains = cleanList(body.domains, 10, 80).map((d) => d.toLowerCase().replace(/^@/, '')).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
   if ('active' in body) set.active = !!body.active;
-  if ('subregions' in body) set.subregions = cleanList(body.subregions, 5, 20).filter((k) => SUBREGIONS.some((s) => s[0] === k));
+  if ('subregions' in body) {
+    const keys = cleanList(body.subregions, 5, 20).filter((k) => SUBREGIONS.some((s) => s[0] === k));
+    if (keys.join() !== (org?.subregions || []).join()) Object.assign(set, regionsPatch(org, keys));
+  }
   if ('countryLimit' in body) { const n = Number(body.countryLimit); if (n > 0 && n < 60) set.countryLimit = n; else unset.push('countryLimit'); }
   for (const f of ['planStart', 'accessUntil']) {
     if (f in body) { if (/^\d{4}-\d{2}-\d{2}$/.test(body[f] || '')) set[f] = body[f]; else unset.push(f); }
@@ -449,6 +479,10 @@ export function emailsOf(org, email) {
   if (saved.weekday >= 1 && saved.weekday <= 7) out.weekday = saved.weekday;
   if (saved.monthday >= 1 && saved.monthday <= 31) out.monthday = saved.monthday;
   if (typeof saved.report === 'boolean') out.report = saved.report;
+  // the regions this person follows, of those the client pays for; none means all of them
+  const mine = regionsOf(org);
+  out.regions = Array.isArray(saved.regions) ? saved.regions.filter((k) => mine.includes(k)) : [];
+  if (out.regions.length === mine.length) out.regions = [];
   return out;
 }
 
@@ -463,6 +497,7 @@ export function emailsPatch(org, email, body) {
     weekday: 'weekday' in body ? int(body.weekday, 1, 7, cur.weekday) : cur.weekday,
     monthday: 'monthday' in body ? int(body.monthday, 1, 31, cur.monthday) : cur.monthday,
     report: 'report' in body ? body.report !== false : cur.report,
+    regions: Array.isArray(body.regions) ? body.regions.map(String).filter((k) => regionsOf(org).includes(k)) : cur.regions,
   };
   const member = (org.members || []).find((m) => String(m.email || '').toLowerCase() === e);
   const rest = (org.emailPrefs || []).filter((p) => String(p.email || '').toLowerCase() !== e);
@@ -544,6 +579,13 @@ export function roundupSince(pref, lastAt, now) {
 // send(message) sends one email. compose({ org, person, items, origin }) writes a policy matter email and
 // composeNews({ org, person, stories, pref, since, byId, origin }) a news roundup. now is an ISO time. forceRoundups
 // sends every roundup now, whatever its day (for the demo, or to test one).
+// Whether a policy matter or a story is in the regions a person follows (everything, when they chose none)
+export function inTheirRegions(org, person, jurisdiction) {
+  const regions = emailsOf(org, person.email).regions;
+  if (!regions.length || !jurisdiction) return true;
+  return regionScope(org, regions).jurisdictions.includes(jurisdiction);
+}
+
 export async function runAlerts(db, { now, origin, send, compose, composeNews, forceRoundups = false }) {
   const today = now.slice(0, 10);
   const orgs = await db.query(`*[_type == "atlasOrganisation" && active != false && defined(onboardedAt)
@@ -568,8 +610,15 @@ export async function runAlerts(db, { now, origin, send, compose, composeNews, f
       const fresh = freshItems(items, told);
       if (fresh.length) {
         const to = people.filter((p) => emailsOf(org, p.email).matters);
-        for (const person of to) await send({ to: { email: person.email, name: person.name || undefined }, ...compose({ org, person, items: fresh, origin }) });
-        report.push({ org: org._id, what: 'matters', items: fresh.length, people: to.length });
+        let told = 0;
+        for (const person of to) {
+          // only what is in the regions this person follows
+          const theirs = fresh.filter((i) => inTheirRegions(org, person, i.matter?.jurisdiction || i.news?.jurisdiction));
+          if (!theirs.length) continue;
+          await send({ to: { email: person.email, name: person.name || undefined }, ...compose({ org, person, items: theirs, origin }) });
+          told++;
+        }
+        report.push({ org: org._id, what: 'matters', items: fresh.length, people: told });
       }
       if (fresh.length || items.some((i) => !told.has(i.key))) set.alerted = toldKeys(org.alerted, items);
     }
@@ -587,7 +636,7 @@ export async function runAlerts(db, { now, origin, send, compose, composeNews, f
       for (const person of due) {
         const pref = emailsOf(org, person.email);
         const since = roundupSince(pref, lastOf(person.email), now);
-        const stories = inScope.filter((n) => n.added > since).sort((a, b) => (b.forYou - a.forYou) || String(b.date).localeCompare(String(a.date)));
+        const stories = inScope.filter((n) => n.added > since && inTheirRegions(org, person, n.jurisdiction)).sort((a, b) => (b.forYou - a.forYou) || String(b.date).localeCompare(String(a.date)));
         if (stories.length) await send({ to: { email: person.email, name: person.name || undefined }, ...composeNews({ org, person, stories, pref, since, byId, origin }) });
         report.push({ org: org._id, what: 'news', person: person.email, stories: stories.length });
       }

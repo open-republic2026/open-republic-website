@@ -198,7 +198,7 @@ export default function MatterPage({ slug, data, as, ask }) {
                 {requests.map((d) => (
                   <li key={d._id}>
                     <a href={hrefFor('/requests', { id: d._id })} style={{ fontWeight: 700 }}>{d.title}</a><br />
-                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{requestKindName(d.kind)} · {requestStatusName(d.status, d.kind)}{d.org && !org ? ' · ' + d.org : ''}</span>
+                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{requestKindName(d.kind, d.region)} · {requestStatusName(d.status, d.kind, d.region)}{d.org && !org ? ' · ' + d.org : ''}</span>
                     {d.hasFile ? <><br /><a href={`/api/atlas/file?id=${encodeURIComponent(d._id)}${as ? '&as=' + encodeURIComponent(as) : ''}`} style={{ fontWeight: 700 }}>Download PDF <Arrow size={14} /></a></> : null}
                   </li>
                 ))}

@@ -7,12 +7,12 @@ import { fmtDate, hrefFor, matterHref, Arrow, plural, PageHead } from './ui.jsx'
 
 const FLOW = ['received', 'scoping', 'drafting', 'review', 'delivered'];
 
-export function StatusSteps({ status, kind }) {
+export function StatusSteps({ status, kind, region }) {
   const at = FLOW.indexOf(status);
-  if (at < 0) return <span className="pa-pill" style={{ background: '#E4E8EC' }}>{requestStatusName(status, kind)}</span>;
+  if (at < 0) return <span className="pa-pill" style={{ background: '#E4E8EC' }}>{requestStatusName(status, kind, region)}</span>;
   return (
-    <ol className="pa-steps" aria-label={`Where it stands: ${requestStatusName(status, kind)}`}>
-      {FLOW.map((k, i) => <li key={k} data-done={i < at ? '' : undefined} data-now={i === at ? '' : undefined}>{statusesFor(kind).find((s) => s[0] === k)[1]}</li>)}
+    <ol className="pa-steps" aria-label={`Where it stands: ${requestStatusName(status, kind, region)}`}>
+      {FLOW.map((k, i) => <li key={k} data-done={i < at ? '' : undefined} data-now={i === at ? '' : undefined}>{statusesFor(kind, region).find((s) => s[0] === k)[1]}</li>)}
     </ol>
   );
 }
@@ -62,11 +62,11 @@ function RequestCard({ r, data, as, focus, nth }) {
   return (
     <li id={'req-' + r._id} className={'pa-req' + (focus ? ' pa-req-focus' : '')}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <p className="pa-kicker" style={{ fontSize: '12px' }}>{nth || requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</p>
+        <p className="pa-kicker" style={{ fontSize: '12px' }}>{nth || requestKindName(r.kind, r.region)}{r.price ? ` · ${r.price}` : ''}</p>
         <span className="pa-muted" style={{ fontSize: '13.5px' }}>Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{staffAll && r.org ? <> · <a href={'#/client/' + encodeURIComponent(r.orgId)}>{r.org}</a></> : null}</span>
       </div>
       <h2 className="pa-h2" style={{ fontSize: '18px' }}>{r.title}</h2>
-      <StatusSteps status={r.status} kind={r.kind} />
+      <StatusSteps status={r.status} kind={r.kind} region={r.region} />
       {matters.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{matters.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
       <RequestAbout r={r} />
       {r.message ? <p className="pa-quote">{r.message}</p> : null}

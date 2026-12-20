@@ -3,7 +3,7 @@
 // their requests and uploads what it has written (Toch, 20 December 2026: "the Open Republic team will draft it, and
 // then we can upload it here... able to make updates to each client's activity").
 import React, { useMemo, useState } from 'react';
-import { PLANS, SUBREGIONS, planName, topicName, jurisdictionName, sectorName, requestKindName, isAssociationPlan, statusesFor, UPGRADE_CONTACT_HOURS } from '../../lib/atlas/taxonomy.js';
+import { PLANS, SUBREGIONS, planName, topicName, jurisdictionName, sectorName, requestKindName, isAssociationPlan, statusesFor, UPGRADE_CONTACT_HOURS, subregionName } from '../../lib/atlas/taxonomy.js';
 import { api, upload, fmtDate, hrefFor, matterHref, and, plural, PageHead, Back, contactBy } from './ui.jsx';
 import { StatusSteps, RequestAbout } from './Requests.jsx';
 import { upgradePlans, ContactDue } from './Studio.jsx';
@@ -94,7 +94,7 @@ function PlanForm({ o, reload, upgrade }) {
       {company ? (
         <div className="pa-field">Subregions{paid ? '' : ' (for Policy Advisory and Policy Engagement)'}
           <div className="pa-chips">{SUBREGIONS.map(([k, t]) => <button key={k} type="button" className="pa-choice" aria-pressed={v.subregions.includes(k)} onClick={() => set({ subregions: v.subregions.includes(k) ? v.subregions.filter((x) => x !== k) : [...v.subregions, k] })}>{t}</button>)}</div>
-          <span className="pa-hint">The client then picks among the countries of these subregions.</span>
+          <span className="pa-hint">The client then picks among the countries of these subregions.{paid && v.subregions.length > 1 ? ` Each counts as a region: ${v.subregions.length} regions means ${v.subregions.length} times the deep dives, and a weekly policy report for each.` : ''}</span>
         </div>
       ) : null}
       <div className="pa-field">Email domains that join this client
@@ -139,10 +139,10 @@ function RequestAdmin({ r, matters, reload, focus, msg, setMsg, plans }) {
   return (
     <li id={'req-' + r._id} className={'pa-req' + (focus ? ' pa-req-focus' : '')}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <p className="pa-kicker" style={{ fontSize: '12px' }}>{requestKindName(r.kind)}{plans ? ` · ${plans.text}` : ''}{r.price ? ` · ${r.price}` : ''}</p>
+        <p className="pa-kicker" style={{ fontSize: '12px' }}>{requestKindName(r.kind, r.region)}{plans ? ` · ${plans.text}` : ''}{r.price ? ` · ${r.price}` : ''}</p>
         <span className="pa-muted" style={{ fontSize: '13.5px' }}>Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}</span>
       </div>
-      <StatusSteps status={r.status} kind={r.kind} />
+      <StatusSteps status={r.status} kind={r.kind} region={r.region} />
       {upgrade ? <UpgradeSteps r={r} to={plans && plans.to} /> : null}
       {on.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{on.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
       <RequestAbout r={r} />
@@ -150,7 +150,7 @@ function RequestAdmin({ r, matters, reload, focus, msg, setMsg, plans }) {
       {(r.updates || []).length ? <ol className="pa-updates">{r.updates.map((u) => <li key={u._key}><span className="pa-tl-d">{fmtDate(u.date)}</span> {u.text}</li>)}</ol> : null}
       <div className="pa-grid2">
         <label className="pa-field">Title<input className="pa-input" value={v.title} onChange={(e) => set({ title: e.target.value })} /></label>
-        <label className="pa-field">Where it stands<select className="pa-select" value={v.status} onChange={(e) => set({ status: e.target.value })}>{statusesFor(r.kind).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+        <label className="pa-field">Where it stands<select className="pa-select" value={v.status} onChange={(e) => set({ status: e.target.value })}>{statusesFor(r.kind, r.region).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
       </div>
       <label className="pa-field">Update for the client<textarea className="pa-textarea" style={{ minHeight: '70px' }} value={v.update} placeholder="For example: we have agreed the scope and will deliver on 15 January." onChange={(e) => set({ update: e.target.value })} /></label>
 {upgrade ? null : (      <label className="pa-field">In short (shown with the delivered PDF)<textarea className="pa-textarea" style={{ minHeight: '70px' }} value={v.summary} onChange={(e) => set({ summary: e.target.value })} /></label>)}
@@ -188,10 +188,14 @@ function UpgradeSteps({ r, to }) {
       <p style={{ margin: 0, fontWeight: 700 }}>What to do next</p>
       <ol>
         <li data-done={at > 0 ? '' : undefined}>Contact {r.requestedBy || 'them'} within {UPGRADE_CONTACT_HOURS} hours{due ? `, by ${due.when}` : ''}, or reply to the request email in the team inbox. Then set this request to Contacted. <ContactDue r={r} /></li>
-        <li data-done={at > 1 ? '' : undefined}>Agree the plan, then send the invoice and the contract. Set it to Invoice and contract sent.</li>
-        <li data-done={at > 2 ? '' : undefined}>Once it is signed, choose {plan} under Plan and access{['advisory', 'engagement'].includes(to) ? ', pick their subregion' : ''} and save. Then set this request to Plan switched: the client gets an email.</li>
+        <li data-done={at > 1 ? '' : undefined}>{r.region ? 'Send the invoice and the addendum for the new region' : 'Agree the plan, then send the invoice and the contract'}. Set it to Invoice and contract sent.</li>
+        {r.region ? (
+          <li data-done={at > 2 ? '' : undefined}>Once the addendum is signed, set this request to Region added. Policy Atlas adds {subregionName(r.region)} with its countries and regional bodies, and emails the client.</li>
+        ) : (
+          <li data-done={at > 2 ? '' : undefined}>Once it is signed, choose {plan} under Plan and access{['advisory', 'engagement'].includes(to) ? ', pick their subregion' : ''} and save. Then set this request to Plan switched: the client gets an email.</li>
+        )}
       </ol>
-      {at < 3 ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0, alignSelf: 'flex-start' }} onClick={goToPlan}>Go to Plan and access</button> : null}
+      {at < 3 && !r.region ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0, alignSelf: 'flex-start' }} onClick={goToPlan}>Go to Plan and access</button> : null}
     </div>
   );
 }
@@ -204,7 +208,7 @@ export function ClientPage({ data, id, route, setAs, reload }) {
   const requests = data.requests.filter((r) => r.orgId === o.id);
   const matters = Object.fromEntries(data.matters.map((m) => [m._id, m]));
   const focus = route.params.get('request') || '';
-  const openUp = requests.find((r) => r.kind === 'upgrade' && !['delivered', 'closed'].includes(r.status));
+  const openUp = requests.find((r) => r.kind === 'upgrade' && !r.region && !['delivered', 'closed'].includes(r.status));
   const upgrade = openUp ? { r: openUp, ...upgradePlans(openUp, data.orgs) } : null;
   return (
     <div className="pa-stack">
