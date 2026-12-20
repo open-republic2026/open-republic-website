@@ -1,13 +1,20 @@
-// Sanity Studio, the content editor, served at /studio on the website.
+// Sanity Studio, the content editor, served at /studio on the website. It has two workspaces (Policy Atlas added on
+// 20 December 2026), chosen from the menu next to the Studio's name:
+// - "Open Republic website" (/studio/open-republic/): the website's content, in the public dataset "production";
+// - "Policy Atlas" (/studio/policy-atlas/): the client policy portal's policy matters, news, events, clients and their requests, in the
+//   private dataset "atlas". Publishing there never rebuilds the website (the Netlify build hook only listens to
+//   "production"), and the portal reads it live through netlify/functions/atlas.mjs.
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
 import { schemaTypes } from './sanity/schemaTypes/index.js';
+import { atlasSchemaTypes } from './sanity/atlasSchemaTypes/index.js';
+import { STAGES, REQUEST_STATUS } from './src/lib/atlas/taxonomy.js';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID || import.meta.env.SANITY_STUDIO_PROJECT_ID || '';
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || import.meta.env.SANITY_STUDIO_DATASET || 'production';
 
-export default defineConfig({
+const website = {
   name: 'open-republic',
   title: 'Open Republic website',
   projectId,
@@ -93,4 +100,40 @@ export default defineConfig({
   document: {
     actions: (prev, ctx) => (ctx.schemaType === 'siteSettings' ? prev.filter(({ action }) => !['duplicate', 'delete', 'unpublish'].includes(action)) : prev),
   },
-});
+};
+
+// Policy Atlas: one list per kind of content; matters also by where they stand, requests by where they stand
+const byStage = (S, type, title, field, pairs, order) => S.listItem().title(title).schemaType(type).child(
+  S.list().title(title).items([
+    S.listItem().title(`All`).child(S.documentTypeList(type).title(title).defaultOrdering(order)),
+    S.divider(),
+    ...pairs.map(([k, t]) =>
+      S.listItem().title(t).child(
+        S.documentList().title(t).schemaType(type).filter(`_type == "${type}" && ${field} == $k`).params({ k }).defaultOrdering(order),
+      )),
+  ]),
+);
+const atlas = {
+  name: 'policy-atlas',
+  title: 'Policy Atlas',
+  subtitle: 'Client policy portal',
+  projectId,
+  dataset: import.meta.env.PUBLIC_SANITY_ATLAS_DATASET || 'atlas',
+  plugins: [
+    structureTool({
+      structure: (S) =>
+        S.list().title('Policy Atlas').items([
+          byStage(S, 'atlasIssue', 'Policy matters', 'stage', STAGES, [{ field: '_updatedAt', direction: 'desc' }]),
+          S.documentTypeListItem('atlasNews').title('News'),
+          S.documentTypeListItem('atlasEvent').title('Events'),
+          S.divider(),
+          S.documentTypeListItem('atlasOrganisation').title('Clients'),
+          byStage(S, 'atlasDeepDive', 'Client requests', 'status', REQUEST_STATUS, [{ field: 'date', direction: 'desc' }]),
+        ]),
+    }),
+    visionTool(),
+  ],
+  schema: { types: atlasSchemaTypes },
+};
+
+export default defineConfig([website, atlas]);

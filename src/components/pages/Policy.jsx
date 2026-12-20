@@ -42,9 +42,9 @@ const APPROACH = [
 ];
 
 const RETAINER_STEPS = [
-  { bg: SKY, label: 'Track', title: 'Weekly policy tracker', text: 'Every week, the laws, regulations, consultations and statements in your markets, by email.' },
+  { bg: SKY, label: 'Track', title: 'Policy Atlas', text: 'Every policy matter and policy story in your markets, as it happens. Free for one country.' },
   { bg: LAGOON, label: 'Understand', title: 'Deep dives', text: 'Four to eight pages on what a change means for you and what you could do next.' },
-  { bg: LEAF, label: 'Follow', title: 'Policy Atlas', text: 'Your online policy portal, with every policy issue in your markets over time.' },
+  { bg: LEAF, label: 'Flag', title: 'Aimed at you', text: 'What names your company, flagged apart from what affects the whole market.' },
   { bg: SUN, label: 'Engage', title: 'Policymaker engagement', text: 'Introductions, meetings set up for you and briefings for your leadership.' },
 ];
 
@@ -71,7 +71,7 @@ export default function Policy({ experience = [], lead }) {
         crumb="Policy"
         kicker="Workstream 02 · Shape · Deliver"
         title="Policy that works in practice"
-        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets every week."
+        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets in Policy Atlas, as they change."
         strip={LAGOON}
       />
 
@@ -110,12 +110,12 @@ export default function Policy({ experience = [], lead }) {
             <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(SUN)}>Corporate Policy Support</p>
               <h2 style={{ ...H2, color: '#ffffff' }}>For companies: stay ahead of the rules in your markets</h2>
-              <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support tracks them every week in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
+              <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support tracks them in Policy Atlas as they happen, in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For private companies working in the digital economy.</p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
               <a href={RETAINER} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore Corporate Policy Support <Arrow /></a>
-              <a href={`${RETAINER}?plan=tracker#sign-up`} style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>Start free policy tracking</a>
+              <a href="/atlas/#/sign-up" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>Sign up free</a>
             </div>
           </div>
 
@@ -140,7 +140,7 @@ export default function Policy({ experience = [], lead }) {
                   </p>
                   {p.trial ? <p style={{ margin: '0', fontSize: '14.5px', fontWeight: '700', color: SUN }}>{p.trial}</p> : p.key === 'tracker' ? <p style={{ margin: '0', fontSize: '14.5px', fontWeight: '700', color: ON_NAVY }}>{p.note}</p> : null}
                   <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: ON_NAVY }}>{p.who}</p>
-                  <a href={`${RETAINER}?plan=${p.key}#sign-up`} className="or-next" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px' }}><span>{p.cta}</span> <Arrow /></a>
+                  <a href={p.href || `${RETAINER}?plan=${p.key}#sign-up`} className="or-next" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px' }}><span>{p.cta}</span> <Arrow /></a>
                 </li>
               ))}
             </ul>

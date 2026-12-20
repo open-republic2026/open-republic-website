@@ -1,0 +1,72 @@
+// Policy Atlas: events policymakers attend in the client's markets (Toch, 20 December 2026: "relevant events that
+// policymakers would likely attend in the spaces that the client is focused on"). Upcoming first, then the last four
+// months. Each event says who usually attends, how to take part and links to its page.
+import React, { useMemo } from 'react';
+import { formatName, topicName } from '../../lib/atlas/taxonomy.js';
+import { fmtDate, place, hrefFor, todayISO, plural, PageHead } from './ui.jsx';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function dateRange(start, end) {
+  if (!end || end === start) return fmtDate(start);
+  const [y1, m1, d1] = start.split('-').map(Number);
+  const [y2, m2, d2] = end.split('-').map(Number);
+  if (y1 === y2 && m1 === m2) return `${d1}–${d2} ${MONTHS[m1 - 1]} ${y1}`;
+  if (y1 === y2) return `${d1} ${MONTHS[m1 - 1]} – ${d2} ${MONTHS[m2 - 1]} ${y1}`;
+  return `${fmtDate(start)} – ${fmtDate(end)}`;
+}
+
+export function EventItem({ item: e, org, compact = false }) {
+  const mine = new Set(org?.topics || []);
+  const topics = (e.topics || []).filter((t) => mine.has(t)).slice(0, 3);
+  const [y, m, d] = e.start.split('-');
+  return (
+    <article className="pa-event">
+      <div className="pa-event-date" aria-hidden="true"><span>{MONTHS[Number(m) - 1]}</span><strong>{Number(d)}</strong><span>{y}</span></div>
+      <div style={{ minWidth: 0 }}>
+        <h3 className="pa-news-t">{e.url ? <a href={e.url} target="_blank" rel="noopener noreferrer">{e.title}<span className="pa-sr"> (opens in a new tab)</span></a> : e.title}</h3>
+        <p className="pa-row-m">{[dateRange(e.start, e.end), [e.city, e.country ? place(e.country) : ''].filter(Boolean).join(', '), formatName(e.format), e.organiser].filter(Boolean).join(' · ')}</p>
+        {!compact && e.policymakers ? <p className="pa-news-s"><strong style={{ color: '#092847' }}>Policymakers: </strong>{e.policymakers}</p> : null}
+        {!compact && e.summary ? <p className="pa-news-s">{e.summary}</p> : null}
+        <div className="pa-row-c">
+          {topics.map((t) => <span key={t} className="pa-chip pa-chip-flag" title="One of your topics">{topicName(t)}</span>)}
+          {!compact && e.registration ? <span className="pa-chip">{e.registration}</span> : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Events({ data, route }) {
+  const org = data.org;
+  const p = route.params;
+  const f = { when: p.get('when') || 'upcoming', mine: p.get('mine') !== '0' };
+  const set = (k, v) => {
+    const next = { ...f, [k]: v };
+    window.history.replaceState(null, '', hrefFor('/events', { when: next.when === 'upcoming' ? '' : next.when, mine: next.mine ? '' : '0' }));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  };
+  const today = todayISO();
+  const list = useMemo(() => {
+    const out = data.events.filter((e) => (!org || !f.mine || e.forYou) && (f.when === 'past' ? (e.end || e.start) < today : (e.end || e.start) >= today));
+    return f.when === 'past' ? out.slice().reverse() : out;
+  }, [data.events, f.when, f.mine, org, today]);
+
+  return (
+    <div className="pa-stack">
+      <PageHead kicker="Events" title={org ? 'Where policymakers meet, in your markets' : 'Events policymakers attend'}
+        lead="Conferences, regulators' forums and consultation meetings where central banks, regulators and ministries from your markets speak or attend. Policy Atlas adds them as they are announced." />
+      <div className="pa-card" style={{ padding: '14px 22px', display: 'flex', flexWrap: 'wrap', gap: '10px 24px', alignItems: 'center' }}>
+        <div className="pa-seg" role="group" aria-label="When">
+          <button type="button" aria-pressed={f.when === 'upcoming'} onClick={() => set('when', 'upcoming')}>Coming up</button>
+          <button type="button" aria-pressed={f.when === 'past'} onClick={() => set('when', 'past')}>Past four months</button>
+        </div>
+        {org ? <label className="pa-check"><input type="checkbox" checked={f.mine} onChange={(e) => set('mine', e.target.checked)} /> Only events on my topics</label> : null}
+      </div>
+      <section className="pa-card" aria-labelledby="pa-ecount">
+        <div className="pa-card-h"><h2 id="pa-ecount" className="pa-h2" aria-live="polite">{plural(list.length, 'event', 'events')}</h2></div>
+        {list.length ? <ul className="pa-rows">{list.map((e) => <li key={e._id}><EventItem item={e} org={org} /></li>)}</ul>
+          : <p className="pa-empty">{f.when === 'past' ? 'No events in the past four months.' : 'No events announced yet in your markets on your topics. Untick "Only events on my topics" to see the rest.'}</p>}
+      </section>
+    </div>
+  );
+}

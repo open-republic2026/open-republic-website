@@ -25,15 +25,16 @@ export const OFFERS = [
   {
     key: 'tracker', name: 'Policy tracking', price: 'Free', per: 'on Policy Atlas', value: 'Policy tracking on Policy Atlas (free)',
     who: 'For any association that wants to follow policy in its industry.',
-    short: 'Continuous tracking of policy in your industry on Policy Atlas, which flags the issues that could matter to you. Free for any association.',
+    short: 'Continuous tracking of policy in your industry on Policy Atlas, which flags the policy matters that could affect your members. Free for any association.',
     plus: '',
     items: [
       'Continuous tracking of policy developments in your industry on Policy Atlas, our online policy portal',
-      'Policy Atlas flags the issues that could matter to your members',
+      'Policy Atlas flags the policy matters that could affect your members, and what names them',
       'Free for any association',
       'Add a policy response whenever you need one, for US$5,000',
+      'Sign up and set it up yourself in a few minutes',
     ],
-    cta: 'Start free tracking',
+    cta: 'Sign up free', href: '/atlas/#/sign-up?kind=association',
   },
   {
     key: 'response', name: 'Policy response', price: 'US$5,000', per: 'flat fee', value: 'Policy response (US$5,000 flat fee)',
@@ -76,7 +77,7 @@ const GET = [
   ['Evidence behind it', 'Data, international standards and how other countries handled the same question'],
   ['A policy response in your name', 'Written for your association to submit to the government or the regulator'],
   ['Ready for the meeting', 'With the annual retainer, briefing notes and key messages before you meet the regulator'],
-  ['Free tracking', 'Continuous tracking on Policy Atlas, which flags the issues that could matter to your members'],
+  ['Free tracking', 'Continuous tracking on Policy Atlas, which flags the policy matters that could affect your members'],
 ];
 
 const STEPS = [
@@ -99,8 +100,8 @@ const PRINCIPLES = [
 ];
 
 const FAQ = [
-  ['Can we start for free?', 'Yes. Any association can track policy developments in its industry on Policy Atlas for free, and commission a policy response for a flat fee of US$5,000 whenever an issue comes up.'],
-  ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It tracks policy developments in your industry continuously and flags the issues that could matter to your members, so you can follow each one over time.'],
+  ['Can we start for free?', 'Yes. Any association can sign up for Policy Atlas with a work email and track policy developments in its industry for free, and commission a policy response for a flat fee of US$5,000 whenever an issue comes up.'],
+  ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It follows every policy matter in your markets, from the past year and now, with the policy news as it comes in and the events where policymakers meet, and it flags what could affect your members. Your association sets it up itself, in a few minutes, and can request a policy response from any matter.'],
   ['Whose name goes on the policy response?', 'Yours. We write the policy response for your association to submit in its own name, as its position.'],
   ['What if we need more than 12 policy responses in a year?', 'With the annual retainer, you can commission further policy responses at US$4,000 each, instead of the US$5,000 flat fee.'],
   ['How quickly can you respond?', 'We agree the timeline with you when you send the request, so the response is ready before the consultation or the decision closes.'],
@@ -169,7 +170,7 @@ export default class PolicyDesk extends React.Component {
                     <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill={o.featured ? SUN : MIST} stroke={NAVY} /><span>{t}</span></li>
                   ))}
                 </ul>
-                <a href={`?type=${o.key}#request`} style={{ marginTop: 'auto', alignSelf: 'flex-start', background: o.featured ? NAVY : '#ffffff', color: o.featured ? '#ffffff' : NAVY, border: `1.5px solid ${NAVY}`, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 22px', height: '52px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{o.cta} <Arrow /></a>
+                <a href={o.href || `?type=${o.key}#request`} style={{ marginTop: 'auto', alignSelf: 'flex-start', background: o.featured ? NAVY : '#ffffff', color: o.featured ? '#ffffff' : NAVY, border: `1.5px solid ${NAVY}`, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 22px', height: '52px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{o.cta} <Arrow /></a>
               </li>
             ))}
           </ul>
@@ -227,7 +228,9 @@ export default class PolicyDesk extends React.Component {
             <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '420px' }}>
               <p style={kicker(NAVY)}>Get started</p>
               <h2 id="ap-request-h" style={H2}>Tell us what your association is facing</h2>
-              <p style={LEAD}>Start free tracking, or send us the policy you need to respond to and any deadline. We will reply with how we would approach it and when the policy response will be ready.</p>
+              <p style={LEAD}>Send us the policy you need to respond to and any deadline. We will reply with how we would approach it and when the policy response will be ready.</p>
+              <p style={LEAD}>For free tracking, sign up for Policy Atlas and set it up yourself.</p>
+              <a href="/atlas/#/sign-up?kind=association" style={{ alignSelf: 'flex-start', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '52px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Sign up for Policy Atlas <Arrow /></a>
               <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>Prefer to talk first?</h3>
                 <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Book a call with our policy team, or email us at <a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>.</p>

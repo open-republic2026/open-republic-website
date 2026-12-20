@@ -11,7 +11,7 @@ const dataset = env.PUBLIC_SANITY_DATASET || env.SANITY_DATASET || 'production';
 const integrations = [
   react(),
   sitemap({
-    filter: (page) => !/\/(studio|[a-z-]*thanks)\//.test(page),
+    filter: (page) => !/\/(studio|atlas|[a-z-]*thanks)\//.test(page),
   }),
 ];
 

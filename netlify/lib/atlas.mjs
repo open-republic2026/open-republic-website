@@ -1,0 +1,227 @@
+// Policy Atlas, the client policy portal: sign-in and sign-up, sessions, the Sanity connection and the emails.
+// What each viewer sees, and what they can change, is in atlas-core.mjs (shared with the clickable demo).
+//
+// Content lives in the private Sanity dataset "atlas" (edited in the Studio's Policy Atlas workspace, and by this
+// server code when clients sign up, set up what they track and send requests, and when the team updates a request).
+//
+// Environment variables (Netlify > Site configuration > Environment variables):
+//   ATLAS_SANITY_TOKEN     a Sanity API token with the Editor role (sanity.io/manage > API > Tokens). Required. It
+//                          writes as well as reads: sign-ups, settings, requests and the team's uploads.
+//   ATLAS_SESSION_SECRET   a long random string that signs sign-in links and sessions. Required. Changing it signs
+//                          everyone out.
+//   ATLAS_SANITY_DATASET   optional, defaults to "atlas"
+//   ATLAS_STAFF_DOMAIN     optional, defaults to "open-republic.co": anyone with an address there signs in as staff
+//                          and sees every matter, every client and every request
+//   ATLAS_TEAM_EMAIL       optional: where sign-ups and requests go (defaults to CONTACT_CC_EMAIL, then
+//                          hello@open-republic.co)
+//   BREVO_API_KEY, CONTACT_SENDER_EMAIL: the same Brevo settings the contact form uses
+//   PUBLIC_SANITY_PROJECT_ID: the website's Sanity project
+import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
+import { ORG_FIELDS } from './atlas-core.mjs';
+import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain } from '../../src/lib/atlas/taxonomy.js';
+
+export const COOKIE = 'or_atlas';
+const SESSION_DAYS = 30;
+export const LINK_MINUTES = 30;
+const env = () => process.env;
+const API = 'v2025-02-19';
+
+export const configured = () => !!(env().ATLAS_SANITY_TOKEN && env().ATLAS_SESSION_SECRET && (env().PUBLIC_SANITY_PROJECT_ID || env().SANITY_PROJECT_ID));
+export const staffDomain = () => (env().ATLAS_STAFF_DOMAIN || 'open-republic.co').toLowerCase();
+export const isStaff = (email) => String(email).toLowerCase().endsWith('@' + staffDomain());
+export const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
+export const today = () => new Date().toISOString().slice(0, 10);
+export const now = () => new Date().toISOString();
+export const newKey = () => randomBytes(6).toString('hex');
+export const newId = (prefix) => `${prefix}-${randomBytes(8).toString('hex')}`;
+
+// ---- Signed tokens: the sign-in link, the sign-up link and the session cookie ----
+const b64 = (buf) => Buffer.from(buf).toString('base64url');
+const sign = (data) => createHmac('sha256', env().ATLAS_SESSION_SECRET).update(data).digest();
+
+export function makeToken(purpose, data, minutes) {
+  const body = b64(JSON.stringify({ p: purpose, ...data, x: Date.now() + minutes * 60000, n: b64(randomBytes(6)) }));
+  return body + '.' + b64(sign(body));
+}
+
+// The token's data if it is genuine, for this purpose and not expired; null otherwise
+export function readToken(token, purpose) {
+  const [body, mac] = String(token || '').split('.');
+  if (!body || !mac) return null;
+  const want = sign(body);
+  const got = Buffer.from(mac, 'base64url');
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  let t;
+  try { t = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { return null; }
+  if (t.p !== purpose || typeof t.e !== 'string' || !(t.x > Date.now())) return null;
+  return t;
+}
+
+export const linkToken = (email) => makeToken('link', { e: email }, LINK_MINUTES);
+// sign-up: the email, the organisation's name and kind, and the person's name, signed until they confirm
+export const joinToken = ({ email, organisation, kind, person }) => makeToken('join', { e: email, o: organisation, k: kind, m: person }, 24 * 60);
+export const sessionToken = (email) => makeToken('session', { e: email }, SESSION_DAYS * 24 * 60);
+export const sessionCookie = (token) => `${COOKIE}=${token}; Path=/api/atlas; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
+export const clearCookie = () => `${COOKIE}=; Path=/api/atlas; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+
+export function cookieValue(req, name) {
+  const all = req.headers.get('cookie') || '';
+  for (const part of all.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return '';
+}
+
+// ---- Sanity ----
+const project = () => env().PUBLIC_SANITY_PROJECT_ID || env().SANITY_PROJECT_ID;
+const dataset = () => env().ATLAS_SANITY_DATASET || 'atlas';
+const auth = () => ({ authorization: `Bearer ${env().ATLAS_SANITY_TOKEN}` });
+
+export async function query(groq, params = {}) {
+  // published only: clients never see drafts, even though the token could read them
+  const url = `https://${project()}.api.sanity.io/${API}/data/query/${dataset()}?perspective=published`;
+  const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': 'application/json' }, body: JSON.stringify({ query: groq, params }) });
+  if (!res.ok) throw new Error(`Sanity ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()).result;
+}
+
+// Changes are written to the published documents directly, so they show at once
+export async function mutate(mutations) {
+  const url = `https://${project()}.api.sanity.io/${API}/data/mutate/${dataset()}?returnIds=true&visibility=sync`;
+  const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': 'application/json' }, body: JSON.stringify({ mutations }) });
+  if (!res.ok) throw new Error(`Sanity mutate ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+// Uploads a file (a deep dive's PDF) and returns its asset id
+export async function uploadFile(bytes, filename, contentType = 'application/pdf') {
+  const url = `https://${project()}.api.sanity.io/${API}/assets/files/${dataset()}?filename=${encodeURIComponent(filename)}`;
+  const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': contentType }, body: bytes });
+  if (!res.ok) throw new Error(`Sanity upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()).document._id;
+}
+
+export const db = { query, mutate };
+
+// The organisation a client signs in for, if their access is on and has not run out
+export async function orgForEmail(email) {
+  return query(`*[_type == "atlasOrganisation" && active != false && (!defined(accessUntil) || accessUntil >= $today)
+    && count(members[lower(email) == $email]) > 0][0]{ ${ORG_FIELDS}, "member": members[lower(email) == $email][0]{ name, jobTitle } }`,
+  { email: email.toLowerCase(), today: today() });
+}
+
+// An organisation that people with this email domain join when they sign up (set when the first person signs up)
+export async function orgForDomain(email) {
+  return query('*[_type == "atlasOrganisation" && active != false && $d in domains][0]{ _id, name }', { d: emailDomain(email) });
+}
+
+// Who is signed in, from the session cookie. Staff can look at the portal as one of the organisations ("as").
+export async function whoIs(req, asOrgId) {
+  const t = readToken(cookieValue(req, COOKIE), 'session');
+  if (!t) return null;
+  const email = t.e;
+  if (isStaff(email)) {
+    let org = null;
+    if (asOrgId) org = await query(`*[_type == "atlasOrganisation" && _id == $id][0]{ ${ORG_FIELDS} }`, { id: asOrgId });
+    return { email, staff: true, name: '', org };
+  }
+  const org = await orgForEmail(email);
+  if (!org) return null;
+  return { email, staff: false, name: org.member?.name || '', org };
+}
+
+// ---- Email (Brevo transactional) ----
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export async function sendEmail({ to, subject, html, text, replyTo }) {
+  const e = env();
+  if (!e.BREVO_API_KEY || !e.CONTACT_SENDER_EMAIL) return { ok: false, error: 'Email is not configured' };
+  const body = {
+    sender: { email: e.CONTACT_SENDER_EMAIL, name: 'Open Republic Policy Atlas' },
+    to: [to], subject, htmlContent: html, textContent: text,
+  };
+  if (replyTo) body.replyTo = replyTo;
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': e.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.ok ? { ok: true } : { ok: false, error: `Brevo ${res.status}` };
+}
+
+export const teamEmail = () => env().ATLAS_TEAM_EMAIL || env().CONTACT_CC_EMAIL || 'hello@open-republic.co';
+
+// One button, in the Open Republic look
+function card(lines, button, link, foot) {
+  const html = `<div style="background:#F4F8FB;padding:32px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-top:4px solid #F7C941;width:100%">
+<tr><td style="background:#092847;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">Policy Atlas <span style="color:#C9D6E3;font-weight:400;font-size:14px">&nbsp;Open Republic</span></td></tr>
+<tr><td style="padding:28px;color:#404041;font-size:16px;line-height:1.55">
+${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join('')}
+<p style="margin:0 0 24px"><a href="${esc(link)}" style="display:inline-block;background:#092847;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px">${esc(button)}</a></p>
+${foot ? `<p style="margin:0 0 8px;font-size:14px;color:#4F5B66">${esc(foot)}</p>` : ''}
+</td></tr></table></div>`;
+  const text = `${lines.join('\n\n')}\n\n${button}: ${link}${foot ? '\n\n' + foot : ''}`;
+  return { html, text };
+}
+
+export function signInEmail(link) {
+  return { subject: 'Your sign-in link for Policy Atlas', ...card(['Here is your link to sign in to Policy Atlas.'], 'Sign in to Policy Atlas', link, `The link works for ${LINK_MINUTES} minutes. If you did not ask for it, you can ignore this email.`) };
+}
+
+// Confirms a sign-up. If the person's organisation is already on Policy Atlas, they join it.
+export function joinEmail(link, { organisation, existing }) {
+  const lines = existing
+    ? [`${existing} is already on Policy Atlas. Confirm your email to join your colleagues.`]
+    : [`Confirm your email to set up ${organisation} on Policy Atlas. It takes a few minutes: tell us what your organisation does, choose the topics and countries to follow, and Policy Atlas does the rest.`];
+  return { subject: existing ? `Join ${existing} on Policy Atlas` : 'Confirm your email for Policy Atlas', ...card(lines, existing ? 'Join on Policy Atlas' : 'Confirm and set up Policy Atlas', link, 'The link works for 24 hours. If you did not sign up, you can ignore this email.') };
+}
+
+const table = (rows) => `<table style="border-collapse:collapse;margin:0 0 16px">${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#4F5B66;vertical-align:top">${esc(k)}</td><td style="padding:4px 0;color:#092847">${esc(v)}</td></tr>`).join('')}</table>`;
+const plain = (rows) => rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
+const wrap = (inner) => `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#404041">${inner}</div>`;
+
+// To the team: someone signed up, or finished choosing what they track
+export function teamNoticeEmail({ what, org, person, email, origin, choices, building }) {
+  const rows = [
+    ['Organisation', `${org.name} (${org.kind === 'association' ? 'association' : 'company'}) · ${planName(org.plan)}`],
+    ['Person', `${person || ''} <${email}>`],
+    ['Countries', (choices?.countries || []).map(jurisdictionName).join(', ')],
+    ['Regional bodies', (choices?.blocs || []).map(jurisdictionName).join(', ')],
+    ['Topics', choices?.topics ? `${choices.topics.length} chosen` : ''],
+    ['No matters yet in', (building || []).map(jurisdictionName).join(', ')],
+    ['In the portal', `${origin}/atlas/#/client/${org._id || org.id}`],
+  ];
+  const lead = what === 'setup' ? `<strong>${esc(org.name)}</strong> has set up what it tracks on Policy Atlas.` : `<strong>${esc(org.name)}</strong> signed up for Policy Atlas.`;
+  const gap = building?.length ? '<p style="margin:0 0 12px;color:#9A3412">Policy Atlas has no matters yet in some of their markets: the tracker adds them, and you may want to check its first pass.</p>' : '';
+  return { subject: `Policy Atlas: ${org.name} ${what === 'setup' ? 'is set up' : 'signed up'}`, html: wrap(`<p style="margin:0 0 12px">${lead}</p>${gap}${table(rows)}`), text: plain(rows) };
+}
+
+// To the team: a client asked for something
+export function requestEmail({ kind, viewer, matter, message, origin, price, requestId }) {
+  const what = requestKindName(kind);
+  const org = viewer.org?.name || 'Open Republic (staff)';
+  const rows = [
+    ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
+    ['Organisation', `${org}${viewer.org ? ' · ' + planName(viewer.org.plan) : ''}`],
+    ['Matter', matter ? `${matter.title} (${jurisdictionName(matter.jurisdiction)})` : ''],
+    ['Price', price || ''],
+    ['Update the client', viewer.org ? `${origin}/atlas/#/client/${viewer.org._id}` : ''],
+    ['In the Studio', requestId ? `${origin}/studio/policy-atlas/intent/edit/id=${requestId};type=atlasDeepDive/` : ''],
+  ];
+  const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(what)}</strong> was requested on Policy Atlas. Reply to this email to answer them directly.</p>${table(rows)}
+<div style="white-space:pre-wrap;border-left:3px solid #1A97D4;padding:8px 0 8px 14px;color:#092847">${esc(message || '(no message)')}</div>`);
+  return { subject: `Policy Atlas: ${what.toLowerCase()} from ${org}`, html, text: plain(rows) + '\n\n' + (message || '(no message)') };
+}
+
+// To the client: the team updated their request, or delivered it
+export function clientUpdateEmail({ request, text, status, origin }) {
+  const delivered = status === 'delivered';
+  const lines = [
+    delivered ? `Your ${requestKindName(request.kind).toLowerCase()} is ready on Policy Atlas: ${request.title}.` : `There is an update on your request: ${request.title}.`,
+    ...(text ? [text] : []),
+    ...(status && !delivered ? [`Where it stands: ${requestStatusName(status)}.`] : []),
+  ];
+  return { subject: delivered ? `Ready on Policy Atlas: ${request.title}` : `Update on Policy Atlas: ${request.title}`, ...card(lines, 'Open your requests', `${origin}/atlas/#/requests`, 'Reply to this email to write to the team.') };
+}
