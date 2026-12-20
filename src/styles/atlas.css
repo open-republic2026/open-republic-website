@@ -389,6 +389,7 @@
 .pa-report-month{gap:6px}
 .pa-report-month li{display:block;font-size:14.5px;line-height:1.5}
 .pa-report-month a{color:#0F6A9A;font-weight:600}
+.pa-report-src{color:#0F6A9A;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .pa-report .pa-textarea{font-weight:400;color:#1F2A33;background:#fff}
 @media (max-width:560px){.pa-reps a{padding:14px 16px}.pa-report{padding:18px 16px;gap:22px}.pa-report-so{padding:14px 14px}}
 @media print{
@@ -405,6 +406,7 @@
   .pa-report-list{gap:8px}
   .pa-report-list li,.pa-report-so{break-inside:avoid}
   .pa-report a{color:#0F6A9A;text-decoration:none}
+  .pa-report a.pa-report-src{text-decoration:underline}
   .pa-report-s>.pa-h2{font-size:12.5pt;padding:6px 10px}
   .pa-report-so>.pa-h2{padding:0}
   .pa-report-list li{padding-left:12px}

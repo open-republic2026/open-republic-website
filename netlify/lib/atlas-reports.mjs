@@ -45,7 +45,7 @@ async function sources(db, org, { from, to }) {
   const j = jurisdictionsFor(org);
   const [matters, news] = await Promise.all([
     db.query(`*[_type == "atlasIssue" && jurisdiction in $j]{ ${MATTER_LIST},
-      "changes": updates[date >= $from && date <= $to] | order(date desc){ date, headline, stage } }`, { j, from, to }),
+      "changes": updates[date >= $from && date <= $to] | order(date desc){ date, headline, stage, url } }`, { j, from, to }),
     db.query(`*[_type == "atlasNews" && jurisdiction in $j && date >= $since && date <= $to] | order(date desc){ ${NEWS_FIELDS} }`,
       { j, since: dayAdd(to, -29), to }),
   ]);
@@ -61,6 +61,9 @@ export function reportContent(org, matters, news, { from, to, sendOn }) {
   const mine = (m) => (m.aimed ? 0 : m.flagged ? 1 : 2);
   const storyRank = (a, b) => (b.aimed ? 1 : 0) - (a.aimed ? 1 : 0) || (b.forYou ? 1 : 0) - (a.forYou ? 1 : 0) || String(b.date).localeCompare(String(a.date));
   const matterOf = (n) => (n.matters || []).map((id) => byId[id]).find(Boolean);
+  // Where to read a change at its source (Toch, 20 December 2026: "wherever possible ... hyperlink something so that
+  // the reader can click and view the source"): the update's own link, or else a story on that matter that day
+  const sourceOf = (m, u) => (u?.url || (u?.date && news.find((n) => n.url && n.date === u.date && (n.matters || []).includes(m._id))?.url) || '');
 
   const weekAll = stories.filter((n) => n.date >= from && n.date <= to).sort(storyRank);
   const week = weekAll.slice(0, CAPS.week).map((n, i) => {
@@ -76,7 +79,7 @@ export function reportContent(org, matters, news, { from, to, sendOn }) {
     .flatMap((m) => m.changes.map((c) => ({ m, c })))
     .sort((a, b) => mine(a.m) - mine(b.m) || String(b.c.date).localeCompare(String(a.c.date)));
   const changes = changesAll.slice(0, CAPS.changes).map(({ m, c }, i) => ({ _key: keyOf(m._id, i), id: m._id, slug: m.slug, title: m.title,
-    jurisdiction: m.jurisdiction, date: c.date, headline: c.headline || '', stage: c.stage || '', aimed: m.aimed || '' }));
+    jurisdiction: m.jurisdiction, date: c.date, headline: c.headline || '', stage: c.stage || '', aimed: m.aimed || '', url: sourceOf(m, c) }));
 
   const openAll = flagged.filter((m) => OPEN_STAGES.includes(m.stage));
   const openRank = (a, b) => mine(a) - mine(b)
@@ -87,7 +90,8 @@ export function reportContent(org, matters, news, { from, to, sendOn }) {
   const openFor = openAll.filter((m) => m.flagged || m.aimed).sort(openRank);
   const open = openFor.slice(0, CAPS.open).map((m, i) => ({ _key: keyOf(m._id, i), id: m._id, slug: m.slug, title: m.title,
     jurisdiction: m.jurisdiction, stage: m.stage, commentDeadline: m.commentDeadline || '', effectiveDate: m.effectiveDate || '',
-    aimed: m.aimed || '', latest: m.latest ? `${fmtDay(m.latest.date)}: ${m.latest.headline}` : '' }));
+    aimed: m.aimed || '', latest: m.latest ? `${fmtDay(m.latest.date)}: ${m.latest.headline}` : '',
+    latestDate: m.latest?.date || '', latestHeadline: m.latest?.headline || '', latestUrl: m.latest ? sourceOf(m, m.latest) : '' }));
 
   // what to watch this week: comment deadlines in the next three weeks, what names the client, rules about to apply,
   // and new policy matters

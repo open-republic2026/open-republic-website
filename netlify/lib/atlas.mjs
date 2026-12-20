@@ -387,6 +387,8 @@ export function reportEmail({ org, report: r, origin }) {
   const rows = (items) => `<tr><td style="padding:0 28px"><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;line-height:1.5">${items.join('')}</table></td></tr>`;
   const row = (inner) => `<tr><td style="padding:12px 0 12px 14px;border-left:2px solid #D5DDE5;border-bottom:8px solid #ffffff">${inner}</td></tr>`;
   const meta = (parts) => `<p style="margin:0 0 4px;font-size:13.5px;color:#4F5B66">${esc(parts.filter(Boolean).join(' · '))}</p>`;
+  // a change or an update links to where it was published, when we have the link (Toch, 20 December 2026)
+  const src = (url, t) => (url ? `<a href="${esc(url)}" style="color:#0F6A9A;text-decoration:underline">${esc(t)}</a>` : esc(t));
   const paras = String(r.soWhat || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const html = SHELL(`<tr><td style="padding:24px 28px 0;color:#404041;font-size:16px;line-height:1.55">
 <p style="${KICKER}">Weekly policy report · ${esc(org.name)}</p>
@@ -401,9 +403,9 @@ ${meta([n.publisher, day(n.date), place(n.jurisdiction)])}${n.summary ? `<p styl
 ${n.matterSlug ? `<p style="margin:0;font-size:14px"><span style="color:#4F5B66">Policy matter: </span><a href="${esc(matterLink(n.matterSlug))}" style="color:#137BB0;font-weight:600">${esc(n.matterTitle)}</a></p>` : ''}`)))
     : `<tr><td style="padding:8px 28px 0;font-size:14.5px;color:#4F5B66">No new stories in your markets this week.</td></tr>`}
 ${(r.changes || []).length ? `${H('What changed on your policy matters')}${rows(r.changes.map((c) => row(`<p style="margin:0 0 4px;font-size:15px"><a href="${esc(matterLink(c.slug))}" style="color:#0F6A9A;font-weight:600;text-decoration:none">${esc(c.title)}</a></p>
-${meta([day(c.date), place(c.jurisdiction), c.stage ? `Now ${stageName(c.stage).toLowerCase()}` : ''])}<p style="margin:0;font-size:14.5px;color:#404041">${esc(c.headline)}</p>`)))}` : ''}
+${meta([day(c.date), place(c.jurisdiction), c.stage ? `Now ${stageName(c.stage).toLowerCase()}` : ''])}<p style="margin:0;font-size:14.5px;color:#404041">${src(c.url, c.headline)}</p>`)))}` : ''}
 ${(r.open || []).length ? `${H(`Policy matters still open · ${r.open.length}${r.counts?.openTotal > r.open.length ? ` of ${r.counts.openTotal}` : ''}`)}${rows(r.open.map((m) => row(`<p style="margin:0 0 4px;font-size:15px"><a href="${esc(matterLink(m.slug))}" style="color:#0F6A9A;font-weight:600;text-decoration:none">${esc(m.title)}</a></p>
-${meta([place(m.jurisdiction), m.stage === 'consultation' && m.commentDeadline ? `Open for comment until ${day(m.commentDeadline)}` : stageName(m.stage), m.effectiveDate ? `In force from ${day(m.effectiveDate)}` : '', m.aimed ? (m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch') : ''])}`)))}` : ''}
+${meta([place(m.jurisdiction), m.stage === 'consultation' && m.commentDeadline ? `Open for comment until ${day(m.commentDeadline)}` : stageName(m.stage), m.effectiveDate ? `In force from ${day(m.effectiveDate)}` : '', m.aimed ? (m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch') : ''])}${m.latest ? `<p style="margin:0;font-size:14.5px;color:#404041">Latest: ${m.latestHeadline ? `${esc(day(m.latestDate))}: ${src(m.latestUrl, m.latestHeadline)}` : esc(m.latest)}</p>` : ''}`)))}` : ''}
 ${(r.month || []).length ? `${H('News from the past month')}${rows(r.month.map((n) => row(`<p style="margin:0 0 2px;font-size:14.5px"><a href="${esc(n.url)}" style="color:#0F6A9A;font-weight:600;text-decoration:none">${esc(n.title)}</a></p>${meta([day(n.date), place(n.jurisdiction)])}`)))}` : ''}
 <tr><td style="padding:22px 28px 12px"><a href="${esc(link)}" style="display:inline-block;background:#137BB0;color:#ffffff;font-weight:700;font-size:15px;padding:11px 20px;text-decoration:none">Open the report in Policy Atlas</a></td></tr>`,
   `${esc(org.name)} gets this report every ${esc(['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][org.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : 1])}. Every report is on the Reports page of Policy Atlas. To stop it for yourself, or to change the day, go to <a href="${esc(`${origin}/atlas/#/settings`)}" style="color:#137BB0">Settings</a>.`);
@@ -412,7 +414,7 @@ ${(r.month || []).length ? `${H('News from the past month')}${rows(r.month.map((
     `WHAT IT MEANS FOR YOU\n${paras.join('\n\n')}`,
     (r.actions || []).length ? `WHAT TO WATCH THIS WEEK\n${r.actions.map((a) => `- ${a.text}`).join('\n')}` : '',
     `NEWS THIS WEEK\n${(r.week || []).length ? r.week.map((n) => `${n.title}\n${[n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · ')}\n${n.url}`).join('\n\n') : 'No new stories in your markets this week.'}`,
-    (r.changes || []).length ? `WHAT CHANGED ON YOUR POLICY MATTERS\n${r.changes.map((c) => `${c.title} (${day(c.date)}): ${c.headline}\n${matterLink(c.slug)}`).join('\n\n')}` : '',
+    (r.changes || []).length ? `WHAT CHANGED ON YOUR POLICY MATTERS\n${r.changes.map((c) => `${c.title} (${day(c.date)}): ${c.headline}${c.url ? `\nSource: ${c.url}` : ''}\n${matterLink(c.slug)}`).join('\n\n')}` : '',
     (r.open || []).length ? `POLICY MATTERS STILL OPEN\n${r.open.map((m) => `${m.title} (${place(m.jurisdiction)}, ${m.stage === 'consultation' && m.commentDeadline ? `open for comment until ${day(m.commentDeadline)}` : stageName(m.stage).toLowerCase()})`).join('\n')}` : '',
     (r.month || []).length ? `NEWS FROM THE PAST MONTH\n${r.month.map((n) => `${n.title} (${day(n.date)})`).join('\n')}` : '',
     `Open the report in Policy Atlas: ${link}`,

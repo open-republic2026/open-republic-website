@@ -22,6 +22,26 @@ const stageLine = (m) => [
 ].filter(Boolean).join(' · ');
 
 // The report itself, as the client reads it. The Studio passes its own editors for the two written parts.
+// A change or an update, linked to where it was published when we have the link (Toch, 20 December 2026: "those
+// 'latest' ... should be hyperlinked so that I can click on it")
+// A link to a policy matter in the portal. Its address is a full one, outside this page (?from=report), so it still
+// works in a printed or saved PDF of the report; in the portal a click just moves to the matter's page.
+function MatterLink({ slug, className, children }) {
+  const h = matterHref(slug);
+  const full = typeof window === 'undefined' ? h : `${window.location.origin}${window.location.pathname}?from=report${h}`;
+  const go = (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.location.hash = h;
+  };
+  return <a className={className} href={full} onClick={go}>{children}</a>;
+}
+
+function SourceLink({ url, children }) {
+  if (!url) return children;
+  return <a className="pa-report-src" href={url} target="_blank" rel="noopener noreferrer">{children}<span className="pa-sr"> (source, opens in a new tab)</span></a>;
+}
+
 export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
   const counts = r.counts || {};
   return (
@@ -53,7 +73,7 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
                 <a className="pa-report-t" href={n.url} target="_blank" rel="noopener noreferrer">{n.title}<span className="pa-sr"> (opens in a new tab)</span></a>
                 <p className="pa-report-m">{[n.publisher, fmtDate(n.date), place(n.jurisdiction)].filter(Boolean).join(' · ')}</p>
                 {n.summary ? <p className="pa-report-p">{n.summary}</p> : null}
-                {n.matterSlug ? <p className="pa-report-m"><span>Policy matter: </span><a href={matterHref(n.matterSlug)}>{n.matterTitle}</a></p> : null}
+                {n.matterSlug ? <p className="pa-report-m"><span>Policy matter: </span><MatterLink slug={n.matterSlug}>{n.matterTitle}</MatterLink></p> : null}
               </li>
             ))}
           </ul>
@@ -65,9 +85,9 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
           <ul className="pa-report-list">
             {r.changes.map((c) => (
               <li key={c._key}>
-                <a className="pa-report-t" href={matterHref(c.slug)}>{c.title}</a>
+                <MatterLink className="pa-report-t" slug={c.slug}>{c.title}</MatterLink>
                 <p className="pa-report-m">{[fmtDate(c.date), place(c.jurisdiction), c.stage ? `Now ${stageName(c.stage).toLowerCase()}` : ''].filter(Boolean).join(' · ')}</p>
-                {c.headline ? <p className="pa-report-p">{c.headline}</p> : null}
+                {c.headline ? <p className="pa-report-p"><SourceLink url={c.url}>{c.headline}</SourceLink></p> : null}
               </li>
             ))}
           </ul>
@@ -80,9 +100,9 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
             {r.open.map((m) => (
               <li key={m._key}>
                 {m.aimed ? <p className="pa-report-tag">{m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch'}</p> : null}
-                <a className="pa-report-t" href={matterHref(m.slug)}>{m.title}</a>
+                <MatterLink className="pa-report-t" slug={m.slug}>{m.title}</MatterLink>
                 <p className="pa-report-m">{stageLine(m)}</p>
-                {m.latest ? <p className="pa-report-p">Latest: {m.latest}</p> : null}
+                {m.latest ? <p className="pa-report-p">Latest: {m.latestHeadline ? <>{fmtDate(m.latestDate)}: <SourceLink url={m.latestUrl}>{m.latestHeadline}</SourceLink></> : m.latest}</p> : null}
               </li>
             ))}
           </ul>
@@ -101,7 +121,7 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
           </ul>
         </section>
       ) : null}
-      <p className="pa-print-foot" aria-hidden="true">Policy Atlas by Open Republic, for {r.org || 'our client'}. Every story links to its source; this report is not legal advice. <span style={{ whiteSpace: 'nowrap' }}>open-republic.co</span></p>
+      <p className="pa-print-foot" aria-hidden="true">Policy Atlas by Open Republic, for {r.org || 'our client'}. Every story links to its source; this report is not legal advice. <a href="https://open-republic.co" style={{ whiteSpace: 'nowrap' }}>open-republic.co</a></p>
     </article>
   );
 }

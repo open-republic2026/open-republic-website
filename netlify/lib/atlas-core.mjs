@@ -29,7 +29,7 @@ export const ORG_FIELDS = `_id, name, kind, plan, active, accessUntil, planStart
 
 export const MATTER_LIST = `_id, "slug": slug.current, title, jurisdiction, authority, type, stage, scope, targets, topics,
   areas, sectors, importance, summary, announced, commentDeadline, effectiveDate,
-  "latest": updates | order(date desc)[0]{ date, headline },
+  "latest": updates | order(date desc)[0]{ date, headline, url },
   "updated": coalesce(updates | order(date desc)[0].date, announced, string::split(_updatedAt, "T")[0]),
   "updateCount": count(updates)`;
 
