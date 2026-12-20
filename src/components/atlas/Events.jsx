@@ -64,7 +64,7 @@ export default function Events({ data, route, as }) {
     <div className="pa-stack">
       <PageHead kicker="Events" title={org ? 'Where policymakers meet, in your markets' : 'Events policymakers attend'}
         lead="Conferences, regulators' forums and consultation meetings where central banks, regulators and ministries from your markets speak or attend. Policy Atlas adds them as they are announced." />
-      <div className="pa-card" style={{ padding: '14px 22px', display: 'flex', flexWrap: 'wrap', gap: '10px 24px', alignItems: 'center' }}>
+      <div className="pa-card" style={{ padding: '14px 22px', display: 'flex', flexWrap: 'wrap', gap: '10px 24px', alignItems: 'end' }}>
         <div className="pa-seg" role="group" aria-label="When">
           <button type="button" aria-pressed={f.when === 'upcoming'} onClick={() => set('when', 'upcoming')}>Coming up</button>
           <button type="button" aria-pressed={f.when === 'past'} onClick={() => set('when', 'past')}>Past events</button>

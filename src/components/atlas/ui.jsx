@@ -25,6 +25,16 @@ export function fmtDate(d) {
   return `${day ? day + ' ' : ''}${MONTHS[m - 1]} ${y}`;
 }
 export const todayISO = () => new Date().toISOString().slice(0, 10);
+// An upgrade request: we promised to be in touch within 48 hours of the ask (Toch, 20 December 2026)
+export function contactBy(requestedAt, hours = 48, now = Date.now()) {
+  const t = new Date(requestedAt || '').getTime();
+  if (!t) return null;
+  const by = new Date(t + hours * 3600e3);
+  const left = (by.getTime() - now) / 3600e3;
+  const when = `${by.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${by.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  const span = (h) => (h >= 24 ? plural(Math.floor(h / 24), 'day', 'days') : plural(Math.max(1, Math.floor(h)), 'hour', 'hours'));
+  return { by, when, late: left < 0, left: left < 0 ? `${span(-left)} late` : `${span(left)} left` };
+}
 export function daysUntil(d) {
   if (!d) return null;
   const t = new Date(String(d).slice(0, 10) + 'T12:00:00Z').getTime();

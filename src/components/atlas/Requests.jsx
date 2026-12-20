@@ -2,17 +2,17 @@
 // stands, the team's updates and the PDF when it is delivered. Open Republic's team writes the deep dive or the policy
 // response, uploads it from the Clients page, and the client sees it here (Toch, 20 December 2026).
 import React, { useEffect } from 'react';
-import { REQUEST_STATUS, requestKindName, requestStatusName } from '../../lib/atlas/taxonomy.js';
+import { requestKindName, requestStatusName, statusesFor } from '../../lib/atlas/taxonomy.js';
 import { fmtDate, hrefFor, matterHref, Arrow, plural, PageHead } from './ui.jsx';
 
 const FLOW = ['received', 'scoping', 'drafting', 'review', 'delivered'];
 
-export function StatusSteps({ status }) {
+export function StatusSteps({ status, kind }) {
   const at = FLOW.indexOf(status);
-  if (at < 0) return <span className="pa-pill" style={{ background: '#E4E8EC' }}>{requestStatusName(status)}</span>;
+  if (at < 0) return <span className="pa-pill" style={{ background: '#E4E8EC' }}>{requestStatusName(status, kind)}</span>;
   return (
-    <ol className="pa-steps" aria-label={`Where it stands: ${requestStatusName(status)}`}>
-      {FLOW.map((k, i) => <li key={k} data-done={i < at ? '' : undefined} data-now={i === at ? '' : undefined}>{REQUEST_STATUS.find((s) => s[0] === k)[1]}</li>)}
+    <ol className="pa-steps" aria-label={`Where it stands: ${requestStatusName(status, kind)}`}>
+      {FLOW.map((k, i) => <li key={k} data-done={i < at ? '' : undefined} data-now={i === at ? '' : undefined}>{statusesFor(kind).find((s) => s[0] === k)[1]}</li>)}
     </ol>
   );
 }
@@ -40,7 +40,7 @@ function RequestCard({ r, data, as, focus }) {
         <span className="pa-muted" style={{ fontSize: '13.5px' }}>Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{staffAll && r.org ? <> · <a href={'#/client/' + encodeURIComponent(r.orgId)}>{r.org}</a></> : null}</span>
       </div>
       <h2 className="pa-h2" style={{ fontSize: '18px' }}>{r.title}</h2>
-      <StatusSteps status={r.status} />
+      <StatusSteps status={r.status} kind={r.kind} />
       {matters.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{matters.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
       {r.message ? <p className="pa-quote">{r.message}</p> : null}
       {r.summary ? <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}><strong style={{ color: '#092847' }}>In short: </strong>{r.summary}</p> : null}

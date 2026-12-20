@@ -173,9 +173,9 @@
 .pa-who a.pa-linkbtn{color:#fff}
 
 /* Segmented buttons (show / when / sign in or up) */
-.pa-seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid #092847}
-.pa-seg button{font:inherit;font-size:14px;font-weight:600;color:#092847;background:#fff;border:0;padding:0 14px;min-height:40px;cursor:pointer}
-.pa-seg button + button{border-left:1.5px solid #092847}
+/* each button draws its right and bottom edges, so a control that wraps onto two lines on a phone keeps a full grid */
+.pa-seg{display:inline-flex;flex-wrap:wrap;border-top:1.5px solid #092847;border-left:1.5px solid #092847}
+.pa-seg button{flex:1 1 auto;font:inherit;font-size:14px;font-weight:600;color:#092847;background:#fff;border:0;border-right:1.5px solid #092847;border-bottom:1.5px solid #092847;padding:0 14px;min-height:42.5px;cursor:pointer}
 .pa-seg button[aria-pressed="true"]{background:#092847;color:#fff}
 .pa-seg button:hover:not([aria-pressed="true"]){background:#E8F4FA}
 
@@ -271,7 +271,8 @@
 .pa-table tbody th a{color:#092847}
 /* fixes from the screenshot review */
 .pa-body .pa-brand,.pa-body .pa-brand:hover{color:#fff}
-.pa-seg{align-self:flex-start}
+/* a segmented control keeps its own width in a column, and in a filter row its bottom edge lines up with the 44px boxes */
+.pa-seg{width:fit-content;max-width:100%}
 .pa-tags-in:focus-visible{outline:none}
 .pa-review-stack{grid-template-columns:minmax(0,1fr);gap:2px;font-size:14.5px}
 .pa-review-stack dd{margin-bottom:10px}
@@ -321,3 +322,25 @@
 .pa-rev-changes del{color:#4F5B66;text-decoration-color:#A12A1E}
 @media (max-width:560px){.pa-savebar-in{gap:6px 16px;padding:8px 0}.pa-savebar .pa-btn{min-height:44px;padding:0 16px}.pa-savebar-hint,.pa-savebar .pa-wide{display:none}}
 .pa-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+/* form grids: when a label wraps to two lines, the boxes in that row still line up (label, box and hint are rows shared across the grid) */
+@supports (grid-template-rows:subgrid){.pa-grid2,.pa-grid3{row-gap:8px}.pa-grid2>.pa-field,.pa-grid3>.pa-field{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:6px;align-content:start}}
+/* plan upgrades in the Studio: the callout on Review, the 48-hour clock and the next steps on a client's request */
+.pa-upgrades{border-top:4px solid #F7C941}
+.pa-ups{list-style:none;margin:0;display:flex;flex-direction:column;gap:12px}
+.pa-ups li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:12px;border-bottom:1px solid #E4E8EC}
+.pa-ups-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.pa-ups li:last-child{border-bottom:0;padding-bottom:0}
+.pa-ups a{color:#092847;font-size:15.5px}
+.pa-ups .pa-muted{font-size:13.5px}
+.pa-ups-meta .pa-due{margin:0}
+.pa-due{display:inline-block;font-size:13px;font-weight:700;color:#092847;background:#FDF3D0;padding:2px 8px}
+.pa-table .pa-due{display:block;width:fit-content;margin-top:6px;white-space:nowrap}
+.pa-due-late{background:#9A3412;color:#fff}
+.pa-next{display:flex;flex-direction:column;gap:6px;margin:0}
+.pa-next ol{margin:2px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5}
+.pa-next li[data-done]{color:#4F5B66;text-decoration:line-through}
+.pa-next li[data-done] .pa-due{display:none}
+/* in the filter grid a period picker may be narrower than its usual minimum, so the last box stays inside the card */
+.pa-filters>.pa-field{min-width:0!important}
+/* on phones a field in a filter row takes the whole line, like the search box above it */
+@media (max-width:560px){.pa-studio-filters>.pa-field,.pa-card>.pa-field{flex:1 1 100%}}

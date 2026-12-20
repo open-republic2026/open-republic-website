@@ -185,7 +185,7 @@ async function request(req, viewer, origin) {
   const r = await sendEmail({
     to: { email: teamEmail() },
     replyTo: { email: viewer.email, name: viewer.name || viewer.email },
-    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id }),
+    ...requestEmail({ kind, viewer, matter, message, origin, price: doc.price, requestId: doc._id, toPlan: doc.toPlan, now: doc.requestedAt }),
   });
   if (!r.ok) console.error('atlas request email failed', doc._id);
   return json(200, { ok: true, id: doc._id, price: doc.price || '' });

@@ -354,7 +354,21 @@ export const REQUEST_STATUS = [
   ['delivered', 'Delivered'],
   ['closed', 'Closed'],
 ];
-export const requestStatusName = (k) => pick(REQUEST_STATUS, k);
+// An upgrade has its own steps, under the same keys (Toch, 20 December 2026: we contact the client within 48 hours,
+// send the invoice and the contract, set up the account, and switch the plan once the contract is signed)
+export const UPGRADE_STATUS = [
+  ['received', 'Received'],
+  ['scoping', 'Contacted'],
+  ['drafting', 'Invoice and contract sent'],
+  ['review', 'Signed, setting up'],
+  ['delivered', 'Plan switched'],
+  ['closed', 'Closed'],
+];
+export const statusesFor = (kind) => (kind === 'upgrade' ? UPGRADE_STATUS : REQUEST_STATUS);
+export const requestStatusName = (k, kind) => pick(statusesFor(kind), k);
+// The plan an upgrade request asks for, and how soon we promised to get in touch
+export const UPGRADE_PLAN = { tracker: 'advisory', advisory: 'engagement', 'desk-tracking': 'desk-retainer' };
+export const UPGRADE_CONTACT_HOURS = 48;
 
 // Free email services: sign-up needs a work address, so that each organisation is set up once and colleagues join it
 export const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.fr', 'ymail.com', 'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'hotmail.fr', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com', 'gmx.net', 'mail.com', 'yandex.com', 'zoho.com', 'rocketmail.com'];

@@ -69,7 +69,9 @@ export default function RequestDialog({ kind, matter, data, as, onClose, onSent 
         </div>
         {state === 'sent' ? (
           <div className="pa-card-b" role="status" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.55 }}>Thank you. Your request is with our policy team. Follow it under <a href="#/requests" onClick={onClose}>Requests</a>; we will also reply to <strong>{data.user.email}</strong>.</p>
+            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.55 }}>{kind === 'upgrade'
+              ? <>Thank you. We will contact you at <strong>{data.user.email}</strong> within 48 hours. Follow each step under <a href="#/requests" onClick={onClose}>Requests</a>.</>
+              : <>Thank you. Your request is with our policy team. Follow it under <a href="#/requests" onClick={onClose}>Requests</a>; we will also reply to <strong>{data.user.email}</strong>.</>}</p>
             <button type="button" className="pa-btn" style={{ alignSelf: 'flex-start' }} onClick={onClose}>Close</button>
           </div>
         ) : (

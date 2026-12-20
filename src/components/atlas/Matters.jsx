@@ -162,12 +162,12 @@ export default function Matters({ data, route }) {
             </div>
           ) : null}
           <label className="pa-check" style={{ fontWeight: 500 }}>Aimed at
-            <select className="pa-select" value={f.scope} onChange={(e) => set('scope', e.target.value)} style={{ width: 'auto', height: '38px' }}>
+            <select className="pa-select" value={f.scope} onChange={(e) => set('scope', e.target.value)} style={{ width: 'auto' }}>
               <option value="">Everyone or named companies</option>{opt(SCOPES)}
             </select>
           </label>
           <label className="pa-check" style={{ fontWeight: 500 }}>Sort by
-            <select className="pa-select" value={f.sort} onChange={(e) => set('sort', e.target.value)} style={{ width: 'auto', height: '38px' }}>
+            <select className="pa-select" value={f.sort} onChange={(e) => set('sort', e.target.value)} style={{ width: 'auto' }}>
               <option value="updated">Latest update</option>
               <option value="deadline">Comment deadline</option>
             </select>

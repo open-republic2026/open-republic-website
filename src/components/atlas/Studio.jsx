@@ -10,12 +10,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AREAS, TOPICS, TYPES, STAGES, SCOPES, SECTORS, IMPORTANCE, EVENT_FORMATS, BLOCS, AFRICA, AFRICAN_COUNTRIES,
-  jurisdictionName, stageName, topicArea, formatName, requestKindName, requestStatusName,
+  jurisdictionName, stageName, topicArea, formatName, requestKindName, requestStatusName, REQUEST_KINDS, UPGRADE_PLAN,
+  UPGRADE_CONTACT_HOURS, planName,
 } from '../../lib/atlas/taxonomy.js';
 import { COUNTRY_LIST } from '../../lib/country-list.js';
 import {
   api, fmtDate, todayISO, hrefFor, matterHref, plural, PageHead, Back, Arrow, StagePill, RangePicker, readRange, keepRange,
-  rangeDates, rangeLabel, useRanged, daysAgo,
+  rangeDates, rangeLabel, useRanged, daysAgo, contactBy,
 } from './ui.jsx';
 import { ChipChoice, TagInput } from './Setup.jsx';
 
@@ -24,6 +25,22 @@ const LIST = { matter: '#/studio/matters', news: '#/studio/news', event: '#/stud
 const ALL = { matter: 'All policy matters', news: 'All news', event: 'All events' };
 export const editHref = (kind, id) => `#/studio/${kind === 'news' ? 'story' : kind}/${encodeURIComponent(id)}`;
 const OPEN = (r) => !['delivered', 'closed'].includes(r.status);
+
+// ---- Upgrade requests (Toch, 20 December 2026: "where do I see that request?") ----
+// The plan a client was on when it asked, and the one it asked for (older requests: worked out from its plan now)
+export function upgradePlans(r, orgs) {
+  const from = r.fromPlan || (orgs.find((o) => o.id === r.orgId) || {}).plan || '';
+  const to = r.toPlan || UPGRADE_PLAN[from] || '';
+  const short = (k) => planName(k).replace(' (free)', '').replace('Policy Desk: free policy tracking', 'Policy Desk free tracking').replace('Policy Desk: annual retainer', 'the Policy Desk retainer');
+  return { from, to, text: from && to ? `${short(from)} to ${short(to)}` : 'Plan upgrade' };
+}
+// "Contact by Tue 22 Dec, 14:41 · 1 day left", until the team marks the request as contacted
+export function ContactDue({ r, long }) {
+  if (r.kind !== 'upgrade' || r.status !== 'received') return null;
+  const due = contactBy(r.requestedAt, UPGRADE_CONTACT_HOURS);
+  if (!due) return null;
+  return <span className={'pa-due' + (due.late ? ' pa-due-late' : '')}>{due.late ? 'Contact them now' : `Contact by ${due.when}`}{long && due.late ? `: we promised by ${due.when}` : ''} · {due.left}</span>;
+}
 
 // A message that outlives a page change: "Published" after a new item opens on its own page, "Deleted" on the list
 let flash = '';
@@ -518,11 +535,32 @@ export function StudioHome({ data, review, reload, reloadReview }) {
   const markets = new Set(data.matters.map((m) => m.jurisdiction)).size;
   const news30 = data.news.filter((n) => daysAgo(n.date) <= 30).length;
   const signedUp = data.orgs.filter((o) => o.source === 'sign-up').length;
+  const upgrades = open.filter((r) => r.kind === 'upgrade');
   const onDone = (text) => { setDone(text); reload(); reloadReview(); };
   return (
     <div className="pa-stack">
       <PageHead kicker="Policy Atlas Studio" title="Review"
         lead="What the tracker found and has not published. Approve it as it is, edit it first, or discard it. Once published, clients see it at once." />
+      {upgrades.length ? (
+        <section className="pa-card pa-upgrades" aria-labelledby="pa-up">
+          <div className="pa-card-h">
+            <h2 id="pa-up" className="pa-h2">{upgrades.length === 1 ? 'A client asks to upgrade' : `${upgrades.length} clients ask to upgrade`}</h2>
+            <a href="#/studio/requests?kind=upgrade" style={{ fontSize: '14px', fontWeight: 700 }}>All upgrade requests</a>
+          </div>
+          <ul className="pa-ups pa-card-b">
+            {upgrades.map((r) => (
+              <li key={r._id}>
+                <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.org}</strong>: {upgradePlans(r, data.orgs).text}</a>
+                <p className="pa-ups-meta">
+                  <span className="pa-muted">Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{r.status === 'received' ? '' : ` · ${requestStatusName(r.status, r.kind)}`}</span>
+                  <ContactDue r={r} />
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="pa-hint pa-card-b" style={{ margin: 0 }}>We tell clients we will be in touch within {UPGRADE_CONTACT_HOURS} hours. Open a request for the next steps: contact them, send the invoice and the contract, then switch their plan.</p>
+        </section>
+      ) : null}
       <div className="pa-kpis">
         <a className="pa-kpi" href="#pa-review"><span className="pa-kpi-n">{items ? items.length : '·'}</span><span className="pa-kpi-l">Waiting for review</span><span className="pa-kpi-s">New policy matters and changes</span></a>
         <a className="pa-kpi" href="#/studio/matters"><span className="pa-kpi-n">{data.matters.length}</span><span className="pa-kpi-l">Policy matters</span><span className="pa-kpi-s">In {plural(markets, 'market', 'markets')}</span></a>
@@ -562,7 +600,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
                 {open.slice(0, 6).map((r) => (
                   <li key={r._id}>
                     <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}><strong>{r.title}</strong></a><br />
-                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{r.org} · {requestKindName(r.kind)} · {requestStatusName(r.status)} · asked {fmtDate(r.requestedAt)}</span>
+                    <span className="pa-muted" style={{ fontSize: '13.5px' }}>{r.org} · {requestKindName(r.kind)} · {requestStatusName(r.status, r.kind)} · asked {fmtDate(r.requestedAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -727,14 +765,18 @@ export function StudioEvents({ data, route }) {
 }
 
 export function StudioRequests({ data, route }) {
-  const [f, set] = useFilters('/studio/requests', route.params, ['show']);
+  const [f, set] = useFilters('/studio/requests', route.params, ['show', 'kind']);
   const show = f.show || 'open';
-  const list = data.requests.filter((r) => (show === 'open' ? OPEN(r) : show === 'done' ? !OPEN(r) : true));
+  const list = data.requests.filter((r) => (show === 'open' ? OPEN(r) : show === 'done' ? !OPEN(r) : true) && (!f.kind || r.kind === f.kind));
+  const fresh = data.requests.filter((r) => r.status === 'received').length;
   return (
     <div className="pa-stack">
-      <PageHead kicker="Policy Atlas Studio" title="Requests" lead="Every deep dive, policy response, question and upgrade clients have asked for. Open one to update the client or upload what we wrote." />
+      <PageHead kicker="Policy Atlas Studio" title="Requests" lead={`Every deep dive, policy response, question and plan upgrade clients have asked for${fresh ? `; ${plural(fresh, 'new one is', 'new ones are')} waiting for us` : ''}. Open one to update the client, upload what we wrote or, for an upgrade, follow the steps to switch their plan.`} />
       <div className="pa-card pa-studio-filters">
         <Seg options={[['open', 'Open'], ['done', 'Delivered or closed'], ['all', 'All']]} value={show} onChange={(k) => set('show', k === 'open' ? '' : k)} label="Which requests" />
+        <label className="pa-field" style={{ minWidth: '200px' }}>Kind
+          <select className="pa-select" value={f.kind} onChange={(e) => set('kind', e.target.value)}><option value="">All kinds</option>{REQUEST_KINDS.map(([k, t]) => <option key={k} value={k}>{k === 'upgrade' ? 'Plan upgrades' : t}</option>)}</select>
+        </label>
       </div>
       <section className="pa-card" aria-label="Requests">
         {list.length ? (
@@ -746,17 +788,17 @@ export function StudioRequests({ data, route }) {
                   <tr key={r._id}>
                     <th scope="row">
                       <a href={`#/client/${encodeURIComponent(r.orgId)}?request=${encodeURIComponent(r._id)}`}>{r.title}</a>
-                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</span>
+                      <span className="pa-muted" style={{ display: 'block', fontWeight: 500, fontSize: '13px' }}>{r.kind === 'upgrade' ? `Plan upgrade · ${upgradePlans(r, data.orgs).text}` : requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</span>
                     </th>
                     <td>{r.org || '·'}</td>
-                    <td>{requestStatusName(r.status)}</td>
+                    <td>{r.status === 'received' ? <strong>New</strong> : requestStatusName(r.status, r.kind)}<ContactDue r={r} /></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(r.requestedAt)}<span className="pa-muted" style={{ display: 'block', fontSize: '13px' }}>{r.requestedBy || ''}</span></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        ) : <p className="pa-empty">{show === 'open' ? 'No open requests.' : 'No requests here.'}</p>}
+        ) : <p className="pa-empty">{show === 'open' ? (f.kind ? 'No open requests of this kind.' : 'No open requests.') : 'No requests here.'}</p>}
       </section>
     </div>
   );

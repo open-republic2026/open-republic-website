@@ -56,6 +56,8 @@ function currentTab(p, studio) {
 }
 
 function TopBar({ data, route, as, setAs, onSignOut, setupMode, waiting }) {
+  // the Requests tab counts requests nobody has picked up yet (a plan upgrade needs a call within 48 hours)
+  const fresh = (data.requests || []).filter((r) => r.status === 'received').length;
   const { user, org } = data;
   const studio = user.staff && !as;
   const tabs = setupMode ? [] : studio ? STUDIO_TABS : CLIENT_TABS;
@@ -76,6 +78,7 @@ function TopBar({ data, route, as, setAs, onSignOut, setupMode, waiting }) {
               {tabs.map(([path, t]) => (
                 <a key={path} href={'#' + path} aria-current={current === path ? 'page' : undefined}>
                   {t}{studio && path === '/' && waiting ? <span className="pa-count" aria-label={`, ${waiting} waiting`}>{waiting}</span> : null}
+                  {studio && path === '/studio/requests' && fresh ? <span className="pa-count" aria-label={`, ${fresh} new`}>{fresh}</span> : null}
                 </a>
               ))}
               {org && !setupMode ? <a className="pa-nav-phone" href="#/settings" aria-current={p === '/settings' ? 'page' : undefined}>Settings</a> : null}

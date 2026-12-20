@@ -3,9 +3,10 @@
 // their requests and uploads what it has written (Toch, 20 December 2026: "the Open Republic team will draft it, and
 // then we can upload it here... able to make updates to each client's activity").
 import React, { useMemo, useState } from 'react';
-import { PLANS, SUBREGIONS, REQUEST_STATUS, planName, topicName, jurisdictionName, sectorName, requestKindName, requestStatusName, isAssociationPlan } from '../../lib/atlas/taxonomy.js';
-import { api, upload, fmtDate, hrefFor, matterHref, and, plural, PageHead, Back } from './ui.jsx';
+import { PLANS, SUBREGIONS, planName, topicName, jurisdictionName, sectorName, requestKindName, isAssociationPlan, statusesFor, UPGRADE_CONTACT_HOURS } from '../../lib/atlas/taxonomy.js';
+import { api, upload, fmtDate, hrefFor, matterHref, and, plural, PageHead, Back, contactBy } from './ui.jsx';
 import { StatusSteps } from './Requests.jsx';
+import { upgradePlans, ContactDue } from './Studio.jsx';
 import { TagInput } from './Setup.jsx';
 
 export default function Clients({ data, route }) {
@@ -56,7 +57,7 @@ export default function Clients({ data, route }) {
 }
 
 // ---- One client ----
-function PlanForm({ o, reload }) {
+function PlanForm({ o, reload, upgrade }) {
   const [v, setV] = useState({ plan: o.plan, planStart: o.planStart, accessUntil: o.accessUntil, subregions: o.subregions, countryLimit: typeof o.countryLimit === 'number' ? String(o.countryLimit) : '', active: o.active, domains: o.domains, notes: o.notes });
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,14 +70,21 @@ function PlanForm({ o, reload }) {
     if (v.plan === o.plan) delete body.plan;
     const r = await api('staff/org', { method: 'POST', body });
     setBusy(false);
-    setMsg(r.ok ? 'Saved.' : r.data.error || 'That did not save.');
+    const switched = upgrade && body.plan && body.plan === upgrade.to;
+    setMsg(r.ok ? (switched ? 'Saved. Now set their upgrade request to Plan switched, so they get an email.' : 'Saved.') : r.data.error || 'That did not save.');
     if (r.ok) reload();
   };
   return (
     <div className="pa-form">
+      {upgrade && upgrade.to && o.plan !== upgrade.to ? (
+        <div className="pa-note" style={{ margin: 0 }}>
+          {o.name} asked for <strong>{planName(upgrade.to)}</strong> on {fmtDate(upgrade.r.requestedAt)}. Once the contract is signed, switch the plan here and save.
+          {v.plan !== upgrade.to ? <> <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0 }} onClick={() => set({ plan: upgrade.to })}>Choose {planName(upgrade.to)}</button></> : null}
+        </div>
+      ) : null}
       <div className="pa-grid2">
         <label className="pa-field">Plan
-          <select className="pa-select" value={v.plan} onChange={(e) => set({ plan: e.target.value })}>{PLANS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+          <select id="pa-plan-select" className="pa-select" value={v.plan} onChange={(e) => set({ plan: e.target.value })}>{PLANS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
           {v.plan !== o.plan ? <span className="pa-hint">The plan year starts today unless you set a date below.</span> : null}
         </label>
         <label className="pa-field">Plan started<input className="pa-input" type="date" value={v.planStart} onChange={(e) => set({ planStart: e.target.value })} /></label>
@@ -103,7 +111,7 @@ function PlanForm({ o, reload }) {
 }
 
 // msg is kept by the client page: a save or upload changes the request, which redraws this row from fresh data
-function RequestAdmin({ r, matters, reload, focus, msg, setMsg }) {
+function RequestAdmin({ r, matters, reload, focus, msg, setMsg, plans }) {
   const [v, setV] = useState({ status: r.status, title: r.title, summary: r.summary || '', update: '', notify: true });
   const [busy, setBusy] = useState(false);
   const set = (patch) => setV((x) => ({ ...x, ...patch }));
@@ -127,33 +135,63 @@ function RequestAdmin({ r, matters, reload, focus, msg, setMsg }) {
     if (res.ok) reload();
   };
   const on = (r.matters || []).map((id) => matters[id]).filter(Boolean);
+  const upgrade = r.kind === 'upgrade';
   return (
     <li id={'req-' + r._id} className={'pa-req' + (focus ? ' pa-req-focus' : '')}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <p className="pa-kicker" style={{ fontSize: '12px' }}>{requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</p>
+        <p className="pa-kicker" style={{ fontSize: '12px' }}>{requestKindName(r.kind)}{plans ? ` · ${plans.text}` : ''}{r.price ? ` · ${r.price}` : ''}</p>
         <span className="pa-muted" style={{ fontSize: '13.5px' }}>Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}</span>
       </div>
-      <StatusSteps status={r.status} />
+      <StatusSteps status={r.status} kind={r.kind} />
+      {upgrade ? <UpgradeSteps r={r} to={plans && plans.to} /> : null}
       {on.length ? <p style={{ margin: 0, fontSize: '14px' }}><span className="pa-muted">On: </span>{on.map((m, i) => <React.Fragment key={m._id}>{i ? ', ' : ''}<a href={matterHref(m.slug)}>{m.title}</a></React.Fragment>)}</p> : null}
       {r.message ? <p className="pa-quote">{r.message}</p> : null}
       {(r.updates || []).length ? <ol className="pa-updates">{r.updates.map((u) => <li key={u._key}><span className="pa-tl-d">{fmtDate(u.date)}</span> {u.text}</li>)}</ol> : null}
       <div className="pa-grid2">
         <label className="pa-field">Title<input className="pa-input" value={v.title} onChange={(e) => set({ title: e.target.value })} /></label>
-        <label className="pa-field">Where it stands<select className="pa-select" value={v.status} onChange={(e) => set({ status: e.target.value })}>{REQUEST_STATUS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+        <label className="pa-field">Where it stands<select className="pa-select" value={v.status} onChange={(e) => set({ status: e.target.value })}>{statusesFor(r.kind).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
       </div>
       <label className="pa-field">Update for the client<textarea className="pa-textarea" style={{ minHeight: '70px' }} value={v.update} placeholder="For example: we have agreed the scope and will deliver on 15 January." onChange={(e) => set({ update: e.target.value })} /></label>
-      <label className="pa-field">In short (shown with the delivered PDF)<textarea className="pa-textarea" style={{ minHeight: '70px' }} value={v.summary} onChange={(e) => set({ summary: e.target.value })} /></label>
+{upgrade ? null : (      <label className="pa-field">In short (shown with the delivered PDF)<textarea className="pa-textarea" style={{ minHeight: '70px' }} value={v.summary} onChange={(e) => set({ summary: e.target.value })} /></label>)}
       <label className="pa-check"><input type="checkbox" checked={v.notify} onChange={(e) => set({ notify: e.target.checked })} /> Email the client about this change</label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
         <button type="button" className="pa-btn" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
-        <label className="pa-btn pa-btn-ghost" style={{ cursor: busy ? 'progress' : 'pointer' }}>
-          {r.hasFile ? 'Replace the PDF' : 'Upload the PDF and deliver'}
-          <input type="file" accept="application/pdf" className="pa-sr" disabled={busy} onChange={(e) => send(e.target.files?.[0])} />
-        </label>
+        {upgrade ? null : (
+          <label className="pa-btn pa-btn-ghost" style={{ cursor: busy ? 'progress' : 'pointer' }}>
+            {r.hasFile ? 'Replace the PDF' : 'Upload the PDF and deliver'}
+            <input type="file" accept="application/pdf" className="pa-sr" disabled={busy} onChange={(e) => send(e.target.files?.[0])} />
+          </label>
+        )}
         {r.hasFile ? <a href={`/api/atlas/file?id=${encodeURIComponent(r._id)}`} style={{ fontSize: '14px', fontWeight: 700 }}>Download the PDF</a> : null}
         {msg ? <span role="status" style={{ fontSize: '14px' }}>{msg}</span> : null}
       </div>
     </li>
+  );
+}
+
+// What the team does with a plan upgrade, step by step (Toch, 20 December 2026: contact within 48 hours, invoice and
+// contract, then switch the plan, usually within a week). Each step is struck through once the request has moved past it.
+const STEP_AT = { received: 0, scoping: 1, drafting: 2, review: 2, delivered: 3, closed: 3 };
+function UpgradeSteps({ r, to }) {
+  const at = STEP_AT[r.status] ?? 0;
+  const due = contactBy(r.requestedAt, UPGRADE_CONTACT_HOURS);
+  const plan = to ? planName(to) : 'the new plan';
+  const goToPlan = () => {
+    const el = document.getElementById('pa-plan-select');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus({ preventScroll: true });
+  };
+  return (
+    <div className="pa-note pa-next">
+      <p style={{ margin: 0, fontWeight: 700 }}>What to do next</p>
+      <ol>
+        <li data-done={at > 0 ? '' : undefined}>Contact {r.requestedBy || 'them'} within {UPGRADE_CONTACT_HOURS} hours{due ? `, by ${due.when}` : ''}, or reply to the request email in the team inbox. Then set this request to Contacted. <ContactDue r={r} /></li>
+        <li data-done={at > 1 ? '' : undefined}>Agree the plan, then send the invoice and the contract. Set it to Invoice and contract sent.</li>
+        <li data-done={at > 2 ? '' : undefined}>Once it is signed, choose {plan} under Plan and access{['advisory', 'engagement'].includes(to) ? ', pick their subregion' : ''} and save. Then set this request to Plan switched: the client gets an email.</li>
+      </ol>
+      {at < 3 ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0, alignSelf: 'flex-start' }} onClick={goToPlan}>Go to Plan and access</button> : null}
+    </div>
   );
 }
 
@@ -165,6 +203,8 @@ export function ClientPage({ data, id, route, setAs, reload }) {
   const requests = data.requests.filter((r) => r.orgId === o.id);
   const matters = Object.fromEntries(data.matters.map((m) => [m._id, m]));
   const focus = route.params.get('request') || '';
+  const openUp = requests.find((r) => r.kind === 'upgrade' && !['delivered', 'closed'].includes(r.status));
+  const upgrade = openUp ? { r: openUp, ...upgradePlans(openUp, data.orgs) } : null;
   return (
     <div className="pa-stack">
       {back}
@@ -180,12 +220,12 @@ export function ClientPage({ data, id, route, setAs, reload }) {
           <section className="pa-stack" style={{ gap: '12px' }} aria-labelledby="pa-c-req">
             <h2 id="pa-c-req" className="pa-h2">Requests · {requests.length}</h2>
             {requests.length ? <ul className="pa-reqs">{requests.map((r) => <RequestAdmin key={r._id + r.status + (r.updates || []).length + r.hasFile} r={r} matters={matters} reload={reload} focus={focus === r._id}
-              msg={notes[r._id] || ''} setMsg={(t) => setNotes((n) => ({ ...n, [r._id]: t }))} />)}</ul>
+              msg={notes[r._id] || ''} setMsg={(t) => setNotes((n) => ({ ...n, [r._id]: t }))} plans={r.kind === 'upgrade' ? upgradePlans(r, data.orgs) : null} />)}</ul>
               : <section className="pa-card"><p className="pa-empty">No requests yet.</p></section>}
           </section>
         </div>
         <div className="pa-stack">
-          <section className="pa-card" aria-labelledby="pa-c-plan"><div className="pa-card-h"><h2 id="pa-c-plan" className="pa-h2">Plan and access</h2></div><div className="pa-card-b"><PlanForm o={o} reload={reload} /></div></section>
+          <section className="pa-card" aria-labelledby="pa-c-plan"><div className="pa-card-h"><h2 id="pa-c-plan" className="pa-h2">Plan and access</h2></div><div className="pa-card-b"><PlanForm o={o} reload={reload} upgrade={upgrade} /></div></section>
           <section className="pa-card" aria-labelledby="pa-c-track">
             <div className="pa-card-h"><h2 id="pa-c-track" className="pa-h2">What they track</h2></div>
             <dl className="pa-review pa-review-stack pa-card-b">

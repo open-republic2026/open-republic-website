@@ -18,7 +18,7 @@
 //   PUBLIC_SANITY_PROJECT_ID: the website's Sanity project
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { ORG_FIELDS } from './atlas-core.mjs';
-import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel } from '../../src/lib/atlas/taxonomy.js';
+import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel, UPGRADE_CONTACT_HOURS } from '../../src/lib/atlas/taxonomy.js';
 
 export const COOKIE = 'or_atlas';
 const SESSION_DAYS = 30;
@@ -210,9 +210,10 @@ export function teamNoticeEmail({ what, org, person, email, origin, choices, bui
 }
 
 // To the team: a client asked for something
-export function requestEmail({ kind, viewer, matter, message, origin, price, requestId }) {
+export function requestEmail({ kind, viewer, matter, message, origin, price, requestId, toPlan, now }) {
   const what = requestKindName(kind);
   const org = viewer.org?.name || 'Open Republic (staff)';
+  if (kind === 'upgrade' && viewer.org) return upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now });
   const rows = [
     ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
     ['Organisation', `${org}${viewer.org ? ' · ' + planName(viewer.org.plan) : ''}`],
@@ -225,15 +226,36 @@ export function requestEmail({ kind, viewer, matter, message, origin, price, req
   return { subject: `Policy Atlas: ${what.toLowerCase()} from ${org}`, html, text: plain(rows) + '\n\n' + (message || '(no message)') };
 }
 
+// To the team: a client asked to move to a paid plan. We promised to contact them within 48 hours (Toch, 20 Dec 2026).
+function upgradeEmail({ viewer, org, message, origin, requestId, toPlan, now }) {
+  const by = new Date(new Date(now || Date.now()).getTime() + UPGRADE_CONTACT_HOURS * 3600e3);
+  const byText = `${by.toUTCString().slice(0, 22)} GMT`;
+  const wants = toPlan ? planName(toPlan) : 'a paid plan';
+  const rows = [
+    ['From', `${viewer.name || viewer.email} <${viewer.email}>`],
+    ['Organisation', org],
+    ['Plan now', planName(viewer.org.plan)],
+    ['Asks for', wants],
+    ['Contact them by', byText],
+    ['Open it in the Studio', `${origin}/atlas/#/client/${viewer.org._id}${requestId ? `?request=${requestId}` : ''}`],
+  ];
+  const html = wrap(`<p style="margin:0 0 12px"><strong>${esc(org)}</strong> asks to upgrade to <strong>${esc(wants)}</strong>. We told them we would be in touch within ${UPGRADE_CONTACT_HOURS} hours, so please contact them by ${esc(byText)}. Reply to this email to write to them directly.</p>
+<p style="margin:0 0 12px">Next: agree the plan with them, send the invoice and the contract, and once it is signed, switch their plan on their page in Policy Atlas Studio.</p>${table(rows)}
+<div style="white-space:pre-wrap;border-left:3px solid #1A97D4;padding:8px 0 8px 14px;color:#092847">${esc(message || '(no message)')}</div>`);
+  return { subject: `Policy Atlas: ${org} asks to upgrade to ${wants}`, html, text: plain(rows) + '\n\n' + (message || '(no message)') };
+}
+
 // To the client: the team updated their request, or delivered it
 export function clientUpdateEmail({ request, text, status, origin }) {
   const delivered = status === 'delivered';
+  const upgrade = request.kind === 'upgrade';
+  const plan = request.toPlan ? planName(request.toPlan) : 'your new plan';
   const lines = [
-    delivered ? `Your ${requestKindName(request.kind).toLowerCase()} is ready on Policy Atlas: ${request.title}.` : `There is an update on your request: ${request.title}.`,
+    delivered ? (upgrade ? `Your organisation is now on ${plan}. Everything it includes is open to you on Policy Atlas.` : `Your ${requestKindName(request.kind).toLowerCase()} is ready on Policy Atlas: ${request.title}.`) : `There is an update on your request: ${request.title}.`,
     ...(text ? [text] : []),
-    ...(status && !delivered ? [`Where it stands: ${requestStatusName(status)}.`] : []),
+    ...(status && !delivered ? [`Where it stands: ${requestStatusName(status, request.kind)}.`] : []),
   ];
-  return { subject: delivered ? `Ready on Policy Atlas: ${request.title}` : `Update on Policy Atlas: ${request.title}`, ...card(lines, 'Open your requests', `${origin}/atlas/#/requests`, 'Reply to this email to write to the team.') };
+  return { subject: delivered ? (upgrade ? `You are now on ${plan}` : `Ready on Policy Atlas: ${request.title}`) : `Update on Policy Atlas: ${request.title}`, ...card(lines, 'Open your requests', `${origin}/atlas/#/requests`, 'Reply to this email to write to the team.') };
 }
 
 // ---- The emails people choose in Settings (sent by the hourly run, netlify/functions/atlas-alerts.mjs) ----
