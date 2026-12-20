@@ -4,12 +4,12 @@ import React from 'react';
 export default class Careers extends React.Component {
 renderVals() {
 const DATA = this.props.roles || [];
-// "See all roles": the Zoho Recruit careers portal (Website settings on the website)
+// "See all roles": the Dover careers page (Website settings on the website)
 const PORTAL = { url: this.props.portal || '' };
 const roles = DATA.map((r) => Object.assign({ target: /^https?:/.test(r.url || '') ? '_blank' : '_self', hasUrl: !!r.url, noUrl: !r.url }, r));
 const list = roles.filter((r) => !r.open);
 const openRoles = roles.filter((r) => r.open);
-// "Apply as a Senior Advisor" (senior bench section): the Senior Advisor role's Zoho Recruit link, else the careers portal
+// "Apply as a Senior Advisor" (senior bench section): the Senior Advisor role's Dover job link, else the Dover careers page
 const advisor = roles.find((r) => !r.open && /senior advis/i.test(r.title || ''));
 const benchUrl = (advisor && advisor.url) || PORTAL.url || '';
 return { list: list, hasList: list.length > 0, openRoles: openRoles, noRoles: roles.length === 0, portal: PORTAL.url, hasPortal: !!PORTAL.url, portalTarget: /^https?:/.test(PORTAL.url || '') ? '_blank' : '_self', benchUrl: benchUrl, hasBenchUrl: !!benchUrl, noBenchUrl: !benchUrl, benchTarget: /^https?:/.test(benchUrl) ? '_blank' : '_self' };

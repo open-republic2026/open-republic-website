@@ -391,8 +391,8 @@ export function practiceLead(c, slug) {
   return { slug, email: workEmail(p) || c.settings.email || 'hello@open-republic.co', book: p.bookingUrl || `/contact/?to=${slug}` };
 }
 
-// Careers: every application goes through Zoho Recruit. A role links to its own Zoho Recruit job page, else to the
-// careers portal in Website settings; with neither, it says "Applications open soon".
+// Careers: every application goes through Dover. A role links to its own Dover job posting, else to the
+// Dover careers page in Website settings; with neither, it says "Applications open soon".
 export function rolesProps(c) {
   const portal = (c.settings && c.settings.careersUrl) || '';
   return c.roles.map((r) => ({
