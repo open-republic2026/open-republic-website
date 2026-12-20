@@ -4,6 +4,8 @@
 //   US$5,000 (the written response only, no preparation for the regulator); or an annual retainer of US$70,000 with
 //   12 policy responses, two deep dives on request, briefing notes and key messages for the regulator meeting on each
 //   response, and further responses at US$4,000 each.
+// - 20 December 2026: the retainer also includes the weekly policy report, on the day the association chooses (Toch:
+//   "the company or the association should then decide which day").
 // - Say "policy response", never "brief". Name no countries. Associations respond to new policies, regulations,
 //   strategies and policy positions, not only to rule changes ("whenever policymakers act").
 // The Policy page has a short section with Learn more; this page has the detail and a request form (Netlify form
@@ -55,6 +57,7 @@ export const OFFERS = [
     items: [
       '12 policy responses a year',
       'Two deep dives on request, on two issues of interest to your association',
+      'A weekly policy report on the day you choose, on the policy matters that concern your members',
       'Support to prepare for the meeting with the regulator on each policy response: briefing notes and key messages',
       'Further policy responses when you need them, at US$4,000 each',
     ],

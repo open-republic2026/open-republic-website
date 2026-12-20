@@ -34,6 +34,15 @@
   .pa-who{margin-left:auto}
   .pa-who-name{display:none}
 }
+/* the client's eight tabs (Experts and Reports, 20 Dec 2026): a little tighter on laptops, and on their own row below
+   1280px, so they never run into Settings and Sign out */
+@media (max-width:1499px){.pa-top-many{column-gap:20px}.pa-top-many .pa-nav{gap:0}.pa-top-many .pa-nav a{padding:0 10px}.pa-top-many .pa-who-name{display:none}}
+@media (min-width:861px) and (max-width:1279px){
+  .pa-top-many{padding-top:10px}
+  .pa-top-many .pa-nav{order:3;flex-basis:100%;margin:0 -12px}
+  .pa-top-many .pa-nav a{min-height:52px}
+  .pa-top-many .pa-who{margin-left:auto}
+}
 @media (max-width:480px){.pa-brand{gap:10px}.pa-brand img{height:18px}.pa-brand-rule{height:20px}.pa-brand-name{font-size:16px}}
 
 /* Page furniture */
@@ -347,3 +356,60 @@
 /* a one-line key under highlighted tags (Toch asked what the yellow meant, 20 Dec 2026) */
 .pa-key{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px;color:#4F5B66;line-height:1.4}
 .pa-key-swatch{flex:none;width:14px;height:14px;background:#FDF3D0;border:1px solid #E9D48A}
+/* the weekly policy report (Toch, 20 Dec 2026): two or three printed pages */
+.pa-due-ok{background:#DCEFE3;color:#14532D}
+.pa-waiting{border-top:4px solid #1A97D4}
+.pa-reps{list-style:none;margin:0;padding:0}
+.pa-reps li+li{border-top:1px solid #E4E8EC}
+.pa-reps a{display:flex;flex-direction:column;gap:4px;padding:16px 22px;text-decoration:none;color:#404041}
+.pa-reps a:hover .pa-reps-t{text-decoration:underline;text-underline-offset:3px}
+.pa-reps-t{font-size:17px;font-weight:700;color:#092847}
+.pa-reps-m{font-size:13.5px;color:#4F5B66}
+.pa-reps-s{font-size:15px;line-height:1.55;color:#404041;max-width:78ch}
+.pa-report-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.pa-report{background:#fff;border:1px solid #D5DDE5;border-top:4px solid #092847;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:26px;max-width:880px}
+.pa-report-h{display:flex;flex-direction:column;gap:8px}
+.pa-report-s{display:flex;flex-direction:column;gap:12px}
+.pa-report-s>.pa-h2{padding-bottom:8px;border-bottom:1px solid #D5DDE5}
+.pa-report-so p{margin:0;font-size:16.5px;line-height:1.65;color:#1F2A33;max-width:75ch}
+.pa-report-so{background:#F4F8FB;border-left:4px solid #1A97D4;padding:18px 20px}
+.pa-report-so>.pa-h2{border-bottom:0;padding-bottom:0}
+.pa-report-acts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15.5px;line-height:1.55}
+.pa-report-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.pa-report-list li{display:flex;flex-direction:column;gap:3px}
+.pa-report-t{font-size:15.5px;font-weight:700;color:#092847;line-height:1.4}
+.pa-report-m{margin:0;font-size:13.5px;color:#4F5B66;line-height:1.45}
+.pa-report-p{margin:0;font-size:15px;line-height:1.55;max-width:75ch}
+.pa-report-tag{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9A3412}
+.pa-report-month{gap:6px}
+.pa-report-month li{display:block;font-size:14.5px;line-height:1.5}
+.pa-report-month a{color:#092847;font-weight:600}
+.pa-report .pa-textarea{font-weight:400;color:#1F2A33;background:#fff}
+@media (max-width:560px){.pa-reps a{padding:14px 16px}.pa-report{padding:18px 16px;gap:22px}.pa-report-so{padding:14px 14px}}
+@media print{
+  @page{margin:16mm 14mm}
+  .pa-top,.pa-as,.pa-btn,.pa-back,.pa-savebar,.pa-report-bar,footer,.pa-sr{display:none!important}
+  .pa-main,.pa-wrap{padding:0!important;max-width:none!important}
+  .pa-report{border:0;padding:0;max-width:none;gap:14px}
+  .pa-report .pa-h1{font-size:22pt}
+  .pa-report .pa-h2{font-size:13pt}
+  .pa-report-so{padding:10px 12px}
+  .pa-report-so p,.pa-report-p,.pa-report-acts{font-size:10.5pt;line-height:1.45}
+  .pa-report-t{font-size:10.5pt}
+  .pa-report-m,.pa-report-month li{font-size:9pt}
+  .pa-report-list{gap:8px}
+  .pa-report-list li,.pa-report-so{break-inside:avoid}
+  .pa-report a{color:#092847;text-decoration:none}
+}
+/* our experts in the client's markets (Toch, 20 Dec 2026) */
+.pa-experts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.pa-expert{background:#fff;border:1px solid #D5DDE5;padding:18px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
+.pa-expert-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#E4E8EC;display:block}
+.pa-expert-b{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pa-expert-n{margin:0;font-size:17px;font-weight:700;color:#092847;line-height:1.3}
+.pa-expert-r{margin:0;font-size:14.5px;line-height:1.4;color:#404041}
+.pa-expert-m{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px}
+.pa-expert-a{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:14px;font-weight:700}
+.pa-expert-a .pa-linkbtn{color:#137BB0;padding:0;min-height:32px}
+.pa-expert-a a{color:#137BB0}
+@media (max-width:420px){.pa-expert{grid-template-columns:72px minmax(0,1fr);padding:16px}.pa-expert-photo{width:72px;height:72px}}

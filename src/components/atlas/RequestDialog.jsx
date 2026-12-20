@@ -13,7 +13,7 @@ function kinds(org) {
     : `Tell us your members' view and the deadline. We will confirm the scope and the timeline before we start. The policy response is a flat fee of ${u.responsePrice || 'US$5,000'}.`;
   const dd = u.deepDives;
   const deepHelp = dd
-    ? `${dd.per === 'month' ? `Your plan includes ${dd.n} deep dive a month` : `Your retainer includes ${dd.n} deep dives a year`} (${dd.used} used ${dd.per === 'month' ? 'this month' : 'this plan year'}). Tell us what you need to know and who will read it; we will confirm the scope and the date.${dd.used >= dd.n ? ' You have used this period\'s allowance, so we will come back to you on timing or a fee.' : ''}`
+    ? `${dd.per === 'month' ? `Your plan includes ${dd.n} deep ${dd.n === 1 ? 'dive' : 'dives'} a month` : `Your ${u.responses ? 'retainer' : 'plan'} includes ${dd.n} deep dives a year`} (${dd.used} of ${dd.n} used ${dd.per === 'month' ? 'this month' : 'this plan year'}). Tell us what you need to know and who will read it; we will confirm the scope and the date.${dd.used >= dd.n ? ' You have used this period\'s allowance, so we will come back to you on timing or a fee.' : ''}`
     : 'Tell us what you need to know and who will read it. We will confirm the scope and the date with you.';
   return {
     'deep-dive': ['Ask for a deep dive', deepHelp],
@@ -35,8 +35,8 @@ function upgradeHelp(org) {
   return `${org?.rules?.next || ''} Tell us what you need and we will contact you within 48 hours.`.trim();
 }
 
-export default function RequestDialog({ kind, matter, data, as, onClose, onSent }) {
-  const [message, setMessage] = useState('');
+export default function RequestDialog({ kind, matter, preset, data, as, onClose, onSent }) {
+  const [message, setMessage] = useState(preset || ''); // preset: from an expert's card, with their name
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
   const box = useRef(null);
@@ -45,7 +45,9 @@ export default function RequestDialog({ kind, matter, data, as, onClose, onSent 
 
   useEffect(() => {
     const before = document.activeElement;
-    box.current?.querySelector('textarea')?.focus();
+    const t = box.current?.querySelector('textarea');
+    t?.focus();
+    if (t) t.selectionStart = t.selectionEnd = t.value.length; // after an expert's name, ready to add more
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); before?.focus?.(); };

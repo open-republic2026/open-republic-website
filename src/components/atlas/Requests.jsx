@@ -29,14 +29,29 @@ export function UsageLine({ org }) {
   return <p className="pa-chip" style={{ margin: 0, fontSize: '13.5px', padding: '8px 12px' }}>{parts.join(' · ')}</p>;
 }
 
-function RequestCard({ r, data, as, focus }) {
+// Which of the plan's deep dives or policy responses a request is, this plan year (Toch, 20 December 2026: "1 of 6",
+// "1 of 8"). A request closed without delivery was cancelled and does not count, as on the server.
+export function allowanceLabels(requests, org) {
+  const u = org?.usage || {};
+  const out = {};
+  [['deep-dive', u.deepDives, 'Deep dive'], ['policy-response', u.responses, 'Policy response']].forEach(([kind, a, name]) => {
+    if (!a) return;
+    const mine = requests
+      .filter((r) => r.kind === kind && !(r.status === 'closed' && !r.deliveredAt) && (r.requestedAt || '') >= (a.since || ''))
+      .sort((x, y) => (x.requestedAt || '').localeCompare(y.requestedAt || '') || x._id.localeCompare(y._id));
+    mine.forEach((r, i) => { out[r._id] = i < a.n ? `${name} ${i + 1} of ${a.n}` : `${name} ${i + 1}, beyond the ${a.n} in your ${u.responses ? 'retainer' : 'plan'}`; });
+  });
+  return out;
+}
+
+function RequestCard({ r, data, as, focus, nth }) {
   const byId = Object.fromEntries(data.matters.map((m) => [m._id, m]));
   const matters = (r.matters || []).map((id) => byId[id]).filter(Boolean);
   const staffAll = data.user.staff && !data.org;
   return (
     <li id={'req-' + r._id} className={'pa-req' + (focus ? ' pa-req-focus' : '')}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <p className="pa-kicker" style={{ fontSize: '12px' }}>{requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</p>
+        <p className="pa-kicker" style={{ fontSize: '12px' }}>{nth || requestKindName(r.kind)}{r.price ? ` · ${r.price}` : ''}</p>
         <span className="pa-muted" style={{ fontSize: '13.5px' }}>Asked {fmtDate(r.requestedAt)}{r.requestedBy ? ` by ${r.requestedBy}` : ''}{staffAll && r.org ? <> · <a href={'#/client/' + encodeURIComponent(r.orgId)}>{r.org}</a></> : null}</span>
       </div>
       <h2 className="pa-h2" style={{ fontSize: '18px' }}>{r.title}</h2>
@@ -66,6 +81,7 @@ export default function Requests({ data, as, ask, route }) {
   useEffect(() => { if (focus) document.getElementById('req-' + focus)?.scrollIntoView({ block: 'start' }); }, [focus]);
   const open = requests.filter((r) => !['delivered', 'closed'].includes(r.status));
   const done = requests.filter((r) => ['delivered', 'closed'].includes(r.status));
+  const nths = org ? allowanceLabels(requests, org) : {};
 
   return (
     <div className="pa-stack">
@@ -90,8 +106,8 @@ export default function Requests({ data, as, ask, route }) {
       ) : null}
       {requests.length ? (
         <>
-          {open.length ? <section aria-labelledby="pa-open-r" className="pa-stack" style={{ gap: '12px' }}><h2 id="pa-open-r" className="pa-h2">In progress · {open.length}</h2><ul className="pa-reqs">{open.map((r) => <RequestCard key={r._id} r={r} data={data} as={as} focus={focus === r._id} />)}</ul></section> : null}
-          {done.length ? <section aria-labelledby="pa-done-r" className="pa-stack" style={{ gap: '12px' }}><h2 id="pa-done-r" className="pa-h2">Delivered and closed · {done.length}</h2><ul className="pa-reqs">{done.map((r) => <RequestCard key={r._id} r={r} data={data} as={as} focus={focus === r._id} />)}</ul></section> : null}
+          {open.length ? <section aria-labelledby="pa-open-r" className="pa-stack" style={{ gap: '12px' }}><h2 id="pa-open-r" className="pa-h2">In progress · {open.length}</h2><ul className="pa-reqs">{open.map((r) => <RequestCard key={r._id} r={r} data={data} as={as} focus={focus === r._id} nth={nths[r._id]} />)}</ul></section> : null}
+          {done.length ? <section aria-labelledby="pa-done-r" className="pa-stack" style={{ gap: '12px' }}><h2 id="pa-done-r" className="pa-h2">Delivered and closed · {done.length}</h2><ul className="pa-reqs">{done.map((r) => <RequestCard key={r._id} r={r} data={data} as={as} focus={focus === r._id} nth={nths[r._id]} />)}</ul></section> : null}
         </>
       ) : (
         <section className="pa-card"><p className="pa-empty">{staffAll ? 'No requests yet.' : `No requests yet. Open any policy matter to ask about it, or use the buttons above.`}</p></section>

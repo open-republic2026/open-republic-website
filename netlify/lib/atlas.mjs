@@ -18,7 +18,7 @@
 //   PUBLIC_SANITY_PROJECT_ID: the website's Sanity project
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { ORG_FIELDS } from './atlas-core.mjs';
-import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel, UPGRADE_CONTACT_HOURS } from '../../src/lib/atlas/taxonomy.js';
+import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel, UPGRADE_CONTACT_HOURS, weekSpan } from '../../src/lib/atlas/taxonomy.js';
 
 export const COOKIE = 'or_atlas';
 const SESSION_DAYS = 30;
@@ -97,6 +97,16 @@ export async function queryRaw(groq, params = {}) {
   return (await res.json()).result;
 }
 
+// The website's own content (the People in its dataset), for the Experts page: the same public dataset the website
+// is built from, read without a token
+const websiteDataset = () => env().PUBLIC_SANITY_DATASET || env().SANITY_DATASET || 'production';
+export async function queryWebsite(groq) {
+  const url = `https://${project()}.apicdn.sanity.io/${API}/data/query/${websiteDataset()}?perspective=published&query=${encodeURIComponent(groq)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Sanity ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()).result;
+}
+
 // Changes are written to the published documents directly, so they show at once
 export async function mutate(mutations) {
   const url = `https://${project()}.api.sanity.io/${API}/data/mutate/${dataset()}?returnIds=true&visibility=sync`;
@@ -113,7 +123,7 @@ export async function uploadFile(bytes, filename, contentType = 'application/pdf
   return (await res.json()).document._id;
 }
 
-export const db = { query, raw: queryRaw, mutate };
+export const db = { query, raw: queryRaw, mutate, website: queryWebsite };
 
 // The organisation a client signs in for, if their access is on and has not run out
 export async function orgForEmail(email) {
@@ -358,4 +368,50 @@ ${section('For you', shownForYou)}${section(shownForYou.length ? 'Also in your m
     `You chose news emails ${newsEveryLabel(pref)}. To change that, go to Settings: ${settings}`,
   ].join('\n\n');
   return { subject, html, text };
+}
+
+// ---- The weekly policy report (netlify/lib/atlas-reports.mjs makes it; the hourly run sends it) ----
+// Toch, 20 December 2026: what it means for the client, what to watch that week, the week's news, what changed on the
+// policy matters, the ones still open, and the rest of the month's news. The whole report is in the email, and on the
+// client's Reports page, where it prints to two or three pages.
+export function reportEmail({ org, report: r, origin }) {
+  const place = (code) => jurisdictionName(code);
+  const link = `${origin}/atlas/#/report/${encodeURIComponent(r._id)}`;
+  const matterLink = (slug) => `${origin}/atlas/#/matter/${slug}`;
+  const weekText = weekSpan(r.from, r.to);
+  const H = (t) => `<tr><td style="padding:22px 28px 0"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#092847">${esc(t)}</p></td></tr>`;
+  const rows = (items) => `<tr><td style="padding:0 28px"><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;line-height:1.5">${items.join('')}</table></td></tr>`;
+  const row = (inner) => `<tr><td style="padding:12px 0;border-top:1px solid #D5DDE5">${inner}</td></tr>`;
+  const meta = (parts) => `<p style="margin:0 0 4px;font-size:13.5px;color:#4F5B66">${esc(parts.filter(Boolean).join(' · '))}</p>`;
+  const paras = String(r.soWhat || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const html = SHELL(`<tr><td style="padding:24px 28px 0;color:#404041;font-size:16px;line-height:1.55">
+<p style="${KICKER}">Weekly policy report · ${esc(org.name)}</p>
+<p style="margin:0 0 4px;font-size:22px;font-weight:700;color:#092847">The week of ${esc(weekText)}</p></td></tr>
+${H('What it means for you')}
+<tr><td style="padding:8px 28px 0;color:#092847;font-size:15.5px;line-height:1.6">${paras.map((p) => `<p style="margin:0 0 10px">${esc(p)}</p>`).join('')}</td></tr>
+${(r.actions || []).length ? `${H('What to watch this week')}<tr><td style="padding:8px 28px 0"><ul style="margin:0;padding-left:20px;color:#092847;font-size:15px;line-height:1.55">${r.actions.map((a) => `<li style="margin:0 0 6px">${esc(a.text)}</li>`).join('')}</ul></td></tr>` : ''}
+${H(`News this week · ${r.counts?.week || 0}`)}
+${(r.week || []).length ? rows(r.week.map((n) => row(`${n.aimed ? `<p style="${KICKER}">${esc(n.aimed === 'you' ? 'Names you' : 'Names a company you watch')}</p>` : ''}
+<p style="margin:0 0 4px;font-size:15.5px"><a href="${esc(n.url)}" style="color:#092847;font-weight:700;text-decoration:none">${esc(n.title)}</a></p>
+${meta([n.publisher, day(n.date), place(n.jurisdiction)])}${n.summary ? `<p style="margin:0 0 4px;font-size:14.5px;color:#404041">${esc(n.summary)}</p>` : ''}
+${n.matterSlug ? `<p style="margin:0;font-size:14px"><span style="color:#4F5B66">Policy matter: </span><a href="${esc(matterLink(n.matterSlug))}" style="color:#137BB0;font-weight:600">${esc(n.matterTitle)}</a></p>` : ''}`)))
+    : `<tr><td style="padding:8px 28px 0;font-size:14.5px;color:#4F5B66">No new stories in your markets this week.</td></tr>`}
+${(r.changes || []).length ? `${H('What changed on your policy matters')}${rows(r.changes.map((c) => row(`<p style="margin:0 0 4px;font-size:15px"><a href="${esc(matterLink(c.slug))}" style="color:#092847;font-weight:700;text-decoration:none">${esc(c.title)}</a></p>
+${meta([day(c.date), place(c.jurisdiction), c.stage ? `Now ${stageName(c.stage).toLowerCase()}` : ''])}<p style="margin:0;font-size:14.5px;color:#404041">${esc(c.headline)}</p>`)))}` : ''}
+${(r.open || []).length ? `${H(`Policy matters still open · ${r.open.length}${r.counts?.openTotal > r.open.length ? ` of ${r.counts.openTotal}` : ''}`)}${rows(r.open.map((m) => row(`<p style="margin:0 0 4px;font-size:15px"><a href="${esc(matterLink(m.slug))}" style="color:#092847;font-weight:700;text-decoration:none">${esc(m.title)}</a></p>
+${meta([place(m.jurisdiction), m.stage === 'consultation' && m.commentDeadline ? `Open for comment until ${day(m.commentDeadline)}` : stageName(m.stage), m.effectiveDate ? `In force from ${day(m.effectiveDate)}` : '', m.aimed ? (m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch') : ''])}`)))}` : ''}
+${(r.month || []).length ? `${H('News from the past month')}${rows(r.month.map((n) => row(`<p style="margin:0 0 2px;font-size:14.5px"><a href="${esc(n.url)}" style="color:#092847;font-weight:600;text-decoration:none">${esc(n.title)}</a></p>${meta([day(n.date), place(n.jurisdiction)])}`)))}` : ''}
+<tr><td style="padding:22px 28px 12px"><a href="${esc(link)}" style="display:inline-block;background:#137BB0;color:#ffffff;font-weight:700;font-size:15px;padding:11px 20px;text-decoration:none">Open the report in Policy Atlas</a></td></tr>`,
+  `${esc(org.name)} gets this report every ${esc(['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][org.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : 1])}. Every report is on the Reports page of Policy Atlas. To stop it for yourself, or to change the day, go to <a href="${esc(`${origin}/atlas/#/settings`)}" style="color:#137BB0">Settings</a>.`);
+  const text = [
+    `Weekly policy report for ${org.name}: the week of ${weekText}`,
+    `WHAT IT MEANS FOR YOU\n${paras.join('\n\n')}`,
+    (r.actions || []).length ? `WHAT TO WATCH THIS WEEK\n${r.actions.map((a) => `- ${a.text}`).join('\n')}` : '',
+    `NEWS THIS WEEK\n${(r.week || []).length ? r.week.map((n) => `${n.title}\n${[n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · ')}\n${n.url}`).join('\n\n') : 'No new stories in your markets this week.'}`,
+    (r.changes || []).length ? `WHAT CHANGED ON YOUR POLICY MATTERS\n${r.changes.map((c) => `${c.title} (${day(c.date)}): ${c.headline}\n${matterLink(c.slug)}`).join('\n\n')}` : '',
+    (r.open || []).length ? `POLICY MATTERS STILL OPEN\n${r.open.map((m) => `${m.title} (${place(m.jurisdiction)}, ${m.stage === 'consultation' && m.commentDeadline ? `open for comment until ${day(m.commentDeadline)}` : stageName(m.stage).toLowerCase()})`).join('\n')}` : '',
+    (r.month || []).length ? `EARLIER THIS MONTH\n${r.month.map((n) => `${n.title} (${day(n.date)})`).join('\n')}` : '',
+    `Open the report in Policy Atlas: ${link}`,
+  ].filter(Boolean).join('\n\n');
+  return { subject: `Weekly policy report for ${org.name}: ${weekText}`, html, text };
 }

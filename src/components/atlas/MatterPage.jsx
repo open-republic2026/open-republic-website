@@ -104,7 +104,7 @@ export default function MatterPage({ slug, data, as, ask }) {
         <div className="pa-card" style={{ maxWidth: '760px' }}>
           <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <h2 className="pa-h2">This policy matter is beyond the seven Policy Tracker shows</h2>
-            <p style={{ margin: 0, fontSize: '15.5px', lineHeight: 1.6 }}>{m.aimed ? 'It names you or a company you watch. ' : m.flagged ? 'It is flagged for you. ' : ''}Policy Tracker shows the seven policy matters that matter most to you in {place(m.jurisdiction)}. Policy Advisory shows every one, with every country in your subregion and its regional bodies, a deep dive a month and answers from our specialists.</p>
+            <p style={{ margin: 0, fontSize: '15.5px', lineHeight: 1.6 }}>{m.aimed ? 'It names you or a company you watch. ' : m.flagged ? 'It is flagged for you. ' : ''}Policy Tracker shows the seven policy matters that matter most to you in {place(m.jurisdiction)}. Policy Advisory shows every one, with every country in your subregion and its regional bodies, six deep dives a year and answers from our specialists.</p>
             <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.6, color: '#4F5B66' }}>Ask to upgrade and we will contact you within 48 hours, set up your account, and send the invoice and the contract. It usually takes about a week.</p>
             <div><button type="button" className="pa-btn" onClick={() => ask('upgrade', null)}>Upgrade to Policy Advisory</button></div>
           </div>

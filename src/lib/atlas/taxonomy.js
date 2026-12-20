@@ -6,7 +6,10 @@
 // Toch, 20 December 2026: Policy Atlas is free for companies (the Policy Tracker plan, one country) and for associations
 // (free policy tracking, one country). Policy Advisory adds deep dives, Policy Engagement adds engagement, and the
 // Policy Desk retainer includes 12 policy responses and two deep dives (US$5,000 a policy response without it).
-// Say "continuous tracking", never "weekly", for Policy Atlas (Toch, 17 December 2026). Say "association", not
+// Toch, 20 December 2026: Policy Advisory includes 6 deep dives a year and Policy Engagement 8; the portal counts
+// them as "1 of 6" and "1 of 8" over the plan year.
+// Say "continuous tracking", never "weekly", for Policy Atlas (Toch, 17 December 2026); the one exception is the paid
+// "weekly policy report", Toch's own name for it (20 December 2026). Say "association", not
 // "fintech association" (Toch, 20 December 2026).
 // What Policy Atlas follows is a "policy matter": a law, regulation, strategy, consultation or decision, followed
 // through its stages (internally the Sanity type is still "atlasIssue", from before the name changed on 20 December).
@@ -317,23 +320,37 @@ export const freePlanFor = (kind) => (kind === 'association' ? 'desk-tracking' :
 //   upgradeTo: the plan the upgrade button offers
 //   deepDives: { per: 'month' | 'year', n }   responses: { per: 'year', n, extra }   responsePrice: without a retainer
 //   asks: what the client can ask for from the portal
+//   report: the weekly policy report (Toch, 20 December 2026: Policy Advisory and Policy Engagement; the Policy Desk
+//   retainer too, since he said the company or the association picks its day)
 export const PLAN_RULES = {
   tracker: { countries: 1, blocs: false, matterLimit: 7, asks: ['upgrade'], upgradeTo: 'Policy Advisory',
     includes: ['Policy Atlas for one country', 'Up to seven policy matters, with the policy news and events in your market', 'Flags for what could matter to you'],
-    next: 'Policy Advisory adds every policy matter, every country in your subregion and its regional bodies, a deep dive a month and our specialists\' answers to your questions.' },
-  advisory: { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'question', 'upgrade'], upgradeTo: 'Policy Engagement',
-    includes: ['Every country in your subregion and its regional bodies', 'One deep dive a month, of four to eight pages', 'Advice from our specialists'],
-    next: 'Policy Engagement adds introductions to policymakers and meetings with them.' },
-  engagement: { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'introduction', 'question'],
-    includes: ['Everything in Policy Advisory', 'Introductions to policymakers and meetings with them', 'Preparation for your leadership', 'One public report a year'] },
+    next: 'Policy Advisory adds every policy matter, every country in your subregion and its regional bodies, six deep dives a year and our specialists\' answers to your questions.' },
+  advisory: { countries: 'subregion', deepDives: { per: 'year', n: 6 }, asks: ['deep-dive', 'question', 'upgrade'], upgradeTo: 'Policy Engagement', report: true,
+    includes: ['Every country in your subregion and its regional bodies', 'A weekly policy report on the day you choose', 'Six deep dives a year, of four to eight pages each', 'Advice from our specialists'],
+    next: 'Policy Engagement adds introductions to policymakers and meetings with them, and eight deep dives a year in place of six.' },
+  engagement: { countries: 'subregion', deepDives: { per: 'year', n: 8 }, asks: ['deep-dive', 'introduction', 'question'], report: true,
+    includes: ['Everything in Policy Advisory', 'Eight deep dives a year, in place of six', 'Introductions to policymakers and meetings with them', 'Preparation for your leadership', 'One public report a year'] },
   'desk-tracking': { countries: 1, blocs: false, responsePrice: 'US$5,000', asks: ['policy-response', 'question', 'upgrade'], upgradeTo: 'the annual retainer',
     includes: ['Policy Atlas for your country', 'Continuous tracking of policy matters, news and events', 'Flags for what could matter to your members'],
     next: 'The annual retainer includes 12 policy responses a year and two deep dives, with preparation for the regulator.' },
-  'desk-retainer': { countries: 1, responses: { per: 'year', n: 12, extra: 'US$4,000' }, deepDives: { per: 'year', n: 2 }, asks: ['policy-response', 'deep-dive', 'question'],
-    includes: ['Your country and its regional bodies', '12 policy responses a year', 'Two deep dives a year', 'Briefing notes and key messages for each regulator meeting', 'Further policy responses at US$4,000 each'] },
+  'desk-retainer': { countries: 1, responses: { per: 'year', n: 12, extra: 'US$4,000' }, deepDives: { per: 'year', n: 2 }, asks: ['policy-response', 'deep-dive', 'question'], report: true,
+    includes: ['Your country and its regional bodies', 'A weekly policy report on the day you choose', '12 policy responses a year', 'Two deep dives a year', 'Briefing notes and key messages for each regulator meeting', 'Further policy responses at US$4,000 each'] },
 };
 export const rulesFor = (plan) => PLAN_RULES[plan] || PLAN_RULES.tracker;
 export const hasDeepDives = (plan) => !!rulesFor(plan).deepDives;
+// The week a weekly policy report covers, in the portal and in its email: "14 to 20 Dec 2026",
+// "28 Nov to 4 Dec 2026", "28 Dec 2026 to 3 Jan 2027"
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function weekSpan(from, to) {
+  const day = (d) => `${Number(d.slice(8, 10))} ${SHORT_MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+  if (!from || !to) return from || to ? day(from || to) : '';
+  const [y1, m1, d1] = from.split('-').map(Number);
+  const [y2, m2, d2] = to.split('-').map(Number);
+  if (y1 !== y2) return `${day(from)} to ${day(to)}`;
+  if (m1 !== m2) return `${d1} ${SHORT_MONTHS[m1 - 1]} to ${d2} ${SHORT_MONTHS[m2 - 1]} ${y2}`;
+  return `${d1} to ${d2} ${SHORT_MONTHS[m2 - 1]} ${y2}`;
+}
 
 // What a client can ask for, and what the team calls each request
 export const REQUEST_KINDS = [
@@ -388,7 +405,10 @@ export const NEWS_EVERY = [
   ['monthly', 'Every month'],
 ];
 export const WEEKDAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [7, 'Sunday']];
-export const EMAIL_DEFAULTS = { matters: true, news: 'weekly', weekday: 1, monthday: 1 };
+export const EMAIL_DEFAULTS = { matters: true, news: 'weekly', weekday: 1, monthday: 1, report: true };
+// The weekly policy report goes to the whole organisation on the day it picks (Monday unless it chose another)
+export const REPORT_DAY_DEFAULT = 1;
+export const hasReport = (plan) => !!rulesFor(plan).report;
 export const byWeek = (every) => ['weekly', '2weeks', '3weeks', '4weeks'].includes(every);
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
 // "every week, on Mondays", "every month, on the 5th"

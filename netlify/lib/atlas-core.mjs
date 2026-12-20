@@ -9,7 +9,7 @@
 import {
   countriesOf, blocsFor, jurisdictionsFor, rulesFor, planName, planKind, isAssociationPlan, areaName, topicName,
   sectorName, areasOfTopics, TOPICS, SECTORS, DPI, BLOCS, AFRICA, SUBREGIONS, REQUEST_KINDS,
-  REQUEST_STATUS, PLANS, freePlanFor, emailDomain, NEWS_EVERY, EMAIL_DEFAULTS, UPGRADE_PLAN,
+  REQUEST_STATUS, PLANS, freePlanFor, emailDomain, NEWS_EVERY, EMAIL_DEFAULTS, UPGRADE_PLAN, hasReport, REPORT_DAY_DEFAULT,
 } from '../../src/lib/atlas/taxonomy.js';
 import { COUNTRY_LIST } from '../../src/lib/country-list.js';
 
@@ -24,7 +24,7 @@ const daysBetween = (a, b) => (new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00
 // ---- What the queries return ----
 export const ORG_FIELDS = `_id, name, kind, plan, active, accessUntil, planStart, subregions, countries, blocs, countryLimit,
   topics, areas, sectors, dpi, about, names, watch, domains, onboardedAt, source, signedUpAt, _createdAt, emailPrefs, alerted,
-  roundupSent,
+  roundupSent, reportDay,
   "members": members[]{ _key, name, email, jobTitle, addedAt }`;
 
 export const MATTER_LIST = `_id, "slug": slug.current, title, jurisdiction, authority, type, stage, scope, targets, topics,
@@ -191,6 +191,7 @@ export function describeOrg(org, requests = [], today = '') {
     accessUntil: org.accessUntil || '', planStart: org.planStart || '', domains: org.domains || [],
     people: (org.members || []).map((m) => ({ key: m._key, name: m.name || '', email: m.email, jobTitle: m.jobTitle || '', emails: emailsOf(org, m.email) })),
     usage: today ? usage(org, requests, today) : {},
+    report: hasReport(org.plan), reportDay: org.reportDay >= 1 && org.reportDay <= 7 ? org.reportDay : REPORT_DAY_DEFAULT,
   };
 }
 
@@ -442,6 +443,7 @@ export function emailsOf(org, email) {
   if (NEWS_EVERY.some(([k]) => k === saved.news)) out.news = saved.news;
   if (saved.weekday >= 1 && saved.weekday <= 7) out.weekday = saved.weekday;
   if (saved.monthday >= 1 && saved.monthday <= 31) out.monthday = saved.monthday;
+  if (typeof saved.report === 'boolean') out.report = saved.report;
   return out;
 }
 
@@ -455,6 +457,7 @@ export function emailsPatch(org, email, body) {
     news: NEWS_EVERY.some(([k]) => k === body.news) ? body.news : cur.news,
     weekday: 'weekday' in body ? int(body.weekday, 1, 7, cur.weekday) : cur.weekday,
     monthday: 'monthday' in body ? int(body.monthday, 1, 31, cur.monthday) : cur.monthday,
+    report: 'report' in body ? body.report !== false : cur.report,
   };
   const member = (org.members || []).find((m) => String(m.email || '').toLowerCase() === e);
   const rest = (org.emailPrefs || []).filter((p) => String(p.email || '').toLowerCase() !== e);

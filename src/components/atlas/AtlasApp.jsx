@@ -22,6 +22,8 @@ import Events from './Events.jsx';
 import Countries from './Countries.jsx';
 import Requests from './Requests.jsx';
 import Settings from './Settings.jsx';
+import Reports, { ReportPage, StudioReport } from './Reports.jsx';
+import Experts from './Experts.jsx';
 import Onboarding from './Onboarding.jsx';
 import Clients, { ClientPage } from './Clients.jsx';
 import RequestDialog from './RequestDialog.jsx';
@@ -35,6 +37,8 @@ const CLIENT_TABS = [
   ['/news', 'News'],
   ['/events', 'Events'],
   ['/countries', 'Countries'],
+  ['/experts', 'Experts'],
+  ['/reports', 'Reports'],
   ['/requests', 'Requests'],
 ];
 const STUDIO_TABS = [
@@ -47,7 +51,8 @@ const STUDIO_TABS = [
 ];
 // The tab a page belongs to
 function currentTab(p, studio) {
-  if (!studio) return p.startsWith('/matter/') ? '/matters' : p;
+  if (!studio) return p.startsWith('/matter/') ? '/matters' : p.startsWith('/report/') ? '/reports' : p;
+  if (p.startsWith('/studio/report/')) return '/';
   if (p.startsWith('/studio/matter/') || p.startsWith('/matter/')) return '/studio/matters';
   if (p.startsWith('/studio/story/')) return '/studio/news';
   if (p.startsWith('/studio/event/')) return '/studio/events';
@@ -67,7 +72,7 @@ function TopBar({ data, route, as, setAs, onSignOut, setupMode, waiting }) {
   return (
     <header>
       <div className="pa-top">
-        <div className="pa-wrap pa-top-in">
+        <div className={'pa-wrap pa-top-in' + (tabs.length > 6 ? ' pa-top-many' : '')}>
           <a className="pa-brand" href="#/" aria-label={studio ? 'Policy Atlas Studio, review' : 'Policy Atlas, overview'}>
             <img src="/images/logo/wordmark-white.svg" alt="Open Republic" width="144" height="22" />
             <span className="pa-brand-rule" aria-hidden="true"></span>
@@ -119,7 +124,7 @@ export default function AtlasApp() {
   const [as, setAsState] = useState(() => { try { return sessionStorage.getItem(AS_KEY) || ''; } catch { return ''; } });
   const [state, setState] = useState({ status: 'loading' });
   const [ask, setAsk] = useState(null); // the request dialog: { kind, matter }
-  const [review, setReview] = useState({ items: null, error: '' }); // the team's review list
+  const [review, setReview] = useState({ items: null, reports: [], error: '' }); // the team's review list and weekly reports
 
   // reloads quietly: the page stays as it is until the new data arrives
   const load = useCallback(async () => {
@@ -133,7 +138,7 @@ export default function AtlasApp() {
   useEffect(() => { load(); }, [load]);
   const loadReview = useCallback(async () => {
     const r = await api('staff/review');
-    setReview(r.ok ? { items: r.data.items || [], error: '' } : { items: [], error: r.data.error || 'The review list could not load. Please try again.' });
+    setReview(r.ok ? { items: r.data.items || [], reports: r.data.reports || [], error: '' } : { items: [], reports: [], error: r.data.error || 'The review list could not load. Please try again.' });
   }, []);
   const staff = !!state.data?.user?.staff;
   useEffect(() => { if (staff) loadReview(); }, [staff, loadReview]);
@@ -181,7 +186,7 @@ export default function AtlasApp() {
   const { org, user } = data;
   // a new client goes through the set-up steps first; staff can open them for a client from the banner
   const setupMode = !!org && ((!org.onboarded && !user.staff) || (user.staff && route.path === '/welcome'));
-  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter) => setAsk({ kind, matter }), review, reloadReview: loadReview };
+  const ctx = { data, index, route, as, reload: load, setAs, ask: (kind, matter, preset) => setAsk({ kind, matter, preset }), review, reloadReview: loadReview };
   const p = route.path;
   const after = (prefix) => decodeURIComponent(p.slice(prefix.length));
   let page;
@@ -195,6 +200,7 @@ export default function AtlasApp() {
     else if (p === '/studio/events') page = <StudioEvents {...ctx} />;
     else if (p.startsWith('/studio/event/')) page = <Editor {...ctx} kind="event" id={after('/studio/event/')} />;
     else if (p === '/studio/requests') page = <StudioRequests {...ctx} />;
+    else if (p.startsWith('/studio/report/')) page = <StudioReport {...ctx} id={after('/studio/report/')} />;
     else if (p === '/clients') page = <Clients {...ctx} />;
     else if (p.startsWith('/client/')) page = <ClientPage {...ctx} id={after('/client/')} />;
     else if (p.startsWith('/matter/') || p.startsWith('/issue/')) page = <MatterPage {...ctx} slug={decodeURIComponent(p.slice(p.indexOf('/', 1) + 1))} />;
@@ -205,6 +211,9 @@ export default function AtlasApp() {
   else if (p === '/news') page = <News {...ctx} />;
   else if (p === '/events') page = <Events {...ctx} />;
   else if (p === '/countries') page = <Countries {...ctx} />;
+  else if (p === '/experts') page = <Experts {...ctx} />;
+  else if (p === '/reports') page = <Reports {...ctx} />;
+  else if (p.startsWith('/report/')) page = <ReportPage {...ctx} id={after('/report/')} />;
   else if (p === '/requests' || p === '/deep-dives') page = <Requests {...ctx} />;
   else if (p === '/settings') page = <Settings {...ctx} />;
   else page = <Overview {...ctx} />;
@@ -212,7 +221,7 @@ export default function AtlasApp() {
   return (
     <div className="pa-shell">
       <a href="#pa-main" className="pa-sr" onClick={(e) => { e.preventDefault(); document.getElementById('pa-main')?.focus(); }}>Skip to content</a>
-      <TopBar data={data} route={route} as={as} setAs={setAs} onSignOut={signOut} setupMode={setupMode && !user.staff} waiting={review.items ? review.items.length : 0} />
+      <TopBar data={data} route={route} as={as} setAs={setAs} onSignOut={signOut} setupMode={setupMode && !user.staff} waiting={(review.items ? review.items.length : 0) + (review.reports || []).filter((x) => x.status === 'draft').length} />
       <main id="pa-main" tabIndex={-1} className="pa-main" style={{ outline: 'none' }}>
         <div className="pa-wrap pa-fade" key={route.path + as}>
           {user.staff && org && !org.onboarded && !setupMode ? (

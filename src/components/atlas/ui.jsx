@@ -161,11 +161,11 @@ export const dayShift = (date, days) => {
   return d.toISOString().slice(0, 10);
 };
 // The range in the address bar, else the one last used on this page, else the page's own
-export function readRange(params, page, fallback) {
+export function readRange(params, page, fallback, options = RANGES) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(RANGE_KEY + page) || '{}') || {}; } catch { /* private mode */ }
   const fromUrl = params.get('range');
-  const range = fromUrl || (RANGES.some(([k]) => k === saved.range) ? saved.range : '') || fallback;
+  const range = fromUrl || (options.some(([k]) => k === saved.range) ? saved.range : '') || fallback;
   const keep = (k) => (fromUrl ? params.get(k) || '' : range === 'custom' ? saved[k] || '' : '');
   return { range, from: keep('from'), to: keep('to') };
 }
@@ -178,12 +178,12 @@ export function rangeDates(r, today) {
   if (!r.range || r.range === 'all') return { from: '', to: '' };
   return { from: dayShift(today, -Number(r.range)), to: '' };
 }
-export function rangeLabel(r, today) {
+export function rangeLabel(r, today, options = RANGES) {
   if (r.range === 'custom') {
     const { from, to } = rangeDates(r, today);
     return from && to ? `${fmtDate(from)} to ${fmtDate(to)}` : from ? `Since ${fmtDate(from)}` : to ? `Up to ${fmtDate(to)}` : 'All time';
   }
-  return (RANGES.find(([k]) => k === r.range) || [null, 'All time'])[1];
+  return (options.find(([k]) => k === r.range) || [null, 'All time'])[1];
 }
 export function RangePicker({ value, onChange, today, label = 'Period', options = RANGES, max }) {
   const pick = (range) => {

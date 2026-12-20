@@ -46,8 +46,19 @@ matters, stage changes and events, for every market a client follows. It writes 
    attend (`atlasEvent`, id `atlas-event-<slug>`): `title`, `organiser`, `start`, `end`, `city`, `country`,
    `format`, `jurisdictions`, `topics`, `policymakers` (who is listed to speak, or "Check the programme"),
    `summary`, `url`, `registration`. Publish them.
-9. **Summary.** End with a short list: news added, matters drafted or changed (with their links, https://open-republic.co/atlas/#/studio/matter/<id>), events
-   added, markets built, anything unclear.
+9. **Weekly policy reports.** After the steps above, read today's unsent reports:
+   `*[_type == "atlasReport" && sendOn == $today && status == "draft"]`. The hourly job made each one first thing
+   on the client's chosen day, with the week's news, the changes, the open policy matters and a plain first
+   "what it means" written from the facts (`soWhatBy` "auto"). If `edited` is true, the team has written it: leave
+   it alone. Otherwise, for each: read the client's organisation (what it does, its topics, the names it uses and
+   the companies it watches) and the report's own lists, then patch `soWhat` with two or three short paragraphs of
+   advice (what this week means for that client and what it should do, blank line between paragraphs, no more than
+   about 180 words), set `soWhatBy` to "tracker", and patch `actions` with up to six one-line points to watch that
+   week (deadlines, rules about to apply, anything aimed at them), each `{ _key, text }`. Use only what is in the
+   report and the dataset. Never set `status`: the team reads and approves each report in the Studio, and it goes at
+   16:00 GMT once approved.
+10. **Summary.** End with a short list: news added, matters drafted or changed (with their links, https://open-republic.co/atlas/#/studio/matter/<id>), events
+   added, markets built, reports drafted (https://open-republic.co/atlas/#/studio/report/<id>), anything unclear.
 
 ## Rules
 
@@ -55,7 +66,9 @@ matters, stage changes and events, for every market a client follows. It writes 
   `src/lib/atlas/taxonomy.js`.
 - Facts, numbers and dates only from sources opened in this run or already in the dataset. No guesses about what
   a regulator will do; `whatNext` says what is scheduled or announced.
-- Plain English, short sentences, no em dashes. Say "policy matter", never "issue"; never "weekly".
-- Never create, change or delete `atlasOrganisation` or `atlasDeepDive` documents, and never delete anything.
+- Plain English, short sentences, no em dashes. Say "policy matter", never "issue"; never "weekly", except in the
+  name of the paid "weekly policy report".
+- Never create, change or delete `atlasOrganisation` or `atlasDeepDive` documents, and never delete anything. On an
+  `atlasReport`, change only `soWhat`, `soWhatBy` and `actions`, and only while it is a draft the team has not edited.
 - Never publish a draft someone on the team is editing, and never overwrite a published matter while approval
   applies.

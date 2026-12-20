@@ -15,6 +15,9 @@
 //   GET  news       ?from=&to=                      policy news between two dates (YYYY-MM-DD; either may be left out)
 //   GET  events     ?from=&to=                      events between two dates
 //   POST request    { kind, matter, message }       a deep dive, policy response, introduction, question or upgrade
+//   GET  reports    ?from=&to=                      the client's weekly policy reports that have gone out, by the day sent
+//   GET  report?id=                                 one report in full (the team: any report, sent or not)
+//   POST report-day { day }                         the day of the week (1 Monday to 7) the organisation gets its report
 //   GET  file?id=                                   a delivered PDF
 // Open Republic's team (an address at open-republic.co) see everything, can look at the portal as any client (?as=<id>)
 // and can change clients and requests:
@@ -29,6 +32,9 @@
 //   GET  staff/doc?kind=&id=                        a policy matter, news story or event to edit (its draft if any)
 //   POST staff/save     { kind, id?, ...fields }    adds or changes one, published at once (kind: matter, news, event)
 //   POST staff/delete   { kind, id }
+//   GET  experts                                     the Open Republic team and Senior Advisors, by country (netlify/lib/atlas-experts.mjs)
+//   GET  staff/review also lists the weekly reports waiting for approval (netlify/lib/atlas-reports.mjs)
+//   POST staff/report   { id, soWhat?, actions?, approve?, refresh? }   edit, approve or refresh a weekly report
 import {
   configured, validEmail, isStaff, orgForEmail, orgForDomain, whoIs, query, mutate, uploadFile, db, today, now, newKey,
   newId, linkToken, joinToken, readToken, sessionToken, sessionCookie, clearCookie, sendEmail, signInEmail, joinEmail,
@@ -39,7 +45,9 @@ import {
   REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents,
 } from '../lib/atlas-core.mjs';
 import { reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS } from '../lib/atlas-studio.mjs';
-import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS } from '../../src/lib/atlas/taxonomy.js';
+import { buildReports, buildReport, staffReports, reportPatch, refreshReport, setReportDay } from '../lib/atlas-reports.mjs';
+import { loadExperts, expertsFor } from '../lib/atlas-experts.mjs';
+import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS, hasReport } from '../../src/lib/atlas/taxonomy.js';
 
 const json = (status, body, headers = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
@@ -303,6 +311,25 @@ export default async (req) => {
       await mutate([{ patch: { id: viewer.org._id, ...patch } }]);
       return json(200, { ok: true, emails: patch.set.emailPrefs.find((p) => p.email === viewer.email) });
     }
+    if (op === 'experts' && req.method === 'GET') {
+      try {
+        return json(200, { experts: expertsFor(await loadExperts(db), viewer.org ? countriesOf(viewer.org) : []) });
+      } catch (e) {
+        console.error('experts', e);
+        return json(502, { error: 'Our experts could not load just now. Please try again in a moment.' });
+      }
+    }
+    if (op === 'reports' && req.method === 'GET') return json(200, { reports: viewer.org ? await buildReports(db, viewer.org._id, range(url)) : [] });
+    if (op === 'report' && req.method === 'GET') {
+      const found = await buildReport(db, url.searchParams.get('id') || '', { orgId: viewer.org?._id || '', staff: viewer.staff });
+      return found ? json(200, found) : json(404, { error: 'This report was not found.' });
+    }
+    if (op === 'report-day' && post) {
+      if (!viewer.org) return json(400, { error: 'Open the portal as a client to change their report day.' });
+      if (!hasReport(viewer.org.plan)) return json(403, { error: 'The weekly policy report comes with Policy Advisory, Policy Engagement and the Policy Desk retainer.' });
+      const r = await setReportDay(db, viewer.org, (await body(req)).day, today());
+      return r.error ? json(400, r) : json(200, r);
+    }
     if (op === 'request' && post) return await request(req, viewer, origin);
     if (op === 'file' && req.method === 'GET') return await file(viewer, url.searchParams.get('id') || '');
     if (op.startsWith('staff/')) {
@@ -310,7 +337,26 @@ export default async (req) => {
       if (op === 'staff/org' && post) return await staffOrg(req);
       if (op === 'staff/request' && post) return await staffRequest(req, origin);
       if (op === 'staff/upload' && post) return await staffUpload(req, url, origin);
-      if (op === 'staff/review' && req.method === 'GET') return json(200, { items: await reviewList(db) });
+      if (op === 'staff/review' && req.method === 'GET') {
+        const [items, reports] = await Promise.all([reviewList(db), staffReports(db, today())]);
+        return json(200, { items, reports });
+      }
+      if (op === 'staff/report' && post) {
+        const data = await body(req);
+        const id = String(data.id || '').slice(0, 200);
+        const cur = await buildReport(db, id, { staff: true });
+        if (!cur) return json(404, { error: 'This report was not found.' });
+        if (data.refresh) {
+          const r = await refreshReport(db, id, now());
+          if (r.error) return json(400, r);
+        } else {
+          if (cur.status === 'sent') return json(400, { error: 'This report has gone out, so it stays as it was sent.' });
+          const set = reportPatch(data, { staff: viewer.email, now: now() });
+          if (set.status === 'approved' && !String(set.soWhat ?? cur.soWhat ?? '').trim()) return json(400, { error: 'Write what it means for them before you approve it.' });
+          if (Object.keys(set).length) await mutate([{ patch: { id, set } }]);
+        }
+        return json(200, { ok: true, report: await buildReport(db, id, { staff: true }) });
+      }
       if (op === 'staff/doc' && req.method === 'GET') {
         const found = await docFor(db, url.searchParams.get('kind') || '', url.searchParams.get('id') || '');
         return found ? json(200, found) : json(404, { error: 'It was not found. It may have been deleted.' });

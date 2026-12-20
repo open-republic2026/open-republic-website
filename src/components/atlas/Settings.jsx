@@ -6,6 +6,7 @@ import { topicName, jurisdictionName, sectorName, NEWS_EVERY, WEEKDAYS, byWeek, 
 import { api, fmtDate, and, plural, PageHead } from './ui.jsx';
 import { OrgFields, TopicPicker, MarketPicker, choicesOf } from './Setup.jsx';
 import { UsageLine } from './Requests.jsx';
+import { dayName, SEND_TIME } from './Reports.jsx';
 
 function Section({ id, title, summary, open, onOpen, children }) {
   return (
@@ -71,7 +72,7 @@ function People({ data, as, reload }) {
 // policy matter is added in their markets or moves to a new stage, and the news roundup, as often as they like, on the
 // weekday or the date they pick. Staff viewing as a client see what each person chose.
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
-const emailsLine = (e) => `${e.matters ? 'Policy matter emails on' : 'No policy matter emails'} · ${e.news === 'off' ? 'no news emails' : `news ${newsEveryLabel(e)}`}`;
+const emailsLine = (e, org) => `${e.matters ? 'Policy matter emails on' : 'No policy matter emails'} · ${e.news === 'off' ? 'no news emails' : `news ${newsEveryLabel(e)}`}${org?.report ? ` · ${e.report === false ? 'no weekly report' : 'weekly report'}` : ''}`;
 
 function Emails({ org, me, as, reload }) {
   const [v, setV] = useState(me ? me.emails : null);
@@ -84,7 +85,7 @@ function Emails({ org, me, as, reload }) {
         <div className="pa-card-h"><h2 id="pa-s-emails" className="pa-h2">Emails</h2><span className="pa-muted" style={{ fontSize: '14px' }}>Each person chooses their own</span></div>
         <div className="pa-card-b">
           <ul className="pa-rows">{org.people.map((p) => (
-            <li key={p.key} style={{ padding: '10px 0' }}><strong style={{ color: '#092847' }}>{p.name || p.email}</strong><span className="pa-muted" style={{ display: 'block', fontSize: '14px' }}>{emailsLine(p.emails)}</span></li>
+            <li key={p.key} style={{ padding: '10px 0' }}><strong style={{ color: '#092847' }}>{p.name || p.email}</strong><span className="pa-muted" style={{ display: 'block', fontSize: '14px' }}>{emailsLine(p.emails, org)}</span></li>
           ))}</ul>
         </div>
       </section>
@@ -131,6 +132,13 @@ function Emails({ org, me, as, reload }) {
               : `A roundup of the policy news in your markets, ${newsEveryLabel(v)}, early in the morning (06:00 GMT). Stories on your topics, and any that name ${us}, come first.${v.news === 'monthly' && v.monthday > 28 ? ' In shorter months it comes on the last day of the month.' : ''}`}
           </p>
         </fieldset>
+        {org.report ? (
+          <fieldset style={box}>
+            <legend style={legend}>Weekly policy report</legend>
+            <label className="pa-check"><input type="checkbox" checked={v.report !== false} onChange={(e) => set({ report: e.target.checked })} /> Email me the weekly policy report</label>
+            <p className="pa-muted" style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.55 }}>It comes every {dayName(org.reportDay)} at the end of the day ({SEND_TIME}), two or three pages on the week. {org.association ? 'Your association' : 'Your company'} chooses the day, below. Every report is also on the <a href="#/reports">Reports</a> page.</p>
+          </fieldset>
+        ) : null}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
           <button type="button" className="pa-btn" disabled={state.busy || !dirty} onClick={save}>{state.busy ? 'Saving…' : 'Save my emails'}</button>
           {state.saved && !dirty ? <span role="status" style={{ fontSize: '14px', color: '#166534' }}>Saved.</span> : null}
@@ -146,6 +154,7 @@ export default function Settings({ data, as, ask, reload }) {
   const [open, setOpen] = useState('');
   const [v, setV] = useState(() => (org ? choicesOf(org) : null));
   const [state, setState] = useState({ saving: false, error: '', saved: '' });
+  const [day, setDay] = useState(org?.reportDay || 1);
   if (!org) return <PageHead kicker="Settings" title="Settings" lead="Choose a client under View as to change their settings." />;
   const set = (patch) => setV((x) => ({ ...x, ...patch }));
   const save = async (section, body) => {
@@ -153,6 +162,14 @@ export default function Settings({ data, as, ask, reload }) {
     const r = await api('setup', { method: 'POST', as, body });
     if (!r.ok) return setState({ saving: false, error: r.data.error || 'That did not save.', saved: '' });
     setState({ saving: false, error: '', saved: section });
+    setOpen('');
+    reload();
+  };
+  const saveDay = async () => {
+    setState({ saving: true, error: '', saved: '' });
+    const r = await api('report-day', { method: 'POST', as, body: { day } });
+    if (!r.ok) return setState({ saving: false, error: r.data.error || 'That did not save.', saved: '' });
+    setState({ saving: false, error: '', saved: 'report' });
     setOpen('');
     reload();
   };
@@ -169,7 +186,7 @@ export default function Settings({ data, as, ask, reload }) {
   return (
     <div className="pa-stack" style={{ maxWidth: '980px' }}>
       <PageHead kicker="Settings" title={org.name} lead="What you do and what you track. Changes apply at once: Policy Atlas re-checks every matter, story and event against them." />
-      {state.saved ? <p className="pa-note" role="status">Saved. Policy Atlas has updated what it flags for you.</p> : null}
+      {state.saved ? <p className="pa-note" role="status">{state.saved === 'report' ? `Saved. Your weekly policy report now comes every ${dayName(org.reportDay)}.` : 'Saved. Policy Atlas has updated what it flags for you.'}</p> : null}
 
       <Section id="pa-s-org" title={org.association ? 'Your association' : 'Your company'} open={open === 'org'} onOpen={() => setOpen('org')}
         summary={[org.sectors.length ? and(org.sectors.map(sectorName)) : '', org.names.length ? `Names: ${org.names.join(', ')}` : '', !org.association && org.watch.length ? `Watching: ${org.watch.join(', ')}` : ''].filter(Boolean).join(' · ') || 'Not set up yet'}>
@@ -196,6 +213,23 @@ export default function Settings({ data, as, ask, reload }) {
       </Section>
 
       {me || data.user.staff ? <Emails key={me ? me.email : 'staff'} org={org} me={me} as={as} reload={reload} /> : null}
+
+      {org.report ? (
+        <Section id="pa-s-report" title="Weekly policy report" open={open === 'report'} onOpen={() => { setDay(org.reportDay); setOpen('report'); }}
+          summary={`Every ${dayName(org.reportDay)}, at the end of the day (${SEND_TIME}), for everyone on the account who keeps it on`}>
+          <div className="pa-form" style={{ gap: '14px' }}>
+            <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}>Choose the day {org.association ? 'your association' : 'your company'} gets the report. Each one covers the seven days before it: what the week means for you, what to watch, the news, and the policy matters still open and what changed on them. Our team reviews it during the day and it goes at the end of the day.</p>
+            <label className="pa-field" style={{ maxWidth: '260px' }}>Day of the week
+              <select className="pa-select" value={day} onChange={(e) => setDay(Number(e.target.value))}>{WEEKDAYS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+            </label>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '20px', alignItems: 'center' }}>
+            <button type="button" className="pa-btn" disabled={state.saving || day === org.reportDay} onClick={saveDay}>{state.saving ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="pa-btn pa-btn-ghost" onClick={cancel}>Cancel</button>
+            {state.error ? <span role="alert" style={{ color: '#9A3412', fontSize: '14px' }}>{state.error}</span> : null}
+          </div>
+        </Section>
+      ) : null}
 
       <section className="pa-card" aria-labelledby="pa-s-plan">
         <div className="pa-card-h"><h2 id="pa-s-plan" className="pa-h2">Your plan: {org.planName}</h2>{org.planStart ? <span className="pa-muted" style={{ fontSize: '14px' }}>Since {fmtDate(org.planStart)}</span> : null}</div>

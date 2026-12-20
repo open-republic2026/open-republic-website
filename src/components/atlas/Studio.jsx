@@ -19,6 +19,7 @@ import {
   rangeDates, rangeLabel, useRanged, daysAgo, contactBy,
 } from './ui.jsx';
 import { ChipChoice, TagInput } from './Setup.jsx';
+import { ReportsWaiting } from './Reports.jsx';
 
 const WHAT = { matter: 'policy matter', news: 'news story', event: 'event' };
 const LIST = { matter: '#/studio/matters', news: '#/studio/news', event: '#/studio/events' };
@@ -540,7 +541,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
   return (
     <div className="pa-stack">
       <PageHead kicker="Policy Atlas Studio" title="Review"
-        lead="What the tracker found and has not published. Approve it as it is, edit it first, or discard it. Once published, clients see it at once." />
+        lead="What the tracker found and has not published, and the weekly policy reports waiting for approval. Approve as it is, edit first, or discard. Once published, clients see it at once." />
       {upgrades.length ? (
         <section className="pa-card pa-upgrades" aria-labelledby="pa-up">
           <div className="pa-card-h">
@@ -561,6 +562,7 @@ export function StudioHome({ data, review, reload, reloadReview }) {
           <p className="pa-hint pa-card-b" style={{ margin: 0 }}>We tell clients we will be in touch within {UPGRADE_CONTACT_HOURS} hours. Open a request for the next steps: contact them, send the invoice and the contract, then switch their plan.</p>
         </section>
       ) : null}
+      <ReportsWaiting reports={review.reports} today={data.today} />
       <div className="pa-kpis">
         <a className="pa-kpi" href="#pa-review"><span className="pa-kpi-n">{items ? items.length : '·'}</span><span className="pa-kpi-l">Waiting for review</span><span className="pa-kpi-s">New policy matters and changes</span></a>
         <a className="pa-kpi" href="#/studio/matters"><span className="pa-kpi-n">{data.matters.length}</span><span className="pa-kpi-l">Policy matters</span><span className="pa-kpi-s">In {plural(markets, 'market', 'markets')}</span></a>

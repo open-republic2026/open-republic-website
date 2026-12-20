@@ -3,10 +3,12 @@
 // companies only, not foundations, NGOs, development partners or governments. Three plans: Policy Tracker
 // (free forever, Policy Atlas for one country, no deep dives; Toch, 17 Dec 2026: one country, not two; 20 Dec 2026:
 // "Policy Atlas is free" for companies, and they sign up and set it up on their own at /atlas/#/sign-up), Policy
-// Advisory (US$55,000 a year: a whole subregion, one deep dive a month of four to eight pages, advice; Toch, 20 Dec
+// Advisory (US$55,000 a year: a whole subregion, six deep dives a year of four to eight pages, a weekly policy report
+// on the day the client chooses, advice; Toch, 20 Dec
 // 2026: no free month, and Policy Tracker is one country with no regional bodies, up to seven policy matters and no
-// questions; moving up means the form, a call within 48 hours, an invoice and a contract) and Policy Engagement (US$70,000 a year: adds policymaker introductions, meetings, leadership preparation and
-// one public report a year). The form below is for the paid plans; never say "weekly" for Policy Atlas.
+// questions; moving up means the form, a call within 48 hours, an invoice and a contract) and Policy Engagement (US$70,000 a year: adds policymaker introductions, meetings, leadership preparation,
+// eight deep dives a year in place of six, and one public report a year). The form below is for the paid plans. Never say
+// "weekly" for free Policy Atlas tracking; the paid "weekly policy report" is Toch's own name (20 December 2026).
 // Called the Policy Retainer until Toch renamed it on 18 December 2026; /what-we-do/policy-retainer/ redirects here.
 // Policy Atlas sign-up, for the free plan: the portal's own page, no form and no call.
 export const ATLAS_SIGN_UP = '/atlas/#/sign-up';
@@ -62,7 +64,8 @@ export const PLANS = [
     plus: 'Everything in Policy Tracker, plus:',
     items: [
       'Every policy matter in every country of your chosen subregion, for example all of East Africa, and its regional bodies',
-      'One deep dive a month, of four to eight pages, delivered in Policy Atlas',
+      'A weekly policy report on the day you choose: the news, the policy matters still open, what changed and what it means for you',
+      'Six deep dives a year, of four to eight pages each, delivered in Policy Atlas',
       'Answers to your questions, and policy advice and support from our specialists',
     ],
     cta: 'Choose Policy Advisory',
@@ -72,6 +75,7 @@ export const PLANS = [
     who: 'For companies that want to help shape policy, not only follow it.',
     plus: 'Everything in Policy Advisory, plus:',
     items: [
+      'Eight deep dives a year, in place of six',
       'Introductions to the policymakers in your markets',
       'Meetings with them, set up on your behalf',
       'Preparing your leadership for those meetings',
@@ -180,7 +184,7 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '48px' }}>
             <p style={kicker(DEEP)}>{'Plans'}</p>
             <h2 id="pr-plans-h" style={h2}>{'Start free, and grow as you need'}</h2>
-            <p style={lead}>{'Policy Atlas is free for one country, for as long as you like, and you set it up yourself. The paid plans cover every policy matter in every country of your subregion and its regional bodies, and add deep dives and advice from our specialists.'}</p>
+            <p style={lead}>{'Policy Atlas is free for one country, for as long as you like, and you set it up yourself. The paid plans cover every policy matter in every country of your subregion and its regional bodies, and add a weekly policy report, deep dives and advice from our specialists.'}</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '24px', alignItems: 'stretch' }}>
             {PLANS.map((p) => {
@@ -439,6 +443,8 @@ export default class CorporatePolicySupport extends React.Component {
               ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It keeps every policy matter in your markets in one place, from the past year and now, with where each one stands, the news that moves it and the events where policymakers meet. It flags what is aimed at your company by name apart from what affects the whole market. It is free for one country; the paid plans cover your subregion and keep your deep dives alongside the matters they cover.'],
               ['Can we change our countries or topics?', 'Yes. Change your topics and markets in Policy Atlas at any time, and it re-checks everything against them at once. Colleagues with the same email domain can join your account.'],
               ['How do introductions to policymakers work?', 'With Policy Engagement, we introduce you to the policymakers involved in the policy matters that are important to you, set up the meetings and prepare your leadership with a briefing beforehand. Introductions depend on our capacity and our reach in each market.'],
+              ['What is in the weekly policy report?', 'On Policy Advisory and Policy Engagement, you get a short report every week, on the day you choose: the policy news of the week and of the month, the policy matters still open in your markets, what changed on them, what it all means for your company and anything you need to act on that week. It runs to two or three pages, our team reviews it before it goes out at the end of that day, and every report stays in Policy Atlas.'],
+              ['How many deep dives do we get?', 'Six a year on Policy Advisory and eight a year on Policy Engagement, each of four to eight pages. Ask for one from any policy matter in Policy Atlas, which shows how many you have used this plan year.'],
               ['What is the public report?', 'Sometimes a deep dive is worth sharing more widely. With Policy Engagement, we turn one deep dive a year into a public report on the subject, published with you.'],
             ].map(([q, a]) => (
               <details key={q} className="pr-faq" style={{ borderTop: `1px solid ${LINE}`, padding: '0' }}>
