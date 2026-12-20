@@ -28,8 +28,8 @@ export const OFFERS = [
     short: 'Continuous tracking of policy in your industry on Policy Atlas, which flags the policy matters that could affect your members. Free for any association.',
     plus: '',
     items: [
-      'Continuous tracking of policy developments in your industry on Policy Atlas, our online policy portal',
-      'Policy Atlas flags the policy matters that could affect your members, and what names them',
+      'Continuous tracking of policy developments in your industry, in your country, on Policy Atlas, our online policy portal',
+      'Policy Atlas flags the policy matters that could affect your members, and anything that names your association',
       'Free for any association',
       'Add a policy response whenever you need one, for US$5,000',
       'Sign up and set it up yourself in a few minutes',
@@ -100,8 +100,8 @@ const PRINCIPLES = [
 ];
 
 const FAQ = [
-  ['Can we start for free?', 'Yes. Any association can sign up for Policy Atlas with a work email and track policy developments in its industry for free, and commission a policy response for a flat fee of US$5,000 whenever an issue comes up.'],
-  ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It follows every policy matter in your markets, from the past year and now, with the policy news as it comes in and the events where policymakers meet, and it flags what could affect your members. Your association sets it up itself, in a few minutes, and can request a policy response from any matter.'],
+  ['Can we start for free?', 'Yes. Any association can sign up for Policy Atlas with a work email and track policy developments in its industry, in its country, for free, and commission a policy response for a flat fee of US$5,000 whenever an issue comes up.'],
+  ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It follows every policy matter in your markets, from the past year and now, with the policy news as it comes in and the events where policymakers meet, and it flags what could affect your members and anything that names your association. Your association sets it up itself, in a few minutes, and can request a policy response from any matter.'],
   ['Whose name goes on the policy response?', 'Yours. We write the policy response for your association to submit in its own name, as its position.'],
   ['What if we need more than 12 policy responses in a year?', 'With the annual retainer, you can commission further policy responses at US$4,000 each, instead of the US$5,000 flat fee.'],
   ['How quickly can you respond?', 'We agree the timeline with you when you send the request, so the response is ready before the consultation or the decision closes.'],

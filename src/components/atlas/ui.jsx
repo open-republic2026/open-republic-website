@@ -139,3 +139,77 @@ export function hrefFor(path, params) {
   const q = params ? new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null && v !== false)).toString() : '';
   return '#' + path + (q ? '?' + q : '');
 }
+
+// ---- The period a client looks at (News, Events, Policy matters) ----
+// Toch, 20 December 2026: no fixed windows of four or twelve months; the client decides the range of their view, from
+// the last 30 days to all time, or dates of their own. News and Events remember the last choice on this browser.
+export const RANGES = [['30', 'Last 30 days'], ['90', 'Last 3 months'], ['180', 'Last 6 months'], ['365', 'Last 12 months'], ['730', 'Last 2 years'], ['all', 'All time'], ['custom', 'Choose dates']];
+const RANGE_KEY = 'or-atlas-range-';
+export const dayShift = (date, days) => {
+  const d = new Date(date + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+// The range in the address bar, else the one last used on this page, else the page's own
+export function readRange(params, page, fallback) {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(RANGE_KEY + page) || '{}') || {}; } catch { /* private mode */ }
+  const fromUrl = params.get('range');
+  const range = fromUrl || (RANGES.some(([k]) => k === saved.range) ? saved.range : '') || fallback;
+  const keep = (k) => (fromUrl ? params.get(k) || '' : range === 'custom' ? saved[k] || '' : '');
+  return { range, from: keep('from'), to: keep('to') };
+}
+export function keepRange(page, r) {
+  try { localStorage.setItem(RANGE_KEY + page, JSON.stringify(r)); } catch { /* private mode */ }
+}
+// The dates a range stands for; an empty from or to means no limit on that side
+export function rangeDates(r, today) {
+  if (r.range === 'custom') return { from: r.from || '', to: r.to || '' };
+  if (!r.range || r.range === 'all') return { from: '', to: '' };
+  return { from: dayShift(today, -Number(r.range)), to: '' };
+}
+export function rangeLabel(r, today) {
+  if (r.range === 'custom') {
+    const { from, to } = rangeDates(r, today);
+    return from && to ? `${fmtDate(from)} to ${fmtDate(to)}` : from ? `Since ${fmtDate(from)}` : to ? `Up to ${fmtDate(to)}` : 'All time';
+  }
+  return (RANGES.find(([k]) => k === r.range) || [null, 'All time'])[1];
+}
+export function RangePicker({ value, onChange, today, label = 'Period', options = RANGES, max }) {
+  const pick = (range) => {
+    if (range !== 'custom') return onChange({ range, from: '', to: '' });
+    const was = rangeDates(value, today); // start the dates from what was showing
+    onChange({ range, from: was.from || dayShift(today, -365), to: was.to || today });
+  };
+  return (
+    <>
+      <label className="pa-field" style={{ minWidth: '170px' }}>{label}
+        <select className="pa-select" value={value.range} onChange={(e) => pick(e.target.value)}>{options.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+      </label>
+      {value.range === 'custom' ? (
+        <>
+          <label className="pa-field" style={{ minWidth: '150px' }}>From<input className="pa-input" type="date" value={value.from} max={value.to || max || undefined} onChange={(e) => onChange({ ...value, from: e.target.value })} /></label>
+          <label className="pa-field" style={{ minWidth: '150px' }}>To<input className="pa-input" type="date" value={value.to} min={value.from || undefined} max={max || undefined} onChange={(e) => onChange({ ...value, to: e.target.value })} /></label>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+// News or events for a range: what the portal loaded when that covers it, otherwise fetched for the range
+export function useRanged(kind, { from, to }, data, as) {
+  const loaded = data.loaded || { from: '' };
+  const covered = !!from && from >= loaded.from && !(kind === 'news' && loaded.full);
+  const key = `${kind}|${from}|${to}|${as || ''}`;
+  const [got, setGot] = useState({ key: '', list: null, error: '' });
+  useEffect(() => {
+    if (covered || got.key === key) return undefined;
+    let live = true;
+    api(`${kind}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, { as }).then((r) => {
+      if (live) setGot({ key, list: r.ok ? r.data[kind] || [] : [], error: r.ok ? '' : r.data.error || 'This period could not load. Please try again.' });
+    });
+    return () => { live = false; };
+  }, [key, covered]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (covered) return { list: data[kind], loading: false, error: '' };
+  return got.key === key ? { list: got.list, loading: false, error: got.error } : { list: null, loading: true, error: '' };
+}

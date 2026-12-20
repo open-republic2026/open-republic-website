@@ -1,7 +1,9 @@
 // Policy Atlas: the pieces a client uses to say what it does and what it tracks, shared by the set-up steps after
 // sign-up (Onboarding.jsx) and the Settings page. Toch, 20 December 2026: the client says what its business is, the
 // services it provides and the parts of DPI it covers, picks from broad topic lists ("as broad as possible"), and
-// chooses its countries and the regional bodies it follows; it can always come back and add more.
+// chooses its countries and the regional bodies it follows; it can always come back and add more. Later the same day:
+// associations track no companies (not even their members), only what names the association itself, and the free
+// plans cover one country with no regional bodies.
 import React, { useMemo, useState } from 'react';
 import {
   AREAS, TOPICS, SECTORS, DPI, BLOCS, SUBREGIONS, AFRICA, AFRICAN_COUNTRIES, areaName, suggestTopics, jurisdictionName,
@@ -66,10 +68,12 @@ export function OrgFields({ v, set, association }) {
         <span className="pa-hint">Matters and news that name {association ? 'your association' : 'you'} are flagged as aimed at you, apart from those that affect everyone.</span>
         <TagInput value={v.names} onChange={(names) => set({ names })} placeholder="Type a name and press Enter" label="Names" />
       </div>
-      <div className="pa-field">{association ? 'Members to watch' : 'Companies to watch'}
-        <span className="pa-hint">{association ? 'Members a regulator might single out. Matters and news that name them are flagged.' : 'Competitors, partners or providers. Matters and news that name them are flagged, for example a decision aimed at Visa and Mastercard.'}</span>
-        <TagInput value={v.watch} onChange={(watch) => set({ watch })} placeholder="Type a name and press Enter" label={association ? 'Members to watch' : 'Companies to watch'} />
-      </div>
+      {association ? null : (
+        <div className="pa-field">Companies to watch
+          <span className="pa-hint">Competitors, partners or providers. Matters and news that name them are flagged, for example a decision aimed at Visa and Mastercard.</span>
+          <TagInput value={v.watch} onChange={(watch) => set({ watch })} placeholder="Type a name and press Enter" label="Companies to watch" />
+        </div>
+      )}
     </div>
   );
 }
@@ -159,8 +163,10 @@ export function MarketPicker({ org, v, set }) {
   const { allowed, limit } = countryRule(org);
   const one = limit === 1;
   const byRegion = SUBREGIONS.map(([k, name, codes]) => [k, name, AFRICAN_COUNTRIES.filter(([c]) => codes.includes(c) && allowed.includes(c))]).filter(([, , cs]) => cs.length);
-  const possible = BLOCS.filter(([, , members]) => members.some((c) => v.countries.includes(c)));
+  const withBlocs = org.rules?.blocs !== false; // the free plans cover one country and no regional bodies
+  const possible = withBlocs ? BLOCS.filter(([, , members]) => members.some((c) => v.countries.includes(c))) : [];
   const chooseCountries = (countries) => {
+    if (!withBlocs) return set({ countries, blocs: [] });
     // keep the regional bodies still possible; tick the new ones by default
     const before = new Set(BLOCS.filter(([, , m]) => m.some((c) => v.countries.includes(c))).map(([k]) => k));
     const now = BLOCS.filter(([, , m]) => m.some((c) => countries.includes(c))).map(([k]) => k);
@@ -176,7 +182,7 @@ export function MarketPicker({ org, v, set }) {
     <div className="pa-form">
       <div className="pa-field">{one ? 'Your country' : `Your countries (up to ${limit})`}
         <span className="pa-hint">{one
-          ? (org.association ? 'Your plan covers one country: the one your association works in. If your members work across several, write to us.' : 'Your plan covers one country. Policy Advisory covers every country in a subregion, and you can try it free for a month.')
+          ? (org.association ? 'Your plan covers one country: the one your association works in. If your members work across several, write to us.' : 'Your plan covers one country. Policy Advisory covers every country in a subregion and its regional bodies.')
           : `Your plan covers ${org.subregions.map((k) => SUBREGIONS.find((s) => s[0] === k)?.[1]).filter(Boolean).join(' and ') || 'these countries'}. Choose the ones you follow: ${v.countries.length} of ${limit} chosen.`}</span>
         <div className="pa-regions">
           {byRegion.map(([k, name, cs]) => (
@@ -189,7 +195,12 @@ export function MarketPicker({ org, v, set }) {
           ))}
         </div>
       </div>
-      <div className="pa-field">Regional bodies
+      {withBlocs ? null : (
+        <p className="pa-note" style={{ margin: 0 }}>{org.association
+          ? 'Regional bodies, such as the EAC, COMESA or ECOWAS, come with the Policy Desk annual retainer.'
+          : 'Regional bodies, such as the EAC, COMESA or ECOWAS, come with Policy Advisory, which also covers every country in your subregion.'}</p>
+      )}
+      {withBlocs ? <div className="pa-field">Regional bodies
         <span className="pa-hint">{v.countries.length ? 'The regional bodies your countries belong to. Their rules, payment systems and competition authorities can apply across borders. Untick any you do not need.' : 'Choose a country first.'}</span>
         {possible.length ? (
           <ul className="pa-blocs">
@@ -207,7 +218,7 @@ export function MarketPicker({ org, v, set }) {
             })}
           </ul>
         ) : null}
-      </div>
+      </div> : null}
     </div>
   );
 }
@@ -215,5 +226,5 @@ export function MarketPicker({ org, v, set }) {
 // The values the editors work on, from what the portal knows about the organisation
 export const choicesOf = (org) => ({
   about: org.about || '', sectors: org.sectors || [], dpi: org.dpi || [], names: org.names?.length ? org.names : [org.name],
-  watch: org.watch || [], topics: org.topics || [], countries: org.countries || [], blocs: org.blocs || [],
+  watch: org.association ? [] : org.watch || [], topics: org.topics || [], countries: org.countries || [], blocs: org.blocs || [],
 });

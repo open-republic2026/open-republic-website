@@ -31,7 +31,7 @@ export default function Onboarding({ data, as, onDone }) {
     window.scrollTo(0, 0);
   };
   const forStep = [
-    () => ({ about: v.about, sectors: v.sectors, dpi: v.dpi, names: v.names, watch: v.watch }),
+    () => ({ about: v.about, sectors: v.sectors, dpi: v.dpi, names: v.names, ...(org.association ? {} : { watch: v.watch }) }),
     () => ({ topics: v.topics }),
     () => ({ countries: v.countries, blocs: v.blocs }),
     () => ({ finish: true }),
@@ -47,7 +47,7 @@ export default function Onboarding({ data, as, onDone }) {
         <p className="pa-lead">{[
           'Tell us what you do, and Policy Atlas will follow the policy that could affect you. It takes a few minutes, and you can change any of it later in Settings.',
           'Choose the topics you follow. The list is broad on purpose: pick as many as you like, and add more whenever you need to.',
-          `Choose ${limit === 1 ? 'the country' : 'the countries'} you follow, and the regional bodies whose rules reach ${limit === 1 ? 'it' : 'them'}.`,
+          org.rules?.blocs === false ? 'Choose the country you follow.' : `Choose ${limit === 1 ? 'the country' : 'the countries'} you follow, and the regional bodies whose rules reach ${limit === 1 ? 'it' : 'them'}.`,
           'Check your choices. When you finish, Policy Atlas starts tracking for you straight away.',
         ][step]}</p>
       </div>
@@ -63,10 +63,10 @@ export default function Onboarding({ data, as, onDone }) {
             <dl className="pa-review">
               <dt>{org.association ? 'Your members include' : 'Your company is'}</dt><dd>{v.sectors.length ? and(v.sectors.map(sectorName)) : 'Not said'}</dd>
               <dt>Names flagged as aimed at you</dt><dd>{v.names.length ? v.names.join(', ') : 'None'}</dd>
-              <dt>{org.association ? 'Members you watch' : 'Companies you watch'}</dt><dd>{v.watch.length ? v.watch.join(', ') : 'None'}</dd>
+              {org.association ? null : <><dt>Companies you watch</dt><dd>{v.watch.length ? v.watch.join(', ') : 'None'}</dd></>}
               <dt>Topics · {v.topics.length}</dt><dd>{v.topics.slice(0, 10).map(topicName).join(', ')}{v.topics.length > 10 ? ` and ${v.topics.length - 10} more` : ''}</dd>
               <dt>{v.countries.length === 1 ? 'Country' : 'Countries'}</dt><dd>{and(v.countries.map(jurisdictionName))}</dd>
-              <dt>Regional bodies</dt><dd>{v.blocs.length ? and(v.blocs.map(jurisdictionName)) : 'None'}</dd>
+              {org.rules?.blocs === false ? null : <><dt>Regional bodies</dt><dd>{v.blocs.length ? and(v.blocs.map(jurisdictionName)) : 'None'}</dd></>}
             </dl>
             <div className="pa-note">
               <strong>What happens next.</strong> Policy Atlas brings together every policy matter in your markets, from the past year and now, with where each stands. It follows the news as it comes in and the events policymakers attend. It flags what could matter to you, and keeps what is aimed at you by name apart from what affects everyone. Where we are still adding a market, you will see it marked, and its matters appear as they are added.

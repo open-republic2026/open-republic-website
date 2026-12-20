@@ -9,7 +9,7 @@
 import {
   countriesOf, blocsFor, jurisdictionsFor, rulesFor, planName, planKind, isAssociationPlan, areaName, topicName,
   sectorName, areasOfTopics, TOPICS, SECTORS, DPI, BLOCS, AFRICA, SUBREGIONS, REQUEST_KINDS,
-  REQUEST_STATUS, PLANS, freePlanFor, emailDomain,
+  REQUEST_STATUS, PLANS, freePlanFor, emailDomain, NEWS_EVERY, EMAIL_DEFAULTS,
 } from '../../src/lib/atlas/taxonomy.js';
 import { COUNTRY_LIST } from '../../src/lib/country-list.js';
 
@@ -23,7 +23,8 @@ const daysBetween = (a, b) => (new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00
 
 // ---- What the queries return ----
 export const ORG_FIELDS = `_id, name, kind, plan, active, accessUntil, planStart, subregions, countries, blocs, countryLimit,
-  topics, areas, sectors, dpi, about, names, watch, domains, onboardedAt, source, signedUpAt, _createdAt,
+  topics, areas, sectors, dpi, about, names, watch, domains, onboardedAt, source, signedUpAt, _createdAt, emailPrefs, alerted,
+  roundupSent,
   "members": members[]{ _key, name, email, jobTitle, addedAt }`;
 
 export const MATTER_LIST = `_id, "slug": slug.current, title, jurisdiction, authority, type, stage, scope, targets, topics,
@@ -55,6 +56,10 @@ export function namesHit(names, targets) {
   return want.filter(([, n]) => have.some((t) => t === n || ` ${t} `.includes(` ${n} `) || ` ${n} `.includes(` ${t} `))).map(([orig]) => orig);
 }
 
+// The companies an organisation watches. Associations watch none, not even their members (Toch, 20 December 2026):
+// only what names the association itself is aimed at it.
+const watchOf = (org) => (org && (org.kind === 'association' || isAssociationPlan(org.plan)) ? [] : org?.watch || []);
+
 // The topics an organisation follows, and the areas they fall in (organisations set up before topics had areas only)
 const topicsOf = (org) => org?.topics || [];
 const areasOf = (org) => (org?.topics?.length ? areasOfTopics(org.topics) : org?.areas || []);
@@ -70,8 +75,8 @@ export function flagsFor(m, org, today) {
   if (org) {
     const mine = namesHit(org.names, m.targets);
     if (mine.length) { aimed = 'you'; reasons.push({ kind: 'you', text: 'Aimed at ' + mine.join(', ') }); }
-    const watched = namesHit(org.watch, m.targets);
-    if (watched.length) { aimed = aimed || 'watch'; reasons.push({ kind: 'watch', text: (isAssociationPlan(org.plan) ? 'Names a member: ' : 'Names a company you watch: ') + watched.join(', ') }); }
+    const watched = namesHit(watchOf(org), m.targets);
+    if (watched.length) { aimed = aimed || 'watch'; reasons.push({ kind: 'watch', text: 'Names a company you watch: ' + watched.join(', ') }); }
   }
   if (open) reasons.push({ kind: 'deadline', text: 'Open for comment' });
   if (m.importance === 'high') reasons.push({ kind: 'high', text: 'High importance' });
@@ -102,7 +107,7 @@ export function newsFlags(n, org, flaggedMatters) {
   if (!org) return { forYou: false, aimed, reasons };
   const mine = namesHit(org.names, n.mentions);
   if (mine.length) { aimed = 'you'; reasons.push({ kind: 'you', text: 'Names ' + mine.join(', ') }); }
-  const watched = namesHit(org.watch, n.mentions);
+  const watched = namesHit(watchOf(org), n.mentions);
   if (watched.length) { aimed = aimed || 'watch'; reasons.push({ kind: 'watch', text: 'Names ' + watched.join(', ') }); }
   const topics = (n.topics || []).filter((t) => topicsOf(org).includes(t));
   topics.forEach((t) => reasons.push({ kind: 'topic', text: topicName(t) }));
@@ -120,6 +125,32 @@ export function eventFlags(e, org) {
   const reasons = topics.length ? topics.map((t) => ({ kind: 'topic', text: topicName(t) })) : areas.map((a) => ({ kind: 'area', text: areaName(a) }));
   return { forYou: reasons.length > 0 || !(topicsOf(org).length || areasOf(org).length), reasons };
 }
+
+// ---- Policy Tracker's seven policy matters ----
+// Policy Tracker sees at most seven policy matters (Toch, 20 December 2026): the ones that matter most to the client,
+// first what is aimed at it, then what is open for comment, then the rest of what is flagged, then the most recently
+// updated. The others are listed as locked: their country, stage and flag show, the rest is blurred until the client
+// moves to Policy Advisory. A locked matter's title and text never leave the server.
+const rank = (m) => {
+  if (m.stage === 'withdrawn') return 9;
+  if (m.aimed === 'you') return 0;
+  if (m.aimed) return 1;
+  if (m.flagged && m.reasons?.some((r) => r.kind === 'deadline')) return 2;
+  if (m.flagged && m.importance === 'high') return 3;
+  if (m.flagged) return 4;
+  return m.importance === 'high' ? 5 : 6;
+};
+export function visibleIds(matters, limit) {
+  if (!limit || matters.length <= limit) return new Set(matters.map((m) => m._id));
+  const sorted = [...matters].sort((a, b) => rank(a) - rank(b) || String(b.updated || '').localeCompare(String(a.updated || '')));
+  return new Set(sorted.slice(0, limit).map((m) => m._id));
+}
+export const lockedMatter = (m) => ({
+  _id: m._id, locked: true, jurisdiction: m.jurisdiction, stage: m.stage, scope: m.scope, importance: m.importance,
+  updated: m.updated, flagged: m.flagged, aimed: m.aimed, commentDeadline: m.commentDeadline,
+  reasons: (m.reasons || []).filter((r) => ['you', 'watch', 'deadline', 'high'].includes(r.kind)),
+});
+const limitOf = (org) => (org ? rulesFor(org.plan).matterLimit || 0 : 0);
 
 // ---- Plans and what has been used ----
 // The start of the current plan year: the last anniversary of planStart, or 1 January
@@ -155,10 +186,10 @@ export function describeOrg(org, requests = [], today = '') {
     countries, subregions: org.subregions || [], blocs: blocsFor(org, countries), blocsChosen: Array.isArray(org.blocs),
     countryLimit: rules.countries === 'subregion' ? (org.subregions?.length ? 'subregion' : org.countryLimit || 1) : org.countryLimit || rules.countries,
     topics: org.topics || [], areas: areasOf(org), sectors: org.sectors || [], dpi: org.dpi || [],
-    about: org.about || '', names: org.names || [], watch: org.watch || [],
+    about: org.about || '', names: org.names || [], watch: watchOf(org), matterLimit: rules.matterLimit || 0,
     onboarded: !!org.onboardedAt || !!(org.topics?.length || org.areas?.length || org.sectors?.length),
     accessUntil: org.accessUntil || '', planStart: org.planStart || '', domains: org.domains || [],
-    people: (org.members || []).map((m) => ({ key: m._key, name: m.name || '', email: m.email, jobTitle: m.jobTitle || '' })),
+    people: (org.members || []).map((m) => ({ key: m._key, name: m.name || '', email: m.email, jobTitle: m.jobTitle || '', emails: emailsOf(org, m.email) })),
     usage: today ? usage(org, requests, today) : {},
   };
 }
@@ -171,6 +202,12 @@ export function scopeOf(viewer) {
 }
 
 // ---- Reading ----
+// The portal starts with the last 12 months of news and events; a client who chooses a longer or older range on the
+// News or Events page gets it from buildNews or buildEvents (Toch, 20 December 2026: let the client decide the range
+// of their view, rather than fixed windows of four or twelve months)
+export const LOADED_DAYS = 365;
+export const NEWS_CAP = 1000;
+
 // Everything the portal needs to start, in one call
 export async function buildData(db, viewer, today) {
   const scope = scopeOf(viewer);
@@ -179,14 +216,15 @@ export async function buildData(db, viewer, today) {
   const inScope = scope.all ? '' : ' && jurisdiction in $j';
   const [matters, news, events, requests, orgs] = await Promise.all([
     db.query(`*[_type == "atlasIssue"${inScope}] | order(_updatedAt desc){ ${MATTER_LIST} }`, { j }),
-    db.query(`*[_type == "atlasNews" && date >= $since${inScope}] | order(date desc)[0...400]{ ${NEWS_FIELDS} }`, { j, since: dayAdd(today, -365) }),
-    db.query(`*[_type == "atlasEvent" && coalesce(end, start) >= $since${scope.all ? '' : ' && count(jurisdictions[@ in $j]) > 0'}] | order(start asc){ ${EVENT_FIELDS} }`, { j, since: dayAdd(today, -120) }),
+    db.query(`*[_type == "atlasNews" && date >= $since${inScope}] | order(date desc)[0...${NEWS_CAP}]{ ${NEWS_FIELDS} }`, { j, since: dayAdd(today, -LOADED_DAYS) }),
+    db.query(`*[_type == "atlasEvent" && coalesce(end, start) >= $since${scope.all ? '' : ' && count(jurisdictions[@ in $j]) > 0'}] | order(start asc){ ${EVENT_FIELDS} }`, { j, since: dayAdd(today, -LOADED_DAYS) }),
     org ? db.query(`*[_type == "atlasDeepDive" && organisation._ref == $o] | order(coalesce(requestedAt, date) desc){ ${REQUEST_FIELDS} }`, { o: org._id })
       : viewer.staff ? db.query(`*[_type == "atlasDeepDive"] | order(coalesce(requestedAt, date) desc){ ${REQUEST_FIELDS} }`) : [],
     viewer.staff ? db.query(`*[_type == "atlasOrganisation"] | order(name asc){ ${ORG_FIELDS}, notes }`) : [],
   ]);
   const flaggedMatters = matters.map((m) => ({ ...m, ...flagsFor(m, org, today) }));
   const flaggedIds = new Set(flaggedMatters.filter((m) => m.flagged).map((m) => m._id));
+  const visible = visibleIds(flaggedMatters, limitOf(org));
   const covered = new Set(matters.map((m) => m.jurisdiction));
   return {
     user: { email: viewer.email, name: viewer.name, staff: viewer.staff },
@@ -195,13 +233,38 @@ export async function buildData(db, viewer, today) {
     orgs: orgs.map((o) => ({ ...describeOrg(o, requests.filter((r) => r.orgId === o._id), today), active: o.active !== false,
       source: o.source || 'team', joined: o.signedUpAt || (o._createdAt || '').slice(0, 10), notes: o.notes || '',
       open: requests.filter((r) => r.orgId === o._id && !['delivered', 'closed'].includes(r.status)).length })),
-    matters: flaggedMatters,
+    matters: flaggedMatters.map((m) => (visible.has(m._id) ? m : lockedMatter(m))),
+    locked: flaggedMatters.length - visible.size,
     news: news.map((n) => ({ ...n, ...newsFlags(n, org, flaggedIds) })),
     events: events.map((e) => ({ ...e, ...eventFlags(e, org) })),
     requests: requests.map(cleanRequest),
     // the markets Policy Atlas has no matters in yet, so the portal can say they are being added
     building: org ? j.filter((code) => !covered.has(code) && code !== 'AFRICA') : [],
+    loaded: { from: dayAdd(today, -LOADED_DAYS), full: news.length >= NEWS_CAP },
   };
+}
+
+// Policy news between two dates (either may be empty), with the client's flags
+export async function buildNews(db, viewer, { from, to }, today) {
+  const scope = scopeOf(viewer);
+  const j = scope.jurisdictions;
+  const inScope = scope.all ? '' : ' && jurisdiction in $j';
+  const when = `${from ? ' && date >= $from' : ''}${to ? ' && date <= $to' : ''}`;
+  const [news, matters] = await Promise.all([
+    db.query(`*[_type == "atlasNews"${when}${inScope}] | order(date desc)[0...${NEWS_CAP * 3}]{ ${NEWS_FIELDS} }`, { j, from, to }),
+    viewer.org ? db.query(`*[_type == "atlasIssue"${inScope}]{ ${MATTER_LIST} }`, { j }) : [],
+  ]);
+  const flaggedIds = new Set(matters.map((m) => ({ ...m, ...flagsFor(m, viewer.org, today) })).filter((m) => m.flagged).map((m) => m._id));
+  return { from, to, news: news.map((n) => ({ ...n, ...newsFlags(n, viewer.org, flaggedIds) })), full: news.length >= NEWS_CAP * 3 };
+}
+
+// Events between two dates (either may be empty)
+export async function buildEvents(db, viewer, { from, to }, today) {
+  const scope = scopeOf(viewer);
+  const when = `${from ? ' && coalesce(end, start) >= $from' : ''}${to ? ' && start <= $to' : ''}`;
+  const events = await db.query(`*[_type == "atlasEvent"${when}${scope.all ? '' : ' && count(jurisdictions[@ in $j]) > 0'}] | order(start asc){ ${EVENT_FIELDS} }`,
+    { j: scope.jurisdictions, from, to });
+  return { from, to, today, events: events.map((e) => ({ ...e, ...eventFlags(e, viewer.org) })) };
 }
 
 const LEGACY_STATUS = { requested: 'received', writing: 'drafting' };
@@ -214,6 +277,11 @@ export async function buildMatter(db, viewer, slug, today) {
   const found = await db.query(`*[_type == "atlasIssue" && slug.current == $slug${inScope}][0]{ ${MATTER_FULL}${viewer.staff ? ', notes' : ''} }`, { slug, j: scope.jurisdictions });
   if (!found) return null;
   const org = viewer.org;
+  if (limitOf(org)) {
+    const all = await db.query(`*[_type == "atlasIssue" && jurisdiction in $j]{ ${MATTER_LIST} }`, { j: scope.jurisdictions });
+    const flagged = all.map((m) => ({ ...m, ...flagsFor(m, org, today) }));
+    if (!visibleIds(flagged, limitOf(org)).has(found._id)) return { locked: true, matter: lockedMatter({ ...found, ...flagsFor(found, org, today) }), news: [], requests: [] };
+  }
   const [news, requests] = await Promise.all([
     db.query(`*[_type == "atlasNews" && $id in matters[]._ref] | order(date desc){ ${NEWS_FIELDS} }`, { id: found._id }),
     org ? db.query(`*[_type == "atlasDeepDive" && organisation._ref == $o && $id in issues[]._ref] | order(coalesce(requestedAt, date) desc){ ${REQUEST_FIELDS} }`, { o: org._id, id: found._id })
@@ -253,7 +321,7 @@ export function setupPatch(org, body, now) {
   if ('sectors' in body) set.sectors = cleanList(body.sectors, 20, 40).filter((s) => SECTOR_KEYS.has(s));
   if ('dpi' in body) set.dpi = cleanList(body.dpi, 6, 40).filter((s) => DPI_KEYS.has(s));
   if ('names' in body) set.names = cleanList(body.names, 12, 80);
-  if ('watch' in body) set.watch = cleanList(body.watch, 40, 80);
+  if ('watch' in body) set.watch = org.kind === 'association' || isAssociationPlan(org.plan) ? [] : cleanList(body.watch, 40, 80);
   if ('topics' in body) {
     set.topics = cleanList(body.topics, TOPICS.length, 40).filter((t) => TOPIC_KEYS.has(t));
     if (!set.topics.length) return { error: 'Choose at least one topic to track.' };
@@ -267,7 +335,8 @@ export function setupPatch(org, body, now) {
     if (countries.length > limit) return { error: limit === 1 ? 'Your plan covers one country. Choose one, or ask us about upgrading.' : `Your plan covers up to ${limit} countries.` };
     set.countries = countries;
   }
-  if ('blocs' in body) {
+  if ('blocs' in body && rulesFor(org.plan).blocs === false) set.blocs = [];
+  else if ('blocs' in body) {
     const countries = set.countries || countriesOf(org);
     const possible = new Set(BLOCS.filter(([, , members]) => members.some((c) => countries.includes(c))).map(([code]) => code));
     set.blocs = cleanList(body.blocs, BLOCS.length, 10).filter((b) => possible.has(b));
@@ -305,7 +374,8 @@ export function canAsk(org, kind, requests, today) {
   if (!org) return { ok: kind === 'question' };
   const rules = rulesFor(org.plan);
   if (!rules.asks.includes(kind)) {
-    if (kind === 'deep-dive') return { ok: false, why: isAssociationPlan(org.plan) ? 'Deep dives come with the Policy Desk annual retainer.' : 'Deep dives come with Policy Advisory, which you can try free for one month.' };
+    if (kind === 'deep-dive') return { ok: false, why: isAssociationPlan(org.plan) ? 'Deep dives come with the Policy Desk annual retainer.' : 'Deep dives come with Policy Advisory.' };
+    if (kind === 'question') return { ok: false, why: 'Questions to our specialists come with Policy Advisory.' };
     if (kind === 'introduction') return { ok: false, why: 'Introductions to policymakers come with Policy Engagement.' };
     if (kind === 'policy-response') return { ok: false, why: 'Policy responses are for associations on the Policy Desk.' };
     return { ok: false, why: 'That is not part of your plan.' };
@@ -320,7 +390,7 @@ export function staffOrgPatch(body, org, today) {
   if ('name' in body && clean(body.name, 120)) set.name = clean(body.name, 120);
   if ('plan' in body && PLANS.some((p) => p[0] === body.plan) && body.plan !== org?.plan) {
     set.plan = body.plan; set.kind = planKind(body.plan);
-    if (!('planStart' in body)) set.planStart = today; // a new plan starts its year (and a trial its month) today
+    if (!('planStart' in body)) set.planStart = today; // a new plan starts its year today
   }
   if ('domains' in body) set.domains = cleanList(body.domains, 10, 80).map((d) => d.toLowerCase().replace(/^@/, '')).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
   if ('active' in body) set.active = !!body.active;
@@ -346,4 +416,174 @@ export function staffRequestPatch(body, { today, key }) {
   const text = String(body.update || '').trim().slice(0, 2000);
   if (text) insert.push({ _key: key, _type: 'update', date: today, text });
   return { set, insert };
+}
+
+// ---- The emails a client's people get ----
+// Toch, 20 December 2026: each person chooses in Settings. Policy matter emails come by themselves whenever a policy
+// matter is added in the client's markets or moves to a new stage (opening for comment is a stage), and a story that
+// names the client comes at once with them. Policy news comes as a roundup if the person wants it: every day, every
+// week or every 2, 3 or 4 weeks on the weekday they pick, or every month on the date they pick. An hourly job
+// (netlify/functions/atlas-alerts.mjs) sends both.
+//
+// Policy matter emails compare what there is now with what the organisation has already been told (its "alerted"
+// keys), so nothing is sent twice. Setting up, or changing what it tracks, records everything already there, so a
+// client hears only about what is new from then on.
+//   new:<matter>   a policy matter in the client's markets      stage:<matter>:<stage>   the stage it was at when told
+//   news:<story>   a story that names the client (or a company it watches)
+export function emailsOf(org, email) {
+  const e = String(email || '').toLowerCase();
+  const saved = (org?.emailPrefs || []).find((p) => String(p.email || '').toLowerCase() === e) || {};
+  const out = { ...EMAIL_DEFAULTS };
+  if (typeof saved.matters === 'boolean') out.matters = saved.matters;
+  if (NEWS_EVERY.some(([k]) => k === saved.news)) out.news = saved.news;
+  if (saved.weekday >= 1 && saved.weekday <= 7) out.weekday = saved.weekday;
+  if (saved.monthday >= 1 && saved.monthday <= 31) out.monthday = saved.monthday;
+  return out;
+}
+
+// A person changes their own emails
+export function emailsPatch(org, email, body) {
+  const e = String(email || '').toLowerCase();
+  const cur = emailsOf(org, e);
+  const int = (v, lo, hi, fallback) => (Number.isInteger(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : fallback);
+  const next = {
+    matters: 'matters' in body ? body.matters !== false : cur.matters,
+    news: NEWS_EVERY.some(([k]) => k === body.news) ? body.news : cur.news,
+    weekday: 'weekday' in body ? int(body.weekday, 1, 7, cur.weekday) : cur.weekday,
+    monthday: 'monthday' in body ? int(body.monthday, 1, 31, cur.monthday) : cur.monthday,
+  };
+  const member = (org.members || []).find((m) => String(m.email || '').toLowerCase() === e);
+  const rest = (org.emailPrefs || []).filter((p) => String(p.email || '').toLowerCase() !== e);
+  return { set: { emailPrefs: [...rest, { _key: member?._key || e.replace(/[^a-z0-9]/g, '').slice(0, 24), _type: 'emailPrefs', email: e, ...next }] } };
+}
+
+export function alertItems(org, matters, news, today) {
+  const flagged = matters.map((m) => ({ ...m, ...flagsFor(m, org, today) }));
+  const visible = visibleIds(flagged, limitOf(org));
+  const items = [];
+  for (const m of flagged) {
+    const locked = !visible.has(m._id);
+    items.push({ key: `new:${m._id}`, what: 'new', matter: m, locked });
+    items.push({ key: `stage:${m._id}:${m.stage || ''}`, what: 'stage', matter: m, locked });
+  }
+  for (const n of news) {
+    const f = newsFlags(n, org, new Set());
+    if (f.aimed) items.push({ key: `news:${n._id}`, what: 'news', news: { ...n, ...f } });
+  }
+  return items;
+}
+
+// What the organisation is told about, once sent: every key it has had, with only the latest stage of each matter
+const ALERT_KEEP = 4000;
+const toldKeys = (told, items) => [...new Set([...told.filter((k) => !k.startsWith('stage:')), ...items.map((i) => i.key)])].slice(-ALERT_KEEP);
+
+async function alertSources(db, js, today) {
+  const [matters, news] = await Promise.all([
+    db.query(`*[_type == "atlasIssue"${js ? ' && jurisdiction in $j' : ''}]{ ${MATTER_LIST} }`, { j: js || [] }),
+    db.query(`*[_type == "atlasNews" && date >= $since${js ? ' && jurisdiction in $j' : ''}]{ ${NEWS_FIELDS} }`, { j: js || [], since: dayAdd(today, -30) }),
+  ]);
+  return { matters, news };
+}
+
+// Everything an organisation would be told about today, recorded as already told (after set-up or a settings change)
+export async function alertBaseline(db, org, today) {
+  const { matters, news } = await alertSources(db, jurisdictionsFor(org), today);
+  return toldKeys(org.alerted || [], alertItems(org, matters, news, today));
+}
+
+// What is new since the organisation was last told: new matters, matters that moved (with the stage they left) and
+// stories that name it. A new matter is not also reported as having moved.
+export function freshItems(items, told) {
+  const was = new Map();
+  for (const k of told) if (k.startsWith('stage:')) { const [, id, stage] = k.split(':'); was.set(id, stage); }
+  const fresh = items.filter((i) => !told.has(i.key));
+  const isNew = new Set(fresh.filter((i) => i.what === 'new').map((i) => i.matter._id));
+  return fresh.filter((i) => i.what !== 'stage' || (!isNew.has(i.matter._id) && was.has(i.matter._id)))
+    .map((i) => (i.what === 'stage' ? { ...i, from: was.get(i.matter._id) } : i));
+}
+
+// ---- The news roundup ----
+// Roundups go out with the first hourly run from 06:00 GMT on the day they are due (09:00 in Nairobi, 07:00 in Lagos)
+export const ROUNDUP_HOUR = 6;
+const PERIOD_DAYS = { daily: 1, weekly: 7, '2weeks': 14, '3weeks': 21, '4weeks': 28, monthly: 31 };
+const weekdayOf = (date) => ((new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7) + 1; // Monday 1 to Sunday 7
+const monthDays = (date) => new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).getUTCDate();
+
+// Whether a person's roundup is due now (an ISO time), given when their last one went
+export function roundupDue(pref, lastAt, now) {
+  if (!pref || !PERIOD_DAYS[pref.news]) return false;
+  const day = now.slice(0, 10);
+  if (Number(now.slice(11, 13)) < ROUNDUP_HOUR) return false;
+  const last = lastAt ? String(lastAt).slice(0, 10) : '';
+  if (last === day) return false;
+  if (pref.news === 'daily') return true;
+  if (pref.news === 'monthly') return Number(day.slice(8, 10)) === Math.min(pref.monthday, monthDays(day));
+  const weeks = pref.news === 'weekly' ? 1 : Number(pref.news[0]);
+  return weekdayOf(day) === pref.weekday && (!last || daysBetween(last, day) >= weeks * 7 - 3);
+}
+
+// The stories a roundup covers: those added since the last one, and never more than one period back
+export function roundupSince(pref, lastAt, now) {
+  const floor = new Date(Date.parse(now) - (PERIOD_DAYS[pref.news] || 7) * 86400000).toISOString();
+  return lastAt && lastAt > floor ? lastAt : floor;
+}
+
+// ---- The hourly run ----
+// send(message) sends one email. compose({ org, person, items, origin }) writes a policy matter email and
+// composeNews({ org, person, stories, pref, since, byId, origin }) a news roundup. now is an ISO time. forceRoundups
+// sends every roundup now, whatever its day (for the demo, or to test one).
+export async function runAlerts(db, { now, origin, send, compose, composeNews, forceRoundups = false }) {
+  const today = now.slice(0, 10);
+  const orgs = await db.query(`*[_type == "atlasOrganisation" && active != false && defined(onboardedAt)
+    && (!defined(accessUntil) || accessUntil >= $today)]{ ${ORG_FIELDS} }`, { today });
+  const [{ matters, news }, added] = await Promise.all([
+    alertSources(db, null, today),
+    db.query(`*[_type == "atlasNews" && coalesce(_createdAt, date) > $since] | order(date desc){ ${NEWS_FIELDS}, "added": coalesce(_createdAt, date) }`,
+      { since: new Date(Date.parse(now) - 32 * 86400000).toISOString() }),
+  ]);
+  const report = [];
+  for (const org of orgs) {
+    const js = new Set(jurisdictionsFor(org));
+    const mine = matters.filter((m) => js.has(m.jurisdiction));
+    const people = (org.members || []).filter((p) => p.email);
+    const set = {};
+
+    // policy matter emails
+    const items = alertItems(org, mine, news.filter((n) => js.has(n.jurisdiction)), today);
+    if (!Array.isArray(org.alerted)) set.alerted = toldKeys([], items); // never told anything yet: record, send nothing
+    else {
+      const told = new Set(org.alerted);
+      const fresh = freshItems(items, told);
+      if (fresh.length) {
+        const to = people.filter((p) => emailsOf(org, p.email).matters);
+        for (const person of to) await send({ to: { email: person.email, name: person.name || undefined }, ...compose({ org, person, items: fresh, origin }) });
+        report.push({ org: org._id, what: 'matters', items: fresh.length, people: to.length });
+      }
+      if (fresh.length || items.some((i) => !told.has(i.key))) set.alerted = toldKeys(org.alerted, items);
+    }
+
+    // news roundups, each person on their own day
+    const sent = org.roundupSent || [];
+    const lastOf = (email) => sent.find((s) => s.email === email)?.at || '';
+    const due = people.filter((p) => (forceRoundups ? emailsOf(org, p.email).news !== 'off' : roundupDue(emailsOf(org, p.email), lastOf(p.email), now)));
+    if (due.length) {
+      const flagged = mine.map((m) => ({ ...m, ...flagsFor(m, org, today) }));
+      const visible = visibleIds(flagged, limitOf(org));
+      const flaggedIds = new Set(flagged.filter((m) => m.flagged).map((m) => m._id));
+      const byId = Object.fromEntries(flagged.filter((m) => visible.has(m._id)).map((m) => [m._id, m]));
+      const inScope = added.filter((n) => js.has(n.jurisdiction)).map((n) => ({ ...n, ...newsFlags(n, org, flaggedIds) }));
+      for (const person of due) {
+        const pref = emailsOf(org, person.email);
+        const since = roundupSince(pref, lastOf(person.email), now);
+        const stories = inScope.filter((n) => n.added > since).sort((a, b) => (b.forYou - a.forYou) || String(b.date).localeCompare(String(a.date)));
+        if (stories.length) await send({ to: { email: person.email, name: person.name || undefined }, ...composeNews({ org, person, stories, pref, since, byId, origin }) });
+        report.push({ org: org._id, what: 'news', person: person.email, stories: stories.length });
+      }
+      // recorded even when there was nothing new, so the next roundup starts from here
+      const keep = sent.filter((s) => !due.some((p) => p.email === s.email));
+      set.roundupSent = [...keep, ...due.map((p) => ({ _key: p._key || p.email.replace(/[^a-z0-9]/gi, '').slice(0, 24), _type: 'roundupSent', email: p.email, at: now }))];
+    }
+    if (Object.keys(set).length) await db.mutate([{ patch: { id: org._id, set } }]);
+  }
+  return report;
 }

@@ -18,7 +18,7 @@
 //   PUBLIC_SANITY_PROJECT_ID: the website's Sanity project
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { ORG_FIELDS } from './atlas-core.mjs';
-import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain } from '../../src/lib/atlas/taxonomy.js';
+import { planName, requestKindName, requestStatusName, jurisdictionName, emailDomain, stageName, newsEveryLabel } from '../../src/lib/atlas/taxonomy.js';
 
 export const COOKIE = 'or_atlas';
 const SESSION_DAYS = 30;
@@ -58,6 +58,9 @@ export function readToken(token, purpose) {
 }
 
 export const linkToken = (email) => makeToken('link', { e: email }, LINK_MINUTES);
+// Where a sign-in link opens: the page the person was on (an alert email's link to a matter, say), or the overview
+export const safeNext = (n) => (typeof n === 'string' && /^\/(?!\/)[\w\-/?=&%.]{0,200}$/.test(n) ? n : '');
+export const signInLink = (origin, email, next) => `${origin}/api/atlas/verify?t=${linkToken(email)}${safeNext(next) ? '&n=' + encodeURIComponent(safeNext(next)) : ''}`;
 // sign-up: the email, the organisation's name and kind, and the person's name, signed until they confirm
 export const joinToken = ({ email, organisation, kind, person }) => makeToken('join', { e: email, o: organisation, k: kind, m: person }, 24 * 60);
 export const sessionToken = (email) => makeToken('session', { e: email }, SESSION_DAYS * 24 * 60);
@@ -224,4 +227,106 @@ export function clientUpdateEmail({ request, text, status, origin }) {
     ...(status && !delivered ? [`Where it stands: ${requestStatusName(status)}.`] : []),
   ];
   return { subject: delivered ? `Ready on Policy Atlas: ${request.title}` : `Update on Policy Atlas: ${request.title}`, ...card(lines, 'Open your requests', `${origin}/atlas/#/requests`, 'Reply to this email to write to the team.') };
+}
+
+// ---- The emails people choose in Settings (sent by the hourly run, netlify/functions/atlas-alerts.mjs) ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (d) => (d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}` : '');
+const SHELL = (inner, footer) => `<div style="background:#F4F8FB;padding:32px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-top:4px solid #F7C941;width:100%">
+<tr><td style="background:#092847;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">Policy Atlas <span style="color:#C9D6E3;font-weight:400;font-size:14px">&nbsp;Open Republic</span></td></tr>
+${inner}
+<tr><td style="padding:8px 28px 28px;font-size:13px;color:#4F5B66;line-height:1.5">${footer}</td></tr>
+</table></div>`;
+const KICKER = 'margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#137BB0';
+const cut = (t, n) => (t && t.length > n ? t.slice(0, n - 3).replace(/\s+\S*$/, '') + '…' : t || '');
+
+// A policy matter email: new policy matters, matters that moved to a new stage, and stories that name the client.
+// Each item links straight to the matter in Policy Atlas (sign-in brings the person back to it).
+export function alertEmail({ org, items, origin }) {
+  const byMatter = new Map();
+  const stories = [];
+  for (const i of items) {
+    if (i.news) { stories.push(i.news); continue; }
+    const g = byMatter.get(i.matter._id) || { m: i.matter, locked: i.locked };
+    if (i.what === 'new') g.isNew = true;
+    if (i.what === 'stage') g.from = i.from;
+    byMatter.set(i.matter._id, g);
+  }
+  const weight = (g) => (g.m.aimed ? 0 : g.m.stage === 'consultation' ? 1 : g.m.flagged ? 2 : 3);
+  const groups = [...byMatter.values()].sort((a, b) => weight(a) - weight(b) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+  const open = (m) => `Open for comment${m.commentDeadline ? ` until ${day(m.commentDeadline)}` : ''}`;
+  const label = (g) => [
+    g.isNew ? 'New policy matter' : g.m.stage === 'consultation' ? open(g.m) : `Moved to ${stageName(g.m.stage)}${g.from ? ` from ${stageName(g.from)}` : ''}`,
+    g.isNew && g.m.stage === 'consultation' ? open(g.m) : '',
+    g.m.aimed ? (g.m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch') : g.m.flagged ? 'Flagged for you' : '',
+  ].filter(Boolean).join(' · ');
+  const place = (code) => jurisdictionName(code);
+  const link = (g) => (g.locked ? `${origin}/atlas/#/matters` : `${origin}/atlas/#/matter/${g.m.slug}`);
+  const lineHtml = (g) => `<tr><td style="padding:14px 0;border-top:1px solid #D5DDE5">
+<p style="${KICKER}">${esc(label(g))}</p>
+${g.locked
+    ? `<p style="margin:0 0 6px;font-size:16px;color:#092847"><strong>A policy matter in ${esc(place(g.m.jurisdiction))}</strong></p><p style="margin:0 0 8px;font-size:14.5px;color:#404041">It is beyond the seven policy matters Policy Tracker shows. Policy Advisory shows every one.</p>`
+    : `<p style="margin:0 0 6px;font-size:16px;color:#092847"><strong>${esc(g.m.title)}</strong> · ${esc(place(g.m.jurisdiction))}</p>${g.m.summary ? `<p style="margin:0 0 8px;font-size:14.5px;color:#404041">${esc(cut(g.m.summary, 240))}</p>` : ''}`}
+<a href="${esc(link(g))}" style="font-size:14.5px;font-weight:700;color:#137BB0">${g.locked ? 'See it in Policy Atlas' : 'Open in Policy Atlas'}</a></td></tr>`;
+  const storyHtml = (n) => `<tr><td style="padding:14px 0;border-top:1px solid #D5DDE5">
+<p style="${KICKER}">${esc(n.aimed === 'you' ? 'In the news: names you' : 'In the news: names a company you watch')}</p>
+<p style="margin:0 0 6px;font-size:16px;color:#092847"><strong>${esc(n.title)}</strong></p>
+<p style="margin:0 0 8px;font-size:14px;color:#4F5B66">${esc([n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · '))}</p>
+<a href="${esc(`${origin}/atlas/#/news`)}" style="font-size:14.5px;font-weight:700;color:#137BB0">Open in Policy Atlas</a></td></tr>`;
+  const count = groups.length + stories.length;
+  const one = groups.length === 1 && !stories.length ? groups[0] : null;
+  const subject = one && !one.locked ? `${label(one).split(' · ')[0]}: ${one.m.title}` : `${count} updates for ${org.name} on Policy Atlas`;
+  const intro = count === 1 ? `There is an update for ${org.name} on Policy Atlas.` : `There are ${count} updates for ${org.name} on Policy Atlas.`;
+  const settings = `${origin}/atlas/#/settings`;
+  const html = SHELL(`<tr><td style="padding:24px 28px 8px;color:#404041;font-size:16px;line-height:1.55"><p style="margin:0">${esc(intro)}</p></td></tr>
+<tr><td style="padding:0 28px 8px"><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;line-height:1.5">${groups.map(lineHtml).join('')}${stories.map(storyHtml).join('')}</table></td></tr>`,
+  `You get these emails when a policy matter is added in ${esc(org.name)}'s markets or moves to a new stage. To stop them, or to choose your news emails, go to <a href="${esc(settings)}" style="color:#137BB0">Settings</a>.`);
+  const text = [
+    intro,
+    ...groups.map((g) => `${label(g)}\n${g.locked ? `A policy matter in ${place(g.m.jurisdiction)}, beyond the seven Policy Tracker shows.` : `${g.m.title} (${place(g.m.jurisdiction)})`}\n${link(g)}`),
+    ...stories.map((n) => `In the news: ${n.title} (${[n.publisher, day(n.date)].filter(Boolean).join(', ')})\n${origin}/atlas/#/news`),
+    `To stop these emails, or to choose your news emails, go to Settings: ${settings}`,
+  ].join('\n\n');
+  return { subject, html, text };
+}
+
+// The news roundup: the stories added in the person's markets since the last one, those for them first
+const ROUNDUP_SHOWS = 12;
+export function newsEmail({ org, person, stories, pref, since, byId = {}, origin }) {
+  const forYou = stories.filter((n) => n.forYou);
+  const rest = stories.filter((n) => !n.forYou);
+  const shown = [...forYou.slice(0, ROUNDUP_SHOWS), ...rest.slice(0, Math.max(4, ROUNDUP_SHOWS - forYou.length))];
+  const more = stories.length - shown.length;
+  const place = (code) => jurisdictionName(code);
+  const newsLink = `${origin}/atlas/#/news`;
+  const matterOf = (n) => (n.matters || []).map((id) => byId[id]).find(Boolean);
+  const storyHtml = (n) => {
+    const m = matterOf(n);
+    return `<tr><td style="padding:14px 0;border-top:1px solid #D5DDE5">
+${n.aimed ? `<p style="${KICKER}">${esc(n.aimed === 'you' ? 'Names you' : 'Names a company you watch')}</p>` : ''}
+<p style="margin:0 0 4px;font-size:16px;color:#092847"><a href="${esc(n.url)}" style="color:#092847;font-weight:700;text-decoration:none">${esc(n.title)}</a></p>
+<p style="margin:0 0 6px;font-size:14px;color:#4F5B66">${esc([n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · '))}</p>
+${n.summary ? `<p style="margin:0 0 6px;font-size:14.5px;color:#404041">${esc(cut(n.summary, 220))}</p>` : ''}
+${m ? `<p style="margin:0;font-size:14px"><span style="color:#4F5B66">Policy matter: </span><a href="${esc(`${origin}/atlas/#/matter/${m.slug}`)}" style="color:#137BB0;font-weight:600">${esc(m.title)}</a></p>` : ''}</td></tr>`;
+  };
+  const section = (title, list) => (list.length ? `<tr><td style="padding:18px 28px 0"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#092847">${esc(title)}</p></td></tr>
+<tr><td style="padding:0 28px"><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;line-height:1.5">${list.map(storyHtml).join('')}</table></td></tr>` : '');
+  const shownForYou = shown.filter((n) => n.forYou);
+  const shownRest = shown.filter((n) => !n.forYou);
+  const sinceDay = day(String(since).slice(0, 10));
+  const intro = `${stories.length === 1 ? 'One story' : `${stories.length} stories`} in ${org.name}'s markets since ${sinceDay}${forYou.length ? `, ${forYou.length} of them on your topics or about you` : ''}.`;
+  const subject = `Policy news for ${org.name}: ${stories.length === 1 ? '1 story' : `${stories.length} stories`}${forYou.length ? `, ${forYou.length} for you` : ''}`;
+  const settings = `${origin}/atlas/#/settings`;
+  const html = SHELL(`<tr><td style="padding:24px 28px 0;color:#404041;font-size:16px;line-height:1.55"><p style="margin:0 0 4px;font-size:20px;font-weight:700;color:#092847">Your policy news</p><p style="margin:0">${esc(intro)}</p></td></tr>
+${section('For you', shownForYou)}${section(shownForYou.length ? 'Also in your markets' : 'In your markets', shownRest)}
+<tr><td style="padding:18px 28px 12px"><a href="${esc(newsLink)}" style="display:inline-block;background:#137BB0;color:#ffffff;font-weight:700;font-size:15px;padding:11px 20px;text-decoration:none">${more > 0 ? `See all ${stories.length} in Policy Atlas` : 'Open the news in Policy Atlas'}</a></td></tr>`,
+  `You chose news emails ${esc(newsEveryLabel(pref))}. To change that, or to stop them, go to <a href="${esc(settings)}" style="color:#137BB0">Settings</a>.`);
+  const text = [
+    `Your policy news. ${intro}`,
+    ...shown.map((n) => { const m = matterOf(n); return `${n.aimed ? (n.aimed === 'you' ? '[Names you] ' : '[Names a company you watch] ') : ''}${n.title}\n${[n.publisher, day(n.date), place(n.jurisdiction)].filter(Boolean).join(' · ')}\n${n.url}${m ? `\nPolicy matter: ${m.title} ${origin}/atlas/#/matter/${m.slug}` : ''}`; }),
+    more > 0 ? `And ${more} more in Policy Atlas: ${newsLink}` : `Open the news in Policy Atlas: ${newsLink}`,
+    `You chose news emails ${newsEveryLabel(pref)}. To change that, go to Settings: ${settings}`,
+  ].join('\n\n');
+  return { subject, html, text };
 }

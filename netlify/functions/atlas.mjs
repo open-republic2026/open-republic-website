@@ -1,5 +1,6 @@
 // Policy Atlas API, used by the portal at /atlas/ (src/components/atlas/). Every address is under /api/atlas/:
-//   POST sign-in    { email }                       emails a sign-in link to anyone with access (same answer either way)
+//   POST sign-in    { email, next }                 emails a sign-in link to anyone with access (same answer either way);
+//                                                    the link opens the page the person was on (next, after the #)
 //   POST sign-up    { email, organisation, kind, person }  emails a link to confirm; confirming sets up the
 //                                                    organisation on its free plan, or joins colleagues already on it
 //   GET  verify?t=  (the email link)                starts a 30-day session and opens the portal
@@ -8,6 +9,11 @@
 //   GET  matter?slug=                               one policy matter in full, with its news and requests
 //   POST setup      { about, sectors, dpi, names, watch, topics, countries, blocs, finish }  what the client tracks
 //   POST people     { add: { email, name } } | { remove: key }             colleagues who can sign in
+//   POST emails     { matters, news, weekday, monthday }   the signed-in person's emails: policy matter emails on or
+//                                                    off, and the news roundup (off, daily, weekly, 2weeks, 3weeks,
+//                                                    4weeks, monthly) with its weekday (1 Monday to 7) or date
+//   GET  news       ?from=&to=                      policy news between two dates (YYYY-MM-DD; either may be left out)
+//   GET  events     ?from=&to=                      events between two dates
 //   POST request    { kind, matter, message }       a deep dive, policy response, introduction, question or upgrade
 //   GET  file?id=                                   a delivered PDF
 // Open Republic's team (an address at open-republic.co) see everything, can look at the portal as any client (?as=<id>)
@@ -18,11 +24,11 @@
 import {
   configured, validEmail, isStaff, orgForEmail, orgForDomain, whoIs, query, mutate, uploadFile, db, today, now, newKey,
   newId, linkToken, joinToken, readToken, sessionToken, sessionCookie, clearCookie, sendEmail, signInEmail, joinEmail,
-  requestEmail, teamNoticeEmail, clientUpdateEmail, teamEmail,
+  requestEmail, teamNoticeEmail, clientUpdateEmail, teamEmail, signInLink, safeNext,
 } from '../lib/atlas.mjs';
 import {
   buildData, buildMatter, setupPatch, newOrgDoc, requestDoc, canAsk, staffOrgPatch, staffRequestPatch, scopeOf,
-  REQUEST_FIELDS, ORG_FIELDS,
+  REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents,
 } from '../lib/atlas-core.mjs';
 import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS } from '../../src/lib/atlas/taxonomy.js';
 
@@ -44,7 +50,7 @@ async function signIn(req, origin) {
   const email = String(data.email || '').trim().toLowerCase();
   if (!validEmail(email)) return json(400, { error: 'Enter a valid email address.' });
   if (isStaff(email) || (await orgForEmail(email))) {
-    const r = await sendEmail({ to: { email }, ...signInEmail(`${origin}/api/atlas/verify?t=${linkToken(email)}`) });
+    const r = await sendEmail({ to: { email }, ...signInEmail(signInLink(origin, email, data.next)) });
     if (!r.ok) return sendFailed();
   }
   return json(200, { ok: true });
@@ -77,7 +83,8 @@ async function signUp(req, origin) {
 // or creates it on its free plan, and opens the set-up steps
 async function verify(url, origin) {
   const signIn = readToken(url.searchParams.get('t'), 'link');
-  if (signIn) return redirect('/atlas/', { 'set-cookie': sessionCookie(sessionToken(signIn.e)) });
+  const next = safeNext(url.searchParams.get('n') || '');
+  if (signIn) return redirect(next ? `/atlas/#${next}` : '/atlas/', { 'set-cookie': sessionCookie(sessionToken(signIn.e)) });
   const join = readToken(url.searchParams.get('j'), 'join');
   if (!join) return redirect('/atlas/?signin=expired');
   const email = join.e;
@@ -104,7 +111,12 @@ async function setup(req, viewer, origin) {
   const first = data.finish && !viewer.org.onboardedAt;
   const { set, error } = setupPatch(viewer.org, data, now());
   if (error) return json(400, { error });
-  if (Object.keys(set).length) await mutate([{ patch: { id: viewer.org._id, set } }]);
+  if (Object.keys(set).length) {
+    // what it tracks changed: what is already there counts as told, so alerts carry only what is new from now on
+    const tracking = ['topics', 'countries', 'blocs', 'names', 'watch', 'sectors'].some((k) => k in set) || set.onboardedAt;
+    if (tracking) set.alerted = await alertBaseline(db, { ...viewer.org, ...set }, today());
+    await mutate([{ patch: { id: viewer.org._id, set } }]);
+  }
   if (first && !viewer.staff) {
     const org = { ...viewer.org, ...set };
     const covered = new Set(await query('array::unique(*[_type == "atlasIssue" && jurisdiction in $j].jurisdiction)', { j: jurisdictionsFor(org) }));
@@ -247,6 +259,10 @@ async function staffUpload(req, url, origin) {
   return json(200, { ok: true });
 }
 
+// The dates a client chose to look at (News, Events): YYYY-MM-DD, or nothing for no limit on that side
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+const range = (url) => ({ from: isDay(url.searchParams.get('from')) ? url.searchParams.get('from') : '', to: isDay(url.searchParams.get('to')) ? url.searchParams.get('to') : '' });
+
 export default async (req) => {
   const url = new URL(req.url);
   const origin = url.origin;
@@ -263,12 +279,21 @@ export default async (req) => {
     const viewer = await whoIs(req, url.searchParams.get('as') || '');
     if (!viewer) return json(401, { error: 'Please sign in.' }, { 'set-cookie': clearCookie() });
     if (op === 'data' && req.method === 'GET') return json(200, await buildData(db, viewer, today()));
+    if (op === 'news' && req.method === 'GET') return json(200, await buildNews(db, viewer, range(url), today()));
+    if (op === 'events' && req.method === 'GET') return json(200, await buildEvents(db, viewer, range(url), today()));
     if ((op === 'matter' || op === 'issue') && req.method === 'GET') {
       const found = await buildMatter(db, viewer, url.searchParams.get('slug') || '', today());
       return found ? json(200, found) : json(404, { error: 'This matter is not in your markets, or it has moved.' });
     }
     if (op === 'setup' && post) return await setup(req, viewer, origin);
     if (op === 'people' && post) return await people(req, viewer, origin);
+    if (op === 'emails' && post) {
+      if (!viewer.org || !(viewer.org.members || []).some((m) => m.email.toLowerCase() === viewer.email)) return json(400, { error: 'Each person on the account chooses their own emails.' });
+      const data = await body(req);
+      const patch = emailsPatch(viewer.org, viewer.email, data);
+      await mutate([{ patch: { id: viewer.org._id, ...patch } }]);
+      return json(200, { ok: true, emails: patch.set.emailPrefs.find((p) => p.email === viewer.email) });
+    }
     if (op === 'request' && post) return await request(req, viewer, origin);
     if (op === 'file' && req.method === 'GET') return await file(viewer, url.searchParams.get('id') || '');
     if (op.startsWith('staff/')) {

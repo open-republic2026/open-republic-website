@@ -4,7 +4,7 @@
 // ecosystem-wide ones (a national payment bill).
 import React, { useMemo } from 'react';
 import { SUBREGIONS, jurisdictionName, requestKindName, requestStatusName } from '../../lib/atlas/taxonomy.js';
-import { MatterList } from './Matters.jsx';
+import { MatterList, LockedNote, upgrade } from './Matters.jsx';
 import { NewsItem } from './News.jsx';
 import { EventItem } from './Events.jsx';
 import { AfricaMap } from './Countries.jsx';
@@ -60,6 +60,7 @@ export default function Overview({ data, index, ask }) {
         {org ? <a className="pa-btn pa-btn-ghost" href="#/settings">Change what you track</a> : null}
       </div>
 
+      {data.locked ? <LockedNote count={data.locked} /> : null}
       {building?.length ? (
         <p className="pa-note" role="status"><strong>Policy Atlas is adding {and(building.map(jurisdictionName))}.</strong> Its policy matters, from the past year and now, appear here as they are added, and so do its news and events.</p>
       ) : null}
@@ -136,7 +137,9 @@ export default function Overview({ data, index, ask }) {
                 {s.open.slice(0, 4).map((m) => (
                   <li key={m._id} className="pa-row" style={{ gridTemplateColumns: 'minmax(0,1fr) auto', padding: '14px 22px' }}>
                     <span style={{ minWidth: 0 }}>
-                      <a className="pa-row-t" style={{ fontSize: '15px' }} href={matterHref(m.slug)}>{m.title}</a>
+                      {m.locked
+                        ? <button type="button" className="pa-linkbtn pa-row-t" style={{ fontSize: '15px', padding: 0, textAlign: 'left', color: '#092847' }} onClick={upgrade}>A consultation on Policy Advisory</button>
+                        : <a className="pa-row-t" style={{ fontSize: '15px' }} href={matterHref(m.slug)}>{m.title}</a>}
                       <span className="pa-row-m" style={{ display: 'block' }}>{place(m.jurisdiction)} · closes {fmtDate(m.commentDeadline)}</span>
                     </span>
                     <span className="pa-pill" style={{ background: '#F7C941' }}>{leftLabel(m.commentDeadline)}</span>

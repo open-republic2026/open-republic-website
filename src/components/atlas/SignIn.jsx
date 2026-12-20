@@ -38,6 +38,8 @@ export default function SignIn() {
   const [{ mode, kind: startKind }, setStart] = useState(startMode);
   const [f, setF] = useState({ email: '', person: '', organisation: '', kind: startKind });
   const [state, setState] = useState(expired ? 'expired' : 'idle');
+  // the page the person was opening (a link in an alert email, say): the sign-in link brings them back to it
+  const [next] = useState(() => { const h = parseHash(); return h.path && !['/', '/sign-up', '/welcome'].includes(h.path) ? window.location.hash.slice(1) : ''; });
   const [error, setError] = useState('');
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const switchTo = (m) => { setStart({ mode: m, kind: f.kind }); setError(''); setState('idle'); window.history.replaceState(null, '', m === 'sign-up' ? '#/sign-up' : '#/'); };
@@ -49,7 +51,7 @@ export default function SignIn() {
     const website = new FormData(e.currentTarget).get('website') || '';
     const r = mode === 'sign-up'
       ? await api('sign-up', { method: 'POST', body: { ...f, website } })
-      : await api('sign-in', { method: 'POST', body: { email: f.email, website } });
+      : await api('sign-in', { method: 'POST', body: { email: f.email, website, next } });
     if (r.ok) return setState('sent');
     setState('idle');
     setError(r.data.error || 'Something went wrong. Please try again.');

@@ -45,8 +45,8 @@ const PD_PHASES = [
 const POLICY = [
   {
     kicker: 'For companies', name: 'Corporate Policy Support', colour: SUN,
-    text: 'For payment companies, fintechs, mobile money providers and banks. We track the policy issues that matter to your business, explain what they mean for you and help you engage the policymakers behind the decisions.',
-    rows: [['Policy Tracker', 'Free forever, for one country'], ['Policy Advisory', 'A whole subregion, with your first month free'], ['Policy Engagement', 'Meetings with the policymakers in your markets']],
+    text: 'For payment companies, fintechs, mobile money providers and banks. We track the policy matters that affect your business, explain what they mean for you and help you engage the policymakers behind the decisions.',
+    rows: [['Policy Tracker', 'Free forever, for one country'], ['Policy Advisory', 'A whole subregion, with deep dives and advice'], ['Policy Engagement', 'Meetings with the policymakers in your markets']],
     primary: ['Start free policy tracking', '/what-we-do/corporate-policy-support/?plan=tracker#sign-up'],
     secondary: ['See the plans', '/what-we-do/corporate-policy-support/'],
   },

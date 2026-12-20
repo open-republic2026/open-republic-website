@@ -62,7 +62,7 @@ function PlanForm({ o, reload }) {
   const [busy, setBusy] = useState(false);
   const set = (patch) => setV((x) => ({ ...x, ...patch }));
   const company = !isAssociationPlan(v.plan);
-  const paid = ['advisory-trial', 'advisory', 'engagement'].includes(v.plan);
+  const paid = ['advisory', 'engagement'].includes(v.plan);
   const save = async () => {
     setBusy(true);
     const body = { id: o.id, ...v, countryLimit: v.countryLimit };

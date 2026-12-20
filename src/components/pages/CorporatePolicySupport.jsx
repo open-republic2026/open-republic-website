@@ -3,8 +3,9 @@
 // companies only, not foundations, NGOs, development partners or governments. Three plans: Policy Tracker
 // (free forever, Policy Atlas for one country, no deep dives; Toch, 17 Dec 2026: one country, not two; 20 Dec 2026:
 // "Policy Atlas is free" for companies, and they sign up and set it up on their own at /atlas/#/sign-up), Policy
-// Advisory (US$55,000 a year: a whole subregion, one deep dive a month of four to eight pages, advice; first month
-// free) and Policy Engagement (US$70,000 a year: adds policymaker introductions, meetings, leadership preparation and
+// Advisory (US$55,000 a year: a whole subregion, one deep dive a month of four to eight pages, advice; Toch, 20 Dec
+// 2026: no free month, and Policy Tracker is one country with no regional bodies, up to seven policy matters and no
+// questions; moving up means the form, a call within 48 hours, an invoice and a contract) and Policy Engagement (US$70,000 a year: adds policymaker introductions, meetings, leadership preparation and
 // one public report a year). The form below is for the paid plans; never say "weekly" for Policy Atlas.
 // Called the Policy Retainer until Toch renamed it on 18 December 2026; /what-we-do/policy-retainer/ redirects here.
 // Policy Atlas sign-up, for the free plan: the portal's own page, no form and no call.
@@ -46,7 +47,8 @@ export const PLANS = [
     who: 'For teams that want to follow policy in one market.',
     plus: '',
     items: [
-      'Policy Atlas, your online policy portal, for one country and its regional bodies',
+      'Policy Atlas, your online policy portal, for one country',
+      'Up to seven policy matters, chosen for what matters most to you',
       'Policy news as it comes in, and the events policymakers attend',
       'Flags on what is aimed at your company and what touches your topics',
       'Set it up yourself in a few minutes',
@@ -54,17 +56,16 @@ export const PLANS = [
     cta: 'Sign up free', href: '/atlas/#/sign-up',
   },
   {
-    key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (first month free, then US$55,000 a year)',
-    // Toch, 17 Dec 2026: clients can try Policy Advisory free for one month; Policy Tracker is free forever
-    trial: 'Try it free for one month', formPrice: 'First month free, then US$55,000 a year',
+    key: 'advisory', name: 'Policy Advisory', price: 'US$55,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Advisory (US$55,000 a year)',
+    formPrice: 'US$55,000 a year',
     who: 'For companies working across a whole region.',
     plus: 'Everything in Policy Tracker, plus:',
     items: [
-      'Every country in your chosen subregion, for example all of East Africa',
+      'Every policy matter in every country of your chosen subregion, for example all of East Africa, and its regional bodies',
       'One deep dive a month, of four to eight pages, delivered in Policy Atlas',
-      'Policy advice and support from our specialists',
+      'Answers to your questions, and policy advice and support from our specialists',
     ],
-    cta: 'Start your free month',
+    cta: 'Choose Policy Advisory',
   },
   {
     key: 'engagement', name: 'Policy Engagement', price: 'US$70,000', per: 'a year', note: 'A year, for a whole subregion', value: 'Policy Engagement (US$70,000 a year)',
@@ -158,7 +159,7 @@ export default class CorporatePolicySupport extends React.Component {
           </div>
           <ol style={{ flex: '2 1 600px', listStyle: 'none', padding: '0', margin: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>
             {[
-              ['01', 'Set up your tracking', 'Sign up with your work email and tell Policy Atlas what your company does, the topics your teams care about, and your countries and regional bodies. It takes a few minutes, and you can change it at any time.'],
+              ['01', 'Set up your tracking', 'Sign up with your work email and tell Policy Atlas what your company does, the topics your teams care about, and your markets. It takes a few minutes, and you can change it at any time.'],
               ['02', 'Policy Atlas', 'Policy Atlas brings together every policy matter in your markets, from the past year and now: laws and bills, regulations, guidelines, consultations, strategies and decisions aimed at named companies. The news comes in as it happens, and what is aimed at you is flagged apart from what affects everyone.'],
               ['03', 'Deep dives on request', 'On a paid plan, if a policy matter is important to you, ask for a deep dive from the matter itself. We write four to eight pages on what has changed, what it means for you and what you could do next, and deliver it in Policy Atlas.'],
               ['04', 'Engage the policymakers', 'With Policy Engagement, when you want to act, we introduce you to the policymakers involved, set up the meetings and prepare your leadership for them.'],
@@ -179,7 +180,7 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '48px' }}>
             <p style={kicker(DEEP)}>{'Plans'}</p>
             <h2 id="pr-plans-h" style={h2}>{'Start free, and grow as you need'}</h2>
-            <p style={lead}>{'Policy Atlas is free for one country, for as long as you like, and you set it up yourself. The paid plans cover every country in your subregion and add deep dives and advice from our specialists, and you can try Policy Advisory free for one month.'}</p>
+            <p style={lead}>{'Policy Atlas is free for one country, for as long as you like, and you set it up yourself. The paid plans cover every policy matter in every country of your subregion and its regional bodies, and add deep dives and advice from our specialists.'}</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '24px', alignItems: 'stretch' }}>
             {PLANS.map((p) => {
@@ -272,7 +273,7 @@ export default class CorporatePolicySupport extends React.Component {
             <div style={{ flex: '1 1 380px', minWidth: '0', padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(DEEP)}>{'Every plan · Online'}</p>
               <h3 style={{ margin: '0', fontSize: '24px', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>{'Policy Atlas, your policy portal'}</h3>
-              <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>{'Policy Atlas keeps every policy matter in your markets in one place, from the first announcement to where it stands today, with the news that moves it and the events where policymakers meet. It is free for one country; the paid plans cover your whole subregion.'}</p>
+              <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>{'Policy Atlas keeps every policy matter in your markets in one place, from the first announcement to where it stands today, with the news that moves it and the events where policymakers meet. It is free for one country; the paid plans cover your whole subregion and its regional bodies.'}</p>
               <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {[
                   'Every policy matter in your markets, from the first announcement to the final rule',
@@ -325,7 +326,7 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(DEEP)}>{'Where we track'}</p>
             <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'Choose your region'}</h2>
-            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'Track one country free, for as long as you like, or try Policy Advisory free for one month and cover every country in a subregion.'}</p>
+            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'Track one country free, for as long as you like, or cover every country in a subregion, and its regional bodies, with Policy Advisory or Policy Engagement.'}</p>
             <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{REGIONS.map((r) => <li key={r} style={{ ...chip, background: '#ffffff', border: `1.5px solid ${NAVY}`, padding: '8px 14px' }}>{r}</li>)}</ul>
             <p style={{ margin: '4px 0 0', fontSize: '15px', lineHeight: '1.55', color: MUTED }}>{'Working in other emerging markets? '}<a href="#sign-up" style={{ color: NAVY, fontWeight: '600' }}>{'Tell us where'}</a>{'.'}</p>
           </div>
@@ -362,9 +363,9 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '420px' }}>
             <p style={kicker(NAVY)}>{'Get started'}</p>
             <h2 id="pr-signup-h" style={h2}>{'Get started with Corporate Policy Support'}</h2>
-            <p style={lead}>{'Policy Tracker is free and you set it up yourself: sign up for Policy Atlas with your work email, then choose your topics, countries and regional bodies.'}</p>
+            <p style={lead}>{'Policy Tracker is free and you set it up yourself: sign up for Policy Atlas with your work email, then choose your topics and your country.'}</p>
             <a href={ATLAS_SIGN_UP} style={{ alignSelf: 'flex-start', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '52px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Sign up for Policy Atlas '}{arrow}</a>
-            <p style={{ ...lead, margin: '8px 0 0' }}>{'For Policy Advisory or Policy Engagement, tell us about your company and the markets you care about, and we will set up a short call.'}</p>
+            <p style={{ ...lead, margin: '8px 0 0' }}>{'For Policy Advisory or Policy Engagement, tell us about your company and the markets you care about. We will contact you within 48 hours, set up your account, and send the invoice and the contract. It usually takes about a week. Already on Policy Advisory? Ask to move to Policy Engagement from Policy Atlas.'}</p>
             <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>{'Prefer to talk first?'}</h3>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads Corporate Policy Support, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
@@ -433,10 +434,10 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
               ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. Corporate Policy Support is tracking built around your own markets and topics, in Policy Atlas, for your team only, with deep dives and engagement on top.'],
-              ['What does the free plan include?', 'Policy Atlas for one country, free for as long as you want it: every policy matter in that country and its regional bodies, the policy news as it comes in, the events policymakers attend, and flags on what is aimed at you. You set it up yourself. Deep dives, advice and every country in your subregion come with Policy Advisory and Policy Engagement.'],
-              ['Can we try Policy Advisory before we commit?', 'Yes. Your first month of Policy Advisory is free, so your team can try everything it includes before you decide. If you do not continue, you can stay on Policy Tracker for free.'],
+              ['What does the free plan include?', 'Policy Atlas for one country, free for as long as you want it: up to seven policy matters in that country, chosen for what matters most to you, the policy news as it comes in, the events policymakers attend, and flags on what is aimed at you. You set it up yourself. Every policy matter, every country in your subregion and its regional bodies, deep dives and answers from our specialists come with Policy Advisory and Policy Engagement.'],
+              ['How do we move to Policy Advisory?', 'Ask from Policy Atlas, or fill in the form on this page. We contact you within 48 hours, set up your account, and send the invoice and the contract. Once it is signed, we switch you to Policy Advisory, usually within a week. Moving from Policy Advisory to Policy Engagement works the same way, with a new contract or an addendum.'],
               ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It keeps every policy matter in your markets in one place, from the past year and now, with where each one stands, the news that moves it and the events where policymakers meet. It flags what is aimed at your company by name apart from what affects the whole market. It is free for one country; the paid plans cover your subregion and keep your deep dives alongside the matters they cover.'],
-              ['Can we change our countries or topics?', 'Yes. Change your topics, countries and regional bodies in Policy Atlas at any time, and it re-checks everything against them at once. Colleagues with the same email domain can join your account.'],
+              ['Can we change our countries or topics?', 'Yes. Change your topics and markets in Policy Atlas at any time, and it re-checks everything against them at once. Colleagues with the same email domain can join your account.'],
               ['How do introductions to policymakers work?', 'With Policy Engagement, we introduce you to the policymakers involved in the policy matters that are important to you, set up the meetings and prepare your leadership with a briefing beforehand. Introductions depend on our capacity and our reach in each market.'],
               ['What is the public report?', 'Sometimes a deep dive is worth sharing more widely. With Policy Engagement, we turn one deep dive a year into a public report on the subject, published with you.'],
             ].map(([q, a]) => (

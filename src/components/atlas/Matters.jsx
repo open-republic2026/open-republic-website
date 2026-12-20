@@ -4,9 +4,33 @@
 // separately from what affects the whole ecosystem in their markets.
 import React, { useMemo } from 'react';
 import { AREAS, TYPES, STAGES, SCOPES, areaName, typeName, topicName, areasOfTopics } from '../../lib/atlas/taxonomy.js';
-import { StagePill, FlagTag, fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, plural, PageHead } from './ui.jsx';
+import { StagePill, FlagTag, fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, plural, PageHead, RangePicker, rangeDates, RANGES } from './ui.jsx';
+
+// A policy matter beyond the seven Policy Tracker shows: its country, stage, date and flag show; its title is blurred
+// filler (the real one never reaches the browser) until the client moves to Policy Advisory
+export const upgrade = () => window.dispatchEvent(new CustomEvent('pa-ask', { detail: { kind: 'upgrade' } }));
+export function LockedRow({ matter: m, org }) {
+  const open = m.stage === 'consultation' && m.commentDeadline && m.commentDeadline >= todayISO();
+  return (
+    <div className="pa-row pa-row-locked">
+      <div style={{ minWidth: 0 }}>
+        {m.flagged || m.aimed ? <div style={{ marginBottom: '6px' }}><FlagTag item={m} association={org?.association} /></div> : null}
+        <p className="pa-row-t pa-blur" aria-hidden="true">{FILLER[(m._id || '').length % FILLER.length]}</p>
+        <p className="pa-row-m"><span className="pa-lock" aria-hidden="true" />A policy matter in {place(m.jurisdiction)}, shown on Policy Advisory</p>
+        <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', padding: 0, marginTop: '6px', fontSize: '14px' }} onClick={upgrade}>Upgrade to Policy Advisory to see it</button>
+      </div>
+      <div className="pa-row-s">
+        <StagePill stage={m.stage} deadline={m.commentDeadline} />
+        {open ? <span style={{ fontSize: '13px', fontWeight: 700, color: '#092847' }}>{leftLabel(m.commentDeadline)}</span> : null}
+        <span className="pa-row-d">Updated <span>{fmtDate(m.updated)}</span></span>
+      </div>
+    </div>
+  );
+}
+const FILLER = ['Draft regulation on the licensing of payment service providers', 'Amendments to the rules on agents and mobile money accounts', 'Consultation on a framework for open banking and data sharing'];
 
 export function MatterRow({ matter: m, org }) {
+  if (m.locked) return <LockedRow matter={m} org={org} />;
   const open = m.stage === 'consultation' && m.commentDeadline && m.commentDeadline >= todayISO();
   const mineTopics = new Set(org?.topics || []);
   // the client's own topics first, highlighted, then the matter's areas
@@ -36,6 +60,16 @@ export function MatterRow({ matter: m, org }) {
   );
 }
 
+// Policy Tracker: how many policy matters are beyond its seven, and the way to see them
+export function LockedNote({ count }) {
+  return (
+    <div className="pa-note" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 20px', alignItems: 'center', justifyContent: 'space-between' }}>
+      <span>Policy Tracker shows the seven policy matters that matter most to you. {count === 1 ? 'One more in your market is' : `${count} more in your market are`} listed here, blurred, until you move to Policy Advisory.</span>
+      <button type="button" className="pa-btn pa-btn-ghost" onClick={upgrade}>Upgrade to Policy Advisory</button>
+    </div>
+  );
+}
+
 export function MatterList({ matters, org, empty }) {
   if (!matters.length) return <p className="pa-empty">{empty || 'No matters match.'}</p>;
   return (
@@ -45,20 +79,23 @@ export function MatterList({ matters, org, empty }) {
   );
 }
 
-const SINCE = [['', 'Any time'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['365', 'Last 12 months']];
+// When a matter was last updated: any time, a recent period or dates the client chooses (Toch, 20 December 2026)
+const SINCE = [['', 'Any time'], ...RANGES.filter(([k]) => k !== 'all')];
 
 export default function Matters({ data, route }) {
   const p = route.params;
   const f = {
     q: p.get('q') || '', country: p.get('country') || '', area: p.get('area') || '', type: p.get('type') || '',
-    stage: p.get('stage') || '', since: p.get('since') || '', show: p.get('show') || (p.get('flagged') === '1' ? 'flagged' : ''),
+    stage: p.get('stage') || '', since: p.get('since') || '', from: p.get('from') || '', to: p.get('to') || '', show: p.get('show') || (p.get('flagged') === '1' ? 'flagged' : ''),
     scope: p.get('scope') || '', sort: p.get('sort') || 'updated',
   };
-  const set = (k, v) => {
-    const next = { ...f, [k]: v };
+  const setMany = (patch) => {
+    const next = { ...f, ...patch };
     window.history.replaceState(null, '', hrefFor('/matters', { ...next, sort: next.sort === 'updated' ? '' : next.sort }));
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
+  const set = (k, v) => setMany({ [k]: v });
+  const when = rangeDates({ range: f.since || 'all', from: f.from, to: f.to }, data.today);
   const all = data.matters;
   const org = data.org;
   const places = useMemo(() => [...new Set(all.map((i) => i.jurisdiction))].sort((a, b) => place(a).localeCompare(place(b))), [all]);
@@ -71,7 +108,7 @@ export default function Matters({ data, route }) {
       && (!f.type || m.type === f.type)
       && (!f.stage || m.stage === f.stage)
       && (!f.scope || (m.scope || 'ecosystem') === f.scope)
-      && (!f.since || daysAgo(m.updated) <= Number(f.since))
+      && (!when.from || String(m.updated || '') >= when.from) && (!when.to || String(m.updated || '') <= when.to)
       && (f.show !== 'flagged' || m.flagged)
       && (f.show !== 'aimed' || m.aimed)
       && (!q || [m.title, m.authority, m.summary, place(m.jurisdiction), ...(m.targets || [])].join(' ').toLowerCase().includes(q)));
@@ -83,7 +120,7 @@ export default function Matters({ data, route }) {
       out = out.slice().sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
     }
     return out;
-  }, [all, f.q, f.country, f.area, f.type, f.stage, f.scope, f.since, f.show, f.sort]);
+  }, [all, f.q, f.country, f.area, f.type, f.stage, f.scope, when.from, when.to, f.show, f.sort]);
 
   const filtered = f.q || f.country || f.area || f.type || f.stage || f.since || f.show || f.scope;
   const opt = (pairs) => pairs.map(([v, t]) => <option key={v} value={v}>{t}</option>);
@@ -113,9 +150,8 @@ export default function Matters({ data, route }) {
           <label className="pa-field">Where it stands
             <select className="pa-select" value={f.stage} onChange={(e) => set('stage', e.target.value)}><option value="">All</option>{opt(STAGES)}</select>
           </label>
-          <label className="pa-field">Updated
-            <select className="pa-select" value={f.since} onChange={(e) => set('since', e.target.value)}>{opt(SINCE)}</select>
-          </label>
+          <RangePicker label="Last updated" value={{ range: f.since, from: f.from, to: f.to }} today={data.today} max={data.today} options={SINCE}
+            onChange={(v) => setMany({ since: v.range, from: v.range === 'custom' ? v.from : '', to: v.range === 'custom' ? v.to : '' })} />
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 24px', marginTop: '12px' }}>
           {org ? (
@@ -139,6 +175,8 @@ export default function Matters({ data, route }) {
           {filtered ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0' }} onClick={() => { window.location.hash = '#/matters'; }}>Clear filters</button> : null}
         </div>
       </div>
+
+      {data.locked ? <LockedNote count={data.locked} /> : null}
 
       <section className="pa-card" aria-labelledby="pa-count">
         <div className="pa-card-h">

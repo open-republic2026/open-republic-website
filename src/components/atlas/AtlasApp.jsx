@@ -105,6 +105,12 @@ export default function AtlasApp() {
   }, [as]);
 
   useEffect(() => { load(); }, [load]);
+  // a locked policy matter's button anywhere in the portal opens the upgrade dialog
+  useEffect(() => {
+    const on = (e) => setAsk({ kind: e.detail?.kind || 'upgrade', matter: null });
+    window.addEventListener('pa-ask', on);
+    return () => window.removeEventListener('pa-ask', on);
+  }, []);
 
   const setAs = (id) => {
     try { id ? sessionStorage.setItem(AS_KEY, id) : sessionStorage.removeItem(AS_KEY); } catch { /* private mode */ }
@@ -174,7 +180,7 @@ export default function AtlasApp() {
         <div className="pa-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 24px', justifyContent: 'space-between', padding: '20px clamp(16px,3.4vw,40px)', fontSize: '13.5px', color: '#4F5B66' }}>
           <span>Policy Atlas by Open Republic. Every matter and story links to its sources; our analysis is not legal advice.</span>
           <span style={{ display: 'flex', gap: '18px' }}>
-            {org ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '13.5px', padding: 0 }} onClick={() => setAsk({ kind: 'question', matter: null })}>Ask us a question</button> : null}
+            {org && org.rules.asks.includes('question') ? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '13.5px', padding: 0 }} onClick={() => setAsk({ kind: 'question', matter: null })}>Ask us a question</button> : null}
             <a href="/privacy/">Privacy</a>
             <a href="/">open-republic.co</a>
           </span>

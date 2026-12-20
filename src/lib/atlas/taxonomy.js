@@ -282,6 +282,7 @@ export function countriesOf(org) {
 // The regional bodies an organisation follows: the ones it chose, or (until it chooses) every body one of its
 // countries belongs to
 export function blocsFor(org, countries = countriesOf(org)) {
+  if (rulesFor(org?.plan).blocs === false) return []; // the free plans cover one country and no regional bodies
   const all = BLOCS.filter(([, , members]) => members.some((c) => countries.includes(c))).map(([code]) => code);
   if (Array.isArray(org?.blocs)) return org.blocs.filter((b) => all.includes(b));
   return all;
@@ -297,7 +298,6 @@ export const jurisdictionsFor = (org) => {
 // [key, name, who it is for]. Self sign-up starts on the free plan for each; the team moves a client to a paid plan.
 export const PLANS = [
   ['tracker', 'Policy Tracker (free)', 'company'],
-  ['advisory-trial', 'Policy Advisory, free first month', 'company'],
   ['advisory', 'Policy Advisory', 'company'],
   ['engagement', 'Policy Engagement', 'company'],
   ['desk-tracking', 'Policy Desk: free policy tracking', 'association'],
@@ -308,27 +308,29 @@ export const planKind = (k) => (PLANS.find((p) => p[0] === k) || [])[2] || 'comp
 export const isAssociationPlan = (k) => planKind(k) === 'association';
 export const freePlanFor = (kind) => (kind === 'association' ? 'desk-tracking' : 'tracker');
 
-// What each plan includes, as on the Corporate Policy Support and Policy Desk pages (20 December 2026).
+// What each plan includes, as on the Corporate Policy Support and Policy Desk pages. Toch, 20 December 2026: Policy
+// Tracker is one country with no regional bodies, at most seven policy matters (the rest flagged but blurred) and no
+// questions; the free plans cover one country only; Policy Advisory has no free month (a client who wants it fills
+// the form, we call within 48 hours, invoice and sign a contract, then switch the plan).
 //   countries: how many countries the client picks itself (subregion: any in the subregions the team set)
+//   blocs: false when the plan follows no regional bodies   matterLimit: how many policy matters the client sees
+//   upgradeTo: the plan the upgrade button offers
 //   deepDives: { per: 'month' | 'year', n }   responses: { per: 'year', n, extra }   responsePrice: without a retainer
 //   asks: what the client can ask for from the portal
 export const PLAN_RULES = {
-  tracker: { countries: 1, asks: ['question', 'upgrade'],
-    includes: ['Policy Atlas for one country', 'Continuous tracking of policy matters, news and events', 'Flags for what could matter to you'],
-    next: 'Policy Advisory adds every country in a subregion and a deep dive a month. Try it free for one month.' },
-  'advisory-trial': { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'question', 'upgrade'],
-    includes: ['Every country in your subregion', 'One deep dive a month, of four to eight pages', 'Advice from our specialists'],
-    next: 'Policy Engagement adds introductions to policymakers and meetings with them.' },
-  advisory: { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'question', 'upgrade'],
-    includes: ['Every country in your subregion', 'One deep dive a month, of four to eight pages', 'Advice from our specialists'],
+  tracker: { countries: 1, blocs: false, matterLimit: 7, asks: ['upgrade'], upgradeTo: 'Policy Advisory',
+    includes: ['Policy Atlas for one country', 'Up to seven policy matters, with the policy news and events in your market', 'Flags for what could matter to you'],
+    next: 'Policy Advisory adds every policy matter, every country in your subregion and its regional bodies, a deep dive a month and our specialists\' answers to your questions.' },
+  advisory: { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'question', 'upgrade'], upgradeTo: 'Policy Engagement',
+    includes: ['Every country in your subregion and its regional bodies', 'One deep dive a month, of four to eight pages', 'Advice from our specialists'],
     next: 'Policy Engagement adds introductions to policymakers and meetings with them.' },
   engagement: { countries: 'subregion', deepDives: { per: 'month', n: 1 }, asks: ['deep-dive', 'introduction', 'question'],
     includes: ['Everything in Policy Advisory', 'Introductions to policymakers and meetings with them', 'Preparation for your leadership', 'One public report a year'] },
-  'desk-tracking': { countries: 1, responsePrice: 'US$5,000', asks: ['policy-response', 'question', 'upgrade'],
+  'desk-tracking': { countries: 1, blocs: false, responsePrice: 'US$5,000', asks: ['policy-response', 'question', 'upgrade'], upgradeTo: 'the annual retainer',
     includes: ['Policy Atlas for your country', 'Continuous tracking of policy matters, news and events', 'Flags for what could matter to your members'],
     next: 'The annual retainer includes 12 policy responses a year and two deep dives, with preparation for the regulator.' },
   'desk-retainer': { countries: 1, responses: { per: 'year', n: 12, extra: 'US$4,000' }, deepDives: { per: 'year', n: 2 }, asks: ['policy-response', 'deep-dive', 'question'],
-    includes: ['12 policy responses a year', 'Two deep dives a year', 'Briefing notes and key messages for each regulator meeting', 'Further policy responses at US$4,000 each'] },
+    includes: ['Your country and its regional bodies', '12 policy responses a year', 'Two deep dives a year', 'Briefing notes and key messages for each regulator meeting', 'Further policy responses at US$4,000 each'] },
 };
 export const rulesFor = (plan) => PLAN_RULES[plan] || PLAN_RULES.tracker;
 export const hasDeepDives = (plan) => !!rulesFor(plan).deepDives;
@@ -358,3 +360,28 @@ export const requestStatusName = (k) => pick(REQUEST_STATUS, k);
 export const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.fr', 'ymail.com', 'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'hotmail.fr', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com', 'gmx.net', 'mail.com', 'yandex.com', 'zoho.com', 'rocketmail.com'];
 export const emailDomain = (email) => String(email || '').toLowerCase().split('@')[1] || '';
 export const isFreeMail = (email) => FREE_MAIL.includes(emailDomain(email));
+
+// ---- The emails each person chooses (Settings) ----
+// Toch, 20 December 2026: policy matter emails come by themselves when a policy matter is added or changes stage, if
+// the person wants them; policy news comes as a roundup, as often as they choose, on the weekday or the date they pick.
+export const NEWS_EVERY = [
+  ['off', 'No news emails'],
+  ['daily', 'Every day'],
+  ['weekly', 'Every week'],
+  ['2weeks', 'Every 2 weeks'],
+  ['3weeks', 'Every 3 weeks'],
+  ['4weeks', 'Every 4 weeks'],
+  ['monthly', 'Every month'],
+];
+export const WEEKDAYS = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [7, 'Sunday']];
+export const EMAIL_DEFAULTS = { matters: true, news: 'weekly', weekday: 1, monthday: 1 };
+export const byWeek = (every) => ['weekly', '2weeks', '3weeks', '4weeks'].includes(every);
+const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+// "every week, on Mondays", "every month, on the 5th"
+export function newsEveryLabel(p) {
+  if (!p || p.news === 'off') return 'no news emails';
+  const every = pick(NEWS_EVERY, p.news).toLowerCase();
+  if (byWeek(p.news)) return `${every}, on ${pick(WEEKDAYS, Number(p.weekday) || 1)}s`;
+  if (p.news === 'monthly') return `${every}, on the ${ordinal(Number(p.monthday) || 1)}`;
+  return every;
+}

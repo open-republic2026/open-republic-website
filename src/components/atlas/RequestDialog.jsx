@@ -20,8 +20,19 @@ function kinds(org) {
     'policy-response': ['Request a policy response', responseHelp],
     introduction: ['Ask for an introduction', 'Tell us whom you would like to meet, or the decision you want to influence, and why now. We will come back with who we suggest and how.'],
     question: ['Ask us a question', 'Our policy team will answer by email.'],
-    upgrade: ['Ask about upgrading', `${org?.rules?.next || 'Tell us what you need.'} Tell us which countries or subregion you need and we will set it up with you.`],
+    upgrade: [org?.rules?.upgradeTo ? `Upgrade to ${org.rules.upgradeTo}` : 'Ask about upgrading', upgradeHelp(org)],
   };
+}
+
+// How moving up works (Toch, 20 December 2026): nothing is switched on the spot. We contact the client within 48 hours,
+// then the invoice and the contract (an addendum for a client already on Policy Advisory); the plan is switched once it
+// is signed, usually within a week.
+function upgradeHelp(org) {
+  const plan = org?.plan;
+  if (plan === 'advisory') return `${org.rules.next} Tell us what you have in mind. We will contact you within 48 hours and agree a new contract or an addendum to your current one; once it is signed, we switch you to Policy Engagement.`;
+  if (plan === 'desk-tracking') return `${org.rules.next} Tell us about your association. We will contact you within 48 hours, set up the retainer and send the invoice and the contract; once it is signed, we switch you over. It usually takes about a week.`;
+  if (plan === 'tracker') return `${org.rules.next} Tell us which countries or subregion you need. We will contact you within 48 hours, set up your account and send the invoice and the contract; once it is signed, we switch you to Policy Advisory. It usually takes about a week.`;
+  return `${org?.rules?.next || ''} Tell us what you need and we will contact you within 48 hours.`.trim();
 }
 
 export default function RequestDialog({ kind, matter, data, as, onClose, onSent }) {

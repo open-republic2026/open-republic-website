@@ -8,7 +8,8 @@
 // leaves it.
 // Below 1100px the menu button opens a full-screen navy menu, the way McKinsey's works on a phone (Toch, 17 December
 // 2026): the five sections in large white type, each opening its own white page of links with "Main menu" to go back,
-// then Talk to us, Schedule a meeting and the languages. It is a <dialog>, so the page behind it cannot be reached
+// then Login, Schedule a meeting and the languages. Login (Toch, 20 December 2026, in place of Talk to us) opens /login/,
+// every way into Open Republic's tools. It is a <dialog>, so the page behind it cannot be reached
 // while it is open; the script in Base.astro opens it and moves between its pages.
 import React from 'react';
 import { NEWSLETTERS } from '../lib/newsletters.js';
@@ -213,7 +214,7 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
               <li><a href="?lang=pt" data-lang="pt" lang="pt" hrefLang="pt"><span>Português</span><span className="or-lang-code">PT</span></a></li>
             </ul>
           </details>
-          <a className="dp-cta" href="/contact/" style={{ background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '600', padding: '0 22px', height: '46px', display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Talk to us</a>
+          <a className="dp-cta" href="/login/" style={{ background: '#092847', color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '600', padding: '0 22px', height: '46px', display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>Login</a>
           <button type="button" className="or-burger" aria-label="Open the menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="or-drawer">
             <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#092847" strokeWidth="2" /></svg>
           </button>
@@ -240,7 +241,7 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
             ))}
           </ul>
           <div className="or-dr-ctas">
-            <a className="or-dr-cta" href="/contact/">Talk to us</a>
+            <a className="or-dr-cta" href="/login/">Login</a>
             <a className="or-dr-cta or-dr-cta-line" href="/schedule-a-meeting/">Schedule a meeting</a>
           </div>
           <div className="or-dr-lang">

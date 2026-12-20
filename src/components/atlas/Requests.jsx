@@ -77,15 +77,15 @@ export default function Requests({ data, as, ask, route }) {
             {asks.includes('policy-response') ? <button type="button" className="pa-btn" onClick={() => ask('policy-response', null)}>Request a policy response</button> : null}
             {asks.includes('deep-dive') ? <button type="button" className={'pa-btn' + (asks.includes('policy-response') ? ' pa-btn-ghost' : '')} onClick={() => ask('deep-dive', null)}>Ask for a deep dive</button> : null}
             {asks.includes('introduction') ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => ask('introduction', null)}>Ask for an introduction</button> : null}
-            <button type="button" className="pa-btn pa-btn-ghost" onClick={() => ask('question', null)}>Ask a question</button>
+            {asks.includes('question') ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => ask('question', null)}>Ask a question</button> : null}
           </div>
         ) : null}
       </PageHead>
       {org ? <UsageLine org={org} /> : null}
-      {org && !asks.includes('deep-dive') && !asks.includes('policy-response') ? (
+      {org && asks.includes('upgrade') && org.rules.next ? (
         <div className="pa-note" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 20px', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>{org.rules.next}</span>
-          <button type="button" className="pa-btn pa-btn-ghost" onClick={() => ask('upgrade', null)}>Ask about upgrading</button>
+          <button type="button" className="pa-btn pa-btn-ghost" onClick={() => ask('upgrade', null)}>{org.rules.upgradeTo ? `Upgrade to ${org.rules.upgradeTo}` : 'Ask about upgrading'}</button>
         </div>
       ) : null}
       {requests.length ? (

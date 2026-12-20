@@ -1,9 +1,10 @@
 // Policy Atlas: events policymakers attend in the client's markets (Toch, 20 December 2026: "relevant events that
-// policymakers would likely attend in the spaces that the client is focused on"). Upcoming first, then the last four
-// months. Each event says who usually attends, how to take part and links to its page.
+// policymakers would likely attend in the spaces that the client is focused on"). Coming up, or past events over the
+// period the client chooses (no fixed four months). Each event says who usually attends, how to take part and links to
+// its page.
 import React, { useMemo } from 'react';
 import { formatName, topicName } from '../../lib/atlas/taxonomy.js';
-import { fmtDate, place, hrefFor, todayISO, plural, PageHead } from './ui.jsx';
+import { fmtDate, place, hrefFor, plural, PageHead, RangePicker, readRange, keepRange, rangeDates, rangeLabel, useRanged, RANGES } from './ui.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function dateRange(start, end) {
@@ -36,20 +37,28 @@ export function EventItem({ item: e, org, compact = false }) {
   );
 }
 
-export default function Events({ data, route }) {
+export default function Events({ data, route, as }) {
   const org = data.org;
   const p = route.params;
-  const f = { when: p.get('when') || 'upcoming', mine: p.get('mine') !== '0' };
-  const set = (k, v) => {
-    const next = { ...f, [k]: v };
-    window.history.replaceState(null, '', hrefFor('/events', { when: next.when === 'upcoming' ? '' : next.when, mine: next.mine ? '' : '0' }));
+  const r = readRange(p, 'events', '180');
+  const f = { when: p.get('when') || 'upcoming', mine: p.get('mine') !== '0', ...r };
+  const setMany = (patch) => {
+    const next = { ...f, ...patch };
+    if ('range' in patch) keepRange('events', { range: next.range, from: next.from, to: next.to });
+    window.history.replaceState(null, '', hrefFor('/events', { when: next.when === 'upcoming' ? '' : next.when, mine: next.mine ? '' : '0',
+      range: next.when === 'past' && next.range !== '180' ? next.range : '', from: next.when === 'past' ? next.from : '', to: next.when === 'past' ? next.to : '' }));
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
-  const today = todayISO();
+  const set = (k, v) => setMany({ [k]: v });
+  const today = data.today;
+  const past = f.when === 'past';
+  const { from, to } = past ? rangeDates(r, today) : { from: today, to: '' };
+  const got = useRanged('events', { from, to }, data, as);
   const list = useMemo(() => {
-    const out = data.events.filter((e) => (!org || !f.mine || e.forYou) && (f.when === 'past' ? (e.end || e.start) < today : (e.end || e.start) >= today));
-    return f.when === 'past' ? out.slice().reverse() : out;
-  }, [data.events, f.when, f.mine, org, today]);
+    const out = (got.list || []).filter((e) => (!org || !f.mine || e.forYou)
+      && (past ? (e.end || e.start) < today && (!from || (e.end || e.start) >= from) && (!to || e.start <= to) : (e.end || e.start) >= today));
+    return past ? out.slice().reverse() : out;
+  }, [got.list, f.mine, org, today, past, from, to]);
 
   return (
     <div className="pa-stack">
@@ -58,14 +67,16 @@ export default function Events({ data, route }) {
       <div className="pa-card" style={{ padding: '14px 22px', display: 'flex', flexWrap: 'wrap', gap: '10px 24px', alignItems: 'center' }}>
         <div className="pa-seg" role="group" aria-label="When">
           <button type="button" aria-pressed={f.when === 'upcoming'} onClick={() => set('when', 'upcoming')}>Coming up</button>
-          <button type="button" aria-pressed={f.when === 'past'} onClick={() => set('when', 'past')}>Past four months</button>
+          <button type="button" aria-pressed={f.when === 'past'} onClick={() => set('when', 'past')}>Past events</button>
         </div>
+        {past ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 16px', alignItems: 'end' }}><RangePicker value={r} today={today} max={today} options={RANGES} onChange={(v) => setMany(v)} /></div> : null}
         {org ? <label className="pa-check"><input type="checkbox" checked={f.mine} onChange={(e) => set('mine', e.target.checked)} /> Only events on my topics</label> : null}
       </div>
       <section className="pa-card" aria-labelledby="pa-ecount">
-        <div className="pa-card-h"><h2 id="pa-ecount" className="pa-h2" aria-live="polite">{plural(list.length, 'event', 'events')}</h2></div>
-        {list.length ? <ul className="pa-rows">{list.map((e) => <li key={e._id}><EventItem item={e} org={org} /></li>)}</ul>
-          : <p className="pa-empty">{f.when === 'past' ? 'No events in the past four months.' : 'No events announced yet in your markets on your topics. Untick "Only events on my topics" to see the rest.'}</p>}
+        <div className="pa-card-h"><h2 id="pa-ecount" className="pa-h2" aria-live="polite">{got.loading ? 'Loading…' : plural(list.length, 'event', 'events')}</h2>{past ? <span className="pa-muted" style={{ fontSize: '14px' }}>{rangeLabel(r, today)}</span> : null}</div>
+        {got.error ? <p className="pa-note pa-note-warn" role="alert">{got.error}</p> : null}
+        {got.loading ? null : list.length ? <ul className="pa-rows">{list.map((e) => <li key={e._id}><EventItem item={e} org={org} /></li>)}</ul>
+          : <p className="pa-empty">{past ? 'No past events in this period. Choose a longer period to see more.' : 'No events announced yet in your markets on your topics. Untick "Only events on my topics" to see the rest.'}</p>}
       </section>
     </div>
   );

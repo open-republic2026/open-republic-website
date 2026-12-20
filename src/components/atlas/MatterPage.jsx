@@ -32,7 +32,7 @@ export function askButtons(org) {
   if (asks.includes('policy-response')) out.push(['policy-response', org.rules.responsePrice ? `Request a policy response (${org.rules.responsePrice})` : 'Request a policy response']);
   if (asks.includes('deep-dive')) out.push(['deep-dive', 'Ask for a deep dive']);
   if (asks.includes('introduction')) out.push(['introduction', 'Ask for an introduction']);
-  out.push(['question', 'Ask us about this']);
+  if (!org || asks.includes('question')) out.push(['question', 'Ask us about this']);
   return out;
 }
 
@@ -47,6 +47,15 @@ function Asks({ org, staff, matter, ask }) {
   }
   const buttons = askButtons(org);
   const asks = org?.rules?.asks || [];
+  if (!buttons.length) {
+    // Policy Tracker: it sees, but asks nothing (Toch, 20 December 2026)
+    return (
+      <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}>{org?.rules?.next || 'Questions to our specialists come with Policy Advisory.'}</p>
+        {asks.includes('upgrade') ? <button type="button" className="pa-btn" onClick={() => ask('upgrade', null)}>{org.rules.upgradeTo ? `Upgrade to ${org.rules.upgradeTo}` : 'Ask about upgrading'}</button> : null}
+      </div>
+    );
+  }
   const lead = asks.includes('policy-response')
     ? `Need to respond? We write the policy response for your association to submit in its own name${org.rules.responsePrice ? `, for a flat fee of ${org.rules.responsePrice}` : ', within your retainer'}.`
     : asks.includes('deep-dive') ? 'Does this matter to you? Ask us for a deep dive: four to eight pages on what has changed, what it means for you and what you could do next.'
@@ -55,7 +64,7 @@ function Asks({ org, staff, matter, ask }) {
     <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.55 }}>{lead}</p>
       {buttons.map(([k, t], i) => <button key={k} type="button" className={'pa-btn' + (i ? ' pa-btn-ghost' : '')} onClick={() => ask(k, matter)}>{t}</button>)}
-      {!asks.includes('deep-dive') && !asks.includes('policy-response') && org?.rules?.next ? <p className="pa-muted" style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5 }}>{org.rules.next} <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '13.5px', padding: 0 }} onClick={() => ask('upgrade', null)}>Ask about it</button></p> : null}
+      {asks.includes('upgrade') && org?.rules?.next ? <p className="pa-muted" style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5 }}>{org.rules.next} <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '13.5px', padding: 0 }} onClick={() => ask('upgrade', null)}>{org.rules.upgradeTo ? `Upgrade to ${org.rules.upgradeTo}` : 'Ask about it'}</button></p> : null}
     </div>
   );
 }
@@ -80,6 +89,29 @@ export default function MatterPage({ slug, data, as, ask }) {
 
   const { matter: m, news, requests } = state;
   const org = data.org;
+  if (state.locked) {
+    return (
+      <article className="pa-stack">
+        {back}
+        <header style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '980px' }}>
+          <p className="pa-kicker">{place(m.jurisdiction)}</p>
+          <h1 className="pa-h1 pa-blur" aria-hidden="true">A policy matter that Policy Advisory shows in full</h1>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', fontSize: '15px' }}>
+            <StagePill stage={m.stage} deadline={m.commentDeadline} />
+            {m.updated ? <span className="pa-muted">Updated {fmtDate(m.updated)}</span> : null}
+          </div>
+        </header>
+        <div className="pa-card" style={{ maxWidth: '760px' }}>
+          <div className="pa-card-b" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h2 className="pa-h2">This policy matter is beyond the seven Policy Tracker shows</h2>
+            <p style={{ margin: 0, fontSize: '15.5px', lineHeight: 1.6 }}>{m.aimed ? 'It names you or a company you watch. ' : m.flagged ? 'It is flagged for you. ' : ''}Policy Tracker shows the seven policy matters that matter most to you in {place(m.jurisdiction)}. Policy Advisory shows every one, with every country in your subregion and its regional bodies, a deep dive a month and answers from our specialists.</p>
+            <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.6, color: '#4F5B66' }}>Ask to upgrade and we will contact you within 48 hours, set up your account, and send the invoice and the contract. It usually takes about a week.</p>
+            <div><button type="button" className="pa-btn" onClick={() => ask('upgrade', null)}>Upgrade to Policy Advisory</button></div>
+          </div>
+        </div>
+      </article>
+    );
+  }
   const open = m.stage === 'consultation' && m.commentDeadline && m.commentDeadline >= todayISO();
   const aimedReasons = (m.reasons || []).filter((r) => r.kind === 'you' || r.kind === 'watch');
   const otherReasons = (m.reasons || []).filter((r) => r.kind !== 'you' && r.kind !== 'watch');
