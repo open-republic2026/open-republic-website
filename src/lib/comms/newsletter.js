@@ -2,7 +2,7 @@
 // becomes the subscriber email (Brevo) and the issue page on the website (an Insight in Sanity).
 //
 // renderEmail() and websiteDoc() are a line-by-line port of newsletter.py in the "Open Republic newsletter kit"
-// artifact (https://claude.ai/artifact/5UZXD6FtcTmFhVnoJ5QS8K, kit version 1797543565-5238, --mode brevo and
+// artifact (https://claude.ai/artifact/5UZXD6FtcTmFhVnoJ5QS8K, kit version 1797963057-3ef6, --mode brevo and
 // --mode website), so an issue edited in Comms comes out exactly as the weekly tasks make it.
 // scripts/comms/test-render.mjs checks that, byte for byte, against the Python script. If newsletter.py changes, change
 // this file the same way and run that test.
