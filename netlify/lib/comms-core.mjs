@@ -10,6 +10,7 @@
 // always have full access.
 import {
   AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
+  LEADS, authorOf, authorFrom, senderOf,
   urlFromAssetId, subjectOf, e as esc,
 } from '../../src/lib/comms/newsletter.js';
 
@@ -60,7 +61,8 @@ export function peopleOf(ctx) {
   if (!ctx.peopleCache) {
     ctx.peopleCache = Promise.resolve(ctx.store.people ? ctx.store.people() : []).catch(() => []).then((list) => (list || [])
       .filter((p) => p && p._id && p.name)
-      .map((p) => ({ id: p._id, name: p.name, title: p.title || '', photo: p.photo || '', email: workEmail(p) })));
+      .map((p) => ({ id: p._id, name: p.name, title: p.title || '', photo: p.photo || '', email: workEmail(p),
+        raw: { _id: p._id, name: p.name, title: p.title || '', photo: p.photoRef || '', email: p.email || '', bookingUrl: p.bookingUrl || '', slug: p.slug || '' } })));
   }
   return ctx.peopleCache;
 }
@@ -73,9 +75,18 @@ export function leadIdsOf(doc) {
 async function leadOf(ctx, area, rec, team) {
   const { doc } = team || await teamOf(ctx);
   const own = typeof rec?.lead === 'string' && rec.lead ? rec.lead : '';
-  const id = own || leadIdsOf(doc)[area] || '';
+  const main = leadIdsOf(doc)[area] || '';
+  const id = own || main;
   const p = id ? (await peopleOf(ctx)).find((x) => x.id === id) : null;
-  return p ? { ...p, own: !!own } : null;
+  return p ? { ...p, own: !!own && own !== main, leadsNewsletter: id === main } : null;
+}
+// How the lead signs the issue (name, title, photo, book a call) and sends it: newsletter.js's author. The four
+// practice leads sign as the kit has them (LEADS); anyone else from their website profile, naming the practice
+// only when they lead the newsletter.
+function authorForLead(lead, area) {
+  if (!lead) return null;
+  if (lead.leadsNewsletter && LEADS[area]?.person === lead.id) return { ...LEADS[area] };
+  return authorFrom(lead.raw || { _id: lead.id, name: lead.name, title: lead.title, email: lead.email }, area, lead.leadsNewsletter);
 }
 // What the viewer may do with one issue: the lead edits and approves it, whatever their role
 async function rightsOn(ctx, viewer, L, team) {
@@ -245,6 +256,9 @@ export async function itemDetail(ctx, id, viewer) {
   if (waiting && campaign && campaign.status !== 'draft') list.push({ level: 'warn', text: `The email in Brevo is already ${campaign.status === 'queued' ? 'scheduled' : campaign.status}.` });
   if (waiting && meta.weekly && addDays(meta.week_end, 8) < today) list.push({ level: 'warn', text: `This covers ${periodLabel(meta)}, more than a week ago: the news may be old by now.` });
   const exact = campaign?.html ? sameHtml(rendered.html, campaign.html) : true;
+  // the person who signs it should be the one who leads it
+  const signer = authorOf(x);
+  if (waiting && may.lead && signer.person !== may.lead.id) list.push({ level: 'warn', text: `The email is signed by ${signer.name || 'someone else'}, but ${may.lead.name} leads this issue. Saving it in the editor signs it from ${may.lead.name.split(' ')[0]}.` });
   const stop = list.some((c) => c.level === 'stop');
   const page = doc ? { title: doc.title, summary: doc.summary, date: doc.date, slug: doc.slug?.current || '', body: doc.body || [],
     image: doc.image?.asset?._ref ? { url: asset?.url || urlFromAssetId(doc.image.asset._ref), alt: asset?.description || '', credit: asset?.creditLine || '', hotspot: doc.image.hotspot || null } : null,
@@ -252,7 +266,7 @@ export async function itemDetail(ctx, id, viewer) {
   return {
     ...r, issueData: x, subject: campaign?.subject || rendered.subject, preheader: campaign?.previewText || x.preheader,
     emailHtml: campaign?.html || rendered.html, emailFromBrevo: !!campaign?.html, exact,
-    campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
+    campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, sender: campaign.sender || null, replyTo: campaign.replyTo || '', scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
     page, checks: list, history: [...(rec?.history || [])].reverse(),
     nextSlot: nextSlot(meta.area, ctx.now), today,
     lead: lead ? { id: lead.id, name: lead.name, title: lead.title, photo: lead.photo, email: lead.email, own: lead.own, access: !!leadAccess } : null,
@@ -292,6 +306,8 @@ export function cleanIssue(input, base) {
     events: (Array.isArray(input.events) ? input.events : []).slice(0, 40).map((v) => ({ name: s(v.name, 200), url: s(v.url, 1000), start: date(v.start), end: date(v.end) || null, organiser: s(v.organiser, 300) || null, location: s(v.location, 300) || null, format: s(v.format, 40) || null, ours: !!v.ours, note: md(v.note) || null })).filter((v) => v.name),
   };
   if (input.subject && s(input.subject, 200) !== `${AREAS[base.area].name} | ${x.headline_lead} ${x.headline_rest}`) x.subject = s(input.subject, 200);
+  // who signs it is not edited here: it follows the issue's lead (saveIssue, setIssueLead)
+  if (base.author) x.author = { ...base.author };
   return x;
 }
 
@@ -313,8 +329,11 @@ function choosePhoto(p, base) {
 }
 
 // What an edit changed, in a few words for the activity list
+const AUTHOR_KEYS = ['person', 'name', 'title', 'practice', 'photo', 'email', 'booking'];
+const sameAuthor = (a, b) => AUTHOR_KEYS.every((k) => (a?.[k] || '') === (b?.[k] || ''));
 function changedParts(p, q) {
   const parts = [];
+  if (!sameAuthor(authorOf(p), authorOf(q))) parts.push('sign-off');
   if (p.headline_lead !== q.headline_lead || p.headline_rest !== q.headline_rest) parts.push('headline');
   if (subjectOf(p) !== subjectOf(q)) parts.push('subject');
   if (p.preheader !== q.preheader) parts.push('preview text');
@@ -326,15 +345,41 @@ function changedParts(p, q) {
   return parts;
 }
 
+// Makes the issue again from x: the Brevo email (HTML, subject, preview line, and its sender and reply-to, the
+// author) and the website draft (title, summary, body, photo, author) together
+async function rewrite(ctx, L, x) {
+  const email = renderEmail(x);
+  if (L.campaign) await ctx.brevo.update(L.campaign.id, { htmlContent: email.html, subject: email.subject, previewText: x.preheader, ...senderOf(x) });
+  const web = websiteDoc(x, L.draft.date || kenyaDate(ctx.now));
+  const set = { title: web.title, summary: web.summary, body: web.body };
+  if (web.authors) set.authors = web.authors;
+  if (web.image) set.image = web.image;
+  await ctx.store.patchDraft(L.meta.id, set, web.image ? [] : ['image']);
+}
+// After a change of lead: a waiting issue is signed and sent by its new lead
+async function resign(ctx, L, rec) {
+  if (!L.draft || !WAITING.includes(stateOf({ ...L, rec }))) return false;
+  const x = issueOf({ ...L, rec });
+  const au = authorForLead(await leadOf(ctx, L.meta.area, rec), L.meta.area);
+  if (!au || sameAuthor(authorOf(x), au)) return false;
+  x.author = au;
+  await rewrite(ctx, L, x);
+  rec.issueJson = JSON.stringify(x);
+  return true;
+}
+
 export async function saveIssue(ctx, id, input, viewer) {
   const L = await load(ctx, id);
   if (!L || !L.draft) return { status: 404, error: 'This issue is no longer a draft, so it cannot be edited here.' };
-  if (!(await rightsOn(ctx, viewer, L)).edit) return { status: 403, error: 'Your role can read and comment, but not edit.' };
+  const may = await rightsOn(ctx, viewer, L);
+  if (!may.edit) return { status: 403, error: 'Your role can read and comment, but not edit.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue has been approved, so it stays as it is.' };
   const read = issueOf(L);
   const before = cleanIssue(read, read);
   const x = cleanIssue(input || {}, read);
+  const au = authorForLead(may.lead, L.meta.area);
+  if (au) x.author = au;
   if (!x.headline_lead) return { status: 400, error: 'The headline needs its first part (shown in blue).' };
   if (titleOf(x).length > 120) return { status: 400, error: `The headline is ${titleOf(x).length} characters; the website allows 120.` };
   if (!x.pitch.length) return { status: 400, error: 'The story needs at least one paragraph.' };
@@ -348,12 +393,7 @@ export async function saveIssue(ctx, id, input, viewer) {
   }
   const parts = changedParts(before, x);
   if (!parts.length) return { status: 200, ok: true, unchanged: true };
-  const email = renderEmail(x);
-  if (L.campaign) await ctx.brevo.update(L.campaign.id, { htmlContent: email.html, subject: email.subject, previewText: x.preheader });
-  const web = websiteDoc(x, L.draft.date || kenyaDate(ctx.now));
-  const set = { title: web.title, summary: web.summary, body: web.body };
-  if (web.image) set.image = web.image;
-  await ctx.store.patchDraft(id, set, web.image ? [] : ['image']);
+  await rewrite(ctx, L, x);
   // the website shows the photo's description and credit from the picture itself, so they are kept there too
   if (x.photo?.asset && (x.photo.asset !== before.photo?.asset || x.photo.alt !== before.photo?.alt || x.photo.credit !== before.photo?.credit)) {
     await ctx.store.patchAsset(x.photo.asset, { description: x.photo.alt, creditLine: x.photo.credit }).catch(() => null);
@@ -529,9 +569,11 @@ export async function setIssueLead(ctx, id, viewer, { person }) {
   if ((rec.lead || '') === pid) return { status: 200, ok: true, unchanged: true };
   if (pid) rec.lead = pid; else delete rec.lead;
   const lead = await leadOf(ctx, L.meta.area, rec);
-  log(rec, viewer, 'lead', pid ? `Made ${lead?.name || pid} the lead for this issue.` : `This issue is led by the newsletter's lead again${lead ? `, ${lead.name}` : ''}.`, ctx.now);
+  const signed = await resign(ctx, L, rec);
+  log(rec, viewer, 'lead', (pid ? `Made ${lead?.name || pid} the lead for this issue.` : `This issue is led by the newsletter's lead again${lead ? `, ${lead.name}` : ''}.`)
+    + (signed ? ` The email and the page are now signed by ${lead.name}, and the email comes from them.` : ''), ctx.now);
   await ctx.store.putRecord(rec);
-  return { status: 200, ok: true };
+  return { status: 200, ok: true, signed };
 }
 export async function leadsList(ctx) {
   const team = await teamOf(ctx);
@@ -546,17 +588,33 @@ export async function leadsList(ctx) {
     people,
   };
 }
-export async function setNewsletterLead(ctx, viewer, { area, person }) {
+export async function setNewsletterLead(ctx, viewer, { area, person: chosen }) {
   if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can choose who leads each newsletter.' };
   if (!AREAS[area]) return { status: 400, error: 'Choose a newsletter.' };
-  const pid = String(person || '');
+  const pid = String(chosen || '');
   const people = await peopleOf(ctx);
   if (pid && !people.some((p) => p.id === pid)) return { status: 400, error: 'Choose someone from the Open Republic team.' };
   const { doc } = await teamOf(ctx);
   const leads = (doc.leads || []).filter((l) => l && l.area !== area);
   leads.push({ _key: key(), area, person: pid, setBy: viewer.email, setAt: ctx.now });
   await ctx.store.putTeam({ ...doc, leads });
-  return { status: 200, ok: true, person: people.find((p) => p.id === pid) || null };
+  // the issues of this newsletter still waiting, unless one has its own lead, are now signed by the new lead
+  const person = people.find((p) => p.id === pid) || null;
+  let resigned = 0;
+  for (const n of await ctx.store.newsletters()) {
+    const meta = parseId(n.id);
+    if (!meta || meta.area !== area || !n.draft) continue;
+    const L = await load(ctx, n.id);
+    if (!L) continue;
+    const rec = ensureRecord(L, viewer);
+    if (rec.lead) continue;
+    if (await resign(ctx, L, rec)) {
+      log(rec, viewer, 'lead', `${person ? person.name : 'Nobody'} now leads ${AREAS[area].name}, so this issue is signed by them and the email comes from them.`, ctx.now);
+      await ctx.store.putRecord(rec);
+      resigned++;
+    }
+  }
+  return { status: 200, ok: true, person, resigned };
 }
 
 // ---- People ----

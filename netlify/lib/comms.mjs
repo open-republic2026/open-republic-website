@@ -112,7 +112,7 @@ export const store = {
   putRecord: (rec) => mutate([{ createOrReplace: { ...strip(rec), _id: 'comms.' + rec.doc, _type: 'commsItem' } }]),
   team: () => raw('*[_id == "comms.team"][0]'),
   // the Open Republic team on the website, who can lead a newsletter
-  people: () => raw('*[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc){ _id, name, title, email, bookingUrl, "photoRef": photo.asset._ref, "photo": photo.asset->url }'),
+  people: () => raw('*[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc){ _id, name, title, email, bookingUrl, "slug": slug.current, "photoRef": photo.asset._ref, "photo": photo.asset->url }'),
   putTeam: (doc) => mutate([{ createOrReplace: { ...strip(doc), _id: 'comms.team', _type: 'commsTeam' } }]),
   patchDraft: (id, set, unset = []) => mutate([{ patch: { id: 'drafts.' + id, set, ...(unset.length ? { unset } : {}) } }]),
   // the photo's description (the website's alt text) and credit line ("Photo: ...")
@@ -161,6 +161,7 @@ async function brevoCall(path, { method = 'GET', body } = {}) {
 const campaignOf = (c) => ({
   id: c.id, name: c.name, subject: c.subject, previewText: c.previewText, status: c.status, scheduledAt: c.scheduledAt || '',
   sentDate: c.sentDate || '', listIds: c.recipients?.lists || [], stats: c.statistics?.globalStats || null, html: c.htmlContent || '',
+  sender: c.sender ? { name: c.sender.name || '', email: c.sender.email || '' } : null, replyTo: c.replyTo || '',
 });
 
 export const brevo = {

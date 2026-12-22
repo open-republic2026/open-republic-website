@@ -97,7 +97,7 @@ export default function Item({ id, viewer, onChanged }) {
           {view === 'email' ? (
             <div className="cm-email">
               <dl className="cm-inbox">
-                <div><dt>From</dt><dd>Open Republic &lt;hello@open-republic.co&gt;</dd></div>
+                <div><dt>From</dt><dd>{c?.sender?.name || 'Open Republic'} &lt;{c?.sender?.email || 'hello@open-republic.co'}&gt;{c?.replyTo && c.replyTo !== (c?.sender?.email || 'hello@open-republic.co') ? <span className="pa-muted">, replies to {c.replyTo}</span> : null}</dd></div>
                 <div><dt>Subject</dt><dd><strong>{item.subject}</strong></dd></div>
                 <div><dt>Preview</dt><dd>{item.preheader}</dd></div>
               </dl>

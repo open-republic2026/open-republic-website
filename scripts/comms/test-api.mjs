@@ -154,21 +154,32 @@ r = await call('GET', 'items', { cookie: J });
 ok(r.data.waiting.find((x) => x.id === MM).yours && r.data.waiting.find((x) => x.id === MM).lead.name === 'Judith Mwangoe' && !r.data.waiting.find((x) => x.id === ITW).yours, 'the list shows each lead and marks hers');
 ok((await call('POST', 'leads', { cookie: A, body: { area: 'payments', person: 'person-betty-chiwayu' } })).status === 403, 'only owners choose a newsletter\'s lead');
 ok((await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-nobody' } })).status === 400, 'a lead must be on the website team');
+const mmC = [...B.campaigns.values()].find((c) => c.recipients.lists[0] === 8);
+const itwC = [...B.campaigns.values()].find((c) => c.recipients.lists[0] === 9);
+ok(/Judith Mwangoe/.test(mmC.htmlContent), 'the waiting Moving Money email is signed by Judith');
 r = await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-betty-chiwayu' } });
-ok(r.status === 200 && r.data.person.name === 'Betty Chiwayu', 'the owner makes Betty the lead of Moving Money', r.data);
+ok(r.status === 200 && r.data.person.name === 'Betty Chiwayu' && r.data.resigned === 1, 'the owner makes Betty the lead of Moving Money; its waiting issue follows', r.data);
+ok(/Betty Chiwayu/.test(mmC.htmlContent) && !/Judith Mwangoe/.test(mmC.htmlContent) && mmC.sender?.name === 'Betty Chiwayu | Open Republic' && mmC.replyTo === 'betty@open-republic.co',
+  'the email is now signed by Betty and comes from her (replies go to her)', [mmC.sender, mmC.replyTo]);
+ok(B.docs.get('drafts.' + MM).authors?.[0]?._ref === 'person-betty-chiwayu', 'the draft page names Betty as its author');
+r = await call('GET', 'item?id=' + MM, { cookie: T });
+ok(r.data.exact && /now leads Moving Money, so this issue is signed by them/.test(r.data.history[0].note), 'Comms shows the email as Brevo has it, and the activity says why it changed', r.data.history[0]);
 r = await call('GET', 'item?id=' + MM, { cookie: J });
 ok(!r.data.allow.approve && r.data.lead.name === 'Betty Chiwayu', 'Judith can no longer approve it');
 await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-judith-mwangoe' } });
 ok((await call('GET', 'item?id=' + MM, { cookie: J })).data.allow.approve, 'and can again once she is its lead');
+ok(/Judith Mwangoe/.test(mmC.htmlContent) && mmC.sender?.name === 'Judith Mwangoe | Open Republic' && mmC.replyTo === 'judith@open-republic.co', 'and the email is hers again');
 ok((await call('POST', 'lead', { cookie: E, body: { id: ITW, person: 'person-judith-mwangoe' } })).status === 403, 'an editor cannot change who leads an issue');
 r = await call('POST', 'lead', { cookie: A, body: { id: ITW, person: 'person-judith-mwangoe' } });
-ok(r.status === 200, 'a comms manager gives one Identity This Week issue to Judith', r.data);
+ok(r.status === 200 && r.data.signed, 'a comms manager gives one Identity This Week issue to Judith', r.data);
+ok(/Judith Mwangoe/.test(itwC.htmlContent) && itwC.sender?.name === 'Judith Mwangoe | Open Republic' && B.docs.get('drafts.' + ITW).authors?.[0]?._ref === 'person-judith-mwangoe', 'that issue is signed and sent by Judith', itwC.sender);
 r = await call('GET', 'item?id=' + ITW, { cookie: J });
 ok(r.data.allow.approve && r.data.lead.own && r.data.newsletterLead === 'Ashish Chakrabarti' && /Made Judith Mwangoe the lead for this issue/.test(r.data.history[0].note), 'she can now approve that issue, and the activity says so', r.data.history[0]);
 ok((await call('POST', 'lead', { cookie: A, body: { id: ITW, person: 'person-nobody' } })).status === 400, 'an issue lead must be on the website team');
 r = await call('POST', 'lead', { cookie: A, body: { id: ITW, person: '' } });
 r = await call('GET', 'item?id=' + ITW, { cookie: J });
 ok(!r.data.allow.approve && r.data.lead.name === 'Ashish Chakrabarti' && !r.data.lead.own, 'giving it back to the newsletter\'s lead takes her rights away again');
+ok(/Ashish Chakrabarti/.test(itwC.htmlContent) && !/Judith Mwangoe/.test(itwC.htmlContent) && itwC.sender?.name === 'Ashish Chakrabarti | Open Republic' && r.data.exact, 'and the email is signed by Ashish again', itwC.sender);
 ok(B.docs.get('comms.team').leads.some((l) => l.area === 'payments' && l.person === 'person-judith-mwangoe'), 'leads are kept with the team (comms.team)');
 
 // ---- Editing ----

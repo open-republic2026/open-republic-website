@@ -99,6 +99,8 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
         if (body.htmlContent !== undefined) c.htmlContent = tidy(body.htmlContent);
         if (body.subject !== undefined) c.subject = body.subject;
         if (body.previewText !== undefined) c.previewText = body.previewText;
+        if (body.sender) c.sender = { name: body.sender.name, email: body.sender.email };
+        if (body.replyTo !== undefined) c.replyTo = body.replyTo;
         if (body.scheduledAt) {
           if (new Date(body.scheduledAt).getTime() < new Date(clock()).getTime()) return json(400, { code: 'invalid_parameter', message: 'scheduledAt is in the past' });
           c.scheduledAt = body.scheduledAt; c.status = 'queued';
