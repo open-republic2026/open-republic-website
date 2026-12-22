@@ -140,7 +140,7 @@ export function site(c) {
     launchWelcome: c.settings.launchWelcome !== false,
     email: c.settings.email || 'hello@open-republic.co', x: c.settings.x || '', facebook: c.settings.facebook || '', linkedin: c.settings.linkedin || '', instagram: c.settings.instagram || '',
     address: c.settings.address || HQ_ADDRESS, introBookingUrl: c.settings.introBookingUrl || '',
-    projectsEmail: c.settings.projectsEmail || 'bdu@open-republic.co', phone: c.settings.phone || '', phoneWhatsApp: c.settings.phoneWhatsApp !== false,
+    projectsEmail: c.settings.projectsEmail || 'business@open-republic.co', phone: c.settings.phone || '', phoneWhatsApp: c.settings.phoneWhatsApp !== false,
     insightsHeading: c.settings.insightsHeading || 'The latest from Open Republic',
     insightsIntro: c.settings.insightsIntro || 'News, newsletters, research, blogs, events and podcast conversations from our work across emerging markets.',
   };

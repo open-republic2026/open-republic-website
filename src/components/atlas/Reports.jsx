@@ -1,5 +1,5 @@
 // Policy Atlas: the weekly policy report (Toch, 20 December 2026). Clients on Policy Advisory, Policy Engagement or the
-// Policy Desk retainer get one a week, on the day they pick in Settings, at the end of that day: what it means for
+// Association Policy Desk retainer get one a week, on the day they pick in Settings, at the end of that day: what it means for
 // them, what to watch that week, the week's news, what changed on their policy matters, the ones still open, and the
 // rest of the month's news. The Reports page keeps every report that has gone out, for the period the client chooses;
 // each prints to two or three pages. The team reads, edits and approves each one in the Studio first (StudioReport).
@@ -150,7 +150,7 @@ export default function Reports({ data, route, as, ask }) {
   const many = (org?.regions || []).length > 1;
   if (!org) return <PageHead kicker="Reports" title="Weekly policy reports" lead="Choose a client to see their reports." />;
   if (!org.report) {
-    const plan = org.association ? 'the Policy Desk annual retainer' : 'Policy Advisory and Policy Engagement';
+    const plan = org.association ? 'the Association Policy Desk annual retainer' : 'Policy Advisory and Policy Engagement';
     return (
       <div className="pa-stack">
         <PageHead kicker="Reports" title="Weekly policy reports"

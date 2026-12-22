@@ -28,6 +28,7 @@ import Experts from './Experts.jsx';
 import Onboarding from './Onboarding.jsx';
 import Clients, { ClientPage, StudioRequestPage } from './Clients.jsx';
 import RequestDialog from './RequestDialog.jsx';
+import CopyEmail from '../CopyEmail.jsx';
 import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, Editor } from './Studio.jsx';
 
 const AS_KEY = 'pa-as';
@@ -191,7 +192,7 @@ export default function AtlasApp() {
   if (state.status === 'setup') {
     return (
       <Message title="Policy Atlas is being set up">
-        <p style={{ margin: 0 }}>It will open here as soon as it is switched on. Until then, write to us at <a href="mailto:hello@open-republic.co">hello@open-republic.co</a>.</p>
+        <p style={{ margin: 0 }}>It will open here as soon as it is switched on. Until then, write to us at <CopyEmail email="hello@open-republic.co" underline style={{ color: '#137BB0' }} />.</p>
       </Message>
     );
   }

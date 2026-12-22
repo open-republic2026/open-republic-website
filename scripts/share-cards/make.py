@@ -26,7 +26,7 @@ CARDS = {
     'how-we-work': ('How we work', 'From the first conversation to long after handover'),
     'people': ('People', 'The specialists behind Open Republic'),
     'careers': ('Careers', 'Help build the digital economies countries depend on'),
-    'contact': ('Contact us', 'Tell us what you are working on'),
+    'contact': ('Contact us', 'Talk to us'),
     'schedule-a-meeting': ('Schedule a meeting', 'Book time with the right specialist'),
     'experience': ('Experience', 'Our work across emerging markets'),
     'partners': ('Clients and partners', 'Who our specialists have worked for and with'),
@@ -54,7 +54,7 @@ CARDS = {
     'ai': ('Artificial intelligence', 'Making artificial intelligence work for the digital economy'),
     'presidential-delivery': ('Presidential Delivery Unit', "Delivery units that turn a head of state's digital priorities into results"),
     'corporate-policy-support': ('Corporate Policy Support · For private companies', 'Stay ahead of the policy that shapes your markets'),
-    'policy-desk': ('Policy Desk · For industry associations', "Your association's policy team, whenever policymakers act"),
+    'policy-desk': ('Association Policy Desk', "Your association's policy team, whenever policymakers act"),
 }
 
 LEFT, RIGHT_EDGE, KICKER_Y, HEAD_Y, HEAD_BOTTOM = 80, 850, 74, 122, 420

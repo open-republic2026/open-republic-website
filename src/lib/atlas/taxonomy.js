@@ -1,11 +1,11 @@
 // Policy Atlas: the lists every part of the portal shares (the Studio, the portal pages and the API).
 // Policy Atlas is Open Republic's online policy portal (named 14 December 2026). Companies on Corporate Policy Support
-// and associations on the Policy Desk sign up themselves, say what their organisation does, pick the topics, countries
+// and associations on the Association Policy Desk sign up themselves, say what their organisation does, pick the topics, countries
 // and regional bodies they want to follow, and Policy Atlas does the rest: the policy matters in their markets, the
 // news on them, the events policymakers attend, and flags for what could matter to them.
 // Toch, 20 December 2026: Policy Atlas is free for companies (the Policy Tracker plan, one country) and for associations
 // (free policy tracking, one country). Policy Advisory adds deep dives, Policy Engagement adds engagement, and the
-// Policy Desk retainer includes 12 policy responses and two deep dives (US$5,000 a policy response without it).
+// Association Policy Desk retainer includes 12 policy responses and two deep dives (US$5,000 a policy response without it).
 // Toch, 20 December 2026: Policy Advisory includes 6 deep dives a year and Policy Engagement 8; the portal counts
 // them as "1 of 6" and "1 of 8" over the plan year.
 // Say "continuous tracking", never "weekly", for Policy Atlas (Toch, 17 December 2026); the one exception is the paid
@@ -324,15 +324,15 @@ export const PLANS = [
   ['tracker', 'Policy Tracker (free)', 'company'],
   ['advisory', 'Policy Advisory', 'company'],
   ['engagement', 'Policy Engagement', 'company'],
-  ['desk-tracking', 'Policy Desk: free policy tracking', 'association'],
-  ['desk-retainer', 'Policy Desk: annual retainer', 'association'],
+  ['desk-tracking', 'Association Policy Desk: free policy tracking', 'association'],
+  ['desk-retainer', 'Association Policy Desk: annual retainer', 'association'],
 ];
 export const planName = (k) => pick(PLANS, k);
 export const planKind = (k) => (PLANS.find((p) => p[0] === k) || [])[2] || 'company';
 export const isAssociationPlan = (k) => planKind(k) === 'association';
 export const freePlanFor = (kind) => (kind === 'association' ? 'desk-tracking' : 'tracker');
 
-// What each plan includes, as on the Corporate Policy Support and Policy Desk pages. Toch, 20 December 2026: Policy
+// What each plan includes, as on the Corporate Policy Support and Association Policy Desk pages. Toch, 20 December 2026: Policy
 // Tracker is one country with no regional bodies, at most seven policy matters (the rest flagged but blurred) and no
 // questions; the free plans cover one country only; Policy Advisory has no free month (a client who wants it fills
 // the form, we call within 48 hours, invoice and sign a contract, then switch the plan).
@@ -341,7 +341,7 @@ export const freePlanFor = (kind) => (kind === 'association' ? 'desk-tracking' :
 //   upgradeTo: the plan the upgrade button offers
 //   deepDives: { per: 'month' | 'year', n }   responses: { per: 'year', n, extra }   responsePrice: without a retainer
 //   asks: what the client can ask for from the portal
-//   report: the weekly policy report (Toch, 20 December 2026: Policy Advisory and Policy Engagement; the Policy Desk
+//   report: the weekly policy report (Toch, 20 December 2026: Policy Advisory and Policy Engagement; the Association Policy Desk
 //   retainer too, since he said the company or the association picks its day)
 export const PLAN_RULES = {
   tracker: { countries: 1, blocs: false, matterLimit: 7, asks: ['upgrade'], upgradeTo: 'Policy Advisory',

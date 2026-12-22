@@ -1,0 +1,110 @@
+// Open Republic Comms API, used by the page at /comms/ (src/components/comms/). Every address is under /api/comms/:
+//   POST sign-in   { email, next }       emails a sign-in link to people with access (the same answer either way)
+//   GET  verify?t=                       (the email link) starts a 30-day session and opens Comms
+//   POST sign-out
+//   GET  me                              who is signed in, and their role
+//   GET  items                           the newsletter issues: waiting for approval, done, set aside
+//   GET  item?id=                        one issue: the email as Brevo has it, the page, checks, activity
+//   POST save      { id, issue }         edits the issue: the email in Brevo and the draft page in Sanity together
+//   POST note      { id, what, note }    what: comment | changes (ask for changes) | aside | restore
+//   POST approve   { id, email, at }     publishes the page and sends the email (email: now | schedule | none)
+//   POST send      { id, email, at }     sends or schedules the email of an approved issue that has not gone
+//   POST unschedule { id }               stops a scheduled email
+//   POST test      { id }                sends the signed-in person a test of the email (Brevo test send)
+//   POST photo?name=  (the picture's bytes)  editors and up: adds a photo to the website's picture library
+//   GET  photos                          wide photos already in the library, to choose one for an issue
+//   GET  team                            who has access
+//   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
+// The rules are in netlify/lib/comms-core.mjs; sign-in, Sanity and Brevo in netlify/lib/comms.mjs.
+import {
+  configured, owners, now, store, brevo, sendEmail, readToken, sessionToken, sessionCookie, clearCookie, cookieValue,
+  signInLink, safeNext, COOKIE, LINK_MINUTES, INVITE_DAYS,
+} from '../lib/comms.mjs';
+import {
+  memberOf, viewerOf, listItems, itemDetail, saveIssue, addNote, approve, sendLater, unschedule, sendTest, teamList,
+  changeTeam, touchSignIn, signInEmail, inviteEmail, validEmail, parseId, uploadPhoto, photoLibrary, PHOTO_MAX,
+} from '../lib/comms-core.mjs';
+
+const json = (status, data, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
+const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', ...headers } });
+async function body(req) { try { return await req.json(); } catch { return {}; } }
+
+export default async (req) => {
+  const url = new URL(req.url);
+  const origin = url.origin;
+  const op = url.pathname.replace(/^\/api\/comms\/?/, '').replace(/\/$/, '');
+  if (!configured()) return json(503, { error: 'Comms is not switched on yet.' });
+  const post = req.method === 'POST';
+  // a change can only come from Comms' own page
+  if (post && req.headers.get('origin') && req.headers.get('origin') !== origin) return json(403, { error: 'Not allowed' });
+  const ctx = { store, brevo, send: sendEmail, now: now(), origin, owners: owners() };
+  try {
+    if (op === 'sign-in' && post) {
+      const data = await body(req);
+      if (data.website) return json(200, { ok: true });
+      const email = String(data.email || '').trim().toLowerCase();
+      if (!validEmail(email)) return json(400, { error: 'Enter a valid email address.' });
+      if (await memberOf(ctx, email)) {
+        const r = await sendEmail({ to: { email }, ...signInEmail(signInLink(origin, email, data.next), LINK_MINUTES) });
+        if (!r.ok) return json(503, { error: 'We could not send the email just now. Please try again in a few minutes.' });
+      }
+      return json(200, { ok: true });
+    }
+    if (op === 'verify') {
+      const t = readToken(url.searchParams.get('t'), 'comms-link');
+      if (!t || !(await memberOf(ctx, t.e))) return redirect('/comms/?signin=expired');
+      await touchSignIn(ctx, t.e);
+      const next = safeNext(url.searchParams.get('n') || '');
+      return redirect(`/comms/${next ? '#' + next : ''}`, { 'set-cookie': sessionCookie(sessionToken(t.e)) });
+    }
+    if (op === 'sign-out' && post) return json(200, { ok: true }, { 'set-cookie': clearCookie() });
+
+    const s = readToken(cookieValue(req, COOKIE), 'comms-session');
+    const member = s ? await memberOf(ctx, s.e) : null;
+    const viewer = viewerOf(member);
+    if (!viewer) return json(401, { error: 'Please sign in.' }, s ? { 'set-cookie': clearCookie() } : {});
+
+    if (op === 'me') return json(200, { viewer });
+    if (op === 'items') return json(200, await listItems(ctx));
+    if (op === 'item' && req.method === 'GET') {
+      const item = await itemDetail(ctx, url.searchParams.get('id') || '', viewer);
+      return item ? json(200, item) : json(404, { error: 'This issue was not found.' });
+    }
+    if (op === 'photos' && req.method === 'GET') return json(200, { photos: await photoLibrary(ctx) });
+    if (op === 'photo' && post) {
+      if (Number(req.headers.get('content-length') || 0) > PHOTO_MAX) return json(413, { error: 'The picture is too large: keep it under 4 MB.' });
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      const r = await uploadPhoto(ctx, viewer, { bytes, type: req.headers.get('content-type'), name: url.searchParams.get('name') });
+      return json(r.status, r);
+    }
+    if (op === 'team' && req.method === 'GET') return json(200, { members: await teamList(ctx) });
+    if (op === 'team' && post) {
+      const data = await body(req);
+      const r = await changeTeam(ctx, viewer, data);
+      if (r.added) {
+        const link = signInLink(origin, r.added, '', INVITE_DAYS * 24 * 60);
+        const sent = await sendEmail({ to: { email: r.added }, ...inviteEmail(link, { by: viewer.name || viewer.email, role: data.role }) });
+        r.invited = sent.ok;
+      }
+      return json(r.status, r);
+    }
+    if (post) {
+      const data = await body(req);
+      const id = String(data.id || '');
+      if (!parseId(id)) return json(404, { error: 'This issue was not found.' });
+      const r = op === 'save' ? await saveIssue(ctx, id, data.issue, viewer)
+        : op === 'note' ? await addNote(ctx, id, viewer, data)
+          : op === 'approve' ? await approve(ctx, id, viewer, data)
+            : op === 'send' ? await sendLater(ctx, id, viewer, data)
+              : op === 'unschedule' ? await unschedule(ctx, id, viewer)
+                : op === 'test' ? await sendTest(ctx, id, viewer) : { status: 404, error: 'Not found' };
+      return json(r.status || 200, r);
+    }
+    return json(404, { error: 'Not found' });
+  } catch (err) {
+    console.error('comms', op, err);
+    return json(500, { error: 'Something went wrong on our side. Please try again.' });
+  }
+};
+
+export const config = { path: '/api/comms/*' };

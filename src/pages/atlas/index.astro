@@ -8,6 +8,7 @@ import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
 import '../../styles/atlas.css';
+import '../../styles/copy-email.css';
 import AtlasApp from '../../components/atlas/AtlasApp.jsx';
 ---
 <!doctype html>
@@ -17,7 +18,7 @@ import AtlasApp from '../../components/atlas/AtlasApp.jsx';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Policy Atlas | Open Republic</title>
-    <meta name="description" content="Policy Atlas, Open Republic's policy portal for its clients and for the associations on its Policy Desk." />
+    <meta name="description" content="Policy Atlas, Open Republic's policy portal for its clients and for industry associations." />
     <meta name="theme-color" content="#092847" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -26,6 +27,7 @@ import AtlasApp from '../../components/atlas/AtlasApp.jsx';
   </head>
   <body class="pa-body">
     <AtlasApp client:only="react" />
+    <script>import '../../scripts/copy-email.js';</script>
     <noscript><p style="padding: 32px; font-family: Montserrat, Arial, sans-serif">Policy Atlas needs JavaScript to run.</p></noscript>
   </body>
 </html>

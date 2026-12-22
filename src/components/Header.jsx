@@ -13,6 +13,7 @@
 // while it is open; the script in Base.astro opens it and moves between its pages.
 import React from 'react';
 import { NEWSLETTERS } from '../lib/newsletters.js';
+import CopyEmail from './CopyEmail.jsx';
 
 const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight'];
 
@@ -20,14 +21,15 @@ const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 
 const SECTION = { what: 'what', projects: 'projects', insights: 'insights', network: 'network', about: 'about', how: 'about', people: 'about', careers: 'about' };
 
 function buildMenus(site) {
-  const contact = [['Schedule a meeting', '/schedule-a-meeting/'], [site.email || 'hello@open-republic.co', `mailto:${site.email || 'hello@open-republic.co'}`, { raw: true }]];
+  const contact = [['Schedule a meeting', '/schedule-a-meeting/'], [site.email || 'hello@open-republic.co', '', { copy: true }]];
   if (site.linkedin) contact.push(['LinkedIn', site.linkedin]);
   return [
     {
       key: 'about', label: 'About us', href: '/about/',
       groups: [
         { label: 'Our firm', links: [['About Open Republic', '/about/'], ['How we work', '/how-we-work/'], ['People', '/people/'], ['Careers', '/careers/']] },
-        { label: 'Contact', links: contact },
+        // The full contact page, which the header's own button opened before it became Login (Toch, 22 December 2026)
+        { label: 'Contact', links: contact, button: ['Contact us', '/contact/'] },
       ],
       featured: [
         { title: 'Have a project? Talk to us', text: 'Tell us what you are working on, and we will bring in the right specialists.', href: '/contact/' },
@@ -55,7 +57,7 @@ function buildMenus(site) {
       ],
       featured: [
         { title: 'Corporate Policy Support', text: 'Policy tracking and advice for companies. Tracking in one country is free.', href: '/what-we-do/corporate-policy-support/' },
-        { title: 'Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/policy-desk/' },
+        { title: 'Association Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/policy-desk/' },
         { title: 'Programme Co-Pilot', text: 'Our tool for running a programme: actions, meetings, reports and approvals in one place.', href: '/what-we-do/programme-management/#programme-co-pilot' },
       ],
     },
@@ -161,9 +163,10 @@ function Panel({ menu, path }) {
                   <p className="or-mm-label">{g.label}</p>
                   <ul style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
                     {g.links.map(([label, href, o = {}]) => (
-                      <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label></a></li>
+                      <li key={label}>{o.copy ? <CopyEmail email={label} /> : <a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label></a>}</li>
                     ))}
                   </ul>
+                  {g.button ? <a className="or-mm-btn" href={g.button[1]}>{g.button[0]}</a> : null}
                 </div>
               );
             })}
@@ -267,9 +270,10 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
                 <p className="or-dr-label">{g.label}</p>
                 <ul>
                   {g.links.map(([label, href, o = {}]) => (
-                    <li key={href}><a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label><ChevronRight size={14} /></a></li>
+                    <li key={label}>{o.copy ? <CopyEmail email={label} /> : <a href={href} aria-current={current(href, path)} {...linkProps(href)}><Label raw={o.raw}>{label}</Label><ChevronRight size={14} /></a>}</li>
                   ))}
                 </ul>
+                {g.button ? <a className="or-dr-btn" href={g.button[1]}>{g.button[0]}</a> : null}
               </div>
             ))}
           </div>

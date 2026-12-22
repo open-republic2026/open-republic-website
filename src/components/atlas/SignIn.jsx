@@ -1,10 +1,11 @@
 // Policy Atlas sign-in and sign-up. Signing in: the visitor enters their work email and gets a link. Signing up
-// (#/sign-up, or ?kind=association from the Policy Desk page): work email, name, organisation and whether it is a
+// (#/sign-up, or ?kind=association from the Association Policy Desk page): work email, name, organisation and whether it is a
 // company or an association; the emailed link sets the organisation up on its free plan, or joins colleagues already
 // on Policy Atlas (netlify/functions/atlas.mjs). The answers never say who has access, so the page never tells anyone
 // who our clients are.
 import React, { useState } from 'react';
 import { api, parseHash, SUN, LAGOON, LEAF, SKY } from './ui.jsx';
+import CopyEmail from '../CopyEmail.jsx';
 
 const POINTS = [
   'Every policy matter in your markets, from the first announcement to the final rule',
@@ -73,7 +74,7 @@ export default function SignIn() {
             ))}
           </ul>
         </div>
-        <p style={{ margin: 'auto 0 0', fontSize: '14px', position: 'relative', zIndex: 1 }}>For companies in the digital economy (<a href="/what-we-do/corporate-policy-support/" style={{ color: '#fff' }}>Corporate Policy Support</a>) and associations (the <a href="/what-we-do/policy-desk/" style={{ color: '#fff' }}>Policy Desk</a>).</p>
+        <p style={{ margin: 'auto 0 0', fontSize: '14px', position: 'relative', zIndex: 1 }}>For companies in the digital economy (<a href="/what-we-do/corporate-policy-support/" style={{ color: '#fff' }}>Corporate Policy Support</a>) and associations (the <a href="/what-we-do/policy-desk/" style={{ color: '#fff' }}>Association Policy Desk</a>).</p>
         <Marks />
       </section>
       <main className="pa-signin-main">
@@ -85,7 +86,7 @@ export default function SignIn() {
               <p className="pa-lead">{signUp
                 ? <>We have sent a link to <strong style={{ color: '#092847' }}>{f.email}</strong>. Open it to set up Policy Atlas, or to join your colleagues if your organisation is already on it. It works for 24 hours.</>
                 : <>If <strong style={{ color: '#092847' }}>{f.email}</strong> has access to Policy Atlas, we have sent it a link. It works for 30 minutes.</>}</p>
-              <p className="pa-lead pa-muted" style={{ fontSize: '15px' }}>Nothing after five minutes? Check your spam folder, or write to <a href="mailto:hello@open-republic.co">hello@open-republic.co</a>.</p>
+              <p className="pa-lead pa-muted" style={{ fontSize: '15px' }}>Nothing after five minutes? Check your spam folder, or write to <CopyEmail email="hello@open-republic.co" underline style={{ color: '#137BB0' }} />.</p>
               <button type="button" className="pa-btn pa-btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setState('idle')}>Use a different email</button>
             </div>
           ) : (
@@ -123,7 +124,7 @@ export default function SignIn() {
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
               <button type="submit" className="pa-btn" disabled={state === 'sending' || !f.email || (signUp && !f.organisation.trim())}>{state === 'sending' ? 'Sending…' : signUp ? 'Email me a link to set up' : 'Email me a sign-in link'}</button>
               <p className="pa-muted" style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.55 }}>{signUp
-                ? <>Policy Advisory, Policy Engagement and the Policy Desk retainer add deep dives, introductions and policy responses. See <a href="/what-we-do/corporate-policy-support/#plans">plans for companies</a> and the <a href="/what-we-do/policy-desk/">Policy Desk</a>. By signing up you agree to our <a href="/privacy/">privacy notice</a>.</>
+                ? <>Policy Advisory, Policy Engagement and the Association Policy Desk retainer add deep dives, introductions and policy responses. See <a href="/what-we-do/corporate-policy-support/#plans">plans for companies</a> and the <a href="/what-we-do/policy-desk/">Association Policy Desk</a>. By signing up you agree to our <a href="/privacy/">privacy notice</a>.</>
                 : <>New to Policy Atlas? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '14px', padding: 0 }} onClick={() => switchTo('sign-up')}>Sign up free</button> for one country.</>}</p>
             </form>
           )}
