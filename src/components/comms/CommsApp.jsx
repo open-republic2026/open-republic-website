@@ -7,7 +7,7 @@ import SignIn from './SignIn.jsx';
 import Item from './Item.jsx';
 import Editor from './Editor.jsx';
 import Team from './Team.jsx';
-import { api, useRoute, fmtDay, fmtWhen, StatePill, Masthead, plural } from './ui.jsx';
+import { api, useRoute, fmtDay, fmtWhen, StatePill, Masthead, plural, Avatar } from './ui.jsx';
 
 const TABS = [
   ['/', 'To approve', 'waiting'],
@@ -95,7 +95,7 @@ function List({ kind, items, error, viewer }) {
           : !rows.length ? <p className="pa-empty">{kind === 'waiting' ? 'Nothing is waiting for approval. Each newsletter arrives here on the morning of its day: Moving Money on Monday, Identity This Week on Tuesday, Digital Citizen on Wednesday and Open Economy on Thursday.' : 'Nothing here yet.'}</p>
             : <ul className="pa-rows">{rows.map((r) => <li key={r.id}><Row r={r} /></li>)}</ul>}
       </section>
-      {kind === 'waiting' && !viewer.can.approve ? <p className="pa-note">Your role ({viewer.roleName.toLowerCase()}) can read{viewer.can.edit ? ', edit' : ''} and comment. An approver or owner approves.</p> : null}
+      {kind === 'waiting' && !viewer.can.approve ? <p className="pa-note">Your role ({viewer.roleName.toLowerCase()}) can read{viewer.can.edit ? ', edit' : ''} and comment. You approve the newsletters you lead; a comms manager or owner approves the rest.</p> : null}
     </div>
   );
 }
@@ -114,6 +114,7 @@ function Row({ r }) {
         {r.summary ? <p className="pa-row-m">{r.summary}</p> : null}
         <div className="pa-row-c">
           <StatePill state={r.state} text={r.stateText} />
+          {r.lead ? <span className="cm-row-lead"><Avatar person={r.lead} size={22} />{r.yours ? 'You lead it' : `Lead: ${r.lead.name}`}</span> : null}
           {r.edited ? <span className="pa-chip">Edited in Comms</span> : null}
           {r.comments ? <span className="pa-chip">{plural(r.comments, 'comment', 'comments')}</span> : null}
           {!r.email && (r.state === 'review' || r.state === 'changes') ? <span className="pa-chip pa-chip-flag">No email draft found</span> : null}

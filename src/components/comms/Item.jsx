@@ -1,13 +1,13 @@
 // One newsletter issue in Comms: the email exactly as Brevo will send it, the page as the website will show it, the
 // checks, what happened so far (edits, comments, approval), and the buttons the person's role allows.
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, go, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural } from './ui.jsx';
+import { api, go, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural, Avatar } from './ui.jsx';
 import PagePreview from './PagePreview.jsx';
 
 const WHAT = {
   edited: 'edited', comment: 'commented', changes: 'asked for changes', aside: 'set it aside', restore: 'brought it back',
   approved: 'approved it', published: 'published the page', sent: 'sent the email', scheduled: 'scheduled the email',
-  unscheduled: 'stopped the schedule', 'email-failed': 'tried to send the email; it did not go',
+  unscheduled: 'stopped the schedule', 'email-failed': 'tried to send the email; it did not go', lead: 'changed the lead',
 };
 
 export default function Item({ id, viewer, onChanged }) {
@@ -109,6 +109,7 @@ export default function Item({ id, viewer, onChanged }) {
         </section>
 
         <aside className="pa-stack" aria-label="About this issue">
+          <LeadCard item={item} onChange={() => setDialog('lead')} />
           <section className="pa-card">
             <div className="pa-card-h"><h2 className="pa-h2">Checks</h2><span className="pa-muted" style={{ fontSize: '14px' }}>{warn.length ? plural(warn.length, 'thing', 'things') + ' to look at' : 'All clear'}</span></div>
             <ul className="cm-checks">{item.checks.map((k, i) => <li key={i} data-level={k.level}><span className="cm-check-i" aria-label={k.level === 'ok' ? 'Fine' : k.level === 'stop' ? 'Must fix' : 'Look at this'} />{k.text}</li>)}</ul>
@@ -137,7 +138,9 @@ export default function Item({ id, viewer, onChanged }) {
       }} /> : null}
       {dialog === 'changes' ? <NoteDialog title="Ask for changes" label="What should change?" button="Ask for changes" required onClose={() => setDialog('')}
         onDone={(note) => act('note', { what: 'changes', note }, { text: 'Marked as needing changes. It stays on the list to approve.' })} /> : null}
-      {dialog === 'aside' ? <NoteDialog title="Set this issue aside" label="Why (optional)" button="Set aside" danger lead="It will not be published or sent. The draft stays, and an approver can bring it back." onClose={() => setDialog('')}
+      {dialog === 'lead' ? <LeadDialog item={item} onClose={() => setDialog('')}
+        onDone={(person) => act('lead', { person }, (d) => (d.unchanged ? null : { text: 'The lead has changed for this issue.' }))} /> : null}
+      {dialog === 'aside' ? <NoteDialog title="Set this issue aside" label="Why (optional)" button="Set aside" danger lead="It will not be published or sent. The draft stays, and a comms manager, an owner or the lead can bring it back." onClose={() => setDialog('')}
         onDone={async (note) => { const r = await act('note', { what: 'aside', note }); if (r.ok) go('/aside'); return r; }} /> : null}
       {dialog === 'unschedule' ? <NoteDialog title="Stop the scheduled email" button="Stop it" danger noNote lead="The email will not go at the scheduled time. You can send or schedule it again from here." onClose={() => setDialog('')}
         onDone={() => act('unschedule', {}, { text: 'The scheduled email is stopped. It has not been sent.' })} /> : null}
@@ -182,6 +185,61 @@ function Activity({ item, viewer, onPost }) {
         </ol>
       </div>
     </section>
+  );
+}
+
+// Who leads this issue: they write, review and approve it; a comms manager or owner can step in
+function LeadCard({ item, onChange }) {
+  const l = item.lead;
+  const names = item.backups.map((b) => `${b.name} (${b.role})`);
+  const or = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
+  return (
+    <section className="pa-card cm-lead" aria-labelledby="cm-lead-h">
+      <div className="pa-card-h"><h2 className="pa-h2" id="cm-lead-h">Lead</h2>{item.allow.lead ? <button type="button" className="pa-linkbtn" onClick={onChange}>Change</button> : null}</div>
+      <div className="pa-card-b">
+        {l ? (
+          <div className="cm-lead-p">
+            <Avatar person={l} size={48} />
+            <p><strong>{l.name}</strong>{item.yours ? <span className="pa-chip cm-you">You</span> : null}<span className="cm-sub">{l.title}{l.own ? ` · for this issue (${item.name}'s lead is ${item.newsletterLead || 'not set'})` : ` · leads ${item.name}`}</span></p>
+          </div>
+        ) : <p className="pa-hint">{item.name} has no lead.</p>}
+        <p className="pa-hint">{l ? `${l.name.split(' ')[0]} reviews and approves it.` : 'A comms manager or owner approves it.'}{l && or ? ` If ${l.name.split(' ')[0]} is away, ${or} can approve it instead.` : ''}</p>
+        {l && !l.access ? <p className="pa-note pa-note-warn">{l.name.split(' ')[0]} cannot sign in to Comms yet. An owner can give access on the Team page.</p> : null}
+      </div>
+    </section>
+  );
+}
+
+function LeadDialog({ item, onClose, onDone }) {
+  const [people, setPeople] = useState(null);
+  const [pick, setPick] = useState(item.lead?.own ? item.lead.id : '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { api('team').then((r) => setPeople(r.ok ? r.data.people : [])); }, []);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const r = await onDone(pick);
+    setBusy(false);
+    if (r.error) setErr(r.error); else onClose();
+  };
+  return (
+    <Dialog title="Who leads this issue?" onClose={onClose}>
+      <form className="cm-form" onSubmit={submit}>
+        <p className="pa-hint">The lead reviews and approves the issue. This changes it for this issue only; the Team page sets each newsletter's lead.</p>
+        <label className="pa-field" htmlFor="cm-lead-pick">Lead
+          <select id="cm-lead-pick" className="pa-input" value={pick} onChange={(e) => setPick(e.target.value)} disabled={!people}>
+            <option value="">{item.name}'s lead{item.newsletterLead ? ` (${item.newsletterLead})` : ''}</option>
+            {(people || []).map((p) => <option key={p.id} value={p.id}>{p.name}{p.title ? `, ${p.title}` : ''}</option>)}
+          </select>
+        </label>
+        {err ? <p className="pa-note pa-note-warn" role="alert">{err}</p> : null}
+        <div className="cm-dialog-acts">
+          <button type="submit" className="pa-btn" disabled={busy || !people}>{busy ? 'Saving…' : 'Save'}</button>
+          <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

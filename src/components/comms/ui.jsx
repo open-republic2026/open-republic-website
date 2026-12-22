@@ -50,6 +50,13 @@ export const cropUrl = (url, w, h, focus) => {
   const fp = focus && focus.length === 2 ? `&crop=focalpoint&fp-x=${Number(focus[0]).toFixed(3)}&fp-y=${Number(focus[1]).toFixed(3)}` : '';
   return `${url}?w=${w}&h=${h}&fit=crop${fp}&auto=format`;
 };
+// A person's photo from the website, or their initials
+export function Avatar({ person, size = 40 }) {
+  const initials = String(person?.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return person?.photo
+    ? <img className="cm-av" src={photoUrl(person.photo, size * 2)} alt="" width={size} height={size} style={{ width: size, height: size }} />
+    : <span className="cm-av cm-av-i" aria-hidden="true" style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>{initials}</span>;
+}
 export const plural = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
 const STATE_BG = {

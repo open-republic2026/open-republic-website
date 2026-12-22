@@ -1,33 +1,36 @@
-// Who has access to Comms. Everyone can see the list; owners add people (they get an email with a sign-in link that
-// works for 7 days), change roles and take people off. Owners named in Netlify (COMMS_OWNERS) are always owners.
+// Who leads each newsletter and who has access to Comms. Everyone can see both; owners choose the leads (from the
+// Open Republic team on the website), add people (they get an email with a sign-in link that works for 7 days),
+// change roles and take people off. Owners named in Netlify (COMMS_OWNERS) are always owners.
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, fmtDay, Dialog } from './ui.jsx';
+import { api, fmtDay, Dialog, Avatar } from './ui.jsx';
 
 const ROLES = [
-  ['viewer', 'Viewer', 'Reads everything and comments.'],
-  ['editor', 'Editor', 'Also edits issues; cannot approve them.'],
-  ['approver', 'Approver', 'Also approves: publishes the page and sends or schedules the email.'],
-  ['owner', 'Owner', 'Also adds and removes people and changes their roles.'],
+  ['viewer', 'Viewer', 'Reads everything and comments. Approves only the newsletters they lead.'],
+  ['editor', 'Editor', 'Also edits issues. Approves only the newsletters they lead.'],
+  ['approver', 'Comms manager', 'Also approves every newsletter (publishes the page and sends or schedules the email), so they can step in for a lead.'],
+  ['owner', 'Owner', 'Also approves every newsletter, chooses the leads, and adds and removes people.'],
 ];
 
 export default function Team({ viewer }) {
   const [members, setMembers] = useState(null);
+  const [leads, setLeads] = useState(null);
+  const [people, setPeople] = useState([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState({ name: '', email: '', role: 'approver' });
+  const [form, setForm] = useState({ name: '', email: '', role: 'editor' });
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(null);
   const owner = viewer.can.people;
 
   const load = useCallback(async () => {
     const r = await api('team');
-    if (r.ok) setMembers(r.data.members); else setError(r.data.error || 'The team could not be loaded.');
+    if (r.ok) { setMembers(r.data.members); setLeads(r.data.leads || []); setPeople(r.data.people || []); } else setError(r.data.error || 'The team could not be loaded.');
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const change = async (body, done) => {
+  const change = async (body, done, path = 'team') => {
     setBusy(true); setError(''); setNotice('');
-    const r = await api('team', { method: 'POST', body });
+    const r = await api(path, { method: 'POST', body });
     setBusy(false);
     if (!r.ok) { setError(r.data.error || 'That did not work.'); return false; }
     await load();
@@ -48,10 +51,47 @@ export default function Team({ viewer }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '860px' }}>
         <p className="pa-kicker">Comms</p>
         <h1 className="pa-h1">Team</h1>
-        <p className="pa-lead">Who can sign in to Comms, and what each person can do. People sign in with a link sent to their email; there are no passwords.</p>
+        <p className="pa-lead">Who leads each newsletter, who can sign in to Comms, and what each person can do. People sign in with a link sent to their email; there are no passwords.</p>
       </div>
       {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
       {notice ? <p className="pa-note" role="status">{notice}</p> : null}
+
+      <section className="pa-card" aria-labelledby="tm-leads">
+        <div className="pa-card-h"><h2 className="pa-h2" id="tm-leads">Newsletter leads</h2></div>
+        <div className="pa-card-b cm-form">
+          <p className="pa-hint" style={{ margin: 0 }}>Each newsletter goes out from its lead, who writes, reviews and approves it. If the lead is away, a comms manager or an owner approves it instead. To hand one issue to someone else, open it and change its lead.</p>
+          {!leads ? <p className="pa-empty" role="status">Loading…</p> : (
+            <ul className="cm-leads">
+              {leads.map((l) => (
+                <li key={l.area} style={{ '--cm-c': l.colour }}>
+                  <p className="cm-leads-n"><strong>{l.name}</strong><span className="cm-sub">{l.day}s</span></p>
+                  <div className="cm-leads-p">
+                    {l.person ? <Avatar person={l.person} size={40} /> : <Avatar person={{ name: '?' }} size={40} />}
+                    <div>
+                      {owner ? (
+                        <select className="pa-input cm-role" aria-label={`Lead of ${l.name}`} value={l.person?.id || ''} disabled={busy}
+                          onChange={(ev) => { const p = people.find((x) => x.id === ev.target.value); change({ area: l.area, person: ev.target.value }, p ? `${p.name} now leads ${l.name}.` : `${l.name} has no lead now: a comms manager or owner approves it.`, 'leads'); }}>
+                          <option value="">No lead</option>
+                          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
+                      ) : <strong>{l.person ? l.person.name : 'No lead'}</strong>}
+                      {l.person ? (
+                        <span className="cm-sub">{l.person.title}{l.access ? ` · signs in as ${l.access.toLowerCase()}` : ' · cannot sign in to Comms yet'}</span>
+                      ) : null}
+                      {l.person && !l.access && owner ? (
+                        <button type="button" className="pa-linkbtn" disabled={busy}
+                          onClick={() => change({ op: 'add', email: l.person.email, name: l.person.name, role: 'editor' }, (d) => (d.invited === false ? `${l.person.name} can now sign in, but the invitation email did not go.` : `${l.person.name} can now sign in (as editor) and has an email with a link at ${l.person.email}.`))}>
+                          Give {l.person.name.split(' ')[0]} access
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
 
       <section className="pa-card" aria-labelledby="tm-h">
         <div className="pa-card-h"><h2 className="pa-h2" id="tm-h">People with access{members ? ` (${members.length})` : ''}</h2></div>

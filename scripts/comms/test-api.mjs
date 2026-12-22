@@ -91,14 +91,21 @@ ok((await call('GET', 'item?id=../etc', { cookie: T })).status === 404, 'a malfo
 const add = (email, name, role, cookie = T) => call('POST', 'team', { cookie, body: { op: 'add', email, name, role } });
 r = await add('amina@open-republic.co', 'Amina', 'approver');
 ok(r.status === 200 && r.data.invited && /gave you access/.test(lastTo('amina@open-republic.co')?.subject || ''), 'adding someone emails them an invitation', r.data);
-ok(/as approver: approves, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
+ok(/as comms manager: approves every newsletter, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
 await add('eddie@open-republic.co', 'Eddie', 'editor');
 await add('vera@partner.org', 'Vera', 'viewer');
+await add('judith@open-republic.co', 'Judith Mwangoe', 'viewer');
 ok((await add('amina@open-republic.co', 'Amina', 'viewer')).status === 400, 'someone already on the team cannot be added twice');
 ok((await add('bad', '', 'viewer')).status === 400, 'a bad address cannot be added');
 ok((await add('x@y.org', '', 'boss')).status === 400, 'an unknown role is refused');
 r = await call('GET', 'team', { cookie: T });
-ok(r.data.members.length === 4 && r.data.members.find((m) => m.email === 'tochukwu@open-republic.co').fixed, 'the team lists four people, the permanent owner fixed', r.data.members);
+ok(r.data.members.length === 5 && r.data.members.find((m) => m.email === 'tochukwu@open-republic.co').fixed, 'the team lists five people, the permanent owner fixed', r.data.members);
+const leadName = (d, area) => d.leads.find((l) => l.area === area)?.person?.name;
+ok(leadName(r.data, 'payments') === 'Judith Mwangoe' && leadName(r.data, 'identity') === 'Ashish Chakrabarti' && leadName(r.data, 'egov') === 'Tochukwu Egesi' && leadName(r.data, 'openeconomy') === 'Monica Fluke',
+  'each newsletter starts with its practice lead (Toch, 22 Dec)', r.data.leads?.map((l) => [l.area, l.person?.name]));
+ok(r.data.leads.find((l) => l.area === 'payments').access === 'Viewer' && r.data.leads.find((l) => l.area === 'identity').access === '' && r.data.people.length === 7,
+  'the team page says which leads can sign in, and lists the website team to choose from', r.data.leads);
+ok(r.data.leads.find((l) => l.area === 'payments').person.email === 'judith@open-republic.co', 'a lead\'s address is their first name at open-republic.co');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'remove', email: 'tochukwu@open-republic.co' } })).status === 400, 'the permanent owner cannot be removed');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'tochukwu@open-republic.co', role: 'viewer' } })).status === 400, 'the permanent owner keeps the owner role');
 ok(B.docs.get('comms.team')?._type === 'commsTeam', 'the team is kept in a private Sanity record (comms.team)');
@@ -109,7 +116,8 @@ ok(vInv.status === 302 && /^or_comms=/.test(vInv.cookie), 'the invitation link s
 const A = (await signIn('amina@open-republic.co')).cookie;
 const E = (await signIn('eddie@open-republic.co')).cookie;
 const V = vInv.cookie;
-ok(A && E && V, 'approver, editor and viewer can sign in');
+const J = (await signIn('judith@open-republic.co')).cookie;
+ok(A && E && V && J, 'comms manager, editor, viewer and a newsletter lead can sign in');
 ok((await add('z@y.org', '', 'viewer', A)).status === 403, 'only owners can add people');
 r = await call('GET', 'team', { cookie: V });
 ok(r.status === 200 && r.data.members.find((m) => m.email === 'vera@partner.org').lastSignIn, 'everyone can see the team; sign-ins are recorded');
@@ -117,10 +125,13 @@ ok(r.status === 200 && r.data.members.find((m) => m.email === 'vera@partner.org'
 // ---- The hourly email to approvers ----
 await digest();
 const ready = B.inbox.filter((m) => /to approve/i.test(m.subject || ''));
-ok(ready.length === 2 && ready.some((m) => m.to === 'tochukwu@open-republic.co') && ready.some((m) => m.to === 'amina@open-republic.co'), 'approvers (not the editor or viewer) hear that two issues are ready', ready.map((m) => m.to));
-ok(/2 newsletters to approve/.test(ready[0].subject) && /comms\/"/.test(ready[0].html), 'the email lists both and links to Comms', ready[0].subject);
+ok(ready.length === 3 && ready.some((m) => m.to === 'tochukwu@open-republic.co') && ready.some((m) => m.to === 'amina@open-republic.co') && !ready.some((m) => /eddie|vera/.test(m.to)), 'the owner and comms manager hear about both issues, the editor and viewer do not', ready.map((m) => m.to));
+const toch2 = ready.find((m) => m.to === 'tochukwu@open-republic.co');
+ok(/2 newsletters to approve/.test(toch2.subject) && /comms\/"/.test(toch2.html) && /Judith Mwangoe leads it/.test(toch2.text), 'the email lists both, says who leads each, and links to Comms', toch2.subject);
+const jud = ready.find((m) => m.to === 'judith@open-republic.co');
+ok(jud && /^To approve: Moving Money/.test(jud.subject) && /You lead it/.test(jud.text) && /#\/item\/newsletter-payments-2026-12-14/.test(jud.html), 'the lead hears about her own newsletter only, with a link to it', jud?.subject);
 await digest();
-ok(B.inbox.filter((m) => /to approve/i.test(m.subject || '')).length === 2, 'the hourly run tells people only once per issue');
+ok(B.inbox.filter((m) => /to approve/i.test(m.subject || '')).length === 3, 'the hourly run tells people only once per issue');
 
 // ---- What each role can do ----
 r = await call('GET', 'item?id=' + MM, { cookie: V });
@@ -131,6 +142,34 @@ ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', not
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'aside' } })).status === 403, 'a viewer cannot set an issue aside');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: '   ' } })).status === 400, 'an empty comment is refused');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: 'x' }, origin: 'https://evil.example' })).status === 403, 'a change from another site is refused');
+
+// ---- Leads: the newsletter's lead approves it, whatever their role; a comms manager or owner can step in ----
+r = await call('GET', 'item?id=' + MM, { cookie: J });
+ok(r.data.allow.approve && r.data.allow.edit && r.data.allow.aside && r.data.yours && r.data.lead.name === 'Judith Mwangoe', 'the lead (a viewer by role) can edit and approve her newsletter', r.data.allow);
+ok(r.data.backups.map((b) => b.name).join() === 'Tochukwu Egesi,Amina' && !r.data.allow.lead, 'the issue says who can step in; the lead cannot hand it to someone else', r.data.backups);
+r = await call('GET', 'item?id=' + ITW, { cookie: J });
+ok(!r.data.allow.approve && !r.data.allow.edit && r.data.lead.name === 'Ashish Chakrabarti' && !r.data.lead.access, 'she cannot approve another newsletter; its lead has no access yet', r.data.lead);
+ok((await call('POST', 'note', { cookie: J, body: { id: ITW, what: 'aside' } })).status === 403, 'nor set it aside');
+r = await call('GET', 'items', { cookie: J });
+ok(r.data.waiting.find((x) => x.id === MM).yours && r.data.waiting.find((x) => x.id === MM).lead.name === 'Judith Mwangoe' && !r.data.waiting.find((x) => x.id === ITW).yours, 'the list shows each lead and marks hers');
+ok((await call('POST', 'leads', { cookie: A, body: { area: 'payments', person: 'person-betty-chiwayu' } })).status === 403, 'only owners choose a newsletter\'s lead');
+ok((await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-nobody' } })).status === 400, 'a lead must be on the website team');
+r = await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-betty-chiwayu' } });
+ok(r.status === 200 && r.data.person.name === 'Betty Chiwayu', 'the owner makes Betty the lead of Moving Money', r.data);
+r = await call('GET', 'item?id=' + MM, { cookie: J });
+ok(!r.data.allow.approve && r.data.lead.name === 'Betty Chiwayu', 'Judith can no longer approve it');
+await call('POST', 'leads', { cookie: T, body: { area: 'payments', person: 'person-judith-mwangoe' } });
+ok((await call('GET', 'item?id=' + MM, { cookie: J })).data.allow.approve, 'and can again once she is its lead');
+ok((await call('POST', 'lead', { cookie: E, body: { id: ITW, person: 'person-judith-mwangoe' } })).status === 403, 'an editor cannot change who leads an issue');
+r = await call('POST', 'lead', { cookie: A, body: { id: ITW, person: 'person-judith-mwangoe' } });
+ok(r.status === 200, 'a comms manager gives one Identity This Week issue to Judith', r.data);
+r = await call('GET', 'item?id=' + ITW, { cookie: J });
+ok(r.data.allow.approve && r.data.lead.own && r.data.newsletterLead === 'Ashish Chakrabarti' && /Made Judith Mwangoe the lead for this issue/.test(r.data.history[0].note), 'she can now approve that issue, and the activity says so', r.data.history[0]);
+ok((await call('POST', 'lead', { cookie: A, body: { id: ITW, person: 'person-nobody' } })).status === 400, 'an issue lead must be on the website team');
+r = await call('POST', 'lead', { cookie: A, body: { id: ITW, person: '' } });
+r = await call('GET', 'item?id=' + ITW, { cookie: J });
+ok(!r.data.allow.approve && r.data.lead.name === 'Ashish Chakrabarti' && !r.data.lead.own, 'giving it back to the newsletter\'s lead takes her rights away again');
+ok(B.docs.get('comms.team').leads.some((l) => l.area === 'payments' && l.person === 'person-judith-mwangoe'), 'leads are kept with the team (comms.team)');
 
 // ---- Editing ----
 const edit = JSON.parse(JSON.stringify(mm0.issueData));

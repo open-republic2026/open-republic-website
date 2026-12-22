@@ -168,3 +168,18 @@
 .cm-rt-link .cm-err{flex-basis:100%;font-size:13.5px;font-weight:600}
 .cm-headline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;align-items:start}
 @media (max-width:640px){.cm-headline{grid-template-columns:minmax(0,1fr)}}
+
+/* Leads: avatars, the lead card on an issue, the lead on list rows, and the four newsletters on the Team page */
+.cm-av{display:inline-block;flex:none;border-radius:50%;object-fit:cover;background:#E8F4FA}
+.cm-av-i{display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#092847;background:#E8F4FA;border:1px solid #D5DDE5}
+.cm-lead-p{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cm-lead-p p{margin:0;display:flex;flex-direction:column;gap:2px;color:#092847}
+.cm-you{align-self:flex-start;margin-top:2px}
+.cm-lead .pa-card-h{display:flex;align-items:center;justify-content:space-between}
+.cm-row-lead{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#092847}
+.cm-leads{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cm-leads li{border:1px solid #D5DDE5;border-top:4px solid var(--cm-c,#092847);padding:14px;display:flex;flex-direction:column;gap:10px}
+.cm-leads-n{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#092847}
+.cm-leads-p{display:flex;gap:10px;align-items:flex-start}
+.cm-leads-p>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.cm-leads-p .pa-linkbtn{align-self:flex-start}

@@ -197,5 +197,25 @@ export function seedFrom({ drafts = [], published = [], lists = {}, contacts = [
     const mail = renderEmail(x);
     campaigns.push({ id: id++, name: `${a.name} | Issue ${x.issue} | ${periodLabel(x)}`, subject: mail.subject, previewText: x.preheader, status: 'draft', type: 'classic', recipients: { lists: [a.list] }, htmlContent: tidy(mail.html), sender: { email: 'hello@open-republic.co', name: 'Open Republic' } });
   }
-  return { docs: [...docs, ...assets.values()], campaigns, lists, contacts };
+  return { docs: [...docs, ...assets.values(), ...websitePeople()], campaigns, lists, contacts };
+}
+
+// The Open Republic team as the website has them (Sanity person documents and their photos, 22 Dec 2026)
+const TEAM = [
+  ['tochukwu-egesi', 'Tochukwu Egesi', 'Managing Partner', 'e6e12ff9fbd94a4d4f011a21475986cfdf492de9', 'tochukwu@open-republic.co'],
+  ['judith-mwangoe', 'Judith Mwangoe', 'Principal', '368462df19be44a59280004f922d8c5f0a37ddf2'],
+  ['betty-chiwayu', 'Betty Chiwayu', 'Partner', '4965fe492a6d50f14adcb35329ce50f177974692'],
+  ['alexandra-essirard', 'Alexandra Essirard', 'Manager', 'e836c530d3c655ace3eb0cf8533337b8f22e8a87'],
+  ['ashish-chakrabarti', 'Ashish Chakrabarti', 'Principal', 'b2c74caba63b23c90b5dd86c17f5ad949971c7f9'],
+  ['monica-fluke', 'Monica Fluke', 'Manager', '5b3c96a34008e452177622743bdcffaca031f182'],
+  ['chinonso-ezebuiro', 'Chinonso Ezebuiro', 'Senior Associate', 'abe280df0e38e3eb79a2f5a9f7e06ca254b044fd'],
+];
+export function websitePeople() {
+  return TEAM.flatMap(([slug, name, title, hash, email], i) => {
+    const asset = `image-${hash}-400x400-webp`;
+    return [
+      { _id: 'person-' + slug, _type: 'person', name, title, email: email || null, order: i + 1, slug: { current: slug }, photo: { _type: 'image', asset: { _type: 'reference', _ref: asset } } },
+      { _id: asset, _type: 'sanity.imageAsset', url: urlFromAssetId(asset), description: name, metadata: { dimensions: { width: 400, height: 400, aspectRatio: 1 } } },
+    ];
+  });
 }

@@ -111,6 +111,8 @@ export const store = {
   record: (id) => raw('*[_id == $id][0]', { id: 'comms.' + id }),
   putRecord: (rec) => mutate([{ createOrReplace: { ...strip(rec), _id: 'comms.' + rec.doc, _type: 'commsItem' } }]),
   team: () => raw('*[_id == "comms.team"][0]'),
+  // the Open Republic team on the website, who can lead a newsletter
+  people: () => raw('*[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc){ _id, name, title, email, bookingUrl, "photoRef": photo.asset._ref, "photo": photo.asset->url }'),
   putTeam: (doc) => mutate([{ createOrReplace: { ...strip(doc), _id: 'comms.team', _type: 'commsTeam' } }]),
   patchDraft: (id, set, unset = []) => mutate([{ patch: { id: 'drafts.' + id, set, ...(unset.length ? { unset } : {}) } }]),
   // the photo's description (the website's alt text) and credit line ("Photo: ...")

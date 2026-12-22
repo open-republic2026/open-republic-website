@@ -14,11 +14,13 @@ import {
 } from '../../src/lib/comms/newsletter.js';
 
 // ---- Roles ----
+// Each newsletter also has a lead (below), who writes, reviews and approves it whatever their role. A comms manager
+// (stored as 'approver') or an owner can approve any newsletter, so someone can step in when the lead is away.
 export const ROLES = {
-  owner: { name: 'Owner', what: 'Approves, edits and comments, and adds or removes people.', rank: 4 },
-  approver: { name: 'Approver', what: 'Approves, edits and comments.', rank: 3 },
-  editor: { name: 'Editor', what: 'Edits and comments; cannot approve.', rank: 2 },
-  viewer: { name: 'Viewer', what: 'Reads and comments.', rank: 1 },
+  owner: { name: 'Owner', what: 'Approves every newsletter, edits and comments, chooses the leads and adds or removes people.', rank: 4 },
+  approver: { name: 'Comms manager', what: 'Approves every newsletter, edits and comments.', rank: 3 },
+  editor: { name: 'Editor', what: 'Edits and comments; approves only the newsletters they lead.', rank: 2 },
+  viewer: { name: 'Viewer', what: 'Reads and comments; approves only the newsletters they lead.', rank: 1 },
 };
 export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, edit: 2, approve: 3, people: 4 }[what];
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
@@ -34,6 +36,9 @@ export async function teamOf(ctx) {
     if (m) m.role = 'owner';
     else members.unshift({ _key: key(), email: o, name: '', role: 'owner', addedBy: 'COMMS_OWNERS', addedAt: '' });
   }
+  // people added without a name get the one the website has for them
+  const people = await peopleOf(ctx);
+  for (const m of members) if (!m.name) m.name = people.find((p) => p.email === m.email)?.name || '';
   return { doc, members };
 }
 export async function memberOf(ctx, email) {
@@ -43,6 +48,42 @@ export async function memberOf(ctx, email) {
 export const viewerOf = (m) => (m ? { email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role,
   can: { edit: can(m.role, 'edit'), approve: can(m.role, 'approve'), people: can(m.role, 'people') } } : null);
 const who = (v) => v.name || v.email;
+
+// ---- Newsletter leads ----
+// Toch, 22 Dec 2026: each newsletter goes out from the lead of its practice, who writes, reviews and approves it;
+// if they are away, Toch or a comms manager approves. Leads are the people on the website (Sanity person documents).
+// An owner can change a newsletter's lead (Team page), and an owner or comms manager can give one issue its own lead.
+export const DEFAULT_LEADS = { payments: 'person-judith-mwangoe', identity: 'person-ashish-chakrabarti', egov: 'person-tochukwu-egesi', openeconomy: 'person-monica-fluke' };
+// everyone's work address is their first name at open-republic.co, unless the website has another (as src/lib/content.js)
+const workEmail = (p) => (p.email || `${String(p.name || '').trim().split(/\s+/)[0].toLowerCase()}@open-republic.co`).toLowerCase();
+export function peopleOf(ctx) {
+  if (!ctx.peopleCache) {
+    ctx.peopleCache = Promise.resolve(ctx.store.people ? ctx.store.people() : []).catch(() => []).then((list) => (list || [])
+      .filter((p) => p && p._id && p.name)
+      .map((p) => ({ id: p._id, name: p.name, title: p.title || '', photo: p.photo || '', email: workEmail(p) })));
+  }
+  return ctx.peopleCache;
+}
+export function leadIdsOf(doc) {
+  const out = { ...DEFAULT_LEADS };
+  for (const l of doc?.leads || []) if (l && AREAS[l.area] && typeof l.person === 'string') out[l.area] = l.person;
+  return out;
+}
+// The issue's lead: its own if one was chosen for it, else the newsletter's. null when there is none.
+async function leadOf(ctx, area, rec, team) {
+  const { doc } = team || await teamOf(ctx);
+  const own = typeof rec?.lead === 'string' && rec.lead ? rec.lead : '';
+  const id = own || leadIdsOf(doc)[area] || '';
+  const p = id ? (await peopleOf(ctx)).find((x) => x.id === id) : null;
+  return p ? { ...p, own: !!own } : null;
+}
+// What the viewer may do with one issue: the lead edits and approves it, whatever their role
+async function rightsOn(ctx, viewer, L, team) {
+  const lead = await leadOf(ctx, L.meta.area, L.rec, team);
+  const mine = !!lead && lead.email === viewer.email;
+  return { lead, mine, edit: can(viewer.role, 'edit') || mine, approve: can(viewer.role, 'approve') || mine };
+}
+const NO_APPROVE = 'Only this newsletter\'s lead, a comms manager or an owner can do that.';
 
 // ---- Newsletters ----
 const ID_RE = /^newsletter-(payments|identity|egov|openeconomy)-(\d{4}-\d{2}-\d{2}|pilot)$/;
@@ -108,13 +149,18 @@ function row({ id, draft, published, rec, campaign }) {
   };
 }
 
-export async function listItems(ctx) {
-  const [nls, recs, campaigns] = await Promise.all([ctx.store.newsletters(), ctx.store.records(), ctx.brevo.campaigns().catch(() => [])]);
+export async function listItems(ctx, viewer) {
+  const [nls, recs, campaigns, team] = await Promise.all([ctx.store.newsletters(), ctx.store.records(), ctx.brevo.campaigns().catch(() => []), teamOf(ctx)]);
   const recOf = new Map((recs || []).map((r) => [r.doc, r]));
-  const rows = nls.filter((n) => parseId(n.id)).map((n) => {
+  const rows = await Promise.all(nls.filter((n) => parseId(n.id)).map(async (n) => {
     const rec = recOf.get(n.id);
-    return row({ ...n, rec, campaign: matchCampaign(campaigns, parseId(n.id), rec?.campaignId) });
-  });
+    const lead = await leadOf(ctx, parseId(n.id).area, rec, team);
+    return {
+      ...row({ ...n, rec, campaign: matchCampaign(campaigns, parseId(n.id), rec?.campaignId) }),
+      lead: lead ? { name: lead.name, photo: lead.photo, email: lead.email } : null,
+      yours: !!lead && !!viewer && lead.email === viewer.email,
+    };
+  }));
   const order = (r) => `${r.week_start || '0000'}${9 - AREA_KEYS.indexOf(r.area)}`;
   rows.sort((p, q) => (order(p) < order(q) ? 1 : -1));
   return {
@@ -180,6 +226,14 @@ export async function itemDetail(ctx, id, viewer) {
   if (!L) return null;
   const { meta, rec, campaign, draft, published, asset } = L;
   const r = row({ id, draft, published, rec, campaign });
+  const team = await teamOf(ctx);
+  const may = await rightsOn(ctx, viewer, L, team);
+  const lead = may.lead;
+  // who can approve: the lead, then the comms managers and owners who can step in
+  const people = await peopleOf(ctx);
+  const backups = team.members.filter((m) => can(m.role, 'approve') && m.email !== lead?.email)
+    .map((m) => ({ name: m.name || people.find((p) => p.email === m.email)?.name || m.email, role: ROLES[m.role].name.toLowerCase() }));
+  const leadAccess = lead ? team.members.find((m) => m.email === lead.email) : null;
   const x = issueOf(L);
   const rendered = renderEmail(x);
   const doc = draft || published;
@@ -201,14 +255,18 @@ export async function itemDetail(ctx, id, viewer) {
     campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
     page, checks: list, history: [...(rec?.history || [])].reverse(),
     nextSlot: nextSlot(meta.area, ctx.now), today,
+    lead: lead ? { id: lead.id, name: lead.name, title: lead.title, photo: lead.photo, email: lead.email, own: lead.own, access: !!leadAccess } : null,
+    newsletterLead: (await leadOf(ctx, meta.area, null, team))?.name || '',
+    backups, yours: may.mine,
     allow: {
-      edit: waiting && !!draft && can(viewer.role, 'edit'),
-      approve: waiting && !!draft && can(viewer.role, 'approve') && !stop,
-      approveBlocked: waiting && !!draft && can(viewer.role, 'approve') && stop,
-      send: !waiting && !!campaign && ['draft', 'suspended'].includes(campaign.status) && can(viewer.role, 'approve') && r.state !== 'aside',
-      unschedule: r.state === 'scheduled' && can(viewer.role, 'approve'),
-      aside: waiting && can(viewer.role, 'approve'),
-      restore: r.state === 'aside' && can(viewer.role, 'approve'),
+      edit: waiting && !!draft && may.edit,
+      approve: waiting && !!draft && may.approve && !stop,
+      approveBlocked: waiting && !!draft && may.approve && stop,
+      send: !waiting && !!campaign && ['draft', 'suspended'].includes(campaign.status) && may.approve && r.state !== 'aside',
+      unschedule: r.state === 'scheduled' && may.approve,
+      aside: waiting && may.approve,
+      restore: r.state === 'aside' && may.approve,
+      lead: r.state !== 'sent' && can(viewer.role, 'approve'),
       changes: waiting && can(viewer.role, 'comment'),
       test: !!campaign && r.state !== 'sent',
     },
@@ -269,9 +327,9 @@ function changedParts(p, q) {
 }
 
 export async function saveIssue(ctx, id, input, viewer) {
-  if (!can(viewer.role, 'edit')) return { status: 403, error: 'Your role can read and comment, but not edit.' };
   const L = await load(ctx, id);
   if (!L || !L.draft) return { status: 404, error: 'This issue is no longer a draft, so it cannot be edited here.' };
+  if (!(await rightsOn(ctx, viewer, L)).edit) return { status: 403, error: 'Your role can read and comment, but not edit.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue has been approved, so it stays as it is.' };
   const read = issueOf(L);
@@ -322,12 +380,12 @@ export async function addNote(ctx, id, viewer, { what, note }) {
     rec.status = 'changes';
     log(rec, viewer, 'changes', text, ctx.now);
   } else if (what === 'aside') {
-    if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can set an issue aside.' };
+    if (!(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
     if (!WAITING.includes(state)) return { status: 400, error: 'Only an issue waiting for approval can be set aside.' };
     rec.status = 'aside';
     log(rec, viewer, 'aside', text, ctx.now);
   } else if (what === 'restore') {
-    if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can bring an issue back.' };
+    if (!(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
     if (state !== 'aside') return { status: 400, error: 'This issue is not set aside.' };
     rec.status = 'review';
     log(rec, viewer, 'restore', text, ctx.now);
@@ -355,8 +413,8 @@ async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
 }
 
 export async function approve(ctx, id, viewer, { email = 'now', at = '' } = {}) {
-  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can approve.' };
   const L = await load(ctx, id);
+  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
   if (!L || !L.draft) return { status: 400, error: 'There is no draft of this issue waiting for approval.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue is not waiting for approval.' };
@@ -397,8 +455,8 @@ export async function approve(ctx, id, viewer, { email = 'now', at = '' } = {}) 
 
 // After approval: send or schedule an email that did not go (or was held back), publish a page held back, or stop a schedule
 export async function sendLater(ctx, id, viewer, { email = 'now', at = '' } = {}) {
-  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can send.' };
   const L = await load(ctx, id);
+  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
   if (!L || !L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue.' };
   const rec = ensureRecord(L, viewer);
   if (rec.status !== 'approved') return { status: 400, error: 'Approve the issue first.' };
@@ -419,8 +477,8 @@ export async function sendLater(ctx, id, viewer, { email = 'now', at = '' } = {}
 }
 
 export async function unschedule(ctx, id, viewer) {
-  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can change the schedule.' };
   const L = await load(ctx, id);
+  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
   if (!L?.campaign || L.campaign.status !== 'queued') return { status: 400, error: 'The email is not scheduled.' };
   const rec = ensureRecord(L, viewer);
   try { await ctx.brevo.setStatus(L.campaign.id, 'draft'); } catch { await ctx.brevo.setStatus(L.campaign.id, 'suspended'); }
@@ -458,10 +516,54 @@ export async function photoLibrary(ctx) {
   return list.map((p) => ({ asset: p._id, url: p.url, alt: p.description || '', credit: p.creditLine || '', w: p.w, h: p.h, newsletter: !!p.newsletter }));
 }
 
+// ---- Leads: one issue's, and each newsletter's ----
+export async function setIssueLead(ctx, id, viewer, { person }) {
+  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only a comms manager or an owner can change who leads an issue.' };
+  const L = await load(ctx, id);
+  if (!L) return { status: 404, error: 'This issue was not found.' };
+  const rec = ensureRecord(L, viewer);
+  if (stateOf({ ...L, rec }) === 'sent') return { status: 400, error: 'This issue has gone out, so its lead stays as it was.' };
+  const pid = String(person || '');
+  const people = await peopleOf(ctx);
+  if (pid && !people.some((p) => p.id === pid)) return { status: 400, error: 'Choose someone from the Open Republic team.' };
+  if ((rec.lead || '') === pid) return { status: 200, ok: true, unchanged: true };
+  if (pid) rec.lead = pid; else delete rec.lead;
+  const lead = await leadOf(ctx, L.meta.area, rec);
+  log(rec, viewer, 'lead', pid ? `Made ${lead?.name || pid} the lead for this issue.` : `This issue is led by the newsletter's lead again${lead ? `, ${lead.name}` : ''}.`, ctx.now);
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true };
+}
+export async function leadsList(ctx) {
+  const team = await teamOf(ctx);
+  const ids = leadIdsOf(team.doc);
+  const people = await peopleOf(ctx);
+  return {
+    leads: AREA_KEYS.map((area) => {
+      const p = people.find((x) => x.id === ids[area]) || null;
+      const m = p ? team.members.find((x) => x.email === p.email) : null;
+      return { area, name: AREAS[area].name, colour: AREAS[area].colour, day: AREAS[area].dayName, person: p, access: m ? ROLES[m.role].name : '' };
+    }),
+    people,
+  };
+}
+export async function setNewsletterLead(ctx, viewer, { area, person }) {
+  if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can choose who leads each newsletter.' };
+  if (!AREAS[area]) return { status: 400, error: 'Choose a newsletter.' };
+  const pid = String(person || '');
+  const people = await peopleOf(ctx);
+  if (pid && !people.some((p) => p.id === pid)) return { status: 400, error: 'Choose someone from the Open Republic team.' };
+  const { doc } = await teamOf(ctx);
+  const leads = (doc.leads || []).filter((l) => l && l.area !== area);
+  leads.push({ _key: key(), area, person: pid, setBy: viewer.email, setAt: ctx.now });
+  await ctx.store.putTeam({ ...doc, leads });
+  return { status: 200, ok: true, person: people.find((p) => p.id === pid) || null };
+}
+
 // ---- People ----
 export async function teamList(ctx) {
   const { members } = await teamOf(ctx);
-  return members.map((m) => ({ email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role, addedAt: m.addedAt || '', addedBy: m.addedBy || '', lastSignIn: m.lastSignIn || '', fixed: ctx.owners.includes(m.email) }));
+  const people = await peopleOf(ctx);
+  return members.map((m) => ({ email: m.email, name: m.name || people.find((p) => p.email === m.email)?.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role, addedAt: m.addedAt || '', addedBy: m.addedBy || '', lastSignIn: m.lastSignIn || '', fixed: ctx.owners.includes(m.email) }));
 }
 export async function changeTeam(ctx, viewer, { op, email, name, role }) {
   if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can change who has access.' };
@@ -516,24 +618,35 @@ export const inviteEmail = (link, { by, role }) => ({
 });
 export function readyEmail(rows, origin) {
   const one = rows.length === 1 ? rows[0] : null;
+  const led = (r) => (r.yours ? ' You lead it.' : r.lead ? ` ${r.lead.name} leads it.` : '');
   const lines = one
-    ? [`${one.name}, issue ${one.issue} (${one.period}), is ready for you to approve: "${one.title}".`, `Nothing is published or emailed until someone approves it in Comms.`]
-    : [`${rows.length} newsletter issues are ready for you to approve:`, ...rows.map((r) => `${r.name}, issue ${r.issue} (${r.period}): ${r.title}`), 'Nothing is published or emailed until someone approves it in Comms.'];
-  return { subject: one ? `To approve: ${one.name}, ${one.period}` : `${rows.length} newsletters to approve`, ...card(lines, one ? 'Review it in Comms' : 'Review them in Comms', one ? `${origin}/comms/#/item/${one.id}` : `${origin}/comms/`, 'You get this email because you can approve in Open Republic Comms.') };
+    ? [`${one.name}, issue ${one.issue} (${one.period}), is ready for you to approve: "${one.title}".${led(one)}`, `Nothing is published or emailed until someone approves it in Comms.`]
+    : [`${rows.length} newsletter issues are ready for you to approve:`, ...rows.map((r) => `${r.name}, issue ${r.issue} (${r.period}): ${r.title}.${led(r)}`), 'Nothing is published or emailed until someone approves it in Comms.'];
+  const why = rows.every((r) => r.yours) ? 'You get this email because you lead this newsletter in Open Republic Comms.' : 'You get this email because you can approve in Open Republic Comms: the lead approves, or a comms manager or owner steps in.';
+  return { subject: one ? `To approve: ${one.name}, ${one.period}` : `${rows.length} newsletters to approve`, ...card(lines, one ? 'Review it in Comms' : 'Review them in Comms', one ? `${origin}/comms/#/item/${one.id}` : `${origin}/comms/`, why) };
 }
 
 // The hourly run: tells approvers about issues that arrived since the last run (once per issue)
 export async function runDigest(ctx) {
-  const { waiting } = await listItems(ctx);
+  const { waiting } = await listItems(ctx, null);
   const recs = await ctx.store.records();
   const recOf = new Map((recs || []).map((r) => [r.doc, r]));
   const fresh = waiting.filter((r) => r.state === 'review' && !recOf.get(r.id)?.notifiedAt);
   if (!fresh.length) return { sent: 0 };
-  const { members } = await teamOf(ctx);
-  const to = members.filter((m) => can(m.role, 'approve'));
+  // each issue goes to its lead and to the comms managers and owners, who can step in
+  const team = await teamOf(ctx);
+  const byEmail = new Map();
+  for (const r of fresh) {
+    for (const m of team.members) {
+      const lead = r.lead?.email === m.email;
+      if (!lead && !can(m.role, 'approve')) continue;
+      if (!byEmail.has(m.email)) byEmail.set(m.email, { m, rows: [] });
+      byEmail.get(m.email).rows.push({ ...r, yours: lead });
+    }
+  }
   let sent = 0;
-  for (const m of to) {
-    const r = await ctx.send({ to: { email: m.email, name: m.name || undefined }, ...readyEmail(fresh, ctx.origin) });
+  for (const { m, rows } of byEmail.values()) {
+    const r = await ctx.send({ to: { email: m.email, name: m.name || undefined }, ...readyEmail(rows, ctx.origin) });
     if (r.ok) sent++;
   }
   for (const r of fresh) {
