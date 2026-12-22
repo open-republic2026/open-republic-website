@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderEmail, websiteDoc, fromCampaign, fromBody, sameHtml, checks } from '../../src/lib/comms/newsletter.js';
+import { renderEmail, websiteDoc, fromCampaign, fromBody, sameHtml, checks, senderOf, authorFrom, authorOf, LEADS, TOCH_BOOKING } from '../../src/lib/comms/newsletter.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const py = process.argv[2];
@@ -30,7 +30,11 @@ for (const f of files) {
   const js = renderEmail(x);
   ok(js.html === pyHtml, `${name}: email HTML ${js.html === pyHtml ? '' : firstDiff(js.html, pyHtml)}`);
   ok(js.text === pyText, `${name}: email text ${js.text === pyText ? '' : firstDiff(js.text, pyText)}`);
-  ok(subjectLine.trim() === `SUBJECT: ${js.subject}`, `${name}: subject`);
+  const said = subjectLine.trim().split('\n');
+  ok(said[0] === `SUBJECT: ${js.subject}`, `${name}: subject`);
+  const snd = senderOf(x);
+  ok(said[1] === `SENDER: ${snd.sender.name} <${snd.sender.email}>` && said[2] === `REPLY_TO: ${snd.replyTo}`, `${name}: sender and reply-to (${said.slice(1).join(' / ')})`);
+  ok(JSON.stringify(fromCampaign(pyHtml, x.area).author) === JSON.stringify(authorOf(x)), `${name}: author read back from the email`);
   const web = join(out, name.replace('.json', '-web.json'));
   execFileSync('python3', ['-I', py, f, web, '--mode', 'website', '--date', '2026-12-21'], { encoding: 'utf8' });
   const pyDoc = JSON.parse(readFileSync(web, 'utf8')).content;
@@ -59,6 +63,28 @@ ok(sameHtml(renderEmail({ ...x, ...back }).html, renderEmail(x).html), 'tidied e
 const doc = websiteDoc(x, '2026-12-21');
 ok(doc.body[0]._key === 'ad41709b685c' && doc.body[0].children[0]._key === '40f0365a13a9', 'Portable Text keys match the saved draft');
 ok(doc.body[1].markDefs[0]._key === '04dc2eeb4cab', 'link keys match the saved draft');
+
+// the practice leads sign their newsletters; an author from a Sanity person is the same as the lead's entry
+const people = {
+  payments: { _id: 'person-judith-mwangoe', name: 'Judith Mwangoe', firstName: 'Judith', title: 'Principal', slug: 'judith-mwangoe', photo: 'image-368462df19be44a59280004f922d8c5f0a37ddf2-400x400-webp', email: null, bookingUrl: null },
+  identity: { _id: 'person-ashish-chakrabarti', name: 'Ashish Chakrabarti', firstName: 'Ashish', title: 'Principal', slug: 'ashish-chakrabarti', photo: 'image-b2c74caba63b23c90b5dd86c17f5ad949971c7f9-400x400-webp', email: null, bookingUrl: null },
+  egov: { _id: 'person-tochukwu-egesi', name: 'Tochukwu Egesi', firstName: 'Tochukwu', title: 'Managing Partner', slug: 'tochukwu-egesi', photo: { asset: { _ref: 'image-e6e12ff9fbd94a4d4f011a21475986cfdf492de9-400x400-webp' } }, email: 'tochukwu@open-republic.co', bookingUrl: TOCH_BOOKING },
+  openeconomy: { _id: 'person-monica-fluke', name: 'Monica Fluke', firstName: 'Monica', title: 'Manager', slug: { current: 'monica-fluke' }, photo: 'image-5b3c96a34008e452177622743bdcffaca031f182-400x400-webp', email: null, bookingUrl: null },
+};
+for (const [area, p] of Object.entries(people)) {
+  ok(JSON.stringify(authorFrom(p, area, true)) === JSON.stringify(LEADS[area]), `authorFrom ${area} lead: ${JSON.stringify(authorFrom(p, area, true))}`);
+  const html = renderEmail({ ...x, area }).html;
+  ok(html.includes(`alt="${p.name}"`) && html.includes(`${p.name}</p>`), `${area}: signed by ${p.name} with their photo`);
+}
+ok(authorFrom(people.egov, 'payments', false).practice === '', 'someone outside the practice: no practice line');
+ok(senderOf({ ...x, area: 'openeconomy' }).replyTo === 'monica@open-republic.co', 'replies go to the lead');
+ok(renderEmail({ ...x, area: 'payments' }).html.includes('/contact/?to=judith-mwangoe&amp;utm_source=moving-money'), 'no booking page: Book a call goes to the contact form with them chosen');
+ok(websiteDoc({ ...x, area: 'openeconomy' }, '2026-12-21').authors[0]._ref === 'person-monica-fluke', 'the page names the lead as author');
+// an email signed the old way (by Tochukwu, before 22 December 2026) still reads back: the story, and no author
+const oldHtml = renderEmail(x).html.replace(/<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0">[\s\S]*?Principal, Open Republic<\/p>/,
+  '<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#404041">Best wishes,</p><p style="margin:6px 0 0;font-size:15px;line-height:1.5;font-weight:700;color:#092847">Tochukwu Egesi</p>');
+const oldBack = fromCampaign(oldHtml, 'payments');
+ok(oldBack.pitch.length === 3 && oldBack.author === undefined, 'an email signed the old way reads back with its story');
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

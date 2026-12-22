@@ -94,14 +94,72 @@ export function link(path, a) {
   return url + (frag ? `#${frag}` : '');
 }
 
-function postscript(a) {
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0"><tr>`
-    + `<td bgcolor="${SOFT}" style="background-color:${SOFT};padding:16px 18px;${F}">`
-    + `<p style="margin:0;font-size:14px;line-height:1.6;color:${INK}"><span style="font-weight:700;color:${NAVY}">P.S.</span> `
-    + 'Want to talk through what this means for your organisation? '
-    + `<a href="${e(TOCH_BOOKING)}" style="color:${BLUE};font-weight:700;text-decoration:underline">Book a call with me</a> `
-    + `or with <a href="${e(link('/schedule-a-meeting/', a))}" style="color:${BLUE};font-weight:700;text-decoration:underline">one of our ${e(a.team)}</a>, `
-    + 'or simply reply to this email.</p></td></tr></table>';
+// The practice leads who sign each newsletter (Toch, 22 December 2026), as in Sanity (type person). An issue's own
+// "author" (set in Comms, or by the weekly task from comms.team) wins; without one, the newsletter's lead signs it.
+// booking "" means the contact form with that person chosen (as on the website when they have no booking page).
+export const LEADS = {
+  payments: { person: 'person-judith-mwangoe', name: 'Judith Mwangoe', title: 'Principal', practice: 'Payments and digital financial services',
+    photo: 'image-368462df19be44a59280004f922d8c5f0a37ddf2-400x400-webp', email: 'judith@open-republic.co', booking: '' },
+  identity: { person: 'person-ashish-chakrabarti', name: 'Ashish Chakrabarti', title: 'Principal', practice: 'Identity',
+    photo: 'image-b2c74caba63b23c90b5dd86c17f5ad949971c7f9-400x400-webp', email: 'ashish@open-republic.co', booking: '' },
+  egov: { person: 'person-tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner', practice: 'E-government services',
+    photo: 'image-e6e12ff9fbd94a4d4f011a21475986cfdf492de9-400x400-webp', email: 'tochukwu@open-republic.co', booking: TOCH_BOOKING },
+  openeconomy: { person: 'person-monica-fluke', name: 'Monica Fluke', title: 'Manager', practice: 'Open Economy',
+    photo: 'image-5b3c96a34008e452177622743bdcffaca031f182-400x400-webp', email: 'monica@open-republic.co', booking: '' },
+};
+
+// Who signs the issue: its own author, else the newsletter's lead
+export const authorOf = (x) => (x.author && x.author.name ? x.author : LEADS[x.area]);
+
+// An author from a Sanity person ({_id, name, title, photo, email, bookingUrl, slug}; photo as the asset _id or the
+// image field). isLead: they lead this newsletter's practice, so the sign-off names it.
+export function authorFrom(p, area, isLead = true) {
+  const first = String(p.firstName || p.name || '').split(' ')[0]
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+  const photo = p.photo && typeof p.photo === 'object' ? (p.photo.asset && p.photo.asset._ref) || '' : p.photo || '';
+  const slug = (p.slug && p.slug.current) || (typeof p.slug === 'string' ? p.slug : '');
+  const booking = p.bookingUrl || (slug && `person-${slug}` !== p._id ? `/contact/?to=${slug}` : '');
+  return { person: p._id, name: p.name, title: p.title || '', practice: isLead ? AREAS[area].topic : '', photo,
+    email: p.email || (first ? `${first}@open-republic.co` : 'hello@open-republic.co'), booking };
+}
+
+// The Brevo campaign's sender and reply-to: the email comes from the author, replies go to them
+export function senderOf(x) {
+  const au = authorOf(x);
+  return { sender: { name: `${au.name} | Open Republic`, email: 'hello@open-republic.co' }, replyTo: au.email || 'hello@open-republic.co' };
+}
+
+// "Book a call": their booking page, else the contact form with them chosen (tagged with the newsletter)
+function bookingOf(au, a) {
+  const b = au.booking || `/contact/?to=${String(au.person || '').replace(/^person-/, '')}`;
+  return b.startsWith('/') ? link(b, a) : b;
+}
+
+const headshotSrc = (asset) => `${urlFromAssetId(asset)}?w=176&h=176&fit=crop&fm=jpg&q=85`;
+
+// After the story (Toch, 22 December 2026, after an old Genesis newsletter): a band to book a call or email the
+// author, then their photo, "Best wishes", name and role. Replies go to the author too (senderOf).
+function signoff(a, au) {
+  const first = String(au.name).split(' ')[0];
+  const photo = au.photo
+    ? `<p style="margin:22px 0 0;line-height:0;font-size:0"><img src="${e(headshotSrc(au.photo))}" width="88" height="88" alt="${e(au.name)}" `
+      + 'style="display:block;border:0;width:88px;height:88px;border-radius:50%"></p>'
+    : '';
+  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0"><tr>`
+    + `<td bgcolor="${BLUE}" align="center" style="background-color:${BLUE};border-radius:10px;padding:22px 24px;${F}">`
+    + '<p style="margin:0;font-size:16px;line-height:1.45;font-weight:700;color:#ffffff">Want to talk through what this means for your organisation?</p>'
+    + `<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:14px auto 0"><tr>`
+    + `<td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:6px;${F}">`
+    + `<a href="${e(bookingOf(au, a))}" style="display:inline-block;padding:11px 22px;font-size:15px;line-height:1.3;font-weight:700;color:${NAVY};text-decoration:none">Book a call with ${e(first)}</a>`
+    + '</td></tr></table>'
+    + `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#ffffff">or email `
+    + `<a href="mailto:${e(au.email)}" style="color:#ffffff;font-weight:700;text-decoration:underline">${e(au.email)}</a></p>`
+    + '</td></tr></table>'
+    + photo
+    + `<p style="margin:${au.photo ? 14 : 22}px 0 0;font-size:15px;line-height:1.5;font-style:italic;font-weight:700;color:${NAVY}">Best wishes,</p>`
+    + `<p style="margin:4px 0 0;font-size:16px;line-height:1.4;font-weight:700;color:${BLUE}">${e(au.name)}</p>`
+    + (au.practice ? `<p style="margin:2px 0 0;font-size:14px;line-height:1.5;color:${MUTED}">${e(au.practice)} practice lead</p>` : '')
+    + `<p style="margin:2px 0 0;font-size:14px;line-height:1.5;color:${MUTED}">${e(au.title ? `${au.title}, Open Republic` : 'Open Republic')}</p>`;
 }
 
 // Header date: "Week N, Month YYYY" for the Monday after the week covered
@@ -212,6 +270,7 @@ export function renderEmail(x) {
   const a = AREAS[x.area];
   const label = periodLabel(x);
   const subject = subjectOf(x);
+  const au = authorOf(x);
   const rows = [header(a, dateline(x), x.photo)];
   // 1. Lead story
   const p = kicker('The story this week', 26)
@@ -219,10 +278,7 @@ export function renderEmail(x) {
     + `<span style="color:${BLUE}">${e(x.headline_lead)}</span> ${e(x.headline_rest)}</p>`
     + `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK}">Dear colleague,</p>`
     + x.pitch.map((t) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK}">${inline(t)}</p>`).join('')
-    + `<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:${INK}">Best wishes,</p>`
-    + `<p style="margin:6px 0 0;font-size:15px;line-height:1.5;font-weight:700;color:${NAVY}">Tochukwu Egesi</p>`
-    + `<p style="margin:2px 0 0;font-size:14px;line-height:1.5;color:${MUTED}">Managing Partner, Open Republic</p>`
-    + postscript(a);
+    + signoff(a, au);
   rows.push(`<tr><td style="padding:0 32px 8px;${F}">${p}</td></tr>`);
   // 2. News
   let n = kicker(a.news) + `<p style="margin:-8px 0 6px;font-size:13px;line-height:1.5;color:${MUTED}">${e(label)}</p>`;
@@ -280,10 +336,10 @@ export function renderEmail(x) {
   // plain text
   const t = [subject, '', `${x.headline_lead} ${x.headline_rest}`, '', 'Dear colleague,', ''];
   for (const para of x.pitch) t.push(plain(para), '');
-  t.push('Best wishes,', 'Tochukwu Egesi', 'Managing Partner, Open Republic', '',
-    `P.S. Want to talk through what this means for your organisation? Book a call with me (${TOCH_BOOKING}) `
-    + `or with one of our ${a.team} (${link('/schedule-a-meeting/', a)}), or simply reply to this email.`, '',
-    a.news.toUpperCase() + ` (${label})`, '');
+  t.push(`Want to talk through what this means for your organisation? Book a call with ${String(au.name).split(' ')[0]}: ${bookingOf(au, a)}`,
+    `Or email ${au.email}`, '', 'Best wishes,', au.name);
+  if (au.practice) t.push(`${au.practice} practice lead`);
+  t.push(au.title ? `${au.title}, Open Republic` : 'Open Republic', '', a.news.toUpperCase() + ` (${label})`, '');
   for (const [cat, its] of grouped(x.items || [], a.categories)) {
     t.push(cat);
     for (const it of its) t.push(`- ${it.title}, ${it.source}, ${ddmmyyyy(it.date)}: ${it.url}`);
@@ -387,7 +443,7 @@ export function websiteDoc(x, published) {
     kind: 'newsletter', label: a.name, date: published, summary: (x.preheader || '').slice(0, 320),
     practice, pattern, imagePosition: 'right center', featured: false,
     cta: 'Read the issue', countries: [],
-    authors: [{ _type: 'reference', _key: key(), _ref: 'person-tochukwu-egesi' }],
+    authors: [{ _type: 'reference', _key: key(), _ref: authorOf(x).person || LEADS[x.area].person }],
     body,
   };
   const ph = x.photo;
@@ -451,6 +507,31 @@ export function parseEventLine(line, { withNote = false } = {}) {
   return null;
 }
 
+// The author from the sign-off (emails from 22 December 2026; older ones were all signed by Tochukwu and give null,
+// so the newsletter's lead signs them when they are made again)
+function authorFromEmail(h) {
+  const sign = /font-style:italic;font-weight:700;color:#092847">Best wishes,<\/p><p style="margin:4px 0 0;[^"]*">([\s\S]*?)<\/p>((?:<p style="margin:2px 0 0;[^"]*">[\s\S]*?<\/p>)+)/.exec(h);
+  if (!sign) return null;
+  const name = text(sign[1]);
+  const lines = [...sign[2].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+  const roleLine = lines[lines.length - 1];
+  const practice = lines.length > 1 ? lines[0].replace(/ practice lead$/, '') : '';
+  const title = roleLine === 'Open Republic' ? '' : roleLine.replace(/, Open Republic$/, '');
+  const img = /<img src="([^"]+)" width="88" height="88"/.exec(h);
+  const mail = /<a href="mailto:([^"]+)"/.exec(h);
+  const book = /<a href="([^"]*)" style="display:inline-block;padding:11px 22px;/.exec(h);
+  const href = book ? decode(book[1]) : '';
+  const to = /^https:\/\/open-republic\.co\/contact\/\?to=([a-z0-9-]+)&/.exec(href);
+  const lead = Object.values(LEADS).find((l) => l.name === name);
+  return {
+    person: to ? `person-${to[1]}` : lead ? lead.person : '',
+    name, title, practice,
+    photo: img ? assetIdFromUrl(decode(img[1]).split('?')[0]) : '',
+    email: mail ? decode(mail[1]) : '',
+    booking: to || href.startsWith(SITE) ? '' : href,
+  };
+}
+
 // An issue from the email the weekly task put in Brevo (htmlContent). Brevo tidies some of the HTML (it writes & for
 // &amp;, for example), so everything is read through decode().
 export function fromCampaign(html, area) {
@@ -474,13 +555,15 @@ export function fromCampaign(html, area) {
     x.photo = { url, asset: assetIdFromUrl(url), alt: decode(img[2]), credit: credit ? text(credit[1]) : 'Pexels' };
     if (!(fx === 0.5 && fy === 0.5) && !Number.isNaN(fx) && !Number.isNaN(fy) && params.get('fp-x') !== null) x.photo.focus = [fx, fy];
   } else x.photo = null;
-  // the story: between "Dear colleague," and "Best wishes,"
-  const story = /Dear colleague,<\/p>([\s\S]*?)<p style="margin:22px 0 0;/.exec(h);
+  // the story: between "Dear colleague," and the booking band (or, in emails before 22 December 2026, "Best wishes,")
+  const story = /Dear colleague,<\/p>([\s\S]*?)(?:<table|<p style="margin:22px 0 0;)/.exec(h);
   if (story) {
     const re = /<p style="margin:0 0 16px;[^"]*">([\s\S]*?)<\/p>/g;
     let m;
     while ((m = re.exec(story[1]))) x.pitch.push(htmlToMd(m[1]));
   }
+  const au = authorFromEmail(h);
+  if (au) x.author = au;
   // the sections, each opening with its kicker
   const kickers = [];
   const kre = /<p style="margin:\d+px 0 14px;font-size:13px;font-weight:700;letter-spacing:0\.12em;text-transform:uppercase;color:#137BB0">([\s\S]*?)<\/p>/g;
@@ -546,6 +629,10 @@ export function fromBody(doc, area) {
   const a = AREAS[area];
   const body = doc.body || [];
   const x = { area, pitch: [], items: [], projects: [], events: [], headline_lead: doc.title || '', headline_rest: '', preheader: doc.summary || '' };
+  // the author: the page names only the person, so this knows the practice leads alone (anyone else: Comms fills it in)
+  const ref = ((doc.authors || [])[0] || {})._ref;
+  const lead = Object.entries(LEADS).find(([, l]) => l.person === ref);
+  if (lead) x.author = lead[0] === area ? lead[1] : { ...lead[1], practice: '' };
   let part = 'intro';
   let cat = 'Other';
   body.forEach((b, i) => {
