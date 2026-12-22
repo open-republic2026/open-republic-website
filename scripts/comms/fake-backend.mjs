@@ -8,7 +8,7 @@
 //
 // Like Brevo, it tidies the HTML it is given ("&amp;" becomes "&" outside image addresses) and only lets draft or
 // scheduled campaigns change. b.fail.sendNow = 'message' makes the next send fail, to test what Comms does then.
-import { AREAS, renderEmail, websiteDoc, urlFromAssetId, addDays, periodLabel } from '../../src/lib/comms/newsletter.js';
+import { AREAS, renderEmail, websiteDoc, urlFromAssetId, addDays, periodLabel, sha1 } from '../../src/lib/comms/newsletter.js';
 
 const json = (status, data) => new Response(data === undefined ? null : JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 const tidy = (html) => String(html).replace(/(src="[^"]*")|&amp;/g, (m, src) => src || '&');
@@ -25,8 +25,9 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
   const touch = (d) => ({ ...d, _updatedAt: clock(), _rev: 'r' + (++rev) });
 
   async function sanity(url, init) {
-    const body = init?.body ? JSON.parse(init.body) : {};
     if (!/Bearer \S+/.test(init?.headers?.authorization || '')) return json(401, { error: 'Unauthorized' });
+    if (url.pathname.includes('/assets/images/')) return upload(url, init);
+    const body = init?.body ? JSON.parse(init.body) : {};
     if (url.pathname.includes('/data/query/')) {
       const tree = groq.parse(body.query);
       const value = await groq.evaluate(tree, { dataset: [...docs.values()], params: body.params || {} });
@@ -50,6 +51,24 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
       return json(200, { transactionId: 't' + rev, results });
     }
     return json(404, { error: 'Not found' });
+  }
+
+  // A picture into the library, named as Sanity names it: image-<sha1>-<width>x<height>-<ext>
+  const uploads = new Map();
+  function upload(url, init) {
+    const bytes = new Uint8Array(init.body);
+    const type = init.headers?.['content-type'] || '';
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[type];
+    if (!ext) return json(415, { error: { description: 'Unsupported image type' } });
+    const [w, h] = sizeOf(bytes) || [1600, 1067];
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    const hash = sha1(bin);
+    const _id = `image-${hash}-${w}x${h}-${ext}`;
+    const doc = { _id, _type: 'sanity.imageAsset', url: urlFromAssetId(_id), originalFilename: url.searchParams.get('filename') || '', mimeType: type, metadata: { dimensions: { width: w, height: h, aspectRatio: w / h } } };
+    docs.set(_id, touch({ _createdAt: clock(), ...doc }));
+    uploads.set(doc.url, { type, bytes });
+    return json(200, { document: doc });
   }
 
   const statsFor = (c) => {
@@ -133,7 +152,21 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
     throw new Error(`The stand-in has no answer for ${url.href}`);
   }
 
-  return { fetch, docs, campaigns, lists, contacts, inbox, fail };
+  return { fetch, docs, campaigns, lists, contacts, inbox, fail, uploads };
+}
+
+// Width and height of a JPEG or PNG, as Sanity reads them
+function sizeOf(b) {
+  if (b[0] === 0x89 && b[1] === 0x50) return [(b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19], (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]];
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  for (let i = 2; i + 9 < b.length;) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1];
+    const len = (b[i + 2] << 8) | b[i + 3];
+    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [(b[i + 7] << 8) | b[i + 8], (b[i + 5] << 8) | b[i + 6]];
+    i += 2 + len;
+  }
+  return null;
 }
 
 // A dataset from issue.json files, as the weekly tasks leave things: each week's issue as a draft page (kind
@@ -144,7 +177,9 @@ export function seedFrom({ drafts = [], published = [], lists = {}, contacts = [
   const assets = new Map();
   let id = firstCampaignId;
   const addAsset = (x) => {
-    if (x.photo?.asset && !assets.has(x.photo.asset)) assets.set(x.photo.asset, { _id: x.photo.asset, _type: 'sanity.imageAsset', url: x.photo.url || urlFromAssetId(x.photo.asset), description: x.photo.alt || '', creditLine: x.photo.credit || 'Pexels' });
+    if (!x.photo?.asset || assets.has(x.photo.asset)) return;
+    const [, w, h] = /-(\d+)x(\d+)-/.exec(x.photo.asset) || [0, 1600, 1067];
+    assets.set(x.photo.asset, { _id: x.photo.asset, _type: 'sanity.imageAsset', url: x.photo.url || urlFromAssetId(x.photo.asset), description: x.photo.alt || '', creditLine: x.photo.credit || 'Pexels', metadata: { dimensions: { width: +w, height: +h, aspectRatio: w / h } } });
   };
   for (const x of published) {
     const a = AREAS[x.area];

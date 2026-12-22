@@ -1,7 +1,7 @@
 // The issue's page as the website shows it (src/pages/insights/[slug].astro): navy header, the story's photo as a
 // wide band with its credit, then the article. A close likeness for reading, not the website itself.
 import React from 'react';
-import { fmtDay } from './ui.jsx';
+import { fmtDay, cropUrl } from './ui.jsx';
 
 function spans(b) {
   const defs = Object.fromEntries((b.markDefs || []).map((m) => [m._key, m.href]));
@@ -36,7 +36,8 @@ export function Blocks({ body }) {
 export default function PagePreview({ page, published }) {
   if (!page) return <p className="pa-empty">There is no page for this issue.</p>;
   const img = page.image;
-  const fx = img?.hotspot ? `${Math.round(img.hotspot.x * 100)}% ${Math.round(img.hotspot.y * 100)}%` : '50% 50%';
+  const focus = img?.hotspot && typeof img.hotspot.x === 'number' ? [img.hotspot.x, img.hotspot.y] : null;
+  const fx = focus ? `${Math.round(focus[0] * 100)}% ${Math.round(focus[1] * 100)}%` : '50% 50%';
   return (
     <div className="cm-page">
       <p className="cm-page-note">{published ? 'On the website now.' : 'Not on the website yet: it is published when the issue is approved.'}</p>
@@ -48,7 +49,7 @@ export default function PagePreview({ page, published }) {
       </div>
       {img ? (
         <figure className="cm-page-photo">
-          <img src={`${img.url}?w=1400&h=467&fit=crop&auto=format`} alt={img.alt || ''} style={{ objectPosition: fx }} />
+          <img src={cropUrl(img.url, 1400, 467, focus)} alt={img.alt || ''} style={{ objectPosition: fx }} />
           {img.credit ? <figcaption>Photo: {img.credit}</figcaption> : null}
         </figure>
       ) : <div className="cm-page-pattern" aria-hidden="true" />}

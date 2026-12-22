@@ -11,6 +11,8 @@
 //   POST send      { id, email, at }     sends or schedules the email of an approved issue that has not gone
 //   POST unschedule { id }               stops a scheduled email
 //   POST test      { id }                sends the signed-in person a test of the email (Brevo test send)
+//   POST photo?name=  (the picture's bytes)  editors and up: adds a photo to the website's picture library
+//   GET  photos                          wide photos already in the library, to choose one for an issue
 //   GET  team                            who has access
 //   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
 // The rules are in netlify/lib/comms-core.mjs; sign-in, Sanity and Brevo in netlify/lib/comms.mjs.
@@ -20,7 +22,7 @@ import {
 } from '../lib/comms.mjs';
 import {
   memberOf, viewerOf, listItems, itemDetail, saveIssue, addNote, approve, sendLater, unschedule, sendTest, teamList,
-  changeTeam, touchSignIn, signInEmail, inviteEmail, validEmail, parseId,
+  changeTeam, touchSignIn, signInEmail, inviteEmail, validEmail, parseId, uploadPhoto, photoLibrary, PHOTO_MAX,
 } from '../lib/comms-core.mjs';
 
 const json = (status, data, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
@@ -67,6 +69,13 @@ export default async (req) => {
     if (op === 'item' && req.method === 'GET') {
       const item = await itemDetail(ctx, url.searchParams.get('id') || '', viewer);
       return item ? json(200, item) : json(404, { error: 'This issue was not found.' });
+    }
+    if (op === 'photos' && req.method === 'GET') return json(200, { photos: await photoLibrary(ctx) });
+    if (op === 'photo' && post) {
+      if (Number(req.headers.get('content-length') || 0) > PHOTO_MAX) return json(413, { error: 'The picture is too large: keep it under 4 MB.' });
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      const r = await uploadPhoto(ctx, viewer, { bytes, type: req.headers.get('content-type'), name: url.searchParams.get('name') });
+      return json(r.status, r);
     }
     if (op === 'team' && req.method === 'GET') return json(200, { members: await teamList(ctx) });
     if (op === 'team' && post) {

@@ -227,23 +227,31 @@ export function cleanIssue(input, base) {
   const x = {
     area: base.area, issue: base.issue, ...(base.period ? { period: base.period } : { week_start: base.week_start, week_end: base.week_end }),
     headline_lead: s(input.headline_lead, 160), headline_rest: s(input.headline_rest, 200), preheader: s(input.preheader, 320),
-    photo: input.photo === null ? null : base.photo ? { ...base.photo } : photoFrom(input.photo),
+    photo: input.photo === null ? null : choosePhoto(input.photo, base.photo),
     pitch: (Array.isArray(input.pitch) ? input.pitch : []).slice(0, 6).map(md).filter(Boolean),
     items: (Array.isArray(input.items) ? input.items : []).slice(0, 80).map((it) => ({ category: s(it.category, 80) || 'Other', date: date(it.date), title: s(it.title, 300), source: s(it.source, 120), url: s(it.url, 1000) })).filter((it) => it.title),
     projects: (Array.isArray(input.projects) ? input.projects : []).slice(0, 20).map((p) => ({ name: s(p.name, 200), client: s(p.client, 200) || null, country: s(p.country, 100) || null, status: s(p.status, 60) || null, update: md(p.update) })).filter((p) => p.name && p.update),
     events: (Array.isArray(input.events) ? input.events : []).slice(0, 40).map((v) => ({ name: s(v.name, 200), url: s(v.url, 1000), start: date(v.start), end: date(v.end) || null, organiser: s(v.organiser, 300) || null, location: s(v.location, 300) || null, format: s(v.format, 40) || null, ours: !!v.ours, note: md(v.note) || null })).filter((v) => v.name),
   };
   if (input.subject && s(input.subject, 200) !== `${AREAS[base.area].name} | ${x.headline_lead} ${x.headline_rest}`) x.subject = s(input.subject, 200);
-  if (x.photo && input.photo && typeof input.photo.alt === 'string') x.photo.alt = s(input.photo.alt, 300) || x.photo.alt;
   return x;
 }
 
-// A photo put back after it was taken out: only a picture already in the website's Sanity project
-function photoFrom(p) {
-  const ref = String(p?.asset || '');
-  if (!/^image-[0-9a-f]{40}-\d{2,5}x\d{2,5}-(jpg|jpeg|png|webp)$/.test(ref)) return null;
-  const focus = Array.isArray(p.focus) && p.focus.length === 2 && p.focus.every((n) => typeof n === 'number' && n >= 0 && n <= 1) ? { focus: p.focus } : {};
-  return { url: urlFromAssetId(ref), asset: ref, alt: clean(p.alt, 300), credit: clean(p.credit, 120) || 'Pexels', ...focus };
+// The issue's photo: one already in the website's Sanity picture library (uploaded through Comms, or chosen there),
+// with its description, credit and the point that stays in view when it is cropped. Anything else keeps the old photo.
+const ASSET_RE = /^image-[0-9a-f]{40}-\d{2,5}x\d{2,5}-(jpg|jpeg|png|webp)$/;
+function choosePhoto(p, base) {
+  if (!p || typeof p !== 'object') return base ? { ...base } : null;
+  const ref = String(p.asset || base?.asset || '');
+  if (!ASSET_RE.test(ref)) return base ? { ...base } : null;
+  const same = base?.asset === ref;
+  const focus = Array.isArray(p.focus) && p.focus.length === 2 && p.focus.every((n) => typeof n === 'number' && n >= 0 && n <= 1)
+    ? [Math.round(p.focus[0] * 1000) / 1000, Math.round(p.focus[1] * 1000) / 1000] : same && base.focus ? base.focus : null;
+  return {
+    url: same && base.url ? base.url : urlFromAssetId(ref), asset: ref,
+    alt: clean(p.alt, 300) || (same ? base.alt : ''), credit: clean(p.credit, 120) || (same ? base.credit : '') || 'Pexels',
+    ...(focus && !(focus[0] === 0.5 && focus[1] === 0.5) ? { focus } : {}),
+  };
 }
 
 // What an edit changed, in a few words for the activity list
@@ -274,6 +282,12 @@ export async function saveIssue(ctx, id, input, viewer) {
   if (!x.pitch.length) return { status: 400, error: 'The story needs at least one paragraph.' };
   if (x.events.some((v) => !v.start)) return { status: 400, error: 'Every event needs a start date.' };
   if (x.items.some((it) => !it.date)) return { status: 400, error: 'Every news item needs a date.' };
+  if (x.photo && x.photo.asset !== before.photo?.asset) {
+    // a new photo must be in the website's picture library, or Sanity would refuse the page
+    const a = await ctx.store.asset(x.photo.asset).catch(() => null);
+    if (!a) return { status: 400, error: 'That photo is not in the website\'s picture library. Choose it again or upload it.' };
+    if (a.url) x.photo.url = a.url;
+  }
   const parts = changedParts(before, x);
   if (!parts.length) return { status: 200, ok: true, unchanged: true };
   const email = renderEmail(x);
@@ -282,7 +296,10 @@ export async function saveIssue(ctx, id, input, viewer) {
   const set = { title: web.title, summary: web.summary, body: web.body };
   if (web.image) set.image = web.image;
   await ctx.store.patchDraft(id, set, web.image ? [] : ['image']);
-  if (x.photo?.asset && x.photo.alt && x.photo.alt !== (L.asset?.description || before.photo?.alt)) await ctx.store.patchAsset(x.photo.asset, { description: x.photo.alt }).catch(() => null);
+  // the website shows the photo's description and credit from the picture itself, so they are kept there too
+  if (x.photo?.asset && (x.photo.asset !== before.photo?.asset || x.photo.alt !== before.photo?.alt || x.photo.credit !== before.photo?.credit)) {
+    await ctx.store.patchAsset(x.photo.asset, { description: x.photo.alt, creditLine: x.photo.credit }).catch(() => null);
+  }
   rec.issueJson = JSON.stringify(x);
   if (rec.status === 'changes') rec.status = 'review';
   log(rec, viewer, 'edited', `Changed the ${parts.join(', ')}${L.campaign ? ', in the email and on the page' : ' on the page'}.`, ctx.now);
@@ -420,6 +437,25 @@ export async function sendTest(ctx, id, viewer) {
     return { status: 502, error: /contact|exist/i.test(err.message) ? `Brevo sends tests only to addresses it knows as contacts. Add ${viewer.email} in Brevo (Contacts), then try again.` : `Brevo did not send the test: ${err.message}` };
   }
   return { status: 200, ok: true, to: viewer.email };
+}
+
+// ---- Photos ----
+const PHOTO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+// Netlify takes request bodies up to 6 MB, and a picture travels as base64 (a third larger), so 4 MB is the most
+export const PHOTO_MAX = 4 * 1024 * 1024;
+export async function uploadPhoto(ctx, viewer, { bytes, type, name }) {
+  if (!can(viewer.role, 'edit')) return { status: 403, error: 'Your role can read and comment, but not change photos.' };
+  const ext = PHOTO_TYPES[String(type || '').split(';')[0].trim()];
+  if (!ext) return { status: 400, error: 'Use a JPEG, PNG or WebP picture.' };
+  if (!bytes || !bytes.byteLength) return { status: 400, error: 'The picture is empty.' };
+  if (bytes.byteLength > PHOTO_MAX) return { status: 413, error: 'The picture is too large: keep it under 4 MB.' };
+  const base = String(name || 'newsletter-photo').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w-]+/g, '-').slice(0, 60) || 'newsletter-photo';
+  const a = await ctx.store.uploadImage(bytes, { filename: `${base}.${ext}`, contentType: type });
+  return { status: 200, ok: true, photo: { asset: a._id, url: a.url, w: a.w, h: a.h } };
+}
+export async function photoLibrary(ctx) {
+  const list = (await ctx.store.photos()) || [];
+  return list.map((p) => ({ asset: p._id, url: p.url, alt: p.description || '', credit: p.creditLine || '', w: p.w, h: p.h, newsletter: !!p.newsletter }));
 }
 
 // ---- People ----

@@ -35,9 +35,9 @@ let failed = 0;
 const ok = (cond, what, extra) => { if (cond) passed++; else { failed++; console.log('FAIL', what, extra === undefined ? '' : JSON.stringify(extra).slice(0, 400)); } };
 
 const ORIGIN = 'https://open-republic.co';
-async function call(method, path, { body, cookie, origin = ORIGIN } = {}) {
-  const headers = { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(method === 'POST' && origin ? { origin } : {}) };
-  const res = await handler(new Request(ORIGIN + '/api/comms/' + path, { method, headers, body: body ? JSON.stringify(body) : undefined }));
+async function call(method, path, { body, cookie, origin = ORIGIN, raw, type } = {}) {
+  const headers = { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(raw ? { 'content-type': type } : {}), ...(method === 'POST' && origin ? { origin } : {}) };
+  const res = await handler(new Request(ORIGIN + '/api/comms/' + path, { method, headers, body: raw || (body ? JSON.stringify(body) : undefined) }));
   let data = null;
   try { data = await res.json(); } catch { data = null; }
   return { status: res.status, data, cookie: (res.headers.get('set-cookie') || '').split(';')[0], location: res.headers.get('location') || '' };
@@ -159,6 +159,28 @@ r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: noPhoto } });
 ok(r.status === 200 && !B.docs.get('drafts.' + MM).image && !c13.htmlContent.includes('81c4b4993c89'), 'taking the photo out removes it from the page and the email', r.data);
 r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, photo: { ...edit.photo, alt: 'Fruit stalls on a Nairobi street' } } } });
 ok(r.status === 200 && B.docs.get('drafts.' + MM).image?.asset?._ref === 'image-81c4b4993c89f71af1feb56d1ef4d2609330f5b7-1920x1280-jpg' && c13.htmlContent.includes('alt="Fruit stalls on a Nairobi street"') && B.docs.get('image-81c4b4993c89f71af1feb56d1ef4d2609330f5b7-1920x1280-jpg').description === 'Fruit stalls on a Nairobi street', 'the photo can be put back with a new description, which the page uses too', r.data);
+
+// ---- Changing the photo ----
+const jpeg = (w, h) => { const b = new Uint8Array(400); b.set([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255]); for (let i = 20; i < 400; i++) b[i] = (i * 7) & 255; return b; };
+ok((await call('POST', 'photo?name=market.jpg', { cookie: V, raw: jpeg(2000, 1200), type: 'image/jpeg' })).status === 403, 'a viewer cannot upload a photo');
+ok((await call('POST', 'photo?name=notes.txt', { cookie: E, raw: new TextEncoder().encode('hello'), type: 'text/plain' })).status === 400, 'only JPEG, PNG or WebP pictures are taken');
+r = await call('POST', 'photo?name=Lagos market.jpg', { cookie: E, raw: jpeg(2000, 1200), type: 'image/jpeg' });
+const up = r.data.photo;
+ok(r.status === 200 && /^image-[0-9a-f]{40}-2000x1200-jpg$/.test(up?.asset) && B.docs.get(up.asset)?.originalFilename === 'Lagos-market.jpg', 'an editor uploads a photo to the website picture library', r.data);
+r = await call('GET', 'photos', { cookie: V });
+ok(r.status === 200 && r.data.photos.some((p) => p.asset === up.asset && !p.newsletter) && r.data.photos.some((p) => p.asset.startsWith('image-81c4b499') && p.newsletter), 'everyone can see the wide photos already in the library, marked if a newsletter used them', r.data.photos?.length);
+r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, photo: { asset: up.asset, alt: 'Traders at a market in Lagos', credit: 'Jane Doe / Pexels', focus: [0.3, 0.4] } } } });
+const hash = up.asset.split('-')[1];
+ok(r.status === 200 && r.data.parts.includes('photo'), 'saving with the new photo', r.data);
+ok(B.docs.get('drafts.' + MM).image.asset._ref === up.asset && B.docs.get('drafts.' + MM).image.hotspot.x === 0.3, 'the draft page uses the new photo and its focus point');
+ok(c13.htmlContent.includes(hash) && c13.htmlContent.includes('fp-x=0.300&amp;fp-y=0.400') && c13.htmlContent.includes('alt="Traders at a market in Lagos"') && c13.htmlContent.includes('Photo: Jane Doe / Pexels'), 'the email uses the new photo, crop, description and credit');
+ok(B.docs.get(up.asset).description === 'Traders at a market in Lagos' && B.docs.get(up.asset).creditLine === 'Jane Doe / Pexels', 'the picture keeps its description and credit for the website');
+r = await call('GET', 'item?id=' + MM, { cookie: E });
+ok(r.data.page.image.credit === 'Jane Doe / Pexels' && r.data.issueData.photo.asset === up.asset && r.data.exact, 'the issue page shows the new photo on both', r.data.page?.image);
+r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, photo: { asset: 'image-../../etc', alt: 'x' } } } });
+ok(B.docs.get('drafts.' + MM).image.asset._ref === up.asset, 'a made-up picture name is ignored');
+r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, photo: { asset: 'image-' + 'ab'.repeat(20) + '-1600x900-jpg', alt: 'x', credit: 'y' } } } });
+ok(r.status === 400 && /picture library/.test(r.data.error) && B.docs.get('drafts.' + MM).image.asset._ref === up.asset, 'a photo that is not in the library is refused', r.data);
 
 // ---- Asking for changes ----
 ok((await call('POST', 'note', { cookie: A, body: { id: MM, what: 'changes' } })).status === 400, 'asking for changes needs a note');

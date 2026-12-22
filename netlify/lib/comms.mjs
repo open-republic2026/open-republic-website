@@ -113,8 +113,20 @@ export const store = {
   team: () => raw('*[_id == "comms.team"][0]'),
   putTeam: (doc) => mutate([{ createOrReplace: { ...strip(doc), _id: 'comms.team', _type: 'commsTeam' } }]),
   patchDraft: (id, set, unset = []) => mutate([{ patch: { id: 'drafts.' + id, set, ...(unset.length ? { unset } : {}) } }]),
-  // the photo's description, which the website uses as its alt text
+  // the photo's description (the website's alt text) and credit line ("Photo: ...")
   patchAsset: (id, set) => mutate([{ patch: { id, set } }]),
+  // a new photo into the website's picture library (Sanity image assets)
+  async uploadImage(bytes, { filename, contentType }) {
+    const url = `https://${project()}.api.sanity.io/${API}/assets/images/${dataset()}?filename=${encodeURIComponent(filename)}`;
+    const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': contentType }, body: bytes });
+    if (!res.ok) throw new Error(`Sanity upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const d = (await res.json()).document;
+    return { _id: d._id, url: d.url, w: d.metadata?.dimensions?.width || null, h: d.metadata?.dimensions?.height || null };
+  },
+  // wide photos already in the library, newest first, for choosing a newsletter photo
+  photos: () => raw(`*[_type == "sanity.imageAsset" && metadata.dimensions.width >= 1000 && metadata.dimensions.aspectRatio >= 1.25] | order(_createdAt desc)[0...60]{
+    _id, url, description, creditLine, "w": metadata.dimensions.width, "h": metadata.dimensions.height,
+    "newsletter": count(*[_type == "insight" && kind == "newsletter" && image.asset._ref == ^._id]) > 0 }`),
   // publishing: the draft becomes the page (one website build, from the Sanity publish hook)
   async publish(id) {
     const d = await raw('*[_id == $id][0]', { id: 'drafts.' + id });

@@ -4,6 +4,7 @@
 // so what is approved is exactly what was read here. Nothing is published or sent by saving.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { api, go, Masthead, Dialog } from './ui.jsx';
+import { PhotoCard } from './Photo.jsx';
 import { AREAS, FORMATS, renderEmail, checks, titleOf, subjectOf, e as esc } from '../../lib/comms/newsletter.js';
 
 // ---- A one-paragraph text box with bold and links, kept as the kit's markdown (**bold**, [text](link)) ----
@@ -221,17 +222,14 @@ export default function Editor({ id, onSaved }) {
 
           <section className="pa-card" aria-labelledby="ed-p">
             <div className="pa-card-h"><h2 className="pa-h2" id="ed-p">Photo</h2></div>
-            <div className="pa-card-b cm-form">
-              {x.photo ? (
-                <div className="cm-photo">
-                  <img src={`${x.photo.url}?w=480&h=160&fit=crop&auto=format`} alt="" />
-                  <div className="cm-form">
-                    <Field label="Description for screen readers"><input className="pa-input" value={x.photo.alt || ''} onChange={(ev) => set('photo', { ...x.photo, alt: ev.target.value })} /></Field>
-                    <p className="pa-hint">Photo: {x.photo.credit || 'Pexels'}. To use a different photo, ask for it in a comment.</p>
-                    <button type="button" className="pa-linkbtn cm-del" onClick={() => set('photo', null)}>Take the photo out</button>
-                  </div>
-                </div>
-              ) : <p className="pa-hint">No photo. The email shows the brand band and the page the brand pattern.{JSON.parse(orig).photo ? ' ' : ''}{JSON.parse(orig).photo ? <button type="button" className="pa-linkbtn" onClick={() => set('photo', JSON.parse(orig).photo)}>Put the photo back</button> : null}</p>}
+            <div className="pa-card-b">
+              <PhotoCard
+                photo={x.photo}
+                Field={Field}
+                onChange={(p) => set('photo', p)}
+                onRemove={() => set('photo', null)}
+                onRestore={JSON.parse(orig).photo ? () => set('photo', JSON.parse(orig).photo) : null}
+              />
             </div>
           </section>
 

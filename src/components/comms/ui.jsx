@@ -44,6 +44,12 @@ export const kenyaParts = (iso) => {
 };
 // Kenya is UTC+3 all year
 export const fromKenya = (date, time) => `${date}T${time}:00+03:00`;
+// Pictures from the website's library (Sanity), at a width, or cropped to a size around the point that stays in view
+export const photoUrl = (url, w) => `${url}?w=${w}&auto=format`;
+export const cropUrl = (url, w, h, focus) => {
+  const fp = focus && focus.length === 2 ? `&crop=focalpoint&fp-x=${Number(focus[0]).toFixed(3)}&fp-y=${Number(focus[1]).toFixed(3)}` : '';
+  return `${url}?w=${w}&h=${h}&fit=crop${fp}&auto=format`;
+};
 export const plural = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
 const STATE_BG = {
