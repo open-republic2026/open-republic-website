@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /studio/
 Disallow: /atlas/
+Disallow: /comms/
 Disallow: /api/
 
 Sitemap: https://open-republic.co/sitemap-index.xml

@@ -1,0 +1,508 @@
+// Open Republic Comms: what the team can see and do. Shared by the Netlify function (netlify/functions/comms.mjs,
+// with Sanity and Brevo from comms.mjs) and the clickable demo (with stand-ins), so both behave the same.
+//
+// The four weekly newsletter tasks (newsletter kit) leave each issue in two places: a draft page in Sanity
+// (drafts.newsletter-<area>-<Monday>) and a draft email campaign in Brevo for the newsletter's list. Comms shows them
+// together, lets people with the right role edit them (one edit changes both), and on approval publishes the page and
+// sends or schedules the email. Nothing is published or sent without an approval in Comms (Toch, 22 December 2026).
+//
+// ctx: { store, brevo, send, now, origin }. Each person's role is on the team list (comms.team); owners (COMMS_OWNERS)
+// always have full access.
+import {
+  AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
+  urlFromAssetId, subjectOf, e as esc,
+} from '../../src/lib/comms/newsletter.js';
+
+// ---- Roles ----
+export const ROLES = {
+  owner: { name: 'Owner', what: 'Approves, edits and comments, and adds or removes people.', rank: 4 },
+  approver: { name: 'Approver', what: 'Approves, edits and comments.', rank: 3 },
+  editor: { name: 'Editor', what: 'Edits and comments; cannot approve.', rank: 2 },
+  viewer: { name: 'Viewer', what: 'Reads and comments.', rank: 1 },
+};
+export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, edit: 2, approve: 3, people: 4 }[what];
+export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
+const key = () => Math.random().toString(16).slice(2, 14).padEnd(12, '0');
+const clean = (s, n = 2000) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+
+// The people with access: the team list, with the owners always on it
+export async function teamOf(ctx) {
+  const doc = (await ctx.store.team()) || { members: [] };
+  const members = (doc.members || []).filter((m) => m && m.email).map((m) => ({ ...m, email: m.email.toLowerCase() }));
+  for (const o of ctx.owners) {
+    const m = members.find((x) => x.email === o);
+    if (m) m.role = 'owner';
+    else members.unshift({ _key: key(), email: o, name: '', role: 'owner', addedBy: 'COMMS_OWNERS', addedAt: '' });
+  }
+  return { doc, members };
+}
+export async function memberOf(ctx, email) {
+  const { members } = await teamOf(ctx);
+  return members.find((m) => m.email === String(email || '').toLowerCase()) || null;
+}
+export const viewerOf = (m) => (m ? { email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role,
+  can: { edit: can(m.role, 'edit'), approve: can(m.role, 'approve'), people: can(m.role, 'people') } } : null);
+const who = (v) => v.name || v.email;
+
+// ---- Newsletters ----
+const ID_RE = /^newsletter-(payments|identity|egov|openeconomy)-(\d{4}-\d{2}-\d{2}|pilot)$/;
+export function parseId(id) {
+  const m = ID_RE.exec(String(id || ''));
+  if (!m) return null;
+  const area = m[1];
+  const weekly = m[2] !== 'pilot';
+  return { id, area, weekly, week_start: weekly ? m[2] : null, week_end: weekly ? addDays(m[2], 6) : null };
+}
+const issueNumberOf = (doc, campaign) => {
+  const b0 = (doc?.body || [])[0];
+  const t = (b0?.children || []).map((c) => c.text).join('');
+  const m = /^Issue (\d+),/.exec(t) || /\| Issue (\d+) \|/.exec(campaign?.name || '');
+  return m ? Number(m[1]) : null;
+};
+
+// The email draft for an issue: the newsletter's list, named for its week ("Moving Money | Issue 2 | 14 to 20 December 2026")
+export function matchCampaign(campaigns, meta, recordId) {
+  if (recordId) {
+    const c = campaigns.find((x) => x.id === recordId);
+    if (c) return c;
+  }
+  const a = AREAS[meta.area];
+  if (!meta.weekly) return campaigns.find((c) => c.name.includes(a.name) && /Pilot/.test(c.name)) || null;
+  const label = periodLabel(meta);
+  return campaigns.find((c) => c.listIds.includes(a.list) && c.name.includes(`${a.name} |`) && c.name.includes(label))
+    || campaigns.find((c) => c.name.startsWith(`${a.name} |`) && c.name.includes(label)) || null;
+}
+
+// The state of an issue, from its page, its record in Comms and its email
+export function stateOf({ draft, published, rec, campaign }) {
+  const email = campaign?.status || '';
+  if (rec?.status === 'aside') return 'aside';
+  if (draft && rec?.status === 'changes') return 'changes';
+  if (draft) return 'review';
+  if (email === 'sent') return 'sent';
+  if (email === 'queued' || email === 'inProcess') return 'scheduled';
+  if (rec?.emailError) return 'email-failed';
+  if (published && rec?.status === 'approved') return 'website';
+  return 'published';
+}
+export const STATE_TEXT = {
+  review: 'Waiting for approval', changes: 'Changes asked for', aside: 'Set aside', sent: 'Sent', scheduled: 'Email scheduled',
+  'email-failed': 'Published; email not sent', website: 'On the website only', published: 'Published',
+};
+export const WAITING = ['review', 'changes'];
+
+function row({ id, draft, published, rec, campaign }) {
+  const meta = parseId(id);
+  const a = AREAS[meta.area];
+  const doc = draft || published;
+  const state = stateOf({ draft, published, rec, campaign });
+  return {
+    id, area: meta.area, name: a.name, colour: a.colour, day: a.dayName, weekly: meta.weekly,
+    week_start: meta.week_start, period: meta.weekly ? periodLabel(meta) : 'Pilot',
+    issue: issueNumberOf(doc, campaign), title: doc?.title || '', summary: doc?.summary || '', date: doc?.date || '',
+    state, stateText: STATE_TEXT[state], hasDraft: !!draft, published: !!published,
+    edited: !!rec?.issueJson, comments: (rec?.history || []).filter((h) => h.what === 'comment').length,
+    approvedBy: rec?.approvedBy || '', approvedAt: rec?.approvedAt || '',
+    email: campaign ? { id: campaign.id, status: campaign.status, scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, stats: campaign.stats } : null,
+    updatedAt: rec?.updatedAt || doc?._updatedAt || '',
+  };
+}
+
+export async function listItems(ctx) {
+  const [nls, recs, campaigns] = await Promise.all([ctx.store.newsletters(), ctx.store.records(), ctx.brevo.campaigns().catch(() => [])]);
+  const recOf = new Map((recs || []).map((r) => [r.doc, r]));
+  const rows = nls.filter((n) => parseId(n.id)).map((n) => {
+    const rec = recOf.get(n.id);
+    return row({ ...n, rec, campaign: matchCampaign(campaigns, parseId(n.id), rec?.campaignId) });
+  });
+  const order = (r) => `${r.week_start || '0000'}${9 - AREA_KEYS.indexOf(r.area)}`;
+  rows.sort((p, q) => (order(p) < order(q) ? 1 : -1));
+  return {
+    waiting: rows.filter((r) => WAITING.includes(r.state)),
+    done: rows.filter((r) => !WAITING.includes(r.state) && r.state !== 'aside'),
+    aside: rows.filter((r) => r.state === 'aside'),
+  };
+}
+
+// The issue in the kit's shape: as last edited in Comms, else read from the email draft, else from the page
+export function issueOf({ meta, rec, draft, published, campaign, asset }) {
+  const doc = draft || published;
+  if (rec?.issueJson) {
+    try { return { ...JSON.parse(rec.issueJson), area: meta.area }; } catch { /* fall through */ }
+  }
+  let x = campaign?.html ? fromCampaign(campaign.html, meta.area) : null;
+  const fromPage = doc ? fromBody(doc, meta.area) : null;
+  if (!x) x = fromPage || { area: meta.area, pitch: [], items: [], projects: [], events: [], headline_lead: '', headline_rest: '', preheader: '' };
+  x.issue = issueNumberOf(doc, campaign) ?? fromPage?.issue ?? 1;
+  if (meta.weekly) { x.week_start = meta.week_start; x.week_end = meta.week_end; }
+  else x.period = fromPage?.period || 'November 2026 (pilot)';
+  if (!x.preheader && doc?.summary) x.preheader = doc.summary;
+  const ref = doc?.image?.asset?._ref;
+  if (ref && (!x.photo || x.photo.asset !== ref)) {
+    const hot = doc.image.hotspot;
+    x.photo = { url: asset?.url || urlFromAssetId(ref), asset: ref, alt: asset?.description || x.photo?.alt || '', credit: asset?.creditLine || x.photo?.credit || 'Pexels', ...(hot ? { focus: [hot.x, hot.y] } : {}) };
+  } else if (x.photo && ref && doc.image.hotspot && !x.photo.focus) x.photo.focus = [doc.image.hotspot.x, doc.image.hotspot.y];
+  return x;
+}
+
+async function load(ctx, id) {
+  const meta = parseId(id);
+  if (!meta) return null;
+  const [nl, rec, campaigns] = await Promise.all([ctx.store.newsletter(id), ctx.store.record(id), ctx.brevo.campaigns().catch(() => [])]);
+  if (!nl.draft && !nl.published) return null;
+  const light = matchCampaign(campaigns, meta, rec?.campaignId);
+  const campaign = light ? await ctx.brevo.campaign(light.id).catch(() => light) : null;
+  if (campaign && light) campaign.stats = campaign.stats || light.stats;
+  const doc = nl.draft || nl.published;
+  const asset = doc?.image?.asset?._ref ? await ctx.store.asset(doc.image.asset._ref).catch(() => null) : null;
+  return { meta, rec, campaign, asset, ...nl };
+}
+
+// "Wednesday 23 December, 09:00" in Kenya time, and today's date there
+const KENYA = 'Africa/Nairobi';
+export const kenyaDate = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: KENYA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+export const kenyaTime = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: KENYA, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+
+// The next time the newsletter usually goes: its day, 09:00 Kenya time (06:00 GMT)
+export function nextSlot(area, nowIso) {
+  const day = AREAS[area].day;
+  const t = new Date(nowIso);
+  for (let i = 0; i < 8; i++) {
+    const c = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + i, 6, 0, 0));
+    const wd = c.getUTCDay() === 0 ? 7 : c.getUTCDay();
+    if (wd === day && c.getTime() > t.getTime() + 15 * 60000) return c.toISOString();
+  }
+  return new Date(t.getTime() + 86400000).toISOString();
+}
+
+export async function itemDetail(ctx, id, viewer) {
+  const L = await load(ctx, id);
+  if (!L) return null;
+  const { meta, rec, campaign, draft, published, asset } = L;
+  const r = row({ id, draft, published, rec, campaign });
+  const x = issueOf(L);
+  const rendered = renderEmail(x);
+  const doc = draft || published;
+  const listSize = campaign?.listIds?.[0] ? await ctx.brevo.listSize(campaign.listIds[0]).catch(() => null) : null;
+  const today = kenyaDate(ctx.now);
+  const waiting = WAITING.includes(r.state);
+  const list = checks(x, { campaign: campaign ? { listId: campaign.listIds?.[0] } : null, sendDate: today, listSize });
+  if (waiting && !campaign) list.push({ level: 'warn', text: 'No email draft was found in Brevo for this week, so approving publishes the page only.' });
+  if (waiting && campaign && campaign.status !== 'draft') list.push({ level: 'warn', text: `The email in Brevo is already ${campaign.status === 'queued' ? 'scheduled' : campaign.status}.` });
+  if (waiting && meta.weekly && addDays(meta.week_end, 8) < today) list.push({ level: 'warn', text: `This covers ${periodLabel(meta)}, more than a week ago: the news may be old by now.` });
+  const exact = campaign?.html ? sameHtml(rendered.html, campaign.html) : true;
+  const stop = list.some((c) => c.level === 'stop');
+  const page = doc ? { title: doc.title, summary: doc.summary, date: doc.date, slug: doc.slug?.current || '', body: doc.body || [],
+    image: doc.image?.asset?._ref ? { url: asset?.url || urlFromAssetId(doc.image.asset._ref), alt: asset?.description || '', credit: asset?.creditLine || '', hotspot: doc.image.hotspot || null } : null,
+    label: doc.label || AREAS[meta.area].name } : null;
+  return {
+    ...r, issueData: x, subject: campaign?.subject || rendered.subject, preheader: campaign?.previewText || x.preheader,
+    emailHtml: campaign?.html || rendered.html, emailFromBrevo: !!campaign?.html, exact,
+    campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
+    page, checks: list, history: [...(rec?.history || [])].reverse(),
+    nextSlot: nextSlot(meta.area, ctx.now), today,
+    allow: {
+      edit: waiting && !!draft && can(viewer.role, 'edit'),
+      approve: waiting && !!draft && can(viewer.role, 'approve') && !stop,
+      approveBlocked: waiting && !!draft && can(viewer.role, 'approve') && stop,
+      send: !waiting && !!campaign && ['draft', 'suspended'].includes(campaign.status) && can(viewer.role, 'approve') && r.state !== 'aside',
+      unschedule: r.state === 'scheduled' && can(viewer.role, 'approve'),
+      aside: waiting && can(viewer.role, 'approve'),
+      restore: r.state === 'aside' && can(viewer.role, 'approve'),
+      changes: waiting && can(viewer.role, 'comment'),
+      test: !!campaign && r.state !== 'sent',
+    },
+  };
+}
+
+// ---- Changing an issue ----
+const ensureRecord = (L, viewer) => ({ doc: L.meta.id, kind: 'newsletter', status: 'review', history: [], ...(L.rec || {}), campaignId: L.campaign?.id || L.rec?.campaignId || null });
+const log = (rec, viewer, what, note = '', at) => { rec.history = [...(rec.history || []), { _key: key(), at, by: viewer.email, name: viewer.name || '', what, note: clean(note, 2000) }].slice(-200); rec.updatedAt = at; };
+
+// Only the fields an issue has, cleaned, with the area and week kept as they were
+export function cleanIssue(input, base) {
+  const s = (v, n = 400) => clean(v, n);
+  const md = (v) => clean(v, 4000).replace(/\s*\n\s*/g, ' ');
+  const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+  const x = {
+    area: base.area, issue: base.issue, ...(base.period ? { period: base.period } : { week_start: base.week_start, week_end: base.week_end }),
+    headline_lead: s(input.headline_lead, 160), headline_rest: s(input.headline_rest, 200), preheader: s(input.preheader, 320),
+    photo: input.photo === null ? null : base.photo ? { ...base.photo } : photoFrom(input.photo),
+    pitch: (Array.isArray(input.pitch) ? input.pitch : []).slice(0, 6).map(md).filter(Boolean),
+    items: (Array.isArray(input.items) ? input.items : []).slice(0, 80).map((it) => ({ category: s(it.category, 80) || 'Other', date: date(it.date), title: s(it.title, 300), source: s(it.source, 120), url: s(it.url, 1000) })).filter((it) => it.title),
+    projects: (Array.isArray(input.projects) ? input.projects : []).slice(0, 20).map((p) => ({ name: s(p.name, 200), client: s(p.client, 200) || null, country: s(p.country, 100) || null, status: s(p.status, 60) || null, update: md(p.update) })).filter((p) => p.name && p.update),
+    events: (Array.isArray(input.events) ? input.events : []).slice(0, 40).map((v) => ({ name: s(v.name, 200), url: s(v.url, 1000), start: date(v.start), end: date(v.end) || null, organiser: s(v.organiser, 300) || null, location: s(v.location, 300) || null, format: s(v.format, 40) || null, ours: !!v.ours, note: md(v.note) || null })).filter((v) => v.name),
+  };
+  if (input.subject && s(input.subject, 200) !== `${AREAS[base.area].name} | ${x.headline_lead} ${x.headline_rest}`) x.subject = s(input.subject, 200);
+  if (x.photo && input.photo && typeof input.photo.alt === 'string') x.photo.alt = s(input.photo.alt, 300) || x.photo.alt;
+  return x;
+}
+
+// A photo put back after it was taken out: only a picture already in the website's Sanity project
+function photoFrom(p) {
+  const ref = String(p?.asset || '');
+  if (!/^image-[0-9a-f]{40}-\d{2,5}x\d{2,5}-(jpg|jpeg|png|webp)$/.test(ref)) return null;
+  const focus = Array.isArray(p.focus) && p.focus.length === 2 && p.focus.every((n) => typeof n === 'number' && n >= 0 && n <= 1) ? { focus: p.focus } : {};
+  return { url: urlFromAssetId(ref), asset: ref, alt: clean(p.alt, 300), credit: clean(p.credit, 120) || 'Pexels', ...focus };
+}
+
+// What an edit changed, in a few words for the activity list
+function changedParts(p, q) {
+  const parts = [];
+  if (p.headline_lead !== q.headline_lead || p.headline_rest !== q.headline_rest) parts.push('headline');
+  if (subjectOf(p) !== subjectOf(q)) parts.push('subject');
+  if (p.preheader !== q.preheader) parts.push('preview text');
+  if (JSON.stringify(p.pitch) !== JSON.stringify(q.pitch)) parts.push('story');
+  if (JSON.stringify(p.items) !== JSON.stringify(q.items)) parts.push(`news (${q.items.length} items)`);
+  if (JSON.stringify(p.projects || []) !== JSON.stringify(q.projects || [])) parts.push("what we're working on");
+  if (JSON.stringify(p.events || []) !== JSON.stringify(q.events || [])) parts.push(`events (${q.events.length})`);
+  if (JSON.stringify(p.photo) !== JSON.stringify(q.photo)) parts.push('photo');
+  return parts;
+}
+
+export async function saveIssue(ctx, id, input, viewer) {
+  if (!can(viewer.role, 'edit')) return { status: 403, error: 'Your role can read and comment, but not edit.' };
+  const L = await load(ctx, id);
+  if (!L || !L.draft) return { status: 404, error: 'This issue is no longer a draft, so it cannot be edited here.' };
+  const rec = ensureRecord(L, viewer);
+  if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue has been approved, so it stays as it is.' };
+  const read = issueOf(L);
+  const before = cleanIssue(read, read);
+  const x = cleanIssue(input || {}, read);
+  if (!x.headline_lead) return { status: 400, error: 'The headline needs its first part (shown in blue).' };
+  if (titleOf(x).length > 120) return { status: 400, error: `The headline is ${titleOf(x).length} characters; the website allows 120.` };
+  if (!x.pitch.length) return { status: 400, error: 'The story needs at least one paragraph.' };
+  if (x.events.some((v) => !v.start)) return { status: 400, error: 'Every event needs a start date.' };
+  if (x.items.some((it) => !it.date)) return { status: 400, error: 'Every news item needs a date.' };
+  const parts = changedParts(before, x);
+  if (!parts.length) return { status: 200, ok: true, unchanged: true };
+  const email = renderEmail(x);
+  if (L.campaign) await ctx.brevo.update(L.campaign.id, { htmlContent: email.html, subject: email.subject, previewText: x.preheader });
+  const web = websiteDoc(x, L.draft.date || kenyaDate(ctx.now));
+  const set = { title: web.title, summary: web.summary, body: web.body };
+  if (web.image) set.image = web.image;
+  await ctx.store.patchDraft(id, set, web.image ? [] : ['image']);
+  if (x.photo?.asset && x.photo.alt && x.photo.alt !== (L.asset?.description || before.photo?.alt)) await ctx.store.patchAsset(x.photo.asset, { description: x.photo.alt }).catch(() => null);
+  rec.issueJson = JSON.stringify(x);
+  if (rec.status === 'changes') rec.status = 'review';
+  log(rec, viewer, 'edited', `Changed the ${parts.join(', ')}${L.campaign ? ', in the email and on the page' : ' on the page'}.`, ctx.now);
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true, parts };
+}
+
+export async function addNote(ctx, id, viewer, { what, note }) {
+  const L = await load(ctx, id);
+  if (!L) return { status: 404, error: 'This issue was not found.' };
+  const rec = ensureRecord(L, viewer);
+  const state = stateOf({ ...L, rec });
+  const text = clean(note, 2000);
+  if (what === 'comment') {
+    if (!text) return { status: 400, error: 'Write a comment first.' };
+    log(rec, viewer, 'comment', text, ctx.now);
+  } else if (what === 'changes') {
+    if (!WAITING.includes(state)) return { status: 400, error: 'This issue is no longer waiting for approval.' };
+    if (!text) return { status: 400, error: 'Say what should change.' };
+    rec.status = 'changes';
+    log(rec, viewer, 'changes', text, ctx.now);
+  } else if (what === 'aside') {
+    if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can set an issue aside.' };
+    if (!WAITING.includes(state)) return { status: 400, error: 'Only an issue waiting for approval can be set aside.' };
+    rec.status = 'aside';
+    log(rec, viewer, 'aside', text, ctx.now);
+  } else if (what === 'restore') {
+    if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can bring an issue back.' };
+    if (state !== 'aside') return { status: 400, error: 'This issue is not set aside.' };
+    rec.status = 'review';
+    log(rec, viewer, 'restore', text, ctx.now);
+  } else return { status: 400, error: 'Unknown action' };
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true };
+}
+
+// Approving always publishes the page; email: "now", "schedule" (at, an ISO time) or "none" (the page only, for now)
+async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
+  const c = L.campaign;
+  if (email === 'now') {
+    await ctx.brevo.sendNow(c.id);
+    const size = c.listIds?.[0] ? await ctx.brevo.listSize(c.listIds[0]).catch(() => null) : null;
+    log(rec, viewer, 'sent', `Sent the email to ${size === null ? 'the' : size} ${AREAS[L.meta.area].name} ${size === 1 ? 'subscriber' : 'subscribers'}.`, ctx.now);
+    rec.emailSentAt = ctx.now;
+  } else {
+    await ctx.brevo.update(c.id, { scheduledAt: at });
+    const after = await ctx.brevo.campaign(c.id).catch(() => null);
+    if (after && after.status !== 'queued' && !after.scheduledAt) throw new Error('Brevo did not take the schedule');
+    log(rec, viewer, 'scheduled', `Scheduled the email for ${kenyaTime(at)} (Kenya time).`, ctx.now);
+    rec.emailScheduledAt = at;
+  }
+  delete rec.emailError;
+}
+
+export async function approve(ctx, id, viewer, { email = 'now', at = '' } = {}) {
+  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can approve.' };
+  const L = await load(ctx, id);
+  if (!L || !L.draft) return { status: 400, error: 'There is no draft of this issue waiting for approval.' };
+  const rec = ensureRecord(L, viewer);
+  if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue is not waiting for approval.' };
+  const x = issueOf(L);
+  const stops = checks(x, {}).filter((c) => c.level === 'stop');
+  if (stops.length) return { status: 400, error: `Fix this first: ${stops[0].text}` };
+  if (!['now', 'schedule', 'none'].includes(email)) return { status: 400, error: 'Choose when the email goes.' };
+  if (email !== 'none' && !L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue. Approve it for the website only.' };
+  if (email !== 'none' && L.campaign.status !== 'draft') return { status: 400, error: `The email in Brevo is already ${L.campaign.status}.` };
+  if (email === 'schedule') {
+    const t = new Date(at).getTime();
+    if (!t || t < new Date(ctx.now).getTime() + 10 * 60000) return { status: 400, error: 'Choose a time at least 10 minutes from now.' };
+    at = new Date(t).toISOString();
+  }
+  rec.status = 'approved';
+  rec.approvedBy = viewer.email;
+  rec.approvedName = viewer.name || '';
+  rec.approvedAt = ctx.now;
+  rec.email = email;
+  log(rec, viewer, 'approved', '', ctx.now);
+  const p = await ctx.store.publish(id);
+  if (p.error) return { status: 400, error: p.error };
+  rec.websitePublishedAt = ctx.now;
+  log(rec, viewer, 'published', 'Published the page on the website. It shows once the website has rebuilt, in a few minutes.', ctx.now);
+  let warning = '';
+  if (email !== 'none') {
+    try { await sendOrSchedule(ctx, L, rec, viewer, email, at); } catch (err) {
+      rec.emailError = String(err.message || err).slice(0, 300);
+      warning = `The page is published, but the email did not go: ${rec.emailError}. Try again from this page.`;
+      log(rec, viewer, 'email-failed', rec.emailError, ctx.now);
+    }
+  }
+  // the page now lives at its published id; the issue as approved is kept
+  rec.issueJson = rec.issueJson || JSON.stringify(x);
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true, warning };
+}
+
+// After approval: send or schedule an email that did not go (or was held back), publish a page held back, or stop a schedule
+export async function sendLater(ctx, id, viewer, { email = 'now', at = '' } = {}) {
+  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can send.' };
+  const L = await load(ctx, id);
+  if (!L || !L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue.' };
+  const rec = ensureRecord(L, viewer);
+  if (rec.status !== 'approved') return { status: 400, error: 'Approve the issue first.' };
+  if (!['draft', 'suspended'].includes(L.campaign.status)) return { status: 400, error: `The email in Brevo is ${L.campaign.status}.` };
+  if (email === 'schedule') {
+    const t = new Date(at).getTime();
+    if (!t || t < new Date(ctx.now).getTime() + 10 * 60000) return { status: 400, error: 'Choose a time at least 10 minutes from now.' };
+    at = new Date(t).toISOString();
+  }
+  try { await sendOrSchedule(ctx, L, rec, viewer, email === 'schedule' ? 'schedule' : 'now', at); } catch (err) {
+    rec.emailError = String(err.message || err).slice(0, 300);
+    log(rec, viewer, 'email-failed', rec.emailError, ctx.now);
+    await ctx.store.putRecord(rec);
+    return { status: 502, error: `The email did not go: ${rec.emailError}` };
+  }
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true };
+}
+
+export async function unschedule(ctx, id, viewer) {
+  if (!can(viewer.role, 'approve')) return { status: 403, error: 'Only approvers and owners can change the schedule.' };
+  const L = await load(ctx, id);
+  if (!L?.campaign || L.campaign.status !== 'queued') return { status: 400, error: 'The email is not scheduled.' };
+  const rec = ensureRecord(L, viewer);
+  try { await ctx.brevo.setStatus(L.campaign.id, 'draft'); } catch { await ctx.brevo.setStatus(L.campaign.id, 'suspended'); }
+  delete rec.emailScheduledAt;
+  log(rec, viewer, 'unscheduled', 'Stopped the scheduled email. It has not been sent.', ctx.now);
+  await ctx.store.putRecord(rec);
+  return { status: 200, ok: true };
+}
+
+export async function sendTest(ctx, id, viewer) {
+  const L = await load(ctx, id);
+  if (!L?.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue.' };
+  try { await ctx.brevo.sendTest(L.campaign.id, [viewer.email]); } catch (err) {
+    return { status: 502, error: /contact|exist/i.test(err.message) ? `Brevo sends tests only to addresses it knows as contacts. Add ${viewer.email} in Brevo (Contacts), then try again.` : `Brevo did not send the test: ${err.message}` };
+  }
+  return { status: 200, ok: true, to: viewer.email };
+}
+
+// ---- People ----
+export async function teamList(ctx) {
+  const { members } = await teamOf(ctx);
+  return members.map((m) => ({ email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role, addedAt: m.addedAt || '', addedBy: m.addedBy || '', lastSignIn: m.lastSignIn || '', fixed: ctx.owners.includes(m.email) }));
+}
+export async function changeTeam(ctx, viewer, { op, email, name, role }) {
+  if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can change who has access.' };
+  const addr = String(email || '').trim().toLowerCase();
+  if (!validEmail(addr)) return { status: 400, error: 'Enter a valid email address.' };
+  const { doc } = await teamOf(ctx);
+  const members = [...(doc.members || [])];
+  const i = members.findIndex((m) => m.email?.toLowerCase() === addr);
+  if (ctx.owners.includes(addr) && op !== 'add') return { status: 400, error: `${addr} is a permanent owner (set in Netlify as COMMS_OWNERS).` };
+  if (op === 'add') {
+    if (!ROLES[role]) return { status: 400, error: 'Choose a role.' };
+    if (i > -1 || ctx.owners.includes(addr)) return { status: 400, error: `${addr} already has access.` };
+    members.push({ _key: key(), email: addr, name: clean(name, 120), role, addedBy: viewer.email, addedAt: ctx.now });
+  } else if (op === 'role') {
+    if (i < 0) return { status: 404, error: 'That person does not have access.' };
+    if (!ROLES[role]) return { status: 400, error: 'Choose a role.' };
+    members[i] = { ...members[i], role };
+  } else if (op === 'remove') {
+    if (i < 0) return { status: 404, error: 'That person does not have access.' };
+    if (addr === viewer.email) return { status: 400, error: 'You cannot remove yourself.' };
+    members.splice(i, 1);
+  } else return { status: 400, error: 'Unknown change' };
+  await ctx.store.putTeam({ ...doc, members });
+  return { status: 200, ok: true, added: op === 'add' ? addr : '' };
+}
+export async function touchSignIn(ctx, email) {
+  const { doc } = await teamOf(ctx);
+  const members = [...(doc.members || [])];
+  const i = members.findIndex((m) => m.email?.toLowerCase() === email);
+  if (i > -1) members[i] = { ...members[i], lastSignIn: ctx.now };
+  else members.push({ _key: key(), email, name: '', role: 'owner', addedBy: 'COMMS_OWNERS', addedAt: ctx.now, lastSignIn: ctx.now });
+  await ctx.store.putTeam({ ...doc, members });
+}
+
+// ---- Comms' emails: sign-in, invitations, and "ready for you to approve" ----
+function card(lines, button, link, foot) {
+  const html = `<div style="background:#F4F8FB;padding:32px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:540px;margin:0 auto;background:#ffffff;border-top:4px solid #F7C941;width:100%">
+<tr><td style="background:#092847;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">Comms <span style="color:#C9D6E3;font-weight:400;font-size:14px">&nbsp;Open Republic</span></td></tr>
+<tr><td style="padding:28px;color:#404041;font-size:16px;line-height:1.55">
+${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join('')}
+<p style="margin:0 0 24px"><a href="${esc(link)}" style="display:inline-block;background:#092847;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 22px">${esc(button)}</a></p>
+${foot ? `<p style="margin:0 0 8px;font-size:14px;color:#4F5B66">${esc(foot)}</p>` : ''}
+</td></tr></table></div>`;
+  return { html, text: `${lines.join('\n\n')}\n\n${button}: ${link}${foot ? '\n\n' + foot : ''}` };
+}
+export const signInEmail = (link, minutes) => ({ subject: 'Your sign-in link for Open Republic Comms', ...card(['Here is your link to sign in to Open Republic Comms.'], 'Sign in to Comms', link, `The link works for ${minutes} minutes. If you did not ask for it, you can ignore this email.`) });
+export const inviteEmail = (link, { by, role }) => ({
+  subject: `${by} gave you access to Open Republic Comms`,
+  ...card([`${by} added you to Open Republic Comms as ${ROLES[role].name.toLowerCase()}: ${ROLES[role].what.toLowerCase()}`, 'Comms is where the team reviews the newsletters before they are published on the website and emailed to subscribers.'],
+    'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page.'),
+});
+export function readyEmail(rows, origin) {
+  const one = rows.length === 1 ? rows[0] : null;
+  const lines = one
+    ? [`${one.name}, issue ${one.issue} (${one.period}), is ready for you to approve: "${one.title}".`, `Nothing is published or emailed until someone approves it in Comms.`]
+    : [`${rows.length} newsletter issues are ready for you to approve:`, ...rows.map((r) => `${r.name}, issue ${r.issue} (${r.period}): ${r.title}`), 'Nothing is published or emailed until someone approves it in Comms.'];
+  return { subject: one ? `To approve: ${one.name}, ${one.period}` : `${rows.length} newsletters to approve`, ...card(lines, one ? 'Review it in Comms' : 'Review them in Comms', one ? `${origin}/comms/#/item/${one.id}` : `${origin}/comms/`, 'You get this email because you can approve in Open Republic Comms.') };
+}
+
+// The hourly run: tells approvers about issues that arrived since the last run (once per issue)
+export async function runDigest(ctx) {
+  const { waiting } = await listItems(ctx);
+  const recs = await ctx.store.records();
+  const recOf = new Map((recs || []).map((r) => [r.doc, r]));
+  const fresh = waiting.filter((r) => r.state === 'review' && !recOf.get(r.id)?.notifiedAt);
+  if (!fresh.length) return { sent: 0 };
+  const { members } = await teamOf(ctx);
+  const to = members.filter((m) => can(m.role, 'approve'));
+  let sent = 0;
+  for (const m of to) {
+    const r = await ctx.send({ to: { email: m.email, name: m.name || undefined }, ...readyEmail(fresh, ctx.origin) });
+    if (r.ok) sent++;
+  }
+  for (const r of fresh) {
+    const rec = { doc: r.id, kind: 'newsletter', status: 'review', history: [], ...(recOf.get(r.id) || {}), notifiedAt: ctx.now };
+    await ctx.store.putRecord(rec);
+  }
+  return { sent, issues: fresh.length };
+}
