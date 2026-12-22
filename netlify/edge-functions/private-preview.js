@@ -37,7 +37,7 @@ async function sha256(text) {
 const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png|images\/logo\/wordmark-white\.svg|fonts\/letter\/Montserrat-(Bold|Regular)\.ttf)$/;
 
 const TITLE = 'Open Republic | Digital economy development and transformation';
-const DESCRIPTION = 'Specialist professional services firm for digital economy development and the digital transformation of societies, from the first strategy to lasting impact.';
+const DESCRIPTION = 'Specialist professional services firm for digital economy development and transformation.';
 
 const holding = (origin) => `<!DOCTYPE html>
 <html lang="en">

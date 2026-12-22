@@ -34,6 +34,14 @@ const JOBS = [
   ['Builds the team that takes over', 'Recruits and trains a permanent government unit from the first day, and hands over when it is ready.'],
 ];
 
+// Programme Co-Pilot as the unit's programme office (Toch, 22 December 2026)
+const COPILOT = [
+  'Actions and decisions from every ministry in one place, each with an owner and a date',
+  'What is overdue, blocked or waiting on someone, flagged early',
+  'Meeting packs, minutes and status reports drafted for the unit to approve',
+  'The full record passes to the permanent team at handover',
+];
+
 const PHASES = [
   { bg: SUNSET, label: 'Phase 1', title: 'Set up', text: 'We agree the mandate and the priorities with the head of state, bring in the unit and set up how it reports, decides and tracks progress.' },
   { bg: SUN, label: 'Phase 2', title: 'Deliver together', text: 'We run the unit side by side with the government team: the roadmap, the programme office, the problem solving and the reporting.' },
@@ -106,6 +114,19 @@ export default function PresidentialDelivery({ lead }) {
             </li>
           ))}
         </ol>
+        <div id="programme-co-pilot" className="or-split" style={{ scrollMarginTop: '24px', marginTop: '16px', gap: '28px 48px', background: NAVY, color: ON_NAVY, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 40px)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={kicker(SUN)}>The unit's programme office</p>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>Run on Programme Co-Pilot</h3>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Where a unit needs it, the programme office runs on Programme Co-Pilot, our own tool enabled by artificial intelligence (AI). It keeps every priority, action and decision on one record and shows what is on track and what is stuck.</p>
+            <MoreLink href="/what-we-do/programme-management/#programme-co-pilot" colour="#ffffff">See what Programme Co-Pilot does</MoreLink>
+          </div>
+          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '14px' }}>
+            {COPILOT.map((t) => (
+              <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '16px', lineHeight: '1.5', color: '#ffffff' }}><Tick fill={SUN} stroke={NAVY} /><span>{t}</span></li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <section id="how-it-runs" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>

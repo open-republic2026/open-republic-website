@@ -133,7 +133,7 @@ export const personHref = (slug) => `/people/${slug}/`;
 const external = (u) => /^https?:\/\//.test(u || '');
 
 // Toch, 22 December 2026; the address in Website settings, once filled in, takes its place
-const HQ_ADDRESS = 'HQ: Eden Square Complex,\nBlock 1, 7th Floor,\nChiromo Road, Westlands,\nNairobi, Kenya';
+const HQ_ADDRESS = 'Eden Square Complex,\nChiromo Road, Westlands,\nNairobi, Kenya';
 
 export function site(c) {
   return {
