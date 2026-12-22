@@ -18,6 +18,7 @@ import {
 } from './WorkstreamParts.jsx';
 import { AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './CorporatePolicySupport.jsx';
 import CountryOptions from '../CountryOptions.jsx';
+import CopyEmail from '../CopyEmail.jsx';
 
 export const NAME = 'Association Policy Desk';
 export const HREF = '/what-we-do/policy-desk/';
@@ -236,7 +237,7 @@ export default class PolicyDesk extends React.Component {
               <a href="/atlas/#/sign-up?kind=association" style={{ alignSelf: 'flex-start', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 24px', height: '52px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Sign up for Policy Atlas <Arrow /></a>
               <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>Prefer to talk first?</h3>
-                <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Book a call with our policy team, or email us at <a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>.</p>
+                <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>Book a call with our policy team, or email us at <CopyEmail email={email} underline style={{ color: NAVY, fontWeight: '600' }} />.</p>
                 <a href="/schedule-a-meeting/" style={{ alignSelf: 'flex-start', marginTop: '4px', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', padding: '0 20px', height: '48px', display: 'inline-flex', alignItems: 'center' }}>Schedule a meeting</a>
               </div>
             </div>

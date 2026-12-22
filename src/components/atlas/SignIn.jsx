@@ -5,6 +5,7 @@
 // who our clients are.
 import React, { useState } from 'react';
 import { api, parseHash, SUN, LAGOON, LEAF, SKY } from './ui.jsx';
+import CopyEmail from '../CopyEmail.jsx';
 
 const POINTS = [
   'Every policy matter in your markets, from the first announcement to the final rule',
@@ -85,7 +86,7 @@ export default function SignIn() {
               <p className="pa-lead">{signUp
                 ? <>We have sent a link to <strong style={{ color: '#092847' }}>{f.email}</strong>. Open it to set up Policy Atlas, or to join your colleagues if your organisation is already on it. It works for 24 hours.</>
                 : <>If <strong style={{ color: '#092847' }}>{f.email}</strong> has access to Policy Atlas, we have sent it a link. It works for 30 minutes.</>}</p>
-              <p className="pa-lead pa-muted" style={{ fontSize: '15px' }}>Nothing after five minutes? Check your spam folder, or write to <a href="mailto:hello@open-republic.co">hello@open-republic.co</a>.</p>
+              <p className="pa-lead pa-muted" style={{ fontSize: '15px' }}>Nothing after five minutes? Check your spam folder, or write to <CopyEmail email="hello@open-republic.co" underline style={{ color: '#137BB0' }} />.</p>
               <button type="button" className="pa-btn pa-btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setState('idle')}>Use a different email</button>
             </div>
           ) : (

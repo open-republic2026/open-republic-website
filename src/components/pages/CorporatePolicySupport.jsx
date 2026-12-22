@@ -18,6 +18,7 @@ export const ATLAS_SIGN_UP = '/atlas/#/sign-up';
 import React from 'react';
 import { LeadBlock } from './WorkstreamParts.jsx';
 import CountryOptions from '../CountryOptions.jsx';
+import CopyEmail from '../CopyEmail.jsx';
 
 const NAVY = '#092847';
 const DEEP = '#137BB0';
@@ -373,7 +374,7 @@ export default class CorporatePolicySupport extends React.Component {
             <p style={{ ...lead, margin: '8px 0 0' }}>{'For Policy Advisory or Policy Engagement, tell us about your company and the markets you care about. We will contact you within 48 hours, set up your account, and send the invoice and the contract. It usually takes about a week. Already on Policy Advisory? Ask to move to Policy Engagement from Policy Atlas.'}</p>
             <div style={{ marginTop: '12px', background: '#ffffff', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '700', color: NAVY }}>{'Prefer to talk first?'}</h3>
-              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads Corporate Policy Support, or email us at '}<a href={`mailto:${email}`} style={{ color: NAVY, fontWeight: '600' }}>{email}</a>{'.'}</p>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{'Book a call with Alexandra Essirard, who leads Corporate Policy Support, or email us at '}<CopyEmail email={email} underline style={{ color: NAVY, fontWeight: '600' }} />{'.'}</p>
               <a href={book} target={bookTarget} rel={bookTarget === '_blank' ? 'noopener' : undefined} style={{ alignSelf: 'flex-start', marginTop: '4px', background: NAVY, color: '#ffffff', textDecoration: 'none', fontSize: '15px', fontWeight: '700', padding: '0 20px', height: '48px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="11.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M1.5 6.5h13M5 1v3.5M11 1v3.5" stroke="currentColor" strokeWidth="1.6" /></svg>{'Schedule a meeting'}</a>
             </div>
           </div>

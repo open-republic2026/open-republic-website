@@ -1,0 +1,11 @@
+/* Email addresses that copy when clicked (src/components/CopyEmail.jsx) */
+.or-copy{appearance:none;display:inline-flex;align-items:center;gap:.45em;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer;vertical-align:baseline}
+.or-copy span{white-space:nowrap}
+.or-copy svg{flex:0 0 auto;width:.9em;height:.9em;opacity:.75}
+.or-copy .or-copy-ok,.or-copy.is-copied .or-copy-i{display:none}
+.or-copy.is-copied .or-copy-ok{display:block;opacity:1}
+.or-copy-u span,.or-copy:hover span{text-decoration:underline;text-underline-offset:3px}
+.or-copy:hover svg{opacity:1}
+/* "Email copied", just above the address for two and a half seconds */
+.or-copied{position:fixed;z-index:200;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 12px;background:#092847;color:#ffffff;border:1px solid #ffffff;font-family:'Montserrat',system-ui,sans-serif;font-size:14px;line-height:1.3;font-weight:600;letter-spacing:normal;pointer-events:none}
+.or-copied:empty{visibility:hidden}

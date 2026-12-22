@@ -1,16 +1,25 @@
 ---
 // Minimal Portable Text renderer for insight articles: paragraphs, headings, quotes, lists, bold, italics, links and pictures.
+// Our own email addresses copy when clicked, as on the rest of the site (CopyEmail.jsx).
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import CopyEmail from '../CopyEmail.jsx';
 interface Props { value: any[] }
 const { value = [] } = Astro.props;
 const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const OURS = /[\w.+-]+@open-republic\.co\b/g;
+const withCopy = (html: string) => html.replace(OURS, (email) => renderToStaticMarkup(createElement(CopyEmail, { email, underline: true })));
 function spans(block: any) {
   const defs = Object.fromEntries((block.markDefs || []).map((d: any) => [d._key, d]));
   return (block.children || []).map((ch: any) => {
-    let t = esc(ch.text || '');
+    const link = (ch.marks || []).map((m: string) => defs[m]).find((d: any) => d?._type === 'link' && d.href);
+    // An address that is itself a mailto link copies too; any other link keeps its text as it is
+    const copies = !link || (link.href.startsWith('mailto:') && (ch.text || '').includes('@open-republic.co'));
+    let t = copies ? withCopy(esc(ch.text || '')) : esc(ch.text || '');
     for (const m of ch.marks || []) {
       if (m === 'strong') t = `<strong>${t}</strong>`;
       else if (m === 'em') t = `<em>${t}</em>`;
-      else if (defs[m]?._type === 'link' && defs[m].href) {
+      else if (!copies && defs[m]?._type === 'link' && defs[m].href) {
         const ext = /^https?:/.test(defs[m].href);
         t = `<a href="${esc(defs[m].href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
       }
