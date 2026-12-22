@@ -8,7 +8,8 @@
 // - commit a file named HOOK_BUILDS_PAUSED at the root of the repository (delete it to resume).
 //
 // Uploading a picture or file to Sanity (a newsletter photo, for example) can also call the hook, but changes
-// no page until a document that uses it is published, so those builds always stop here.
+// no page until a document that uses it is published, so those builds always stop here. So do changes to Comms's own
+// records (ids starting "comms.", types starting "comms": who has access, comments, approvals), which no page uses.
 import { existsSync } from 'node:fs';
 
 const env = process.env;
@@ -19,6 +20,13 @@ const paused = env.PAUSE_HOOK_BUILDS === 'true' || existsSync('HOOK_BUILDS_PAUSE
 let changed = null;
 try { changed = JSON.parse(env.INCOMING_HOOK_BODY || ''); } catch { changed = null; }
 const assetOnly = Boolean(changed) && (/^sanity\.(image|file)Asset$/.test(changed._type || '') || /^(image|file)-[0-9a-f]{40}/.test(changed._id || ''));
+
+const commsOnly = Boolean(changed) && (/^comms/.test(changed._type || '') || /^comms\./.test(changed._id || ''));
+
+if (fromHook && commsOnly) {
+  console.error(`[build-guard] Comms record ${changed._id || ''} changed; no page uses it, so this build stops here.`);
+  process.exit(1);
+}
 
 if (fromHook && assetOnly) {
   console.error(`[build-guard] Sanity asset ${changed._id || ''} was uploaded; no page changes until a document that uses it is published, so this build stops here.`);

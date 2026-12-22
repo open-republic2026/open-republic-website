@@ -33,6 +33,7 @@ The website for Open Republic (open-republic.co), built from the Open Republic d
 | `/schedule-a-meeting/` | Find a specialist by topic and language, and book a time | People, hubs, website settings |
 | `/privacy/`, `/cookies/`, `/terms/` | Legal pages (privacy notice last updated 1 December 2026, the others 29 November 2026) | Written in the code |
 | `/studio/` | The content editor (only once Sanity is connected) | |
+| `/comms/` | Open Republic Comms (Toch, 22 December 2026): where the team reads, edits and approves the four weekly newsletters before the page goes on the website and the email goes to subscribers. Sign-in by emailed link; roles owner, approver, editor, viewer; owners add colleagues. See "Comms" below. Out of the sitemap and robots.txt | Sanity drafts the weekly tasks leave, Brevo email drafts, Comms' own records |
 
 ## Running it on a computer
 
@@ -249,6 +250,21 @@ Every publish triggers a rebuild, and the change is live within a couple of minu
 - Replace LinkedIn photos with proper headshots.
 - Confirm governing law in the Terms (set to Mauritius) and the operating entity.
 - The footer reads "© 2027 Open Republic", matching a January 2027 opening.
+
+## Comms (/comms/)
+
+Each weekly newsletter task leaves two drafts: a Brevo email campaign and a Sanity draft page (`drafts.newsletter-<area>-<Monday>`). Comms puts both in front of a person before anything goes out. Nothing on the website links to /comms/ (Toch, 22 Dec 2026: the team keeps the address themselves); it is left out of the sitemap, disallowed in robots.txt and marked noindex.
+
+- **To approve** lists the drafts. Each issue shows the email exactly as Brevo has it (computer and phone widths, with the subject and preview line), the website page, checks (headline length, links, dates in the week, events already over, the right Brevo list, em dashes) and its activity (comments, change requests, edits, approval).
+- **Edit** changes the headline, subject, preview text, story (bold and links), news, projects, events and the photo. **Change the photo** uploads one from the computer (made smaller in the browser, at most 2,400 pixels across and 4 MB, into the website's Sanity picture library) or picks a wide one already there; the editor sets its description, credit and the point that stays in view when it is cropped (2:1 in the email, 3:1 on the page), and saving writes the description and credit to the picture itself, as the website reads them from there. Saving re-makes the email in Brevo and the draft page in Sanity from the same layout the weekly kit uses (`src/lib/comms/newsletter.js`, a port of newsletter.py; `node scripts/comms/test-render.mjs newsletter.py [issue.json...]` checks they match), so the two never drift apart. Nothing is published or sent by saving.
+- **Approve and publish** publishes the page (one website build, from the Sanity publish hook) and sends the email now, schedules it (Kenya time, at least 10 minutes ahead), or leaves it for later. If Brevo refuses, the page stays published and the issue says the email did not go, with a button to try again. A scheduled email can be stopped.
+- **Ask for changes**, **Set aside** and **Bring back** keep issues moving without publishing. **Email me a test** uses Brevo's test send (the address must be a Brevo contact).
+- **Roles**: viewer (reads, comments), editor (also edits), approver (also approves and sends), owner (also adds people). `COMMS_OWNERS` (default tochukwu@open-republic.co) are always owners. Invitations email a sign-in link that works for 7 days; sign-in links work for 30 minutes; sessions last 30 days.
+- **Every hour** (`netlify/functions/comms-digest.mjs`) approvers get one email when a new issue is waiting. `COMMS_NOTIFY=off` stops it.
+- **Code**: page `src/pages/comms/index.astro` and `src/components/comms/`; API `netlify/functions/comms.mjs` on `/api/comms/*`; rules `netlify/lib/comms-core.mjs`; sign-in, Sanity and Brevo `netlify/lib/comms.mjs`.
+- **Storage**: comments, approvals and the team are Sanity documents with ids starting `comms.` in the production dataset. Ids with a dot are private (only token requests can read them), and `scripts/build-guard.mjs` stops the website builds their changes would start.
+- **Settings**: none new. Comms uses `ATLAS_SANITY_TOKEN` and `ATLAS_SESSION_SECRET` (or `COMMS_SANITY_TOKEN` and `COMMS_SESSION_SECRET` if set), `BREVO_API_KEY` and `CONTACT_SENDER_EMAIL`.
+- **Tests**: `node scripts/comms/test-api.mjs` runs the API end to end against stand-ins for Sanity and Brevo (`scripts/comms/fake-backend.mjs`, needs groq-js, which comes with the sanity package).
 
 ## Where the code lives
 

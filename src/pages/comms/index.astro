@@ -1,0 +1,31 @@
+---
+// Open Republic Comms (22 December 2026): where the team reads, edits and approves what goes out before it is
+// published or sent, starting with the four weekly newsletters. A single page: the tool runs in the browser
+// (src/components/comms/CommsApp.jsx) and reads everything from /api/comms/ (netlify/functions/comms.mjs) once the
+// person has signed in, so no draft is ever in the built site. Kept out of search engines and the sitemap.
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '../../styles/atlas.css';
+import '../../styles/comms.css';
+import CommsApp from '../../components/comms/CommsApp.jsx';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Comms | Open Republic</title>
+    <meta name="theme-color" content="#092847" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>/* Private preview: take the key out of the address bar (see Base.astro) */(function(){try{var u=new URL(location.href);if(u.searchParams.has("access")){u.searchParams.delete("access");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}}catch(e){}})();</script>
+  </head>
+  <body class="pa-body">
+    <CommsApp client:only="react" />
+    <noscript><p style="padding: 32px; font-family: Montserrat, Arial, sans-serif">Comms needs JavaScript to run.</p></noscript>
+  </body>
+</html>
