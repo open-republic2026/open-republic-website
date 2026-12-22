@@ -1,0 +1,21 @@
+---
+// Policy solutions (Toch, 22 December 2026): the page behind the first row of /login/, with the three Policy Atlas logins.
+import LoginPage from '../../components/LoginPage.astro';
+
+const LOGINS = [
+  { title: 'Policy Atlas for associations', text: 'For associations on the Policy Desk: track policy in your country and request policy responses.', href: '/atlas/', signUp: '/atlas/#/sign-up?kind=association', color: '#4EC2C2' },
+  { title: 'Policy Atlas for companies', text: 'For companies on Policy Tracker, Policy Advisory or Policy Engagement.', href: '/atlas/', signUp: '/atlas/#/sign-up', color: '#1A97D4' },
+  { title: 'Policy Atlas Studio', text: 'For the Open Republic team: review what the tracker finds, edit policy matters, news and events, and look after clients and their requests.', href: '/atlas/', color: '#F7C941' },
+];
+---
+<LoginPage
+  title="Login to Policy Atlas"
+  description="Log in to Policy Atlas: for associations, for companies and for the Open Republic team."
+  kicker="Policy solutions"
+  heading="Follow the policy that shapes your markets."
+  lead="Policy Atlas tracks policy from the first announcement to the final rule and flags what matters to you, with our policy specialists a message away."
+  panelTitle="Policy Atlas"
+  panelLead="Choose your login."
+  rows={LOGINS}
+  back={{ href: '/login/', label: 'All solutions' }}
+/>
