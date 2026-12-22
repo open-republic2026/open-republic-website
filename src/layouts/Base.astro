@@ -39,7 +39,7 @@ const org = {
   description: 'Specialist professional services firm for digital economy development and the digital transformation of societies.',
   parentOrganization: { '@type': 'Organization', name: 'AfricaNenda Foundation' },
   areaServed: 'Emerging markets',
-  sameAs: site.linkedin ? [site.linkedin] : [],
+  sameAs: [site.x, site.facebook, site.linkedin, site.instagram].filter(Boolean),
 };
 // The site's name for Google, shown above each result (as "McKinsey & Company" is above theirs)
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Open Republic', url: Astro.site?.toString() };

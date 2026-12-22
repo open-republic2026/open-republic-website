@@ -156,12 +156,12 @@ export default function ProgrammeManagement({ lead }) {
         </div>
       </section>
 
-      {/* How we support delivery: resident staff where the programme needs them, and Programme Co-Pilot on every programme */}
+      {/* How we support delivery: resident staff and Programme Co-Pilot, each where the programme needs it */}
       <Section
         id="support"
         kicker="How we support delivery"
         title="People in the country, and a co-pilot for the whole programme"
-        lead="Where a programme needs it, our staff work in the country beside your team. And on the programmes we run with you, Programme Co-Pilot, our programme office tool enabled by artificial intelligence (AI), keeps the record and the follow-up in one place."
+        lead="Where a programme needs them, our staff work in the country beside your team, and Programme Co-Pilot, our programme office tool enabled by artificial intelligence (AI), keeps the record and the follow-up in one place."
       >
         <div className="or-split">
           <div id="resident-staff" style={{ scrollMarginTop: '24px', border: `1px solid ${LINE}`, borderTop: `4px solid ${LAGOON}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -178,7 +178,7 @@ export default function ProgrammeManagement({ lead }) {
           <div id="programme-co-pilot" style={{ scrollMarginTop: '24px', background: NAVY, color: ON_NAVY, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(SUN)}>AI-enabled programme office</p>
             <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>Programme Co-Pilot</h3>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Our own tool, used on the programmes we run with you. It keeps the programme's memory and takes on the routine work, so your team and ours spend their time on delivery.</p>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Our own programme office tool. It keeps the programme's memory and takes on the routine work, so your team and ours spend their time on delivery.</p>
             <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {COPILOT.map((t) => (
                 <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: '#ffffff' }}><Tick fill={SUN} stroke={NAVY} /><span>{t}</span></li>

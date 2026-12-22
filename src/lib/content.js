@@ -46,7 +46,7 @@ export const QUERY = `{
   "mentions": *[_type == "mediaMention" && !(_id in path("drafts.**")) && show != false] | order(date desc) {
     outlet, headline, url, date, summary, practice, countries, "people": people[]->slug.current, "logo": logo.asset->url
   },
-  "settings": *[_type == "siteSettings"][0] { launchWelcome, email, linkedin, projectsEmail, phone, phoneWhatsApp, introBookingUrl, careersUrl, extraCountries, insightsHeading, insightsIntro }
+  "settings": *[_type == "siteSettings"][0] { launchWelcome, email, x, facebook, linkedin, instagram, address, projectsEmail, phone, phoneWhatsApp, introBookingUrl, careersUrl, extraCountries, insightsHeading, insightsIntro }
 }`;
 
 let cache;
@@ -132,10 +132,14 @@ function seedBlock(b) {
 export const personHref = (slug) => `/people/${slug}/`;
 const external = (u) => /^https?:\/\//.test(u || '');
 
+// Toch, 22 December 2026; the address in Website settings, once filled in, takes its place
+const HQ_ADDRESS = 'HQ: Eden Square Complex,\nBlock 1, 7th Floor,\nChiromo Road, Westlands,\nNairobi, Kenya';
+
 export function site(c) {
   return {
     launchWelcome: c.settings.launchWelcome !== false,
-    email: c.settings.email || 'hello@open-republic.co', linkedin: c.settings.linkedin || '', introBookingUrl: c.settings.introBookingUrl || '',
+    email: c.settings.email || 'hello@open-republic.co', x: c.settings.x || '', facebook: c.settings.facebook || '', linkedin: c.settings.linkedin || '', instagram: c.settings.instagram || '',
+    address: c.settings.address || HQ_ADDRESS, introBookingUrl: c.settings.introBookingUrl || '',
     projectsEmail: c.settings.projectsEmail || 'bdu@open-republic.co', phone: c.settings.phone || '', phoneWhatsApp: c.settings.phoneWhatsApp !== false,
     insightsHeading: c.settings.insightsHeading || 'The latest from Open Republic',
     insightsIntro: c.settings.insightsIntro || 'News, newsletters, research, blogs, events and podcast conversations from our work across emerging markets.',
