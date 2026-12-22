@@ -38,7 +38,7 @@
   to = "/what-we-do/corporate-policy-support/:splat"
   status = 301
 
-# The Association Policy Desk is now the Policy Desk (Toch, 17 December 2026)
+# The Association Policy Desk (its name again since 22 December 2026) keeps the shorter address
 [[redirects]]
   from = "/what-we-do/association-policy-desk/*"
   to = "/what-we-do/policy-desk/:splat"

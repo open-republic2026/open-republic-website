@@ -51,7 +51,7 @@ const POLICY = [
     secondary: ['See the plans', '/what-we-do/corporate-policy-support/'],
   },
   {
-    kicker: 'For associations', name: 'Policy Desk', colour: LAGOON,
+    kicker: 'For associations', name: 'Association Policy Desk', colour: LAGOON,
     text: 'For fintech, payments, digital financial services and banking associations. When a government introduces a new policy, regulation or strategy, we act as your policy desk and help you respond for your members.',
     rows: [['Policy tracking', 'Free and continuous, on Policy Atlas'], ['Policy response', 'US$5,000 flat fee'], ['Annual retainer', '12 policy responses a year, with preparation for the regulator meeting on each']],
     primary: ['Learn more', '/what-we-do/policy-desk/'],
@@ -67,7 +67,7 @@ const LEADS = [
   ['ashish-chakrabarti', [['Identity', '/what-we-do/identity/']]],
   ['monica-fluke', [['Open Economy', '/what-we-do/open-economy/'], ['Research and insight', '/what-we-do/research-and-insight/']]],
   ['chinonso-ezebuiro', [['Strategy', '/what-we-do/strategy/']]],
-  ['alexandra-essirard', [['Policy', '/what-we-do/policy/'], ['Corporate Policy Support', '/what-we-do/corporate-policy-support/'], ['Policy Desk', '/what-we-do/policy-desk/']]],
+  ['alexandra-essirard', [['Policy', '/what-we-do/policy/'], ['Corporate Policy Support', '/what-we-do/corporate-policy-support/'], ['Association Policy Desk', '/what-we-do/policy-desk/']]],
   ['betty-chiwayu', [['Programme management', '/what-we-do/programme-management/'], ['Inclusion', '/what-we-do/inclusion/']]],
 ];
 

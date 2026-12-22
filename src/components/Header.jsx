@@ -55,7 +55,7 @@ function buildMenus(site) {
       ],
       featured: [
         { title: 'Corporate Policy Support', text: 'Policy tracking and advice for companies. Tracking in one country is free.', href: '/what-we-do/corporate-policy-support/' },
-        { title: 'Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/policy-desk/' },
+        { title: 'Association Policy Desk', text: 'A policy desk for fintech, payments and banking associations.', href: '/what-we-do/policy-desk/' },
         { title: 'Programme Co-Pilot', text: 'Our tool for running a programme: actions, meetings, reports and approvals in one place.', href: '/what-we-do/programme-management/#programme-co-pilot' },
       ],
     },

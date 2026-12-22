@@ -1,4 +1,4 @@
-// Policy Desk (Toch, 17 December 2026): policy support for fintech, payments, digital financial services
+// Association Policy Desk (Toch, 17 December 2026): policy support for fintech, payments, digital financial services
 // and banking associations across the Global South, including Africa. Name chosen by Toch. Second version, same day:
 // - Three ways to work with us: free tracking on Policy Atlas for any association; a policy response for a flat fee of
 //   US$5,000 (the written response only, no preparation for the regulator); or an annual retainer of US$70,000 with
@@ -19,7 +19,7 @@ import {
 import { AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './CorporatePolicySupport.jsx';
 import CountryOptions from '../CountryOptions.jsx';
 
-export const NAME = 'Policy Desk';
+export const NAME = 'Association Policy Desk';
 export const HREF = '/what-we-do/policy-desk/';
 
 // The three ways to work with us. Shown here and, in short, on the Policy page.
@@ -109,7 +109,7 @@ const FAQ = [
   ['What if we need more than 12 policy responses in a year?', 'With the annual retainer, you can commission further policy responses at US$4,000 each, instead of the US$5,000 flat fee.'],
   ['How quickly can you respond?', 'We agree the timeline with you when you send the request, so the response is ready before the consultation or the decision closes.'],
   ['Which countries do you cover?', 'Countries across the Global South, including Africa.'],
-  ['How is this different from Corporate Policy Support?', 'Corporate Policy Support is for individual companies that want to follow policy in their own markets. The Policy Desk is for industry associations that need to respond for their members.'],
+  ['How is this different from Corporate Policy Support?', 'Corporate Policy Support is for individual companies that want to follow policy in their own markets. The Association Policy Desk is for industry associations that need to respond for their members.'],
 ];
 
 const label = { fontSize: '14px', fontWeight: '600', color: NAVY };
@@ -144,7 +144,7 @@ export default class PolicyDesk extends React.Component {
         <Hero
           crumb={NAME}
           parent={['Policy', '/what-we-do/policy/']}
-          kicker={`${NAME} · For industry associations`}
+          kicker={NAME}
           title="Your association's policy team, whenever policymakers act"
           lead="When a government introduces a new policy or regulation, your members expect their association to respond, often within weeks and without a policy team of its own. We act as your policy desk: we track policy developments in your country, write your policy response and prepare you to engage the regulator. For fintech, payments, digital financial services and banking associations."
           strip={SUN}
@@ -301,7 +301,7 @@ export default class PolicyDesk extends React.Component {
         </section>
 
         {/* Lead: Alexandra, who leads the whole policy workstream (Toch, 17 December 2026) */}
-        <LeadBlock kicker="Policy Desk lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
+        <LeadBlock kicker="Association Policy Desk lead" person={POLICY_LEAD} lead={this.props.lead} bio={POLICY_LEAD_BIO} />
 
         <Band text="Facing a policy change that affects your members?" />
       </Page>

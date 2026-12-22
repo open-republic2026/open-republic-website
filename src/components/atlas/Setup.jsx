@@ -197,7 +197,7 @@ export function MarketPicker({ org, v, set }) {
       </div>
       {withBlocs ? null : (
         <p className="pa-note" style={{ margin: 0 }}>{org.association
-          ? 'Regional bodies, such as the EAC, COMESA or ECOWAS, come with the Policy Desk annual retainer.'
+          ? 'Regional bodies, such as the EAC, COMESA or ECOWAS, come with the Association Policy Desk annual retainer.'
           : 'Regional bodies, such as the EAC, COMESA or ECOWAS, come with Policy Advisory, which also covers every country in your subregion.'}</p>
       )}
       {withBlocs ? <div className="pa-field">Regional bodies

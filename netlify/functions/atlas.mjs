@@ -362,7 +362,7 @@ export default async (req) => {
     }
     if (op === 'report-day' && post) {
       if (!viewer.org) return json(400, { error: 'Open the portal as a client to change their report day.' });
-      if (!hasReport(viewer.org.plan)) return json(403, { error: 'The weekly policy report comes with Policy Advisory, Policy Engagement and the Policy Desk retainer.' });
+      if (!hasReport(viewer.org.plan)) return json(403, { error: 'The weekly policy report comes with Policy Advisory, Policy Engagement and the Association Policy Desk retainer.' });
       const r = await setReportDay(db, viewer.org, (await body(req)).day, today());
       return r.error ? json(400, r) : json(200, r);
     }

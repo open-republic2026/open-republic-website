@@ -2,7 +2,7 @@
 // style, that includes Corporate Policy Support and links to its own page for the detail. Public-sector policy work (laws,
 // regulations, scheme rules, oversight) comes first; Corporate Policy Support is for private companies only
 // (Toch, 17 December 2026: not foundations, NGOs, development partners or governments). Its plans and policy areas come from CorporatePolicySupport.jsx, so the two pages
-// stay in step. Experience cards come from cleared Experience entries tagged Policy. The Policy Desk
+// stay in step. Experience cards come from cleared Experience entries tagged Policy. The Association Policy Desk
 // (Toch, 17 December 2026) has a short section with Learn more; its offers come from PolicyDesk.jsx.
 import React from 'react';
 import {
@@ -61,7 +61,7 @@ const WHO = [
   'Regional bodies and economic communities',
   'Payment system operators and switches',
   'Payment companies, fintechs, mobile money providers and banks, through Corporate Policy Support',
-  'Fintech, payments and banking associations, through the Policy Desk',
+  'Fintech, payments and banking associations, through the Association Policy Desk',
 ];
 
 export default function Policy({ experience = [], lead }) {
@@ -156,7 +156,7 @@ export default function Policy({ experience = [], lead }) {
         </div>
       </section>
 
-      {/* The Policy Desk, in brief; the full offer and the request form are on its own page */}
+      {/* The Association Policy Desk, in brief; the full offer and the request form are on its own page */}
       <section id="associations" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
         <div style={{ ...WRAP, display: 'flex', flexDirection: 'column', gap: '36px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -183,7 +183,7 @@ export default function Policy({ experience = [], lead }) {
               </li>
             ))}
           </ul>
-          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6' }}>Prices are in US dollars. <a href={DESK_HREF} style={{ color: NAVY, fontWeight: '700' }}>See everything the Policy Desk includes</a></p>
+          <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6' }}>Prices are in US dollars. <a href={DESK_HREF} style={{ color: NAVY, fontWeight: '700' }}>See everything the Association Policy Desk includes</a></p>
         </div>
       </section>
 

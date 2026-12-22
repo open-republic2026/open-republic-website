@@ -1,5 +1,5 @@
 // Policy Atlas: the weekly policy report (Toch, 20 December 2026). Every client on Policy Advisory, Policy Engagement
-// or the Policy Desk retainer gets one a week, on the day it picks in Settings (Monday unless it chose another), with:
+// or the Association Policy Desk retainer gets one a week, on the day it picks in Settings (Monday unless it chose another), with:
 // the week's news, the rest of the month's news, the policy matters still open, what changed on them that week, what it
 // all means for the client, and what to watch that week. Two to three pages at most, so every list is capped.
 //

@@ -54,7 +54,7 @@ CARDS = {
     'ai': ('Artificial intelligence', 'Making artificial intelligence work for the digital economy'),
     'presidential-delivery': ('Presidential Delivery Unit', "Delivery units that turn a head of state's digital priorities into results"),
     'corporate-policy-support': ('Corporate Policy Support · For private companies', 'Stay ahead of the policy that shapes your markets'),
-    'policy-desk': ('Policy Desk · For industry associations', "Your association's policy team, whenever policymakers act"),
+    'policy-desk': ('Association Policy Desk', "Your association's policy team, whenever policymakers act"),
 }
 
 LEFT, RIGHT_EDGE, KICKER_Y, HEAD_Y, HEAD_BOTTOM = 80, 850, 74, 122, 420

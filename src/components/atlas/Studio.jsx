@@ -32,7 +32,7 @@ const OPEN = (r) => !['delivered', 'closed'].includes(r.status);
 export function upgradePlans(r, orgs) {
   const from = r.fromPlan || (orgs.find((o) => o.id === r.orgId) || {}).plan || '';
   const to = r.toPlan || UPGRADE_PLAN[from] || '';
-  const short = (k) => planName(k).replace(' (free)', '').replace('Policy Desk: free policy tracking', 'Policy Desk free tracking').replace('Policy Desk: annual retainer', 'the Policy Desk retainer');
+  const short = (k) => planName(k).replace(' (free)', '').replace('Association Policy Desk: free policy tracking', 'Association Policy Desk free tracking').replace('Association Policy Desk: annual retainer', 'the Association Policy Desk retainer');
   if (r.region) return { from, to: from, text: `Add ${subregionName(r.region)}` };
   return { from, to, text: from && to ? `${short(from)} to ${short(to)}` : 'Plan upgrade' };
 }

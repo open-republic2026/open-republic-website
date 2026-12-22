@@ -392,10 +392,10 @@ export function canAsk(org, kind, requests, today) {
   if (!org) return { ok: kind === 'question' };
   const rules = rulesFor(org.plan);
   if (!rules.asks.includes(kind)) {
-    if (kind === 'deep-dive') return { ok: false, why: isAssociationPlan(org.plan) ? 'Deep dives come with the Policy Desk annual retainer.' : 'Deep dives come with Policy Advisory.' };
+    if (kind === 'deep-dive') return { ok: false, why: isAssociationPlan(org.plan) ? 'Deep dives come with the Association Policy Desk annual retainer.' : 'Deep dives come with Policy Advisory.' };
     if (kind === 'question') return { ok: false, why: 'Questions to our specialists come with Policy Advisory.' };
     if (kind === 'introduction') return { ok: false, why: 'Introductions to policymakers come with Policy Engagement.' };
-    if (kind === 'policy-response') return { ok: false, why: 'Policy responses are for associations on the Policy Desk.' };
+    if (kind === 'policy-response') return { ok: false, why: 'Policy responses come with the Association Policy Desk.' };
     return { ok: false, why: 'That is not part of your plan.' };
   }
   return { ok: true, usage: usage(org, requests, today) };
