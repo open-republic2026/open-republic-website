@@ -437,13 +437,17 @@ export async function addNote(ctx, id, viewer, { what, note }) {
 // Approving always publishes the page; email: "now", "schedule" (at, an ISO time) or "none" (the page only, for now)
 async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
   const c = L.campaign;
+  // it goes out from whoever signs it, even if Brevo still has an older sender
+  const from = senderOf(issueOf({ ...L, rec }));
+  const fromChanged = c.sender?.name !== from.sender.name || c.sender?.email !== from.sender.email || (c.replyTo || '') !== from.replyTo;
   if (email === 'now') {
+    if (fromChanged) await ctx.brevo.update(c.id, from);
     await ctx.brevo.sendNow(c.id);
     const size = c.listIds?.[0] ? await ctx.brevo.listSize(c.listIds[0]).catch(() => null) : null;
     log(rec, viewer, 'sent', `Sent the email to ${size === null ? 'the' : size} ${AREAS[L.meta.area].name} ${size === 1 ? 'subscriber' : 'subscribers'}.`, ctx.now);
     rec.emailSentAt = ctx.now;
   } else {
-    await ctx.brevo.update(c.id, { scheduledAt: at });
+    await ctx.brevo.update(c.id, { ...(fromChanged ? from : {}), scheduledAt: at });
     const after = await ctx.brevo.campaign(c.id).catch(() => null);
     if (after && after.status !== 'queued' && !after.scheduledAt) throw new Error('Brevo did not take the schedule');
     log(rec, viewer, 'scheduled', `Scheduled the email for ${kenyaTime(at)} (Kenya time).`, ctx.now);

@@ -290,9 +290,14 @@ r = await call('POST', 'approve', { cookie: T, body: { id: ITW, email: 'now' } }
 ok(r.status === 200 && /email did not go: Brevo 400: Not enough email credits/.test(r.data.warning) && B.docs.has(ITW), 'if Brevo refuses, the page is still published and the reason shown', r.data);
 r = await call('GET', 'item?id=' + ITW, { cookie: T });
 ok(r.data.state === 'email-failed' && r.data.allow.send, 'the issue says the email did not go, with a button to try again', r.data.state);
+{ // someone changed the sender in Brevo by hand after the issue was signed
+  const c = [...B.campaigns.values()].find((x) => x.recipients.lists[0] === 9);
+  c.sender = { name: 'Old sender', email: 'hello@open-republic.co' }; c.replyTo = 'old@open-republic.co';
+}
 r = await call('POST', 'send', { cookie: T, body: { id: ITW, email: 'schedule', at: inHours(3) } });
 const c14 = [...B.campaigns.values()].find((c) => c.recipients.lists[0] === 9);
 ok(r.status === 200 && c14.status === 'queued', 'it can then be scheduled', r.data);
+ok(c14.sender?.name === 'Ashish Chakrabarti | Open Republic' && c14.replyTo === 'ashish@open-republic.co', 'and it goes out from the person who signs it', [c14.sender, c14.replyTo]);
 
 // ---- Removing someone, signing out ----
 ok((await call('POST', 'team', { cookie: T, body: { op: 'remove', email: 'vera@partner.org' } })).status === 200, 'an owner removes someone');
