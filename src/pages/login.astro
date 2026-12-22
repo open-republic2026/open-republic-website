@@ -4,7 +4,6 @@
 // Toch, 22 December 2026: Policy solutions opens its own page (/login/policy/), not a fold-out; Programme Co-Pilot goes
 // straight to its own sign-in, one for everyone on a programme, the role deciding what each person sees; the strategy
 // management solution is the next product and shows as coming soon. A new product is a new row.
-// Toch, 22 December 2026: Comms, where the team approves the newsletters, is its own page (/comms/), linked under the rows.
 import LoginPage from '../components/LoginPage.astro';
 
 const POINTS = [
@@ -28,6 +27,5 @@ const SOLUTIONS = [
   panelTitle="Login"
   panelLead="Choose your solution."
   rows={SOLUTIONS}
-  team={{ lead: 'Approving newsletters for Open Republic?', label: 'Sign in to Comms', href: '/comms/' }}
   contact
 />

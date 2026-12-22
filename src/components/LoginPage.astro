@@ -1,10 +1,9 @@
 ---
 // The Login pages (/login/ and /login/policy/): a navy half with the message, a white half with the ways in, one row each.
 // A row is { title, text, href, color }, with signUp for a second link, or soon: true for a product that is not out yet.
-// team: { lead, label, href } adds a line for the Open Republic team's own tools under the rows (Comms, 22 December 2026).
 import Base from '../layouts/Base.astro';
 
-const { title, description, kicker, heading, lead, points = [], panelTitle, panelLead, rows, back, contact = false, team = null } = Astro.props;
+const { title, description, kicker, heading, lead, points = [], panelTitle, panelLead, rows, back, contact = false } = Astro.props;
 
 const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const BACK = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -42,8 +41,7 @@ const MARK = (color: string) => `<svg width="10" height="17" viewBox="0 0 12 20"
     .lg-soon{background:#F7F9FB}
     .lg-soon .lg-main{color:#4F5B66}
     .lg-tag{margin-left:auto;flex:none;align-self:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#092847;background:#FCEFC4;padding:5px 10px}
-    .lg-contact{margin:0;font-size:14px;line-height:1.55;color:#4F5B66;border-top:1px solid #D5DDE5;padding-top:18px;display:flex;flex-direction:column;gap:6px}
-    .lg-contact p{margin:0}
+    .lg-contact{margin:0;font-size:14px;line-height:1.55;color:#4F5B66;border-top:1px solid #D5DDE5;padding-top:18px}
     .lg-contact a{color:#137BB0;font-weight:600}
     @media (max-width:900px){.lg{grid-template-columns:minmax(0,1fr);min-height:0}.lg-left-in,.lg-right-in{max-width:none;margin:0}.lg-pattern{width:240px}}
     @media (max-width:560px){.lg-soon{flex-wrap:wrap}.lg-soon .lg-row-text{flex:1 1 calc(100% - 24px)}.lg-tag{margin-left:24px}}
@@ -85,12 +83,7 @@ const MARK = (color: string) => `<svg width="10" height="17" viewBox="0 0 12 20"
             </li>
           ))}
         </ul>
-        {team || contact ? (
-          <div class="lg-contact">
-            {team ? <p>{team.lead} <a href={team.href}>{team.label}</a>.</p> : null}
-            {contact ? <p>Looking for us instead? <a href="/contact/">Talk to us</a>.</p> : null}
-          </div>
-        ) : null}
+        {contact ? <p class="lg-contact">Looking for us instead? <a href="/contact/">Talk to us</a>.</p> : null}
       </div>
     </section>
   </div>
