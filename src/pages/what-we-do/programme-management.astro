@@ -4,6 +4,6 @@ import ProgrammeManagement from '../../components/pages/ProgrammeManagement.jsx'
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Programme management" description="Programme management for payment systems, DFS programmes, identity, e-government and open economy work, from diagnosis to knowledge transfer and close-out." active="what">
+<Base title="Programme management" description="Programme management for payment systems, DFS programmes, identity, e-government and open economy work, from diagnosis to close-out, with resident staff where needed and our AI-enabled Programme Co-Pilot." active="what">
   <ProgrammeManagement client:load lead={practiceLead(c, "betty-chiwayu")} />
 </Base>

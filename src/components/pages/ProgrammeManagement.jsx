@@ -3,6 +3,8 @@
 // Knowledge transfer moved here from How we work. The roadmap shows a typical technology-based programme (payment
 // system, identity system or open economy); Toch asked that no client or country be named there.
 // Betty leads the workstream (Toch, 17 December 2026); her block keeps "Copy email", so the page loads on the client.
+// Toch, 22 December 2026: the page also says we can place resident staff in the country for programmes that need it,
+// and that we also provide Programme Co-Pilot, our AI-enabled programme office tool (copilot.open-republic.co).
 import React from 'react';
 import {
   NAVY, DEEP, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, MUTED, LINE, ON_NAVY, WRAP, CHIP, kicker, H2, LEAD,
@@ -54,6 +56,22 @@ const KT_INCLUDES = [
   'Playbooks, templates and operating procedures your team keeps',
   'A full handover of models, data and working files',
   'A skills check at the start and at handover, so progress is visible',
+];
+
+const RESIDENT = [
+  'Based in your institution, working beside your programme team every day',
+  'Day-to-day follow-up with vendors, participants and government agencies',
+  'Issues raised in person and resolved the same day, so decisions keep pace',
+  'Knowledge transfer every day, not only at handover',
+];
+
+const COPILOT = [
+  'Keeps every document, meeting and decision in one record your whole team can search',
+  'Reads minutes and reports and proposes the actions and decisions in them, for your team to confirm',
+  'Chases actions and decisions, and flags what is overdue, blocked or waiting on someone',
+  'Prepares meeting packs, minutes and status reports for steering committees and funders',
+  'Answers questions about the programme in plain language, with the source behind every answer',
+  'Shows each person only what their role allows, and nothing leaves the programme without approval',
 ];
 
 const PRACTICES = [
@@ -137,6 +155,40 @@ export default function ProgrammeManagement({ lead }) {
           </div>
         </div>
       </section>
+
+      {/* How we support delivery: resident staff where the programme needs them, and Programme Co-Pilot on every programme */}
+      <Section
+        id="support"
+        kicker="How we support delivery"
+        title="People in the country, and a co-pilot for the whole programme"
+        lead="Where a programme needs it, our staff work in the country beside your team. And on the programmes we run with you, Programme Co-Pilot, our programme office tool enabled by artificial intelligence (AI), keeps the record and the follow-up in one place."
+      >
+        <div className="or-split">
+          <div id="resident-staff" style={{ scrollMarginTop: '24px', border: `1px solid ${LINE}`, borderTop: `4px solid ${LAGOON}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={kicker(DEEP)}>Resident staff</p>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>Open Republic staff on the ground</h3>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>For programmes that require it, we place resident staff in the country for the life of the programme to support delivery. Whether a programme needs them depends on its scale and pace, and we agree it with you at inception.</p>
+            <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {RESIDENT.map((t) => (
+                <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick /><span>{t}</span></li>
+              ))}
+            </ul>
+            <div style={{ marginTop: 'auto', paddingTop: '6px' }}><MoreLink href="/contact/">Talk to us about resident staff</MoreLink></div>
+          </div>
+          <div id="programme-co-pilot" style={{ scrollMarginTop: '24px', background: NAVY, color: ON_NAVY, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <p style={kicker(SUN)}>AI-enabled programme office</p>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>Programme Co-Pilot</h3>
+            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>Our own tool, used on the programmes we run with you. It keeps the programme's memory and takes on the routine work, so your team and ours spend their time on delivery.</p>
+            <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {COPILOT.map((t) => (
+                <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: '#ffffff' }}><Tick fill={SUN} stroke={NAVY} /><span>{t}</span></li>
+              ))}
+            </ul>
+            <p style={{ margin: '4px 0 0', fontSize: '14.5px', lineHeight: '1.55' }}>The AI assistant is switched on only once you have agreed to it. Everything else works without it.</p>
+            <div style={{ marginTop: 'auto', paddingTop: '6px' }}><MoreLink href="https://copilot.open-republic.co/" colour="#ffffff">Log in to Programme Co-Pilot</MoreLink></div>
+          </div>
+        </div>
+      </Section>
 
       {/* Knowledge transfer (moved here from How we work) */}
       <section id="knowledge-transfer" style={{ scrollMarginTop: '24px', padding: 'clamp(58px, 6.67vw, 96px) 0', background: NAVY, color: ON_NAVY }}>
