@@ -143,8 +143,8 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
             <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: '#C9D6E3' }}><a href="/what-we-do/" style={{ color: '#C9D6E3' }}>{'Expertise'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' '}<a href="/what-we-do/policy/" style={{ color: '#C9D6E3' }}>{'Policy'}</a>{' '}<span aria-hidden="true">{'/'}</span>{' Corporate Policy Support'}</nav>
             <p style={kicker(SUN)}>{'Corporate Policy Support'}</p>
-            <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Stay ahead of the policy that shapes your markets'}</h1>
-            <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support keeps you ahead of them: Policy Atlas follows every policy matter and policy story in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
+            <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px', textWrap: 'balance' }}>{'Follow the policy that shapes your markets'}</h1>
+            <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support helps you keep up: Policy Atlas follows every policy matter and policy story in the markets you care about, we write deep dives on what matters to you and, when you are ready, we help you engage the people who make the decisions.'}</p>
             <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: '#C9D6E3', maxWidth: '720px' }}>{'For private companies working in the digital economy. Policy Atlas is free for one country, and you can set it up yourself in a few minutes.'}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '6px' }}>
               <a href={ATLAS_SIGN_UP} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '0 28px', height: '54px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>{'Sign up free '}{arrow}</a>
@@ -160,8 +160,8 @@ export default class CorporatePolicySupport extends React.Component {
         <div style={{ ...wrap, display: 'flex', flexWrap: 'wrap', gap: '48px 64px' }}>
           <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p style={kicker(NAVY)}>{'How it works'}</p>
-            <h2 style={h2}>{'From Policy Atlas to the room where decisions are made'}</h2>
-            <p style={lead}>{'You choose a region and the policy areas that matter to your teams. We do the watching, the reading and the explaining, and we help you act when it counts.'}</p>
+            <h2 style={h2}>{'From Policy Atlas to a meeting with the policymakers'}</h2>
+            <p style={lead}>{'You choose a region and the policy areas that matter to your teams. We follow the news, read the texts and explain what they mean for you, and we help you act before a decision is taken.'}</p>
           </div>
           <ol style={{ flex: '2 1 600px', listStyle: 'none', padding: '0', margin: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>
             {[

@@ -27,14 +27,15 @@
     }
   } catch (e) {}
 
-  // The switcher in the header: show the current language, close the menu on a click outside or Escape
+  // The switcher in the header: show the current language, close the menu on a click outside or Escape. The
+  // accessible name starts with the visible code (EN, FR, PT), so speech control users can say what they see.
   function setupSwitcher() {
     var boxes = document.querySelectorAll('.or-lang');
     for (var i = 0; i < boxes.length; i++) {
       var cur = boxes[i].querySelector('[data-lang-current]');
       if (cur) cur.textContent = lang.toUpperCase();
       var sum = boxes[i].querySelector('summary');
-      if (sum) sum.setAttribute('aria-label', { en: 'Language: English', fr: 'Langue : français', pt: 'Idioma: português' }[lang]);
+      if (sum) sum.setAttribute('aria-label', { en: 'EN, language: English', fr: 'FR, langue : français', pt: 'PT, idioma: português' }[lang]);
       var opts = boxes[i].querySelectorAll('[data-lang]');
       for (var j = 0; j < opts.length; j++) {
         if (opts[j].getAttribute('data-lang') === lang) opts[j].setAttribute('aria-current', 'true');

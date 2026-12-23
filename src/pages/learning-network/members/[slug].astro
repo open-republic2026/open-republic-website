@@ -13,6 +13,6 @@ const c = await loadContent();
 const profile = institutionProfile(c, member);
 const about = [profile.t, profile.w].filter(Boolean).join(', ');
 ---
-<Base title={member.name} description={`${member.name} (${about}), a member of the Global South DPI Learning Network. ${profile.s || ''}`.trim().slice(0, 300)} active="network">
+<Base title={`${member.name}, Learning Network member`} description={`${member.name} (${about}), a member of the Global South DPI Learning Network. ${profile.s || ''}`.trim().slice(0, 300)} active="network">
   <NetworkInstitution institution={profile} />
 </Base>

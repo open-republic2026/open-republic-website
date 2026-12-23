@@ -25,6 +25,11 @@ const c = await loadContent();
 const site = siteOf(c);
 const fullTitle = title === 'Open Republic' ? 'Open Republic | Digital economy development and transformation' : `${title} | Open Republic`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+// Google shows about 160 characters of a description. Longer ones (often experience summaries from Sanity) end at a
+// whole word with an ellipsis, rather than wherever Google happens to cut them.
+const metaDescription = description && description.length > 160
+  ? description.slice(0, 158).replace(/\s+\S*$/, '').replace(/[,;:.\s]+$/, '') + '…'
+  : description;
 // The picture apps show when the link is shared: the page's own (a newsletter photo), else its share card (src/lib/share.js)
 const ogImage = new URL(image || shareCard(Astro.url.pathname), Astro.site).toString();
 const ogImageAlt = imageAlt || fullTitle;
@@ -105,7 +110,7 @@ const isHome = Astro.url.pathname === '/';
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#092847" />
@@ -117,7 +122,7 @@ const isHome = Astro.url.pathname === '/';
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="Open Republic" />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
@@ -126,7 +131,7 @@ const isHome = Astro.url.pathname === '/';
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(website)} />}

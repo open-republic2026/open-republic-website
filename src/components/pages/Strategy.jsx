@@ -85,7 +85,7 @@ export default function Strategy({ experience = [], lead }) {
         </div>
       </Section>
 
-      <Section id="contains" bg={MIST} kicker="Built to be delivered" title="What every strategy we write includes" lead="A strategy is only as good as what happens next. These are the parts that make the difference.">
+      <Section id="contains" bg={MIST} kicker="Built to be delivered" title="What every strategy we write includes" lead="Each of these is in every strategy we write, so the office that owns it can deliver it.">
         <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '16px' }}>
           {CONTAINS.map(([t, d]) => (
             <li key={t} style={{ background: '#ffffff', padding: '22px 24px', display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
@@ -99,7 +99,7 @@ export default function Strategy({ experience = [], lead }) {
         </ul>
         <div style={{ marginTop: '32px', background: NAVY, borderLeft: `6px solid ${SUNSET}`, padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <p style={{ margin: '0', fontSize: '13px', fontWeight: '700', letterSpacing: '0.14em', textTransform: 'uppercase', color: SUN }}>After the strategy</p>
-          <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: ON_NAVY, maxWidth: '820px' }}>The same team can carry the work on, so nothing is lost between the strategy and its delivery.</p>
+          <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: ON_NAVY, maxWidth: '820px' }}>The same team can carry the work on into delivery.</p>
           <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '12px 32px' }}>
             {NEXT.map(([t, d, href]) => (
               <li key={t}>

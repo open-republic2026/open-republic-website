@@ -54,7 +54,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         crumb="Inclusion"
         kicker="Workstream 04 · Deliver · Sustain"
         title="Getting everyone using digital and financial services"
-        lead="Digital and financial services only change lives when people use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
+        lead="Digital and financial services help people only once they use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
         strip={SUNSET}
       />
 
@@ -80,7 +80,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         </div>
       </Section>
 
-      <Section id="behavioural-economics" bg={MIST} kicker="Behavioural economics" title="Designed for how people really behave" lead="Access is not the same as use. Many people who could use a digital service do not, because of trust, habit, cost, confidence or convenience. We find those reasons and design around them.">
+      <Section id="behavioural-economics" bg={MIST} kicker="Behavioural economics" title="Designed around how people behave" lead="Access is not the same as use. Many people who could use a digital service do not, because of trust, habit, cost, confidence or convenience. We find those reasons and design around them.">
         <ol className="or-row" style={{ '--n': 4, listStyle: 'none', margin: '0', padding: '0' }}>
           {STEPS.map((s, i) => (
             <li key={s.title} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

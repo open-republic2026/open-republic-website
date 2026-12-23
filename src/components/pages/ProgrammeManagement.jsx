@@ -16,7 +16,7 @@ const STAGES = [
     items: ['Research and diagnostics', 'Technology approach assessment', 'Business strategy and needs assessment'] },
   { n: '02', colour: LAGOON, title: 'Plan and align', text: 'One strategy and one plan, agreed by everyone with a stake.',
     items: ['Programme strategy and alignment', 'Implementation planning', 'Legal and regulatory risk', 'Legal and regulatory frameworks', 'Risk management frameworks'] },
-  { n: '03', colour: LEAF, title: 'Procure', text: 'The right technology, from the right vendor, on the right terms.',
+  { n: '03', colour: LEAF, title: 'Procure', text: 'Choose the technology and the vendor, and agree terms that protect you.',
     items: ['Requests for proposals for technology', 'Vendor selection', 'Contracting support', 'Evaluation of vendors and the contracting process'] },
   { n: '04', colour: SUN, title: 'Deliver and operationalise', text: 'Run the programme and get the whole ecosystem ready for go-live.',
     items: ['Vendor and programme management', 'Operating unit plan, set-up and recruitment', 'Change management for ecosystem players and end users', 'Go-to-market strategy and roll-out'] },

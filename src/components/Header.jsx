@@ -210,7 +210,7 @@ export default function Header({ active = 'home', launch = true, path = '/', sit
         </nav>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: 'auto' }}>
           <details className="or-lang" translate="no">
-            <summary aria-label="Language: English"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M1.6 8h12.8M8 1.4c1.9 1.8 2.8 4 2.8 6.6S9.9 12.8 8 14.6M8 1.4C6.1 3.2 5.2 5.4 5.2 8s.9 4.8 2.8 6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg><span data-lang-current="true">EN</span><svg className="or-lang-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></summary>
+            <summary aria-label="EN, language: English"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M1.6 8h12.8M8 1.4c1.9 1.8 2.8 4 2.8 6.6S9.9 12.8 8 14.6M8 1.4C6.1 3.2 5.2 5.4 5.2 8s.9 4.8 2.8 6.6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg><span data-lang-current="true">EN</span><svg className="or-lang-chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></summary>
             <ul>
               <li><a href="?lang=en" data-lang="en" lang="en" hrefLang="en"><span>English</span><span className="or-lang-code">EN</span></a></li>
               <li><a href="?lang=fr" data-lang="fr" lang="fr" hrefLang="fr"><span>Français</span><span className="or-lang-code">FR</span></a></li>

@@ -109,7 +109,7 @@ export default function Policy({ experience = [], lead }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px 64px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <div style={{ maxWidth: '760px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(SUN)}>Corporate Policy Support</p>
-              <h2 style={{ ...H2, color: '#ffffff' }}>For companies: stay ahead of the rules in your markets</h2>
+              <h2 style={{ ...H2, color: '#ffffff' }}>For companies: follow the rules in your markets as they change</h2>
               <p style={{ ...LEAD, marginTop: '4px', color: ON_NAVY }}>Central banks, regulators and governments are rewriting the rules for payments, open finance, identity and data. Corporate Policy Support tracks them in Policy Atlas as they happen, in the markets you choose, explains what matters to you and helps you engage the policymakers behind the decisions.</p>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.6', color: ON_NAVY }}>For private companies working in the digital economy.</p>
             </div>

@@ -67,12 +67,12 @@ export default function HowWeWork() {
         parent={['About', '/about/']}
         kicker="How we work"
         title="From the first conversation to long after handover"
-        lead="Clients choose us for specialists who have done this work before, who work alongside their teams and who stay with them across the whole life of a programme. This is how we work, and what you can hold us to."
+        lead="Our specialists have done this work before. They work alongside your team and stay with you across the whole life of a programme. This is how we work, and what you can hold us to."
         strip={SKY}
       />
 
       {/* Five stages: one chevron each, then what happens and what you get */}
-      <Section id="stages" kicker="Five stages" title="How every engagement runs" lead="The same specialists take you through all five, so nothing is lost between them.">
+      <Section id="stages" kicker="Five stages" title="How every engagement runs" lead="The same specialists take you through all five.">
         <ol className="or-row" style={{ '--n': 5, listStyle: 'none', margin: '0', padding: '0' }}>
           {STAGES.map((s, i) => (
             <li key={s.title} className="or-sub" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -131,7 +131,7 @@ export default function HowWeWork() {
       </section>
 
       {/* Knowledge transfer: the full version is on the programme management page */}
-      <Section id="knowledge-transfer" kicker="Knowledge transfer" title="Built into every programme we deliver" lead="Building your team's capability is part of the job, not an add-on, so your people can run what we build together long after we leave." aside={<MoreLink href="/what-we-do/programme-management/#knowledge-transfer">How knowledge transfer works</MoreLink>}>
+      <Section id="knowledge-transfer" kicker="Knowledge transfer" title="Built into every programme we deliver" lead="We plan from the first day how your team will take over, so your people can run what we build together after we leave." aside={<MoreLink href="/what-we-do/programme-management/#knowledge-transfer">How knowledge transfer works</MoreLink>}>
         <ol className="or-row" style={{ '--n': 3, listStyle: 'none', margin: '0', padding: '0' }}>
           {KT_PHASES.map((p, i) => (
             <li key={p.label} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -156,7 +156,7 @@ export default function HowWeWork() {
         </ul>
       </Section>
 
-      <Band text="Wherever you are in the journey, let us scope the next step with you." />
+      <Band text="Wherever your work stands, let us scope the next step with you." />
     </Page>
   );
 }

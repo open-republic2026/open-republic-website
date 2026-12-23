@@ -151,7 +151,7 @@ export default class PolicyDesk extends React.Component {
           strip={SUN}
         />
 
-        <Section id="when" kicker="When to call us" title="When policymakers act, your members look to you" lead="A new tax, regulation or national strategy can reshape your members' business. One policy response, written fast and backed by evidence, can change the outcome.">
+        <Section id="when" kicker="When to call us" title="When policymakers act, your members look to you" lead="A new tax, regulation or national strategy can reshape your members' business. A policy response, written quickly and backed by evidence, puts your members' case before the rule is final.">
           <div className="or-split">
             <ListPanel id="triggers" dark accent={SUNSET} kicker="When policymakers act" title="What associations face" rows={WHEN} />
             <ListPanel id="you-get" accent={LAGOON} kicker="What you get" title="A response your members can stand behind" rows={GET} />

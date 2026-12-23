@@ -22,7 +22,7 @@ const DFS = [
 
 const CHAIN = [
   { title: 'Access', bg: SKY, text: 'Who can use the system or service, and who still cannot.' },
-  { title: 'Use', bg: LAGOON, text: 'Who actually uses it, how often and for what.' },
+  { title: 'Use', bg: LAGOON, text: 'Who uses it, how often and for what.' },
   { title: 'Quality and trust', bg: LEAF, text: 'Whether it is reliable, affordable and safe, and whether people trust it.' },
   { title: 'Outcomes', bg: SUN, text: 'Time and money saved, income earned and services reached.' },
 ];

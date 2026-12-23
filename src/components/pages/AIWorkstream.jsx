@@ -5,8 +5,8 @@ import React from 'react';
 import { NAVY, SUNSET, SUN, MIST, LAGOON, LEAF, SKY, Page, Hero, Section, ListPanel, Steps, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
 
 const INSTITUTION = [
-  ['AI strategy', 'Where AI adds value, what comes first and the business case'],
-  ['Use cases and data', 'The right use cases, and the data to support them'],
+  ['AI strategy', 'Where AI pays for itself, what comes first and the business case'],
+  ['Use cases and data', 'Use cases worth doing, and the data they need'],
   ['Vendors and pilots', 'Choosing tools and partners, and proving value before you scale'],
   ['Governance', 'Policies, risk, data protection and human oversight'],
   ['Skills', 'Training and new ways of working for your teams'],
