@@ -88,8 +88,7 @@ function buildMenus(site) {
         { label: 'The network', links: [
           ['About the network', '/learning-network/'],
           ['Member institutions', '/learning-network/members/'],
-          ['Learning sessions', '/learning-network/#learning-sessions'],
-          ['Suggest a topic', '/learning-network/#suggest-topic'],
+          // Toch, 23 December 2026: "Learning sessions" and "Suggest a topic" taken out of the menu (the sections stay on the page)
         ] },
       ],
       featured: [
