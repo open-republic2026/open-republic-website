@@ -4,11 +4,11 @@
 // - the Digital Co-Pilot, our online platform for the strategy office (the National Strategy Co-Pilot tool,
 //   built in the program-copilot repository, folder strategy/): US$30,000 a year;
 // - an Open Republic specialist who works side by side with the client's strategy office and coordinates the
-//   Digital Co-Pilot, supported by our wider team of specialists: US$70,000 a year working remotely, or US$100,000
+//   Digital Co-Pilot, supported by our wider team of specialists: US$70,000 a year working remotely, or US$120,000
 //   a year based in the client's office every working day.
 // Toch's prices are in the plain figures he gave; US dollars like our other products. Toch, 23 December 2026, 15:35Z:
-// both specialist packages include the Digital Co-Pilot ("it's not added or on top"), so US$70,000 and US$100,000
-// are the whole price.
+// both specialist packages include the Digital Co-Pilot ("it's not added or on top"), so US$70,000 and US$120,000
+// are the whole price (Toch, 15:40Z: the specialist in the office is US$120,000, not 100,000).
 // The features follow what the tool does and what Toch asked for on 23 December 2026 (setting an action aside or
 // lowering its priority with a justification, data sheets for action owners, survey requests for indicators with no
 // data, a news page for each strategy). Invented clients only in the tool's demo; name no clients here.
@@ -54,7 +54,7 @@ export const PLANS = [
     cta: 'Ask for a virtual specialist',
   },
   {
-    key: 'in-office', name: 'Specialist in your office', price: 'US$100,000', per: 'a year, Digital Co-Pilot included', value: 'Specialist in our office with the Digital Co-Pilot (US$100,000 a year)',
+    key: 'in-office', name: 'Specialist in your office', price: 'US$120,000', per: 'a year, Digital Co-Pilot included', value: 'Specialist in our office with the Digital Co-Pilot (US$120,000 a year)',
     who: 'For offices that want our specialist beside them every working day.',
     short: 'A specialist based in your office every working day',
     plus: 'The Digital Co-Pilot is included, with:',
