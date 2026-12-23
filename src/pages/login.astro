@@ -4,22 +4,25 @@
 // Toch, 22 December 2026: Policy solutions opens its own page (/login/policy/), not a fold-out; Programme Co-Pilot goes
 // straight to its own sign-in, one for everyone on a programme, the role deciding what each person sees; the strategy
 // management solution is the next product and shows as coming soon. A new product is a new row.
+// Toch, 23 December 2026: the Strategy Co-Pilot is published (its own sign-in at national-strategy.open-republic.co),
+// so its row replaces the coming-soon one.
 import LoginPage from '../components/LoginPage.astro';
 
 const POINTS = [
   { name: 'Policy Atlas', text: 'follows the policy that shapes your markets, from the first announcement to the final rule, and flags what matters to you.', color: '#1A97D4' },
   { name: 'Programme Co-Pilot', text: 'keeps a programme on track: actions, decisions, meetings and status in one place, with the source behind every answer.', color: '#4EC2C2' },
+  { name: 'Strategy Co-Pilot', text: 'keeps a national strategy on track, from the first action to the final evaluation.', color: '#F7C941' },
 ];
 
 const SOLUTIONS = [
   { title: 'Policy solutions', text: 'Policy Atlas: the policy, news and events in your markets, flagged for you.', href: '/login/policy/', color: '#1A97D4' },
   { title: 'Programme Co-Pilot', text: 'For everyone on the programme: client teams, partners and Open Republic. One sign-in; your role decides what you see.', href: 'https://copilot.open-republic.co/', color: '#4EC2C2' },
-  { title: 'Strategy management solution', text: 'A tool to manage the implementation of a strategy.', soon: true, color: '#F7C941' },
+  { title: 'Strategy Co-Pilot', text: 'For the strategy office, action owners and partners delivering a national strategy. One sign-in; your role decides what you see.', href: 'https://national-strategy.open-republic.co/', color: '#F7C941' },
 ];
 ---
 <LoginPage
   title="Login"
-  description="Log in to Open Republic's solutions: Policy Atlas, Programme Co-Pilot and, soon, a strategy management solution."
+  description="Log in to Open Republic's solutions: Policy Atlas, Programme Co-Pilot and Strategy Co-Pilot."
   kicker="A new kind of consulting"
   heading="Advice you can act on. Tools to see it through."
   lead="Advice is where we start, not where we stop. We put tools in your team's hands that keep the work moving every day, long after the report is delivered, with our specialists behind every one of them."
