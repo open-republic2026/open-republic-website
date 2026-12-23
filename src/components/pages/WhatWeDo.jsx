@@ -18,7 +18,7 @@ const LIFECYCLE = [
 
 const WORKSTREAMS = [
   { n: '01', name: 'Strategy', stages: 'Shape · Sustain', colour: SKY, href: '/what-we-do/strategy/', more: 'Explore strategy',
-    text: 'National and institutional strategies, roadmaps, business cases and operating models.' },
+    text: 'National and corporate strategies, roadmaps, business cases and operating models.' },
   { n: '02', name: 'Policy', stages: 'Shape · Deliver', colour: LAGOON, href: '/what-we-do/policy/', more: 'Explore policy',
     text: 'Laws, regulations, scheme rules and governance, drafted with the people who will apply them.' },
   { n: '03', name: 'Programme management', stages: 'Deliver', colour: LEAF, href: '/what-we-do/programme-management/', more: 'Explore programme management',

@@ -2,6 +2,7 @@
 // Experience cards come from cleared Experience entries tagged Strategy; nothing here names a client that is not on the site.
 // Chinonso leads the workstream (Toch, 17 December 2026); his block keeps "Copy email", so the page loads on the client.
 // Strategy Co-Pilot (Toch, 23 December 2026) has its own page; this page has a short section with its options.
+// Toch, 23 December 2026: "Institutional strategy" is now "Corporate strategy", and it includes functional strategies.
 import React from 'react';
 import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, LINE_ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
 import { PLANS, PRICE_NOTE, HREF as COPILOT } from './StrategyCoPilot.jsx';
@@ -14,9 +15,10 @@ const NATIONAL = [
   ['Regional integration', 'Joining up payment infrastructure across the countries of a region'],
 ];
 
-const INSTITUTIONAL = [
+const CORPORATE = [
   ['Business plans', 'For switches and instant payment systems, including those becoming companies of their own'],
   ['Strategic plans', 'Five- to fifteen-year plans for operators, development banks and providers'],
+  ['Functional strategies', 'For each part of the organisation, such as technology, risk, people and finance, in line with the strategic plan'],
   ['Operating models', 'The structure, governance, people and processes that deliver the plan'],
   ['Growth and market entry', 'Where to compete, with which products and partners'],
   ['Options and business cases', 'The costs, benefits and risks behind an investment decision'],
@@ -55,7 +57,7 @@ export default function Strategy({ experience = [], lead }) {
         crumb="Strategy"
         kicker="Workstream 01 · Shape · Sustain"
         title="Strategies that institutions can deliver"
-        lead="National and institutional strategies, roadmaps, business plans and operating models for central banks, ministries, payment system operators, providers and their funders. Each one comes with the costs, owners and results framework that turn it into action."
+        lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, payment system operators, providers and their funders. Each one comes with the costs, owners and results framework that turn it into action."
         strip={SKY}
       />
 
@@ -72,12 +74,12 @@ export default function Strategy({ experience = [], lead }) {
             footer="Where there was a strategy before, we start by evaluating it."
           />
           <ListPanel
-            id="institutional"
+            id="corporate"
             accent={SKY}
             kicker="For operators, providers and funders"
-            title="Institutional strategy"
+            title="Corporate strategy"
             text="For switches, instant payment systems, banks, fintechs and development finance institutions."
-            rows={INSTITUTIONAL}
+            rows={CORPORATE}
             footer="Plans that boards can approve, funders can back and teams can deliver."
           />
         </div>
