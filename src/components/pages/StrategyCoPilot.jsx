@@ -2,13 +2,13 @@
 // national strategy once it is approved. Two sides, in Toch's words "the digital strategy copilot" and "the Open
 // Republic staff copilot":
 // - the Digital Co-Pilot, our online platform for the strategy office (the National Strategy Co-Pilot tool,
-//   built in the program-copilot repository, folder strategy/): US$50,000 a year;
+//   built in the program-copilot repository, folder strategy/): US$30,000 a year;
 // - an Open Republic specialist who works side by side with the client's strategy office and coordinates the
 //   Digital Co-Pilot, supported by our wider team of specialists: US$70,000 a year working remotely, or US$100,000
 //   a year based in the client's office every working day.
-// Toch's prices are in the plain figures he gave; US dollars like our other products. The specialist prices are
-// shown as added to the Digital Co-Pilot (Toch: a specialist "would also cost another" amount); if Toch decides they
-// include it, change PLANS and PRICE_NOTE only.
+// Toch's prices are in the plain figures he gave; US dollars like our other products. Toch, 23 December 2026, 15:35Z:
+// both specialist packages include the Digital Co-Pilot ("it's not added or on top"), so US$70,000 and US$100,000
+// are the whole price.
 // The features follow what the tool does and what Toch asked for on 23 December 2026 (setting an action aside or
 // lowering its priority with a justification, data sheets for action owners, survey requests for indicators with no
 // data, a news page for each strategy). Invented clients only in the tool's demo; name no clients here.
@@ -26,10 +26,10 @@ export const NAME = 'Strategy Co-Pilot';
 export const HREF = '/what-we-do/strategy-co-pilot/';
 
 // Shown here and, in short, on the Strategy page
-export const PRICE_NOTE = 'Prices are in US dollars. A specialist is added to the Digital Co-Pilot.';
+export const PRICE_NOTE = 'Prices are in US dollars. Both packages with a specialist include the Digital Co-Pilot.';
 export const PLANS = [
   {
-    key: 'digital', name: 'Digital Co-Pilot', price: 'US$50,000', per: 'a year', value: 'Digital Co-Pilot (US$50,000 a year)',
+    key: 'digital', name: 'Digital Co-Pilot', price: 'US$30,000', per: 'a year', value: 'Digital Co-Pilot (US$30,000 a year)',
     who: 'For strategy offices that want to run the strategy themselves.',
     short: 'Our online platform for the strategy office',
     plus: '',
@@ -42,10 +42,10 @@ export const PLANS = [
     cta: 'Ask for the Digital Co-Pilot',
   },
   {
-    key: 'virtual', name: 'Virtual specialist', price: 'US$70,000', per: 'a year, added to the Digital Co-Pilot', value: 'Digital Co-Pilot with a virtual specialist (US$70,000 a year added)',
+    key: 'virtual', name: 'Virtual specialist', price: 'US$70,000', per: 'a year, Digital Co-Pilot included', value: 'Virtual specialist with the Digital Co-Pilot (US$70,000 a year)',
     who: 'For offices that want a dedicated member of our team, working with them remotely.',
     short: 'A dedicated specialist, working with you remotely',
-    plus: 'Everything in the Digital Co-Pilot, plus:',
+    plus: 'The Digital Co-Pilot is included, with:',
     items: [
       'An Open Republic specialist dedicated to your strategy office, working with you remotely',
       'Coordinates the Digital Co-Pilot: follows up on updates, prepares the meetings and drafts the reports',
@@ -54,10 +54,10 @@ export const PLANS = [
     cta: 'Ask for a virtual specialist',
   },
   {
-    key: 'in-office', name: 'Specialist in your office', price: 'US$100,000', per: 'a year, added to the Digital Co-Pilot', value: 'Digital Co-Pilot with a specialist in our office (US$100,000 a year added)',
+    key: 'in-office', name: 'Specialist in your office', price: 'US$100,000', per: 'a year, Digital Co-Pilot included', value: 'Specialist in our office with the Digital Co-Pilot (US$100,000 a year)',
     who: 'For offices that want our specialist beside them every working day.',
     short: 'A specialist based in your office every working day',
-    plus: 'Everything in the Digital Co-Pilot, plus:',
+    plus: 'The Digital Co-Pilot is included, with:',
     items: [
       'An Open Republic specialist based in your strategy office every working day',
       'Coordinates the Digital Co-Pilot: follows up on updates, prepares the meetings and drafts the reports',
@@ -147,7 +147,7 @@ export default class StrategyCoPilot extends React.Component {
   render() {
     const email = this.props.email || 'hello@open-republic.co';
     const choice = this.state.choice;
-    const opts = PLANS.map((p) => ({ id: `sc-plan-${p.key}`, value: p.value, name: p.key === 'digital' ? p.name : `Digital Co-Pilot and ${p.name.charAt(0).toLowerCase()}${p.name.slice(1)}`, price: p.key === 'digital' ? `${p.price} ${p.per}` : `${p.price} a year added` }))
+    const opts = PLANS.map((p) => ({ id: `sc-plan-${p.key}`, value: p.value, name: p.key === 'digital' ? p.name : `Digital Co-Pilot and ${p.name.charAt(0).toLowerCase()}${p.name.slice(1)}`, price: p.key === 'digital' ? `${p.price} ${p.per}` : `${p.price} a year, Digital Co-Pilot included` }))
       .concat([{ id: 'sc-plan-unsure', value: 'Not sure yet', name: 'Not sure yet', price: 'We will help you choose' }]);
 
     return (
@@ -161,7 +161,7 @@ export default class StrategyCoPilot extends React.Component {
           strip={SKY}
         />
 
-        <Section id="two-parts" kicker="Two parts" title="A platform for the strategy office, and a specialist if you want one" lead="Start with the Digital Co-Pilot, and add an Open Republic specialist when your office wants a dedicated person beside it.">
+        <Section id="two-parts" kicker="Two parts" title="A platform for the strategy office, and a specialist if you want one" lead="Take the Digital Co-Pilot on its own, or with an Open Republic specialist when your office wants a dedicated person beside it. The specialist packages include the Digital Co-Pilot.">
           <div className="or-split">
             <ListPanel id="digital" dark accent={SUN} kicker="The Digital Co-Pilot" title="Our online platform for the strategy office" rows={DIGITAL} footer="An assistant enabled by artificial intelligence (AI) answers questions about the strategy. It stays off until your office switches it on." />
             <ListPanel id="specialist" accent={SKY} kicker="An Open Republic specialist" title="A member of our team, working beside yours" rows={SPECIALIST} footer="The specialist becomes the coordinator of your Digital Co-Pilot." />
