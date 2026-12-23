@@ -29,6 +29,7 @@ const PREFIX = [
   ['/what-we-do/e-government-services/', 'e-government'],
   ['/what-we-do/identity/', 'identity'],
   ['/what-we-do/open-economy/', 'open-economy'],
+  ['/what-we-do/strategy-co-pilot/', 'strategy-co-pilot'],
   ['/what-we-do/strategy/', 'strategy'],
   ['/what-we-do/corporate-policy-support/', 'corporate-policy-support'],
   ['/what-we-do/policy-desk/', 'policy-desk'],

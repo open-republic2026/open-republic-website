@@ -36,6 +36,11 @@ const FORMS = {
     ['country', 'Country'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['issue', 'Issue and deadline'],
     ['consent', 'Consent'],
   ]],
+  'strategy-co-pilot': ['Strategy Co-Pilot', [
+    ['plan', 'What they want'], ['name', 'Name'], ['job_title', 'Job title'], ['institution', 'Institution'],
+    ['country', 'Country'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['strategy', 'Strategy and where it stands'],
+    ['consent', 'Consent'],
+  ]],
   newsletter: ['Newsletter sign-ups', [
     ['email', 'Email'], ['language', 'Language'], ['source', 'Where they signed up'], ['newsletters', 'Newsletters'],
   ]],

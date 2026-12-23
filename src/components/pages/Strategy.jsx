@@ -1,8 +1,10 @@
 // Strategy workstream page (Toch, 15 December 2026), in the same style as Programme management and Impact measurement.
 // Experience cards come from cleared Experience entries tagged Strategy; nothing here names a client that is not on the site.
 // Chinonso leads the workstream (Toch, 17 December 2026); his block keeps "Copy email", so the page loads on the client.
+// Strategy Co-Pilot (Toch, 23 December 2026) has its own page; this page has a short section with its options.
 import React from 'react';
-import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, LINE_ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import { PLANS, PRICE_NOTE, HREF as COPILOT } from './StrategyCoPilot.jsx';
 
 const NATIONAL = [
   ['Payment strategies', 'National payment and e-payments strategies, from the diagnostic to the action plan'],
@@ -106,6 +108,25 @@ export default function Strategy({ experience = [], lead }) {
               </li>
             ))}
           </ul>
+        </div>
+      </Section>
+
+      <Section id="strategy-co-pilot" kicker="Strategy Co-Pilot" title="Once the strategy is approved, keep it on track" lead="Strategy Co-Pilot helps the office in charge of a national strategy deliver it: the Digital Co-Pilot, our online platform for following every action, indicator and meeting, and an Open Republic specialist beside your team if you want one." aside={<MoreLink href={COPILOT}>Explore Strategy Co-Pilot</MoreLink>}>
+        <div style={{ background: NAVY, color: ON_NAVY, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px 32px' }}>
+            {PLANS.map((p) => (
+              <li key={p.key} style={{ borderTop: `1px solid ${LINE_ON_NAVY}`, paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <span style={{ fontSize: '18px', fontWeight: '700', color: '#ffffff' }}>{p.name}</span>
+                <span style={{ fontSize: '15px', lineHeight: '1.5' }}>{p.short}</span>
+                <span style={{ fontSize: '15px', fontWeight: '700', color: SUN }}>{`${p.price} a year`}</span>
+              </li>
+            ))}
+          </ul>
+          <p style={{ margin: '0', fontSize: '14.5px', lineHeight: '1.5' }}>{PRICE_NOTE}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+            <a href={COPILOT} style={{ background: '#ffffff', color: NAVY, textDecoration: 'none', fontSize: '16px', fontWeight: '700', padding: '12px 24px', minHeight: '52px', boxSizing: 'border-box', lineHeight: '1.3', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>Explore Strategy Co-Pilot <Arrow /></a>
+            <a href={`${COPILOT}#request`} style={{ color: '#ffffff', border: '1.5px solid rgba(255,255,255,0.55)', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '12px 22px', minHeight: '52px', boxSizing: 'border-box', lineHeight: '1.3', display: 'inline-flex', alignItems: 'center' }}>Ask for a demonstration</a>
+          </div>
         </div>
       </Section>
 

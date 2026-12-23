@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StrategyCoPilot from '../../../components/pages/StrategyCoPilot.jsx';
+import { loadContent, practiceLead } from '../../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Strategy Co-Pilot" description="Deliver a national strategy once it is approved: the Digital Co-Pilot platform for the strategy office, and an Open Republic specialist if you want one." active="what">
+  <StrategyCoPilot client:load email={c.settings.email || "hello@open-republic.co"} lead={practiceLead(c, "chinonso-ezebuiro")} />
+</Base>

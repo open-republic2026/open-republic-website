@@ -20,6 +20,8 @@ var HEADERS = {
     'Phone or WhatsApp', 'Region', 'Countries', 'Policy areas', 'Message', 'Consent', 'Page'],
   'Association Policy Desk': ['Received', 'What they need', 'Name', 'Job title', 'Association', 'Country', 'Email',
     'Phone or WhatsApp', 'Issue and deadline', 'Consent', 'Page'],
+  'Strategy Co-Pilot': ['Received', 'What they want', 'Name', 'Job title', 'Institution', 'Country', 'Email',
+    'Phone or WhatsApp', 'Strategy and where it stands', 'Consent', 'Page'],
   'Newsletter sign-ups': ['Received', 'Email', 'Language', 'Where they signed up', 'Newsletters']
 };
 var TABS = Object.keys(HEADERS);

@@ -66,7 +66,7 @@ const LEADS = [
   ['tochukwu-egesi', [['E-government services', '/what-we-do/e-government-services/'], ['Presidential delivery', '/what-we-do/presidential-delivery/']]],
   ['ashish-chakrabarti', [['Identity', '/what-we-do/identity/']]],
   ['monica-fluke', [['Open Economy', '/what-we-do/open-economy/'], ['Research and insight', '/what-we-do/research-and-insight/']]],
-  ['chinonso-ezebuiro', [['Strategy', '/what-we-do/strategy/']]],
+  ['chinonso-ezebuiro', [['Strategy', '/what-we-do/strategy/'], ['Strategy Co-Pilot', '/what-we-do/strategy-co-pilot/']]],
   ['alexandra-essirard', [['Policy', '/what-we-do/policy/'], ['Corporate Policy Support', '/what-we-do/corporate-policy-support/'], ['Association Policy Desk', '/what-we-do/policy-desk/']]],
   ['betty-chiwayu', [['Programme management', '/what-we-do/programme-management/'], ['Inclusion', '/what-we-do/inclusion/']]],
 ];

@@ -3,7 +3,7 @@
 //    system, the message is emailed to that person, with Reply-To set to the visitor. Every message also stays
 //    in Netlify under Forms, and Netlify's own notification still goes to the general inbox.
 // 2. "Send me news and insights": adds the visitor to Brevo in their chosen language (with confirmation).
-// Every form (contact, learning-network, learning-topics, invitation-letter, policy-retainer, association-policy) is also copied to the Google Sheet
+// Every form (contact, learning-network, learning-topics, invitation-letter, policy-retainer, association-policy, strategy-co-pilot) is also copied to the Google Sheet
 // "Open Republic website submissions" (netlify/lib/sheets.mjs).
 import { subscribe, validEmail } from '../lib/brevo.mjs';
 import { findPerson } from '../lib/people.mjs';
