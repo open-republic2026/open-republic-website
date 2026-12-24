@@ -51,8 +51,6 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
   return (
     <Page>
       <Hero
-        crumb="Inclusion"
-        kicker="Workstream 04 · Deliver · Sustain"
         title="Getting everyone using digital and financial services"
         lead="Digital and financial services help people only once they use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
         strip={SUNSET}

@@ -42,8 +42,6 @@ export default function ImpactMeasurement({ experience = [] }) {
   return (
     <Page>
       <Hero
-        crumb="Impact measurement"
-        kicker="Workstream 05 · Sustain"
         title="Showing what has changed, and for whom"
         lead="Digital public infrastructure (DPI) and digital financial services (DFS) are built to change lives. We show whether they do, with baselines, results frameworks and evaluations that tell governments, regulators, providers and their funders what is working, for whom and why."
         strip={LEAF}

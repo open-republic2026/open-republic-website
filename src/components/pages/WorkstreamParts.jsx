@@ -53,18 +53,13 @@ export const Page = ({ children }) => (
   <div className="or-ws" style={{ fontFamily: "'Montserrat', system-ui, sans-serif", color: TEXT, background: '#ffffff', width: '100%' }}>{children}</div>
 );
 
-// The breadcrumb starts at Expertise, the menu's name for /what-we-do/ (Toch, 17 December 2026); a page with no crumb
-// (Expertise itself) has none.
-export const Hero = ({ crumb, parent = ['Expertise', '/what-we-do/'], kicker: k, title, lead, strip = LAGOON }) => (
+// No breadcrumb and no "Workstream 0X" line above the title: Toch removed both as clutter on 24 December 2026.
+// The kicker is for a product's name, where the title does not carry it.
+export const Hero = ({ kicker: k, title, lead, strip = LAGOON }) => (
   <section style={{ background: NAVY, color: '#ffffff' }}>
     <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
       <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        {crumb ? (
-          <nav aria-label="Breadcrumb" style={{ fontSize: '14px', fontWeight: '500', color: ON_NAVY }}>
-            <a href={parent[1]} style={{ color: ON_NAVY }}>{parent[0]}</a>{' '}<span aria-hidden="true">/</span>{` ${crumb}`}
-          </nav>
-        ) : null}
-        <p style={kicker(SUN)}>{k}</p>
+        {k ? <p style={kicker(SUN)}>{k}</p> : null}
         <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px' }}>{title}</h1>
         <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: ON_NAVY, maxWidth: '700px' }}>{lead}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', marginTop: '6px' }}>

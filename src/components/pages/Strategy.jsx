@@ -54,8 +54,6 @@ export default function Strategy({ experience = [], lead }) {
   return (
     <Page>
       <Hero
-        crumb="Strategy"
-        kicker="Workstream 01 · Shape · Sustain"
         title="Strategies that institutions can deliver"
         lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, payment system operators, providers and their funders. Each one comes with the costs, owners and results framework that turn it into action."
         strip={SKY}

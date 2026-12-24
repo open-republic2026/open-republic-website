@@ -63,8 +63,6 @@ export default function HowWeWork() {
   return (
     <Page>
       <Hero
-        crumb="How we work"
-        parent={['About', '/about/']}
         kicker="How we work"
         title="From the first conversation to long after handover"
         lead="Our specialists have done this work before. They work alongside your team and stay with you across the whole life of a programme. This is how we work, and what you can hold us to."

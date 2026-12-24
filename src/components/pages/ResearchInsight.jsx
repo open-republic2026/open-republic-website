@@ -46,8 +46,6 @@ export default function ResearchInsight({ experience = [], lead }) {
   return (
     <Page>
       <Hero
-        crumb="Research and insight"
-        kicker="Workstream 06 · Shape · Sustain"
         title="Evidence behind every decision"
         lead="Market studies, diagnostics, surveys and data analysis for central banks, governments, development partners, foundations and companies. We collect primary data where it matters, and we write for the people who have to decide."
         strip={SUN}

@@ -143,8 +143,6 @@ export default class PolicyDesk extends React.Component {
     return (
       <Page>
         <Hero
-          crumb={NAME}
-          parent={['Policy', '/what-we-do/policy/']}
           kicker={NAME}
           title="Your association's policy team, whenever policymakers act"
           lead="When a government introduces a new policy or regulation, your members expect their association to respond, often within weeks and without a policy team of its own. We act as your policy desk: we track policy developments in your country, write your policy response and prepare you to engage the regulator. For fintech, payments, digital financial services and banking associations."

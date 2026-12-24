@@ -68,8 +68,6 @@ export default function Policy({ experience = [], lead }) {
   return (
     <Page>
       <Hero
-        crumb="Policy"
-        kicker="Workstream 02 · Shape · Deliver"
         title="Policy that works in practice"
         lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets in Policy Atlas, as they change."
         strip={LAGOON}

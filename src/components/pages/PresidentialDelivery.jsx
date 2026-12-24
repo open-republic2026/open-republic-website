@@ -76,7 +76,6 @@ export default function PresidentialDelivery({ lead }) {
   return (
     <Page>
       <Hero
-        crumb="Presidential delivery"
         kicker="Presidential Delivery Unit · For presidents and prime ministers"
         title="Delivery units that turn a head of state's digital priorities into results"
         lead="Digital transformation cuts across ministries, agencies and funders, and large programmes often stall between them. We set up and run a small, senior delivery unit in the office of the president or prime minister, so the government's digital priorities are delivered, joined up and visible to the people they serve."

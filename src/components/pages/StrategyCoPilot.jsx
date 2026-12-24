@@ -153,9 +153,7 @@ export default class StrategyCoPilot extends React.Component {
     return (
       <Page>
         <Hero
-          crumb={NAME}
-          parent={['Strategy', '/what-we-do/strategy/']}
-          kicker={`${NAME} · Strategy workstream`}
+          kicker={NAME}
           title="Keep a national strategy on track, from the first action to the final evaluation"
           lead="Strategy Co-Pilot helps the office in charge of a national strategy deliver it once it is approved. It has two parts: the Digital Co-Pilot, our online platform for following every action, indicator and meeting, and, if you want one, an Open Republic specialist who works side by side with your strategy office, in your office or remotely, and coordinates the platform for you."
           strip={SKY}

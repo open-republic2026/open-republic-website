@@ -85,8 +85,6 @@ export default function ProgrammeManagement({ lead }) {
   return (
     <Page>
       <Hero
-        crumb="Programme management"
-        kicker="Workstream 03 · Deliver"
         title="Programme management, from diagnosis to handover"
         lead="Payment systems, digital financial services (DFS) programmes, identity systems, e-government solutions and open economy implementations bring together public institutions, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
         strip={LAGOON}
