@@ -51,7 +51,7 @@ const KT_PHASES = [
 
 const KT_INCLUDES = [
   'A knowledge transfer plan, with a named counterpart for every workstream',
-  'Our specialists working inside your institution, not from a distance',
+  'Our specialists working inside your organisation',
   'Training built around your own systems, rules and cases',
   'Playbooks, templates and operating procedures your team keeps',
   'A full handover of models, data and working files',
@@ -59,7 +59,7 @@ const KT_INCLUDES = [
 ];
 
 const RESIDENT = [
-  'Based in your institution, working beside your programme team every day',
+  'Based in your organisation, working beside your programme team every day',
   'Day-to-day follow-up with vendors, participants and government agencies',
   'Issues raised in person and resolved the same day, so decisions keep pace',
   'Knowledge transfer every day, not only at handover',
@@ -94,7 +94,7 @@ const AUDIENCES = [
   { id: 'for-funders', colour: SUN, kicker: 'For foundations, donors and development partners', title: 'We implement programmes on your behalf',
     text: 'In one country or several, under a grant or a contract, as the case may be.',
     points: [
-      'We run the programme on the ground with the institutions you fund',
+      'We run the programme on the ground with the organisations you fund',
       'A baseline and results framework from our impact measurement team, from the start',
       'Regular, plain reporting to you and to the countries you support',
     ],
@@ -137,7 +137,7 @@ export default function ProgrammeManagement({ lead }) {
             <div style={{ maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(NAVY)}>A programme in practice</p>
               <h2 style={H2}>What a typical technology programme looks like</h2>
-              <p style={{ ...LEAD, marginTop: '4px' }}>A payment switch, an identity system or an open finance platform brings together the institution that owns it, public or private, the providers who will connect to it, technology vendors and funders, usually under a steering committee the client chairs. A typical programme runs in four phases, with technology and the wider ecosystem moving side by side.</p>
+              <p style={{ ...LEAD, marginTop: '4px' }}>A payment switch, an identity system or an open finance platform brings together the organisation that owns it, public or private, the providers who will connect to it, technology vendors and funders, usually under a steering committee the client chairs. A typical programme runs in four phases, with technology and the wider ecosystem moving side by side.</p>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: MUTED }}>Programmes without a technology build follow a different flow, which we shape with you.</p>
             </div>
             <ul aria-label="The programme at a glance" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', gap: '32px' }}>
@@ -236,7 +236,7 @@ export default function ProgrammeManagement({ lead }) {
       </section>
 
       {/* Who we do it for: every practice, banks and payment companies, and foundations and donors */}
-      <Section id="who-for" kicker="Who we do it for" title="In every practice, for institutions, companies and funders">
+      <Section id="who-for" kicker="Who we do it for" title="In every practice, for public institutions, companies and funders">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <ul aria-label="Programme management in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(440px, 100%), 1fr))', gap: '10px 24px' }}>
             {PRACTICES.map((p) => (

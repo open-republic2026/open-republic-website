@@ -53,7 +53,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
     <Page>
       <Hero
         title="Getting everyone using digital and financial services"
-        lead="Digital and financial services help people only once they use them. We help governments, regulators, banks, mobile money providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
+        lead="Digital and financial services help people only once they use them. We help governments, regulators, banks, mobile money providers and their development partners bring people and merchants in, and keep them there, with behavioural economics behind every plan."
         strip={SUNSET}
       />
 
@@ -94,7 +94,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         </div>
       </Section>
 
-      <Section id="who-for" kicker="Who we do it for" title="In every practice, with the institutions that reach people">
+      <Section id="who-for" kicker="Who we do it for" title="In every practice, with the organisations that reach people">
         <div className="or-split">
           <ul aria-label="Inclusion in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {PRACTICES.map((p) => (
@@ -112,7 +112,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
           </ul>
           <div style={{ background: MIST, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(NAVY)}>Who we work with</p>
-            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>The institutions that bring services to people</h3>
+            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>The organisations that bring services to people</h3>
             <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '12px 24px' }}>
               {INSTITUTIONS.map((t) => (
                 <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill="#ffffff" stroke={NAVY} /><span>{t}</span></li>

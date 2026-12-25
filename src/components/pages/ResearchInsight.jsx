@@ -9,7 +9,7 @@ import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
 const PUBLIC = [
   ['Landscape studies', 'How systems are designed, governed and funded across a region'],
   ['Market diagnostics', 'Where a market stands before a strategy, a reform or a new programme'],
-  ['Readiness assessments', 'Whether a place, system or institution is ready for a change'],
+  ['Readiness assessments', 'Whether a place, system or organisation is ready for a change'],
   ['Gender and inclusion', 'Who is left out and why, from social norms to product design'],
   ['Competition and affordability', 'Market structure, fees and what they mean for the people who pay them'],
 ];
@@ -23,7 +23,7 @@ const MARKET = [
 ];
 
 const METHODS = [
-  ['Surveys', 'Of households, businesses, agents and institutions, designed to be repeated.', SKY],
+  ['Surveys', 'Of households, businesses, agents and public institutions, designed to be repeated.', SKY],
   ['Interviews and focus groups', 'With regulators, operators, providers and the people they serve.', LAGOON],
   ['System and market data', 'Transaction, supervisory and market data, cleaned and analysed.', LEAF],
   ['Desk review and benchmarks', 'What has been published, and how other countries compare.', SUN],

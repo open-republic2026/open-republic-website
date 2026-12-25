@@ -29,14 +29,14 @@ const CONTAINS = [
   ['Lessons from comparable markets', 'What worked elsewhere, and what will and will not travel.'],
   ['Choices, not wish lists', 'A short set of priorities, with the options weighed and the reasons on record.'],
   ['A costed action plan', 'Every action with an owner, a cost, a sequence and a deadline.'],
-  ['Governance that works', 'Who steers, who decides and how problems get solved between institutions.'],
+  ['Governance that works', 'Who steers, who decides and how problems get solved between the organisations involved.'],
   ['A results framework', 'Baselines and targets from the first year, so progress can be shown.'],
 ];
 
 const APPROACH = [
   { title: 'Start from the evidence', text: 'A diagnostic of the market, the infrastructure, the law and the people the strategy must serve. Where there was a strategy before, we evaluate it first.', colour: SKY,
     outputs: ['Diagnostic', 'Evaluation of the last strategy', 'Benchmarks'] },
-  { title: 'Agree the direction', text: 'A vision and a few priorities, tested with the institutions that will deliver them.', colour: LAGOON,
+  { title: 'Agree the direction', text: 'A vision and a few priorities, tested with the teams that will deliver them.', colour: LAGOON,
     outputs: ['Vision and pillars', 'Options analysis', 'Validation workshops'] },
   { title: 'Plan the delivery', text: 'Actions with owners, costs and a sequence, and the governance to keep them moving.', colour: LEAF,
     outputs: ['Action plan', 'Costing', 'Governance and operating model'] },
@@ -54,7 +54,7 @@ export default function Strategy({ experience = [], lead }) {
   return (
     <Page>
       <Hero
-        title="Strategies that institutions can deliver"
+        title="Strategies that public institutions and companies can deliver"
         lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, banks, fintechs, payment system operators and funders. Each one comes with the costs, owners and results framework that turn it into action."
         strip={SKY}
       />

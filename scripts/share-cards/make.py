@@ -45,7 +45,7 @@ CARDS = {
     'e-government': ('E-government services', 'Public services that people can reach, trust and use online'),
     'identity': ('Identity', 'Digital identity that everyone can get, trust and use'),
     'open-economy': ('Open Economy', 'Data that works for people, shared safely and with their consent'),
-    'strategy': ('Strategy', 'Strategies that institutions can deliver'),
+    'strategy': ('Strategy', 'Strategies that public institutions and companies can deliver'),
     'policy': ('Policy', 'Policy that works in practice'),
     'programme-management': ('Programme management', 'Programme management, from diagnosis to handover'),
     'inclusion': ('Inclusion', 'Getting everyone using digital and financial services'),

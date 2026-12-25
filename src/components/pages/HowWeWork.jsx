@@ -37,7 +37,7 @@ const COMMITMENTS = [
   { title: 'Country first', text: 'Your country or region and its people come first, ahead of any other priority or interest, including our own.', colour: SKY },
   { title: 'Whole lifecycle', text: 'We stay with you from the first strategy, through delivery, to evidence of impact.', colour: LAGOON },
   { title: 'Continuity', text: 'The specialists who start the work with you see it through, so nothing is lost between stages.', colour: LEAF },
-  { title: 'Alongside your team', text: 'We work inside your institution and transfer our knowledge to your people, so the capability stays with you when we leave.', colour: SUN },
+  { title: 'Alongside your team', text: 'We work inside your organisation and transfer our knowledge to your people, so the capability stays with you when we leave.', colour: SUN },
   { title: 'Peers who have done it', text: "We connect you with institutions that have faced the same choices, through our Global South DPI Learning Network and AfricaNenda's network.", colour: SUNSET },
 ];
 

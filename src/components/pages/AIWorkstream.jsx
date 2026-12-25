@@ -17,7 +17,7 @@ const ECOSYSTEM = [
   ['Identity', 'Faster verification, and defences against synthetic identities and deepfakes'],
   ['Public services', 'Assistants in local languages and for people with low literacy'],
   ['Data sharing', 'Consent and data protection when shared data trains AI models'],
-  ['Rules and supervision', 'What regulators expect of AI used by the institutions they oversee'],
+  ['Rules and supervision', 'What regulators expect of AI used by the companies they oversee'],
 ];
 
 const QUESTIONS = [
@@ -45,12 +45,12 @@ export default function AIWorkstream({ ethiopia = false, firstbank = false }) {
         strip={SUNSET}
       />
 
-      <Section id="what-we-do" kicker="What we do" title="For your institution and for your ecosystem">
+      <Section id="what-we-do" kicker="What we do" title="For your organisation and for your ecosystem">
         <div className="or-split">
           <ListPanel
             id="for-your-institution"
             accent={SUNSET}
-            kicker="For your institution"
+            kicker="For your organisation"
             title="AI strategy and implementation support"
             text="For central banks, ministries, agencies, banks, payment companies and mobile operators."
             rows={INSTITUTION}
@@ -92,7 +92,7 @@ export default function AIWorkstream({ ethiopia = false, firstbank = false }) {
       </Section>
 
       <WorkstreamStrip current="Artificial intelligence" />
-      <Band text="Thinking about AI in your institution or your market?" />
+      <Band text="Thinking about AI in your organisation or your market?" />
     </Page>
   );
 }

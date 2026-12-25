@@ -275,7 +275,7 @@ export default class StrategyCoPilot extends React.Component {
 
               <div style={field}><label htmlFor="sc-name" style={label}>Your name{req}</label><input id="sc-name" name="name" type="text" autoComplete="name" required style={input} /></div>
               <div style={field}><label htmlFor="sc-title" style={label}>Job title</label><input id="sc-title" name="job_title" type="text" autoComplete="organization-title" style={input} /></div>
-              <div style={field}><label htmlFor="sc-org" style={label}>Institution{req}</label><input id="sc-org" name="institution" type="text" autoComplete="organization" required style={input} /></div>
+              <div style={field}><label htmlFor="sc-org" style={label}>Organisation{req}</label><input id="sc-org" name="institution" type="text" autoComplete="organization" required style={input} /></div>
               <div style={field}><label htmlFor="sc-country" style={label}>Country{req}</label><select id="sc-country" name="country" autoComplete="country-name" required defaultValue="" data-sort-options="" style={input}><CountryOptions /></select></div>
               <div style={field}><label htmlFor="sc-email" style={label}>Work email{req}</label><input id="sc-email" name="email" type="email" autoComplete="email" required style={input} /></div>
               <div style={field}><label htmlFor="sc-phone" style={label}>Phone or WhatsApp (optional)</label><input id="sc-phone" name="phone" type="tel" autoComplete="tel" style={input} /></div>

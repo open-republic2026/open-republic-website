@@ -31,7 +31,7 @@ const SCHEME = [
 ];
 
 const APPROACH = [
-  { title: 'Start from what is in place', colour: SKY, text: 'A review of the laws, rules and institutions that exist, benchmarked against international standards and comparable countries.',
+  { title: 'Start from what is in place', colour: SKY, text: 'A review of the laws, rules and public institutions that exist, benchmarked against international standards and comparable countries.',
     outputs: ['Regulatory assessment', 'Benchmarks', 'Gap analysis'] },
   { title: 'Weigh the options', colour: LAGOON, text: 'Policy options with their costs, risks and effect on the market, including options that need no new law.',
     outputs: ['Options paper', 'Impact assessment', 'Stakeholder interviews'] },
@@ -90,7 +90,7 @@ export default function Policy({ experience = [], lead }) {
             accent={LAGOON}
             kicker="For payment systems and their operators"
             title="Scheme rules and governance"
-            text="For switches, instant payment systems and the institutions that own and run them."
+            text="For switches, instant payment systems and the organisations that own and run them."
             rows={SCHEME}
             footer="Rules agreed with the participants who will follow them."
           />

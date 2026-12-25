@@ -346,7 +346,7 @@ export default class CorporatePolicySupport extends React.Component {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {[
                 ['Specialists who work with policymakers', 'Our specialists have spent their careers alongside central banks, regulators and governments on the systems and rules this service follows.'],
-                ['Reach across the ecosystem', 'Through our clients, our partners and our Global South DPI Learning Network, we know the institutions behind the decisions.'],
+                ['Reach across the ecosystem', 'Through our clients, our partners and our Global South DPI Learning Network, we know the public institutions behind the decisions.'],
                 ['Constructive engagement', 'We help you engage policymakers openly and constructively, in line with our commitment to put each country and its people first.'],
               ].map(([t, d]) => (
                 <div key={t} style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
