@@ -36,7 +36,7 @@ const APPROACH = [
   { title: 'Scale and hand over', text: 'Roll-out with oversight, and knowledge transfer to your team.', colour: SUN },
 ];
 
-export default function AIWorkstream({ ethiopia = false }) {
+export default function AIWorkstream({ ethiopia = false, firstbank = false }) {
   return (
     <Page>
       <Hero
@@ -52,9 +52,14 @@ export default function AIWorkstream({ ethiopia = false }) {
             accent={SUNSET}
             kicker="For your institution"
             title="AI strategy and implementation support"
-            text="For central banks, ministries, agencies, operators and service providers."
+            text="For central banks, ministries, agencies, banks, payment companies and mobile operators."
             rows={INSTITUTION}
-            footer="Knowledge transfer is part of every engagement, so your team can run what we set up together."
+            footer={(
+              <>
+                <span style={{ display: 'block' }}>Knowledge transfer is part of every engagement, so your team can run what we set up together.</span>
+                {firstbank ? <span style={{ display: 'block', marginTop: '10px' }}>At FirstBank Nigeria, our specialists advised on the data, privacy and regulatory limits of an AI-powered customer platform. <a href="/experience/firstbank-cx-ai-platform/" style={{ color: NAVY }}>View the experience</a></span> : null}
+              </>
+            )}
           />
           <ListPanel
             id="in-your-ecosystem"

@@ -4,6 +4,6 @@ import Payments from '../../components/pages/Payments.jsx';
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Payments and digital financial services" description="Payments that every person can use, simply and safely: national payment strategies, regulation, research and delivery support with central banks and providers." active="what">
+<Base title="Payments and digital financial services" description="Payments that every person can use, simply and safely: strategy, regulation, research and delivery support for central banks, banks and payment companies." active="what">
   <Payments client:load published={(c.insights || []).map((i) => i.slug)} lead={practiceLead(c, "judith-mwangoe")} />
 </Base>

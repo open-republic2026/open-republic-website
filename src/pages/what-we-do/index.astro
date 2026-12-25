@@ -5,5 +5,5 @@ import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 ---
 <Base title="Expertise" description="Four practices and seven workstreams: payments, e-government, identity and the open economy, with strategy, policy, delivery and impact measurement in each." active="what">
-  <WhatWeDo pdLead={practiceLead(c, "tochukwu-egesi")} people={(c.people || []).filter((p) => p.kind !== 'advisor').map((p) => ({ slug: p.slug, name: p.name, title: p.title }))} />
+  <WhatWeDo pdLead={practiceLead(c, "tochukwu-egesi")} people={(c.people || []).filter((p) => p.kind !== 'advisor').map((p) => ({ slug: p.slug, name: p.name, title: p.title }))} projects={(c.projects || []).map((p) => ({ slug: p.slug, title: p.title }))} />
 </Base>

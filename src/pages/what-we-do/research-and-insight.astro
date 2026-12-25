@@ -4,7 +4,7 @@ import ResearchInsight from '../../components/pages/ResearchInsight.jsx';
 import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
-const experience = pickExperience(c.projects, ['siips-2026', 'afi-ips-landscape', 'gsma-open-banking', 'cgap-g2p-choice', 'fsca-banking-competition', 'standard-bank-trade-barometer']);
+const experience = pickExperience(c.projects, ['siips-2026', 'absa-mauritius-business-banking', 'gsma-open-banking', 'king-price-insurance-sizing', 'fsca-banking-competition', 'standard-bank-trade-barometer']);
 ---
 <Base title="Research and insight" description="Market studies, diagnostics, surveys and data analysis on payments, identity, digital government and the open economy, for public decisions and business ones." active="what">
   <ResearchInsight client:load experience={experience} lead={practiceLead(c, "monica-fluke")} />

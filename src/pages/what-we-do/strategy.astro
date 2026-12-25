@@ -4,7 +4,7 @@ import Strategy from '../../components/pages/Strategy.jsx';
 import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
 import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
-const experience = pickExperience(c.projects, ['ethiopia-ndps-2', 'burundi-nsps', 'uganda-neps-2', 'ethswitch-roadmap', 'raast-business-plan', 'mozambique-nfis-2']);
+const experience = pickExperience(c.projects, ['ethiopia-ndps-2', 'access-bank-sa-strategy', 'uganda-neps-2', 'thoughtlab-lender-payments', 'ethswitch-roadmap', 'family-bank-expansion']);
 ---
 <Base title="Strategy" description="National and corporate strategies, roadmaps, business plans and operating models, each with the costs, owners and results that turn it into action." active="what">
   <Strategy client:load experience={experience} lead={practiceLead(c, "chinonso-ezebuiro")} />

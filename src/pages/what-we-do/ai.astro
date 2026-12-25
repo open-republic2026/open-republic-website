@@ -3,8 +3,8 @@ import Base from '../../layouts/Base.astro';
 import AIWorkstream from '../../components/pages/AIWorkstream.jsx';
 import { loadContent } from '../../lib/content.js';
 const c = await loadContent();
-const ethiopia = (c.projects || []).some((p) => p.slug === 'ethiopia-ndps-2');
+const published = (slug) => (c.projects || []).some((p) => p.slug === slug);
 ---
 <Base title="Artificial intelligence" description="Artificial intelligence (AI) strategy and implementation support, and the role of AI across payments, identity and the wider digital economy." active="what">
-  <AIWorkstream ethiopia={ethiopia} />
+  <AIWorkstream ethiopia={published('ethiopia-ndps-2')} firstbank={published('firstbank-cx-ai-platform')} />
 </Base>

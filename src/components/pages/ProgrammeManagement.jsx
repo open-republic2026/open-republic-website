@@ -81,12 +81,32 @@ const PRACTICES = [
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking, open finance or open data implementation' },
 ];
 
+// Companies first (Toch, 25 December 2026: more for the private sector), then foundations and donors
+const AUDIENCES = [
+  { id: 'for-companies', colour: SKY, kicker: 'For banks and payment companies', title: 'We run the programmes behind your payments business',
+    text: 'As your programme office, or beside your own.',
+    points: [
+      'Moving to a new payment switch or platform, from the request for proposals to go-live',
+      'Joining an instant payment system or a card scheme: rules, certification, testing and launch',
+      'Rolling out agents, merchants and point-of-sale devices',
+    ],
+    link: ['See a bank switch migration', '/experience/co-op-bank-switch-emv/'] },
+  { id: 'for-funders', colour: SUN, kicker: 'For foundations, donors and development partners', title: 'We implement programmes on your behalf',
+    text: 'In one country or several, under a grant or a contract, as the case may be.',
+    points: [
+      'We run the programme on the ground with the institutions you fund',
+      'A baseline and results framework from our impact measurement team, from the start',
+      'Regular, plain reporting to you and to the countries you support',
+    ],
+    link: ['All programme management experience', '/experience/?ws=Programme%20management'] },
+];
+
 export default function ProgrammeManagement({ lead }) {
   return (
     <Page>
       <Hero
         title="Programme management, from diagnosis to handover"
-        lead="Payment systems, digital financial services (DFS) programmes, identity systems, e-government solutions and open economy implementations bring together public institutions, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
+        lead="Payment systems, digital financial services (DFS) programmes, identity systems, e-government solutions and open economy implementations bring together public institutions, banks and payment companies, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
         strip={LAGOON}
       />
 
@@ -117,7 +137,7 @@ export default function ProgrammeManagement({ lead }) {
             <div style={{ maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={kicker(NAVY)}>A programme in practice</p>
               <h2 style={H2}>What a typical technology programme looks like</h2>
-              <p style={{ ...LEAD, marginTop: '4px' }}>A payment switch, an identity system or an open finance platform brings together a public institution, the providers who will connect to it, technology vendors and funders, usually under a steering committee the client chairs. A typical programme runs in four phases, with technology and the wider ecosystem moving side by side.</p>
+              <p style={{ ...LEAD, marginTop: '4px' }}>A payment switch, an identity system or an open finance platform brings together the institution that owns it, public or private, the providers who will connect to it, technology vendors and funders, usually under a steering committee the client chairs. A typical programme runs in four phases, with technology and the wider ecosystem moving side by side.</p>
               <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55', color: MUTED }}>Programmes without a technology build follow a different flow, which we shape with you.</p>
             </div>
             <ul aria-label="The programme at a glance" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', gap: '32px' }}>
@@ -215,13 +235,13 @@ export default function ProgrammeManagement({ lead }) {
         </div>
       </section>
 
-      {/* Who we do it for: every practice, and foundations and donors */}
-      <Section id="who-for" kicker="Who we do it for" title="In every practice, and for the funders behind them">
-        <div className="or-split">
-          <ul aria-label="Programme management in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {/* Who we do it for: every practice, banks and payment companies, and foundations and donors */}
+      <Section id="who-for" kicker="Who we do it for" title="In every practice, for institutions, companies and funders">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <ul aria-label="Programme management in each practice" style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(440px, 100%), 1fr))', gap: '10px 24px' }}>
             {PRACTICES.map((p) => (
               <li key={p.name}>
-                <a className="ws-link" href={p.href} style={{ border: `1px solid ${LINE}`, padding: '18px 20px', display: 'flex', gap: '16px', alignItems: 'center', color: NAVY, textDecoration: 'none' }}>
+                <a className="ws-link" href={p.href} style={{ height: '100%', boxSizing: 'border-box', border: `1px solid ${LINE}`, padding: '18px 20px', display: 'flex', gap: '16px', alignItems: 'center', color: NAVY, textDecoration: 'none' }}>
                   <Mark colour={p.colour} />
                   <span style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '17px', fontWeight: '700', lineHeight: '1.3' }}>{p.name}</span>
@@ -232,20 +252,20 @@ export default function ProgrammeManagement({ lead }) {
               </li>
             ))}
           </ul>
-          <div id="for-funders" style={{ scrollMarginTop: '24px', background: MIST, borderTop: `4px solid ${SUN}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <p style={kicker(NAVY)}>For foundations, donors and development partners</p>
-            <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>We implement programmes on your behalf</h3>
-            <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>In one country or several, under a grant or a contract, as the case may be.</p>
-            <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {[
-                'We run the programme on the ground with the institutions you fund',
-                'A baseline and results framework from our impact measurement team, from the start',
-                'Regular, plain reporting to you and to the countries you support',
-              ].map((t) => (
-                <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill="#ffffff" stroke={NAVY} /><span>{t}</span></li>
-              ))}
-            </ul>
-            <div style={{ marginTop: 'auto', paddingTop: '6px' }}><MoreLink href="/experience/?ws=Programme%20management">All programme management experience</MoreLink></div>
+          <div className="or-split">
+            {AUDIENCES.map((g) => (
+              <div key={g.id} id={g.id} style={{ scrollMarginTop: '24px', background: MIST, borderTop: `4px solid ${g.colour}`, padding: 'clamp(26px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <p style={kicker(NAVY)}>{g.kicker}</p>
+                <h3 style={{ margin: '0', fontSize: 'clamp(22px, 2vw, 26px)', lineHeight: '1.25', fontWeight: '700', color: NAVY }}>{g.title}</h3>
+                <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6' }}>{g.text}</p>
+                <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {g.points.map((t) => (
+                    <li key={t} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '15.5px', lineHeight: '1.5', color: NAVY }}><Tick fill="#ffffff" stroke={NAVY} /><span>{t}</span></li>
+                  ))}
+                </ul>
+                <div style={{ marginTop: 'auto', paddingTop: '6px' }}><MoreLink href={g.link[1]}>{g.link[0]}</MoreLink></div>
+              </div>
+            ))}
           </div>
         </div>
       </Section>

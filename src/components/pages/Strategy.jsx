@@ -18,15 +18,15 @@ const NATIONAL = [
 const CORPORATE = [
   ['Business plans', 'For switches and instant payment systems, including those becoming companies of their own'],
   ['Strategic plans', 'Five- to fifteen-year plans for operators, development banks and providers'],
+  ['Payments strategies', "For a commercial bank's payments department or a lender: products, pricing, costs and partnerships"],
   ['Functional strategies', 'For each part of the organisation, such as technology, risk, people and finance, in line with the strategic plan'],
   ['Operating models', 'The structure, governance, people and processes that deliver the plan'],
-  ['Growth and market entry', 'Where to compete, with which products and partners'],
-  ['Options and business cases', 'The costs, benefits and risks behind an investment decision'],
+  ['Growth and market entry', 'Where to compete, with which products and partners, and the costs, benefits and risks of each option'],
 ];
 
 const CONTAINS = [
   ['A diagnostic built on data', 'Where the market, the infrastructure and the law stand today, and who is left out.'],
-  ['Lessons from comparable countries', 'What worked elsewhere, and what will and will not travel.'],
+  ['Lessons from comparable markets', 'What worked elsewhere, and what will and will not travel.'],
   ['Choices, not wish lists', 'A short set of priorities, with the options weighed and the reasons on record.'],
   ['A costed action plan', 'Every action with an owner, a cost, a sequence and a deadline.'],
   ['Governance that works', 'Who steers, who decides and how problems get solved between institutions.'],
@@ -45,7 +45,7 @@ const APPROACH = [
 ];
 
 const NEXT = [
-  ['Programme management', 'Running the programmes that deliver it, for governments, foundations and donors.', '/what-we-do/programme-management/'],
+  ['Programme management', 'Running the programmes that deliver it, for governments, companies, foundations and donors.', '/what-we-do/programme-management/'],
   ['Inclusion', 'Plans and campaigns that get everyone using what the strategy promises.', '/what-we-do/inclusion/'],
   ['Impact measurement', 'Showing what has changed, and shaping the next strategy.', '/what-we-do/impact-measurement/'],
 ];
@@ -55,11 +55,11 @@ export default function Strategy({ experience = [], lead }) {
     <Page>
       <Hero
         title="Strategies that institutions can deliver"
-        lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, payment system operators, providers and their funders. Each one comes with the costs, owners and results framework that turn it into action."
+        lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, banks, fintechs, payment system operators and funders. Each one comes with the costs, owners and results framework that turn it into action."
         strip={SKY}
       />
 
-      <Section id="what" kicker="What we help shape" title="From national strategies to the institutions that deliver them" lead="Our specialists have written national strategies and the business plans of the infrastructure behind them, so each side is shaped with the other in mind.">
+      <Section id="what" kicker="What we help shape" title="Strategies for countries, and for the companies that serve them" lead="Our specialists have written national strategies, and strategies for the banks, fintechs and switches that work within them, so each side is shaped with the other in mind.">
         <div className="or-split">
           <ListPanel
             id="national"
@@ -74,9 +74,9 @@ export default function Strategy({ experience = [], lead }) {
           <ListPanel
             id="corporate"
             accent={SKY}
-            kicker="For operators, providers and funders"
+            kicker="For companies, operators and funders"
             title="Corporate strategy"
-            text="For switches, instant payment systems, banks, fintechs and development finance institutions."
+            text="For banks, fintechs, mobile money providers, insurers, switches and development finance institutions."
             rows={CORPORATE}
             footer="Plans that boards can approve, funders can back and teams can deliver."
           />
@@ -147,7 +147,7 @@ export default function Strategy({ experience = [], lead }) {
       />
 
       <WorkstreamStrip current="Strategy" />
-      <Band text="Planning a national strategy, a roadmap or a business plan?" />
+      <Band text="Planning a national strategy, a corporate strategy or a business plan?" />
     </Page>
   );
 }

@@ -17,6 +17,7 @@ const DFS = [
   ['Credit, savings and insurance', 'Who takes up digital products, and how they fare'],
   ['Merchant payments', 'Acceptance, costs and sales for small businesses'],
   ['Government payments', 'Social transfers paid digitally, and what changed for recipients'],
+  ['Products and investments', 'What a product or a portfolio changed for customers, for companies and their investors'],
   ['Inclusion programmes', 'Programmes and facilities funded by donors and foundations'],
 ];
 
@@ -28,7 +29,7 @@ const CHAIN = [
 ];
 
 const APPROACH = [
-  { title: 'Agree what success looks like', text: 'With you and your funders, before the work starts.', colour: SKY,
+  { title: 'Agree what success looks like', text: 'With you and your funders or investors, before the work starts.', colour: SKY,
     outputs: ['Theory of change', 'Results framework', 'Targets'] },
   { title: 'Set the baseline', text: 'Measure where things stand before anything changes.', colour: LAGOON,
     outputs: ['Baseline surveys', 'System data', 'Indices'] },
@@ -43,7 +44,7 @@ export default function ImpactMeasurement({ experience = [] }) {
     <Page>
       <Hero
         title="Showing what has changed, and for whom"
-        lead="Digital public infrastructure (DPI) and digital financial services (DFS) are built to change lives. We show whether they do, with baselines, results frameworks and evaluations that tell governments, regulators, providers and their funders what is working, for whom and why."
+        lead="Digital public infrastructure (DPI) and digital financial services (DFS) are built to change lives. We show whether they do, with baselines, results frameworks and evaluations that tell governments, regulators, companies, investors and funders what is working, for whom and why."
         strip={LEAF}
       />
 
@@ -64,7 +65,7 @@ export default function ImpactMeasurement({ experience = [] }) {
             accent={LEAF}
             kicker="Digital financial services"
             title="DFS impact assessment"
-            text="For providers, regulators, foundations and donors."
+            text="For banks, providers, investors, regulators, foundations and donors."
             rows={DFS}
             footer="From a single product to a programme across several countries."
           />
@@ -97,7 +98,7 @@ export default function ImpactMeasurement({ experience = [] }) {
       ) : null}
 
       <WorkstreamStrip current="Impact measurement" />
-      <Band text="Need to show what your programme has changed?" />
+      <Band text="Need to show what your programme or product has changed?" />
     </Page>
   );
 }

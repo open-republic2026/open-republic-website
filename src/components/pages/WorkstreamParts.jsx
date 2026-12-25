@@ -197,6 +197,31 @@ export const WorkstreamStrip = ({ current }) => (
   </nav>
 );
 
+// What the seven workstreams look like in one practice: an example for the public sector beside one for the private
+// sector, in workstream order (Toch, 25 December 2026: the examples were all for public institutions). On phones the
+// rows stack, and each cell shows its own label instead of the column heading.
+export const LifecycleExamples = ({ title, rows }) => (
+  <Section bg={MIST} kicker="Across the lifecycle" title={title} lead="An example of the work we take on in each workstream, for public institutions and for companies. One team can take on several in turn.">
+    <table className="or-examples">
+      <thead>
+        <tr><th scope="col">Workstream</th><th scope="col">Public sector</th><th scope="col">Private sector</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(([forPublic, forPrivate], i) => {
+          const [n, name, href] = WORKSTREAMS[i];
+          return (
+            <tr key={n}>
+              <th scope="row"><a href={href}><span className="or-ex-n">{n}</span> <span>{name}</span></a></th>
+              <td><span className="or-ex-label">Public sector</span><span>{forPublic}</span></td>
+              <td><span className="or-ex-label">Private sector</span><span>{forPrivate}</span></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </Section>
+);
+
 export const Band = ({ text }) => (
   <section className="dp-band" style={{ background: DEEP, color: '#ffffff' }}>
     <div style={{ maxWidth: '1296px', margin: '0 auto', padding: 'clamp(43px, 5.0vw, 72px) clamp(20px, 4vw, 48px)', display: 'flex', flexWrap: 'wrap', gap: '28px 64px', alignItems: 'center', justifyContent: 'space-between' }}>

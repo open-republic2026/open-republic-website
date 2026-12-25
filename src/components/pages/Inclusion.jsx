@@ -19,9 +19,10 @@ const DIGITAL = [
 const FINANCIAL = [
   ['Strategies', 'Financial inclusion strategies and roadmaps'],
   ['Merchant payments', 'Digital payments for merchants and first-time users'],
+  ['Active customers', 'Turning registered accounts and wallets into ones people use'],
   ['Agent networks', 'Cash-in and cash-out close to where people live'],
   ['Government payments', 'Social transfers and other payments made to people digitally'],
-  ['Closing gaps', 'Products for women, rural communities and small businesses'],
+  ['Closing gaps', 'Products and marketing that reach women, rural communities and small businesses'],
 ];
 
 const STEPS = [
@@ -32,7 +33,7 @@ const STEPS = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A financial inclusion plan for merchants and first-time users' },
+  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A plan for a regulator or a bank to bring in merchants and first-time users' },
   { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'A digital inclusion plan for a newly digitised public service' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A registration and use plan for the people hardest to reach' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Use cases that bring small businesses into open finance' },
@@ -52,7 +53,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
     <Page>
       <Hero
         title="Getting everyone using digital and financial services"
-        lead="Digital and financial services help people only once they use them. We help governments, regulators, providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
+        lead="Digital and financial services help people only once they use them. We help governments, regulators, banks, mobile money providers and their development partners bring people, merchants and institutions in, and keep them there, with behavioural economics behind every plan."
         strip={SUNSET}
       />
 
