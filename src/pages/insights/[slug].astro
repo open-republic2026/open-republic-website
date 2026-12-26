@@ -85,7 +85,7 @@ const eventDetails = [['When', i.eventWhen], ['Time', i.eventTime], ['Where', i.
             {facts.map((f) => <p class="nw-kind">{f}</p>)}
           </div>
           <div class="nw-hero-main">
-            <h1 class={i.title.length > 60 ? 'is-long' : undefined}>{i.title}</h1>
+            <h1 class={i.title.length > 45 ? 'is-long' : undefined}>{i.title}</h1>
             {written && people.length > 0 && (
               <p class="nw-by">By {people.map((p, n) => <>{n > 0 && (n === people.length - 1 ? ' and ' : ', ')}<a href={personHref(p.slug)}>{p.name}</a></>)}</p>
             )}
