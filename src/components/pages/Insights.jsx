@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import NewsRows from '../news/NewsRows.jsx';
 import SubscribeButton from '../SubscribeButton.jsx';
-import { useListFilters, SearchField, SelectField } from '../ListFilters.jsx';
+import { useListFilters, Pager, SearchField, SelectField } from '../ListFilters.jsx';
 import { PRACTICES } from '../../lib/taxonomy.js';
 import { REGIONS } from '../../lib/countries.js';
 
@@ -25,7 +25,7 @@ function matches(it, f) {
 }
 
 export default function Insights({ insights = [], media = [], heading, intro }) {
-  const { filters, change, limit, showMore, active, clear } = useListFilters(NO_FILTERS, (f) => ({ ...f, type: TYPE_NAMES[f.type.toLowerCase()] || '' }));
+  const { filters, change, clear, active, pageOf, listRef } = useListFilters(NO_FILTERS, (f) => ({ ...f, type: TYPE_NAMES[f.type.toLowerCase()] || '' }));
   const [confirmed, setConfirmed] = useState(false);
 
   // The link in the newsletter confirmation email comes back here (netlify/lib/brevo.mjs)
@@ -35,6 +35,7 @@ export default function Insights({ insights = [], media = [], heading, intro }) 
 
   const items = [...insights, ...media].sort(byNewest);
   const found = items.filter((it) => matches(it, filters));
+  const page = pageOf(found);
 
   const types = TYPES.filter((t) => items.some((it) => it.filter === t)).map((t) => ({ value: t, label: t }));
   const topics = PRACTICES.filter((p) => items.some((it) => it.practice === p.key)).map((p) => ({ value: p.key, label: p.title }));
@@ -56,7 +57,7 @@ export default function Insights({ insights = [], media = [], heading, intro }) 
           </div>
         )}
 
-        <section id="insights-list" aria-label="News and insights">
+        <section ref={listRef} tabIndex={-1} id="insights-list" aria-label="News and insights" className="nw-list">
           <div role="search" aria-label="Filter news and insights" className="nw-filters">
             <SearchField id="in-q" placeholder="Search all news and insights" value={filters.q} onChange={(q) => change({ q })} />
             {types.length > 0 && <SelectField id="in-type" label="Type" all="All types" value={filters.type} options={types} onChange={(type) => change({ type })} />}
@@ -70,10 +71,10 @@ export default function Insights({ insights = [], media = [], heading, intro }) 
           </div>
 
           {found.length > 0
-            ? <NewsRows items={found.slice(0, limit)} />
+            ? <NewsRows items={page.items} />
             : <p className="nw-none">{active ? 'Nothing matches these filters yet.' : 'Our first news and insights will be here soon.'}</p>}
 
-          {found.length > limit && <button type="button" className="nw-btn nw-more" onClick={showMore}>Show more</button>}
+          <Pager {...page.pager} />
         </section>
 
         <section id="newsletters" className="nw-signup">

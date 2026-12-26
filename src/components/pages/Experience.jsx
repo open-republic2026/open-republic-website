@@ -2,7 +2,7 @@
 // that I want to follow the style of the insights page"): white, one line per project, filters above the list.
 import React, { useEffect } from 'react';
 import ProjectRows from '../experience/ProjectRows.jsx';
-import { useListFilters, SearchField, SelectField } from '../ListFilters.jsx';
+import { useListFilters, Pager, SearchField, SelectField } from '../ListFilters.jsx';
 import { PRACTICES, WORKSTREAMS } from '../../lib/taxonomy.js';
 import { REGIONS } from '../../lib/countries.js';
 
@@ -16,7 +16,7 @@ function matches(p, f) {
 }
 
 export default function Experience({ projects = [] }) {
-  const { filters, change, limit, showMore, active, clear } = useListFilters(NO_FILTERS);
+  const { filters, change, clear, active, pageOf, listRef } = useListFilters(NO_FILTERS);
 
   // Older links opened a project with /experience/#project-<name>
   useEffect(() => {
@@ -25,6 +25,7 @@ export default function Experience({ projects = [] }) {
   }, []);
 
   const found = projects.filter((p) => matches(p, filters));
+  const page = pageOf(found);
 
   const practices = PRACTICES.filter((x) => projects.some((p) => p.practice === x.key)).map((x) => ({ value: x.key, label: x.title }));
   const workstreams = WORKSTREAMS.map((w) => ({ value: w, label: w }));
@@ -39,7 +40,7 @@ export default function Experience({ projects = [] }) {
           <p>This page shows Open Republic's own engagements and work our specialists led or delivered in previous roles.</p>
         </header>
 
-        <section aria-label="Experience">
+        <section ref={listRef} tabIndex={-1} aria-label="Experience" className="nw-list">
           <div role="search" aria-label="Filter our experience" className="nw-filters is-four">
             <SearchField id="pj-q" placeholder="Client, country, topic or person" value={filters.q} onChange={(q) => change({ q })} />
             <SelectField id="pj-practice" label="Practice" all="All practices" value={filters.practice} options={practices} onChange={(practice) => change({ practice })} />
@@ -53,10 +54,10 @@ export default function Experience({ projects = [] }) {
           </div>
 
           {found.length > 0
-            ? <ProjectRows projects={found.slice(0, limit)} />
+            ? <ProjectRows projects={page.items} />
             : <p className="nw-none">Nothing matches these filters yet.</p>}
 
-          {found.length > limit && <button type="button" className="nw-btn nw-more" onClick={showMore}>Show more</button>}
+          <Pager {...page.pager} />
         </section>
 
         <section className="nw-signup">
