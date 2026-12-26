@@ -37,7 +37,7 @@ export const QUERY = `{
   },
   "hubs": *[_type == "hub" && !(_id in path("drafts.**"))] | order(order asc) { city, country, lat, lon, timeZone, utcLabel, order },
   "insights": *[_type == "insight" && !(_id in path("drafts.**"))] | order(date desc) {
-    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, pattern, featured,
+    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, pattern,
     imagePosition, cta, externalUrl, "file": file.asset->url, summary, "authors": authors[]->slug.current, keyPoints, practice, countries,
     "body": body[]{ ..., _type == "figure" => { ..., "url": asset->url } },
     episode, duration, "audio": audio.asset->url, guests[]{ name, role }, listenLinks[]{ label, url }, eventDate, eventWhen, eventTime, eventWhere, eventFormat
@@ -64,9 +64,10 @@ export async function loadContent() {
       hubs: c.hubs || [],
       insights: (c.insights || []).map((i) => ({
         ...i, body: i.body || [],
-        // Card picture (16:9) and page band, cropped around the hotspot set in Sanity; without a picture, the brand pattern
+        // Card picture (16:9) and the picture beside the title on its page (16:10), cropped around the hotspot set in
+        // Sanity; without a picture, the brand pattern
         image: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 960, 540) : (i.pattern || 'insight-field'),
-        banner: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 1920, 640) : '',
+        hero: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 1440, 900) : '',
       })),
       roles: c.roles || [],
       mentions: c.mentions || [],
@@ -141,8 +142,8 @@ export function site(c) {
     email: c.settings.email || 'hello@open-republic.co', x: c.settings.x || '', facebook: c.settings.facebook || '', linkedin: c.settings.linkedin || '', instagram: c.settings.instagram || '',
     address: c.settings.address || HQ_ADDRESS, introBookingUrl: c.settings.introBookingUrl || '',
     projectsEmail: c.settings.projectsEmail || 'business@open-republic.co', phone: c.settings.phone || '', phoneWhatsApp: c.settings.phoneWhatsApp !== false,
-    insightsHeading: c.settings.insightsHeading || 'The latest from Open Republic',
-    insightsIntro: c.settings.insightsIntro || 'News, newsletters, research, blogs, events and podcast conversations from our work across emerging markets.',
+    insightsHeading: c.settings.insightsHeading || 'News and insights',
+    insightsIntro: c.settings.insightsIntro || '',
   };
 }
 
@@ -319,8 +320,8 @@ export function insightCards(c) {
     return {
       slug: i.slug, title: i.title, url, href: url, target: external(url) ? '_blank' : '_self', kicker: i.label ? `${k[0]} · ${i.label}` : k[0],
       photo, imageAlt: photo ? (i.imageAlt || '') : '', imageCredit: photo ? (i.imageCredit || '') : '',
-      cta: i.cta || k[2], image: img, img, banner: i.banner || img, imagePosition: photo ? 'center' : (i.imagePosition || 'center'), pos: photo ? 'center' : (i.imagePosition || 'center'),
-      filter: k[1], typeLabel: k[0], featured: !!i.featured,
+      cta: i.cta || k[2], image: img, img, hero: i.hero || img, imagePosition: photo ? 'center' : (i.imagePosition || 'center'), pos: photo ? 'center' : (i.imagePosition || 'center'),
+      filter: k[1], typeLabel: k[0],
       summary: i.summary || '', date: i.date || '', dateLabel: i.kind === 'event' ? (i.eventWhen || longDate(i.date)) : longDate(i.date),
       practice: i.practice || '', practiceLabel: PRACTICE_FULL[i.practice] || '', hasPractice: !!PRACTICE_FULL[i.practice],
       countries: i.countries || [], people, peopleNames: joinNames(people.map((p) => p.name)), hasPeople: people.length > 0,
@@ -372,7 +373,7 @@ export function mentionsProps(c) {
   }));
 }
 
-// the "Media mentions" tab on the Insights page: every mention as a card in the list, opening the article in a new tab
+// the "Media mentions" type on the News and insights page: every mention as a row in the list, opening the article in a new tab
 export function mediaCards(c) {
   const names = Object.fromEntries(c.people.map((p) => [p.slug, p.name]));
   return [...(c.mentions || [])].sort(byNewest).map((m, n) => {
@@ -381,7 +382,7 @@ export function mediaCards(c) {
       slug: 'media-' + (n + 1), isMedia: true, notMedia: false, href: m.url || '#', target: '_blank', filter: 'Media mentions', typeLabel: 'Media mentions',
       kicker: 'Media mention · ' + (m.outlet || ''), title: m.headline || '', summary: m.summary || '', hasSummary: !!m.summary,
       outlet: m.outlet || '', logo: m.logo || '', noLogo: !m.logo, img: '', pos: 'center', cta: 'Read on ' + (m.outlet || 'the publication'),
-      date: iso(m.date), dateLabel: monthYear(m.date), featured: false,
+      date: iso(m.date), dateLabel: monthYear(m.date),
       practice: m.practice || '', practiceLabel: PRACTICE_FULL[m.practice] || '', hasPractice: !!PRACTICE_FULL[m.practice],
       countries: m.countries || [], people, peopleNames: joinNames(people.map((p) => p.name)), hasPeople: people.length > 0,
     };

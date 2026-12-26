@@ -1,5 +1,5 @@
-// The issue's page as the website shows it (src/pages/insights/[slug].astro): navy header, the story's photo as a
-// wide band with its credit, then the article. A close likeness for reading, not the website itself.
+// The issue's page as the website shows it (src/pages/insights/[slug].astro): the date, title and author with the
+// story's photo beside them, then the article. A close likeness for reading, not the website itself.
 import React from 'react';
 import { fmtDay, cropUrl } from './ui.jsx';
 
@@ -42,18 +42,24 @@ export default function PagePreview({ page, published }) {
     <div className="cm-page">
       <p className="cm-page-note">{published ? 'On the website now.' : 'Not on the website yet: it is published when the issue is approved.'}</p>
       <div className="cm-page-hero">
-        <p className="cm-page-k">Newsletter · {page.label}</p>
-        <h2>{page.title}</h2>
-        <p className="cm-page-sum">{page.summary}</p>
-        <p className="cm-page-by">Tochukwu Egesi · {fmtDay(page.date)}</p>
+        <div className="cm-page-text">
+          <p className="cm-page-k">{fmtDay(page.date)}<br />{page.label}</p>
+          <div>
+            <h2>{page.title}</h2>
+            <p className="cm-page-by">By Tochukwu Egesi</p>
+          </div>
+        </div>
+        {img ? (
+          <figure className="cm-page-photo">
+            <img src={cropUrl(img.url, 1120, 700, focus)} alt={img.alt || ''} style={{ objectPosition: fx }} />
+            {img.credit ? <figcaption>Photo: {img.credit}</figcaption> : null}
+          </figure>
+        ) : <div className="cm-page-pattern" aria-hidden="true" />}
       </div>
-      {img ? (
-        <figure className="cm-page-photo">
-          <img src={cropUrl(img.url, 1400, 467, focus)} alt={img.alt || ''} style={{ objectPosition: fx }} />
-          {img.credit ? <figcaption>Photo: {img.credit}</figcaption> : null}
-        </figure>
-      ) : <div className="cm-page-pattern" aria-hidden="true" />}
-      <div className="cm-page-body"><Blocks body={page.body} /></div>
+      <div className="cm-page-body">
+        <p className="cm-page-sum">{page.summary}</p>
+        <Blocks body={page.body} />
+      </div>
     </div>
   );
 }

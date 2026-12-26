@@ -1,140 +1,122 @@
-// Generated from the design canvas (Insights.dc.html) by dc2jsx.py, then kept as source.
-import React from 'react';
-import { NEWSLETTERS, joinNames } from '../../lib/newsletters.js';
+// The News and insights page (/insights/). Rebuilt on 26 December 2026 (Toch): the OpenAI Foundation's news page (white,
+// one line per item, the date beside a large title) with the Rockefeller Foundation's filters (search, type, topic,
+// region). No specialist filter: Toch, same day, "There's no need for that".
+import React, { useEffect, useState } from 'react';
+import NewsRows from '../news/NewsRows.jsx';
+import SubscribeButton from '../SubscribeButton.jsx';
+import { PRACTICES } from '../../lib/taxonomy.js';
+import { REGIONS } from '../../lib/countries.js';
 
-export default class Insights extends React.Component {
-constructor(props) {
-super(props);
-this.state = { type: 'All', q: '', practice: '', person: '', country: '', nlEmail: '', nlLang: 'English', nlStep: 'lang', nlPicked: [] };
-}
-componentDidUpdate(prevProps, prevState) {
-// Move focus into the newsletters step when it opens
-if (this.state.nlChoosing && this.state.nlStep === 'pick' && prevState.nlStep !== 'pick') {
-try { const el = document.getElementById('nl-pick-' + NEWSLETTERS[0].key); if (el) el.focus(); } catch (e) {}
-}
-// and onto the confirmation once the sign-up has gone through
-if (this.state.nlChoosing && this.state.nlStep === 'done' && prevState.nlStep !== 'done') {
-try { const el = document.getElementById('nl-done-title'); if (el) el.focus(); } catch (e) {}
-}
-}
-componentDidMount() {
-// Filters can arrive in the address, for example /insights/?type=Research or ?person=judith-mwangoe
-try {
-const u = new URLSearchParams(window.location.search);
-const next = {};
-['type', 'q', 'practice', 'person', 'country'].forEach((k) => { if (u.get(k)) next[k] = u.get(k); });
-// ?type=media opens the Media mentions tab (the strip's "See more media mentions"); short names work for every tab
-const TYPES = { research: 'Research', news: 'News', newsletter: 'Newsletters', newsletters: 'Newsletters', blog: 'Blog', blogs: 'Blog', podcasts: 'Podcasts', podcast: 'Podcasts', events: 'Events', event: 'Events', media: 'Media mentions', mentions: 'Media mentions' };
-if (next.type && TYPES[next.type.toLowerCase()]) next.type = TYPES[next.type.toLowerCase()];
-if (u.get('subscribed')) { next.nlSent = true; next.nlConfirmed = true; }
-if (Object.keys(next).length) this.setState(next);
-} catch (e) {}
+const TYPES = ['Newsletters', 'Research', 'News', 'Blog', 'Podcasts', 'Events', 'Media mentions'];
+// Filters can arrive in the address, for example /insights/?type=research; these short names are used by links on the site
+const TYPE_NAMES = { newsletter: 'Newsletters', newsletters: 'Newsletters', research: 'Research', news: 'News', blog: 'Blog', blogs: 'Blog', podcast: 'Podcasts', podcasts: 'Podcasts', event: 'Events', events: 'Events', media: 'Media mentions', mentions: 'Media mentions', 'media mentions': 'Media mentions' };
+const NO_FILTERS = { q: '', type: '', practice: '', country: '' };
+const PAGE = 20;
+
+const byNewest = (a, b) => (!a.date ? 1 : !b.date ? -1 : b.date.localeCompare(a.date));
+
+function matches(it, f) {
+  if (f.type && it.filter !== f.type) return false;
+  if (f.practice && it.practice !== f.practice) return false;
+  if (f.country && !it.countries.includes(f.country)) return false;
+  const words = f.q.trim().toLowerCase();
+  if (!words) return true;
+  return [it.title, it.summary, it.kicker, it.peopleNames, it.practiceLabel, it.countries.join(' ')].join(' ').toLowerCase().includes(words);
 }
 
-// Newsletter sign-up: the email address, then a popup to choose the language, then the weekly newsletters (shown by
-// name and practice); Subscribe posts to the Netlify Function that adds the contact in Brevo with a confirmation email.
-newsletterVals() {
-const st = this.state;
-const ok = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((x || '').trim());
-const lang = st.nlLang || 'English';
-const submit = (e) => {
-if (e && e.preventDefault) e.preventDefault();
-const email = (st.nlEmail || '').trim();
-if (!ok(email)) { this.setState({ nlError: email ? 'Enter an email address in the format name@organisation.org' : 'Enter your email address' }); return; }
-this.setState({ nlChoosing: true, nlStep: 'lang', nlEmail: email, nlError: '', nlDialogError: '' });
-};
-const pickLang = (choice) => { if (!st.nlBusy) this.setState({ nlLang: choice, nlStep: 'pick', nlDialogError: '' }); };
-const picked0 = st.nlPicked || [];
-const toggle = (key) => {
-const picked = picked0.indexOf(key) > -1 ? picked0.filter((k) => k !== key) : picked0.concat([key]);
-this.setState({ nlPicked: picked, nlDialogError: '' });
-};
-const subscribe = async () => {
-if (st.nlBusy) return;
-const email = (st.nlEmail || '').trim();
-const picked = NEWSLETTERS.map((n) => n.key).filter((k) => picked0.indexOf(k) > -1);
-if (!picked.length) { this.setState({ nlDialogError: 'Choose at least one newsletter.' }); return; }
-this.setState({ nlBusy: true, nlDialogError: '' });
-try {
-const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, language: lang, newsletters: picked, source: 'insights' }) });
-if (!r.ok) throw new Error('status ' + r.status);
-// Keep the popup open on a confirmation step; Brevo is already sending the confirmation email
-this.setState({ nlSent: true, nlBusy: false, nlStep: 'done', nlEmail: email, nlSentNames: joinNames(picked) });
-try { if (window.plausible) window.plausible('Newsletter signup', { props: { source: 'insights', language: lang, newsletters: picked.join(',') } }); } catch (e2) {}
-} catch (err) {
-this.setState({ nlBusy: false, nlDialogError: 'Sorry, that did not go through. Please try again.' });
-}
-};
-const close = () => { if (!st.nlBusy) this.setState({ nlChoosing: false }); };
-return {
-nlFormOn: !st.nlSent, nlSent: !!st.nlSent, nlEmail: st.nlEmail || '', nlLang: lang, nlError: st.nlError || '',
-nlInvalid: st.nlError ? 'true' : 'false', nlBorder: st.nlError ? '#A3342C' : '#6B7A8C', nlBusy: !!st.nlBusy,
-nlChoosing: !!st.nlChoosing, nlBusyText: st.nlBusy ? 'Subscribing…' : '', nlDialogError: st.nlDialogError || '',
-nlSentTitle: st.nlConfirmed ? 'Your subscription is confirmed' : 'Thank you for subscribing',
-nlSentText: st.nlConfirmed ? 'Thank you. Your newsletters will reach you by email, and every email has links to change your newsletters or unsubscribe.' : 'We have sent a confirmation link to ' + (st.nlEmail || 'your inbox') + '. Open it to start receiving ' + (st.nlSentNames || 'our newsletters') + '.',
-nlLangStep: st.nlStep !== 'pick' && st.nlStep !== 'done', nlPickStep: st.nlStep === 'pick', nlDoneStep: st.nlStep === 'done', nlSentNamesText: st.nlSentNames || 'our newsletters',
-nlDialogTitle: st.nlStep === 'done' ? 'nl-done-title' : st.nlStep === 'pick' ? 'nl-pick-title' : 'nl-lang-title',
-nlLangNote: lang !== 'English' ? 'The weekly newsletters are written in English for now.' : '',
-nlNewsletters: NEWSLETTERS.map((n) => { const on = picked0.indexOf(n.key) > -1; return { id: 'nl-pick-' + n.key, name: n.name, practice: n.practice, on: on, toggle: () => toggle(n.key), border: on ? '#092847' : '#B8C4D0', bg: on ? '#E8F4FA' : '#ffffff' }; }),
-nlConfirm: () => subscribe(),
-nlBack: () => { if (!st.nlBusy) this.setState({ nlStep: 'lang', nlDialogError: '' }); },
-nlOnEmail: (e) => this.setState({ nlEmail: e.target.value, nlError: '' }),
-nlSubmit: submit,
-nlOnKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } },
-nlClose: close,
-nlKey: (e) => { if (e.key === 'Escape') close(); },
-nlPickEn: () => pickLang('English'),
-nlPickFr: () => pickLang('Français'),
-nlPickPt: () => pickLang('Português')
-};
-}
-renderVals() {
-const DATA = this.props.insights || [];
-const MEDIA = this.props.media || [];
-const ITEMS = DATA.concat(MEDIA).sort((a, b) => (!a.date ? 1 : !b.date ? -1 : String(b.date).localeCompare(String(a.date))));
-const PRACTICES = [["pay", "Payments and digital financial services"], ["egov", "E-government services"], ["id", "Identity"], ["oe", "Open Economy"]];
-const REGIONS = ['ECOWAS region', 'East African Community', 'Pan-African'];
-const st = this.state;
-const q = (st.q || '').trim().toLowerCase();
-const all = ITEMS.filter((it) =>
-(st.type === 'All' || it.filter === st.type) &&
-(!st.practice || it.practice === st.practice) &&
-(!st.person || (it.people || []).some((p) => p.slug === st.person)) &&
-(!st.country || (it.countries || []).indexOf(st.country) > -1) &&
-(!q || [it.title, it.summary, it.kicker, it.peopleNames, (it.countries || []).join(' '), it.practiceLabel].join(' ').toLowerCase().indexOf(q) > -1));
-const active = !!(q || st.practice || st.person || st.country || st.type !== 'All');
-const own = all.filter((it) => !it.isMedia);
-const featured = !active && own.length > 0 ? (own.filter((it) => it.featured)[0] || own[0]) : null;
-const people = [];
-ITEMS.forEach((it) => (it.people || []).forEach((p) => { if (!people.some((x) => x.slug === p.slug)) people.push(p); }));
-people.sort((a, b) => a.name.localeCompare(b.name));
-const cs = [];
-ITEMS.forEach((it) => (it.countries || []).forEach((c) => { if (cs.indexOf(c) < 0) cs.push(c); }));
-const countries = cs.filter((c) => REGIONS.indexOf(c) < 0).sort((a, b) => a.localeCompare(b)).concat(REGIONS.filter((r) => cs.indexOf(r) > -1));
-const out = {
-heading: this.props.heading || 'The latest from Open Republic',
-intro: this.props.intro || 'News, research, blogs, events and podcast conversations from our work across emerging markets.',
-types: ['All', 'Newsletters', 'Research', 'News', 'Blog', 'Podcasts', 'Events', 'Media mentions'].filter((label) => label === 'All' || ITEMS.some((it) => it.filter === label)).map((label) => ({ label: label, on: label === st.type, off: label !== st.type, pick: () => this.setState({ type: label }) })),
-q: st.q, practice: st.practice, person: st.person, country: st.country, isNewsletters: st.type === 'Newsletters',
-practiceOptions: [{ value: '', label: 'All practices' }].concat(PRACTICES.filter((p) => ITEMS.some((it) => it.practice === p[0])).map((p) => ({ value: p[0], label: p[1] }))),
-hasPracticeFilter: ITEMS.some((it) => it.practice), hasPersonFilter: people.length > 0, hasCountryFilter: countries.length > 0,
-personOptions: [{ value: '', label: 'All specialists' }].concat(people.map((p) => ({ value: p.slug, label: p.name }))),
-countryOptions: [{ value: '', label: 'All countries and regions' }].concat(countries.map((c) => ({ value: c, label: c }))),
-hasFeatured: !!featured, f: featured || ITEMS[0] || {},
-shown: featured ? all.filter((it) => it !== featured) : all,
-count: st.type === 'Media mentions' ? (all.length === 1 ? '1 media mention' : all.length + ' media mentions') : (all.length === 1 ? '1 item' : all.length + ' items'),
-none: all.length === 0, active: active,
-onQ: (e) => this.setState({ q: e.target.value }),
-onPractice: (e) => this.setState({ practice: e.target.value }),
-onPerson: (e) => this.setState({ person: e.target.value }),
-onCountry: (e) => this.setState({ country: e.target.value }),
-clear: () => this.setState({ type: 'All', q: '', practice: '', person: '', country: '' })
-};
-return Object.assign(out, this.newsletterVals());
+function Select({ id, label, all, value, options, onChange }) {
+  return (
+    <div className="nw-field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{all}</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
+  );
 }
 
-render() {
-const v = this.renderVals() || {};
-return (<><div style={{fontFamily: "'Montserrat', system-ui, sans-serif", color: "#404041", background: "#ffffff", width: "100%"}}>{" "}<section style={{background: "#092847", color: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex", flexWrap: "wrap", alignItems: "stretch", gap: "48px"}}><div style={{flex: "1 1 640px", minWidth: "0", padding: "clamp(48px, 5.56vw, 80px) 0 clamp(53px, 6.11vw, 88px)", display: "flex", flexDirection: "column", gap: "22px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#F7C941"}}>{"Insights"}</p><h1 style={{margin: "0", fontSize: "clamp(36px, 4vw, 54px)", lineHeight: "1.1", fontWeight: "700", letterSpacing: "-0.02em", color: "#ffffff", maxWidth: "820px"}}>{v.heading}</h1><p style={{margin: "0", fontSize: "clamp(17px, 1.4vw, 19px)", lineHeight: "1.6", color: "#C9D6E3", maxWidth: "700px"}}>{v.intro}</p><a href="/insights/newsletters/" style={{alignSelf: "flex-start", color: "#ffffff", fontSize: "16px", fontWeight: "700", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "10px", textUnderlineOffset: "4px"}}>{"Our four weekly newsletters"}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div><div className="dp-wide" style={{flex: "0 1 240px", minHeight: "280px", display: "flex"}}><img src="/images/patterns/insight-zigzag.svg" alt="" style={{width: "100%", objectFit: "cover", display: "block"}} /></div></div></section>{" "}<section id="insights-list" style={{padding: "clamp(40px, 5vw, 64px) 0 clamp(62px, 7.22vw, 104px)", background: "#ffffff"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)"}}>{v.hasFeatured ? (<><article className="in-card" style={{display: "flex", flexWrap: "wrap", border: "1px solid #E8F4FA", background: "#E8F4FA", marginBottom: "clamp(40px, 5vw, 64px)"}}><img src={v.f?.img} alt="" style={{flex: "1 1 520px", minWidth: "0", aspectRatio: "16 / 9", objectFit: "cover", objectPosition: v.f?.pos, display: "block"}} /><div style={{flex: "1 1 380px", minWidth: "0", padding: "clamp(28px, 3.5vw, 48px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: "14px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#1170A3"}}>{"Latest · "}{v.f?.typeLabel}</p><h2 style={{margin: "0", fontSize: "clamp(26px, 2.6vw, 36px)", lineHeight: "1.2", fontWeight: "700", color: "#092847"}}><a href={v.f?.href} style={{color: "inherit", textDecoration: "none"}}>{v.f?.title}</a></h2><p style={{margin: "0", fontSize: "17px", lineHeight: "1.6"}}>{v.f?.summary}</p><p style={{margin: "0", fontSize: "14px", fontWeight: "600", color: "#4F5B66"}}>{v.f?.dateLabel}{v.f?.hasPeople ? (<>{" · "}{v.f?.peopleNames}</>) : null}</p><a href={v.f?.href} style={{marginTop: "6px", alignSelf: "flex-start", background: "#092847", color: "#ffffff", textDecoration: "none", fontSize: "16px", fontWeight: "700", padding: "0 24px", height: "52px", display: "inline-flex", alignItems: "center"}}>{v.f?.cta}</a></div></article></>) : null}{" "}<div style={{display: "flex", flexDirection: "column", gap: "24px"}}><div role="group" aria-label="Show insights by type" style={{display: "flex", flexWrap: "wrap", gap: "10px"}}>{(v.types || []).map((t, i1) => (<React.Fragment key={i1}>{t?.on ? (<><button type="button" aria-pressed="true" onClick={t?.pick} style={{fontFamily: "inherit", fontSize: "15px", fontWeight: "700", color: "#ffffff", background: "#092847", border: "1.5px solid #092847", padding: "0 20px", height: "44px", cursor: "pointer"}}>{t?.label}</button></>) : null}{t?.off ? (<><button type="button" aria-pressed="false" onClick={t?.pick} style={{fontFamily: "inherit", fontSize: "15px", fontWeight: "600", color: "#092847", background: "#ffffff", border: "1.5px solid #B8C4D0", padding: "0 20px", height: "44px", cursor: "pointer"}}>{t?.label}</button></>) : null}</React.Fragment>))}</div>{v.isNewsletters ? (<><div style={{background: "#E8F4FA", borderLeft: "4px solid #1A97D4", padding: "18px 22px", display: "flex", flexWrap: "wrap", gap: "8px 24px", alignItems: "center", justifyContent: "space-between"}}><p style={{margin: "0", flex: "1 1 420px", fontSize: "16px", lineHeight: "1.55", color: "#092847"}}><span style={{fontWeight: "700"}}>{"Four weekly newsletters, one from each practice: "}</span>{"Moving Money, Identity This Week, Digital Citizen and Open Economy. Every edition is published here once it has been sent."}</p><a href="/insights/newsletters/" style={{color: "#092847", fontSize: "15px", fontWeight: "700", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "8px"}}>{"About our newsletters"}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div></>) : null}<div role="search" aria-label="Filter insights" style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: "16px", alignItems: "end"}}><div style={{display: "flex", flexDirection: "column", gap: "8px"}}><label htmlFor="in-q" style={{fontSize: "14px", fontWeight: "600", color: "#092847"}}>{"Search insights"}</label><input id="in-q" type="search" placeholder="Title, topic, country or person" value={v.q} onChange={v.onQ} style={{height: "50px", padding: "0 14px", fontFamily: "inherit", fontSize: "16px", color: "#092847", border: "1.5px solid #6B7A8C", background: "#ffffff"}} /></div>{v.hasPracticeFilter ? (<><div style={{display: "flex", flexDirection: "column", gap: "8px"}}><label htmlFor="in-practice" style={{fontSize: "14px", fontWeight: "600", color: "#092847"}}>{"Practice"}</label><select id="in-practice" value={v.practice} onChange={v.onPractice} style={{height: "50px", padding: "0 12px", fontFamily: "inherit", fontSize: "16px", color: "#092847", border: "1.5px solid #6B7A8C", background: "#ffffff"}}>{(v.practiceOptions || []).map((o, i2) => (<React.Fragment key={i2}><option value={o?.value}>{o?.label}</option></React.Fragment>))}</select></div></>) : null}{v.hasPersonFilter ? (<><div style={{display: "flex", flexDirection: "column", gap: "8px"}}><label htmlFor="in-person" style={{fontSize: "14px", fontWeight: "600", color: "#092847"}}>{"Specialist"}</label><select id="in-person" value={v.person} onChange={v.onPerson} style={{height: "50px", padding: "0 12px", fontFamily: "inherit", fontSize: "16px", color: "#092847", border: "1.5px solid #6B7A8C", background: "#ffffff"}}>{(v.personOptions || []).map((o, i3) => (<React.Fragment key={i3}><option value={o?.value}>{o?.label}</option></React.Fragment>))}</select></div></>) : null}{v.hasCountryFilter ? (<><div style={{display: "flex", flexDirection: "column", gap: "8px"}}><label htmlFor="in-country" style={{fontSize: "14px", fontWeight: "600", color: "#092847"}}>{"Country or region"}</label><select id="in-country" value={v.country} onChange={v.onCountry} style={{height: "50px", padding: "0 12px", fontFamily: "inherit", fontSize: "16px", color: "#092847", border: "1.5px solid #6B7A8C", background: "#ffffff"}}>{(v.countryOptions || []).map((o, i4) => (<React.Fragment key={i4}><option value={o?.value}>{o?.label}</option></React.Fragment>))}</select></div></>) : null}</div></div>{" "}<div style={{margin: "24px 0 32px", display: "flex", flexWrap: "wrap", gap: "12px 24px", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #D5DDE5", paddingBottom: "16px"}}><p aria-live="polite" style={{margin: "0", fontSize: "15px", fontWeight: "600", color: "#092847"}}>{"Showing "}{v.count}</p>{v.active ? (<><button type="button" onClick={v.clear} style={{fontFamily: "inherit", fontSize: "15px", fontWeight: "700", color: "#137BB0", background: "none", border: "none", padding: "0", minHeight: "44px", cursor: "pointer", textDecoration: "underline"}}>{"Clear all filters"}</button></>) : null}</div>{" "}<div style={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: "40px 24px"}}>{(v.shown || []).map((it, i5) => (<React.Fragment key={i5}><article className="in-card" style={{border: "1px solid #D5DDE5", background: "#ffffff", display: "flex", flexDirection: "column"}}>{it?.notMedia ? (<><img src={it?.img} alt="" style={{width: "100%", aspectRatio: "16 / 9", objectFit: "cover", objectPosition: it?.pos, display: "block"}} /></>) : null}{it?.isMedia ? (<><a href={it?.href} target="_blank" rel="noopener" tabIndex="-1" aria-hidden="true" className="in-logo" style={{width: "100%", aspectRatio: "16 / 9", background: "#F4F7FA", borderBottom: "1px solid #D5DDE5", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px", textDecoration: "none"}}>{it?.logo ? (<><img src={it?.logo} alt="" style={{maxWidth: "70%", maxHeight: "64px", width: "auto", height: "auto", objectFit: "contain", display: "block"}} /></>) : null}{it?.noLogo ? (<><span style={{fontSize: "26px", lineHeight: "1.2", fontWeight: "700", color: "#092847", textAlign: "center"}}>{it?.outlet}</span></>) : null}</a></>) : null}<div style={{flex: "1", padding: "20px 24px 24px", display: "flex", flexDirection: "column", gap: "12px"}}><p style={{margin: "0", fontSize: "13px", fontWeight: "600", color: "#4F5B66"}}>{it?.kicker}</p><h2 style={{margin: "0", fontSize: "21px", lineHeight: "1.35", fontWeight: "700", color: "#092847"}}><a href={it?.href} target={it?.target} rel="noopener" style={{color: "inherit", textDecoration: "none"}}>{it?.title}</a></h2>{it?.hasSummary ? (<><p style={{margin: "0", fontSize: "15.5px", lineHeight: "1.55"}}>{it?.summary}</p></>) : null}<p style={{margin: "0", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{it?.dateLabel}{it?.hasPeople ? (<>{" · "}{it?.peopleNames}</>) : null}</p>{it?.hasPractice ? (<><p style={{margin: "0"}}><span style={{fontSize: "12.5px", fontWeight: "600", color: "#092847", background: "#E8F4FA", padding: "5px 9px"}}>{it?.practiceLabel}</span></p></>) : null}{it?.notMedia ? (<><a href={it?.href} target={it?.target} rel="noopener" className="in-more" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "8px"}}>{it?.cta}{" "}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" strokeWidth="2" fill="none" /></svg></a></>) : null}{it?.isMedia ? (<><a href={it?.href} target="_blank" rel="noopener" aria-label={`${it?.cta ?? ""}: ${it?.title ?? ""} (opens in a new tab)`} className="in-more" style={{marginTop: "auto", color: "#137BB0", fontSize: "15px", fontWeight: "700", textDecoration: "none", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "8px"}}>{it?.cta}{" "}<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2H2v10h10V9M8 2h4v4M12 2L6 8" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></a></>) : null}</div></article></React.Fragment>))}</div>{" "}{v.none ? (<><div style={{background: "#E8F4FA", padding: "40px 32px", display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start"}}><p style={{margin: "0", fontSize: "20px", fontWeight: "700", color: "#092847"}}>{"Nothing matches these filters yet."}</p><p style={{margin: "0", fontSize: "16px", lineHeight: "1.6"}}>{"Try fewer filters, or subscribe below and we will send you new insights as they are published."}</p><button type="button" onClick={v.clear} style={{fontFamily: "inherit", fontSize: "15px", fontWeight: "700", color: "#ffffff", background: "#092847", border: "none", padding: "0 22px", height: "46px", cursor: "pointer"}}>{"Clear all filters"}</button></div></>) : null}</div></section>{" "}<section id="newsletters" style={{padding: "clamp(53px, 6.11vw, 88px) 0", background: "#E8F4FA", scrollMarginTop: "80px"}}><div style={{maxWidth: "1296px", margin: "0 auto", padding: "0 clamp(20px, 4vw, 48px)", display: "flex", flexWrap: "wrap", gap: "32px 64px", alignItems: "center", justifyContent: "space-between"}}><div style={{flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "12px"}}><h2 style={{margin: "0", fontSize: "clamp(28px, 3vw, 40px)", lineHeight: "1.15", fontWeight: "700", color: "#092847"}}>{"Get our insights by email"}</h2><p style={{margin: "0", fontSize: "17px", lineHeight: "1.6"}}>{"Choose the weekly newsletters for the practices you follow: Moving Money, Identity This Week, Digital Citizen and Open Economy. We also send our insights and events, in English, French or Portuguese."}</p><a href="/insights/newsletters/" style={{alignSelf: "flex-start", color: "#092847", fontSize: "15px", fontWeight: "700", minHeight: "44px", display: "inline-flex", alignItems: "center", gap: "8px"}}>{"See our newsletters and every past edition"}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a></div>{v.nlFormOn ? (<><form aria-label="Get our insights by email" style={{flex: "1 1 480px", display: "flex", flexDirection: "column", gap: "14px"}}><label htmlFor="nl-email" style={{fontSize: "14px", fontWeight: "600", color: "#092847"}}>{"Email address"}</label><div style={{display: "flex", flexWrap: "wrap", gap: "12px"}}><input id="nl-email" type="email" autoComplete="email" placeholder="name@organisation.org" value={v.nlEmail} onChange={v.nlOnEmail} onKeyDown={v.nlOnKey} aria-invalid={v.nlInvalid} aria-describedby="nl-error" style={{flex: "1 1 260px", minWidth: "0", height: "52px", padding: "0 16px", fontFamily: "inherit", fontSize: "16px", color: "#092847", border: `1.5px solid ${v.nlBorder ?? ""}`, background: "#ffffff"}} /><button type="button" onClick={v.nlSubmit} aria-haspopup="dialog" style={{height: "52px", padding: "0 28px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#ffffff", background: "#092847", border: "none", cursor: "pointer"}}>{"Subscribe"}</button></div><p id="nl-error" role="alert" style={{margin: "0", fontSize: "14px", lineHeight: "1.4", color: "#A3342C"}}>{v.nlError}</p></form></>) : null}{v.nlSent ? (<><div role="status" style={{flex: "1 1 480px", padding: "20px 24px", borderLeft: "4px solid #1A97D4", background: "#ffffff", display: "flex", flexDirection: "column", gap: "8px"}}><p style={{margin: "0", fontSize: "17px", fontWeight: "700", color: "#092847"}}>{v.nlSentTitle}</p><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{v.nlSentText}</p></div></>) : null}{v.nlChoosing ? (<><div style={{position: "fixed", top: "0", right: "0", bottom: "0", left: "0", zIndex: "1000", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", fontFamily: "'Montserrat', system-ui, sans-serif"}}><div onClick={v.nlClose} style={{position: "absolute", top: "0", right: "0", bottom: "0", left: "0", background: "rgba(9, 40, 71, 0.6)"}}></div><div role="dialog" aria-modal="true" aria-labelledby={v.nlDialogTitle} onKeyDown={v.nlKey} style={{position: "relative", width: "100%", maxWidth: "420px", maxHeight: "calc(100vh - 40px)", overflowY: "auto", boxSizing: "border-box", background: "#ffffff", color: "#404041", padding: "32px 28px 26px", display: "flex", flexDirection: "column", gap: "14px", boxShadow: "0 24px 60px rgba(9, 40, 71, 0.35)"}}><button type="button" onClick={v.nlClose} aria-label="Close" style={{position: "absolute", top: "10px", right: "10px", width: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#092847", background: "none", border: "none", cursor: "pointer"}}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" /></svg></button>{v.nlLangStep ? (<><p id="nl-lang-title" style={{margin: "0", paddingRight: "32px", fontSize: "22px", lineHeight: "1.25", fontWeight: "700", color: "#092847"}}>{"Choose your language"}</p><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"We will send our insights to "}{v.nlEmail}{" in the language you choose."}</p><div style={{display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px"}}><button type="button" className="nl-lang-btn" autoFocus="true" onClick={v.nlPickEn} disabled={v.nlBusy} style={{width: "100%", height: "52px", padding: "0 18px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#092847", background: "#ffffff", border: "1.5px solid #092847", cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between"}}>{"English"}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" strokeWidth="2" fill="none" /></svg></button><button type="button" className="nl-lang-btn" onClick={v.nlPickFr} disabled={v.nlBusy} lang="fr" style={{width: "100%", height: "52px", padding: "0 18px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#092847", background: "#ffffff", border: "1.5px solid #092847", cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between"}}>{"Français"}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" strokeWidth="2" fill="none" /></svg></button><button type="button" className="nl-lang-btn" onClick={v.nlPickPt} disabled={v.nlBusy} lang="pt" style={{width: "100%", height: "52px", padding: "0 18px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#092847", background: "#ffffff", border: "1.5px solid #092847", cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between"}}>{"Português"}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1L6.5 6L1.5 11" stroke="currentColor" strokeWidth="2" fill="none" /></svg></button></div></>) : null}{v.nlPickStep ? (<><p id="nl-pick-title" style={{margin: "0", paddingRight: "32px", fontSize: "22px", lineHeight: "1.25", fontWeight: "700", color: "#092847"}}>{"Choose your newsletters"}</p><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"A weekly round-up from each of our practices. Choose one or more to send to "}{v.nlEmail}{"."}</p><fieldset style={{border: "0", margin: "4px 0 0", padding: "0", minWidth: "0", display: "flex", flexDirection: "column", gap: "10px"}}><legend style={{position: "absolute", width: "1px", height: "1px", margin: "-1px", padding: "0", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: "0"}}>{"Newsletters"}</legend>{(v.nlNewsletters || []).map((n, i9) => (<React.Fragment key={i9}><label htmlFor={n?.id} className="nl-pick" style={{display: "flex", alignItems: "center", gap: "14px", minHeight: "60px", padding: "10px 16px", border: `1.5px solid ${n?.border ?? ""}`, background: n?.bg, cursor: "pointer", boxSizing: "border-box"}}><input id={n?.id} type="checkbox" checked={!!n?.on} onChange={n?.toggle} disabled={v.nlBusy} style={{width: "20px", height: "20px", margin: "0", flex: "0 0 auto", accentColor: "#092847", cursor: "pointer"}} /><span style={{display: "flex", flexDirection: "column", gap: "2px", textAlign: "left"}}><span style={{fontSize: "16px", lineHeight: "1.3", fontWeight: "700", color: "#092847"}}>{n?.name}</span><span style={{fontSize: "13.5px", lineHeight: "1.4", color: "#4F5B66"}}>{n?.practice}</span></span></label></React.Fragment>))}</fieldset>{v.nlLangNote ? (<><p style={{margin: "0", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{v.nlLangNote}</p></>) : null}<button type="button" onClick={v.nlConfirm} disabled={v.nlBusy} style={{width: "100%", height: "52px", marginTop: "4px", padding: "0 18px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#ffffff", background: "#092847", border: "none", cursor: "pointer"}}>{"Subscribe"}</button><button type="button" onClick={v.nlBack} disabled={v.nlBusy} style={{alignSelf: "flex-start", fontFamily: "inherit", fontSize: "14px", fontWeight: "600", color: "#092847", background: "none", border: "none", padding: "0", minHeight: "36px", cursor: "pointer", textDecoration: "underline", textUnderlineOffset: "3px"}}>{"Change language ("}{v.nlLang}{")"}</button></>) : null}{v.nlDoneStep ? (<><span aria-hidden="true" style={{width: "48px", height: "48px", borderRadius: "50%", background: "#E8F4FA", display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto"}}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#092847" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span><p id="nl-done-title" tabIndex={-1} style={{margin: "0", paddingRight: "32px", fontSize: "22px", lineHeight: "1.25", fontWeight: "700", color: "#092847", outline: "none"}}>{"Sign-up complete"}</p><p style={{margin: "0", fontSize: "15px", lineHeight: "1.55"}}>{"Thank you. We have sent a confirmation email to "}<span style={{fontWeight: "700", color: "#092847"}}>{v.nlEmail}</span>{". Click the link in it to start receiving "}{v.nlSentNamesText}{"."}</p><p style={{margin: "0", fontSize: "13.5px", lineHeight: "1.5", color: "#4F5B66"}}>{"If it has not arrived within a few minutes, check your spam or promotions folder."}</p><button type="button" onClick={v.nlClose} style={{width: "100%", height: "52px", marginTop: "4px", padding: "0 18px", fontFamily: "inherit", fontSize: "16px", fontWeight: "700", color: "#ffffff", background: "#092847", border: "none", cursor: "pointer"}}>{"Done"}</button></>) : null}<p role="status" style={{margin: "0", fontSize: "14px", color: "#092847"}}>{v.nlBusyText}</p><p role="alert" style={{margin: "0", fontSize: "14px", lineHeight: "1.45", color: "#A3342C"}}>{v.nlDialogError}</p><p style={{margin: "0", fontSize: "13px", lineHeight: "1.5", color: "#4F5B66"}}>{"We will email you a link to confirm. "}<a href="/privacy/" style={{color: "#092847"}}>{"Privacy notice"}</a></p></div></div></>) : null}</div></section>{" "}</div></>);
-}
+export default function Insights({ insights = [], media = [], heading, intro }) {
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [limit, setLimit] = useState(PAGE);
+  const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    const u = new URLSearchParams(window.location.search);
+    const type = u.get('type') || '';
+    setFilters({ q: u.get('q') || '', type: TYPE_NAMES[type.toLowerCase()] || '', practice: u.get('practice') || '', country: u.get('country') || '' });
+    // The link in the newsletter confirmation email comes back here (netlify/lib/brevo.mjs)
+    if (u.get('subscribed')) setConfirmed(true);
+  }, []);
+
+  // The address keeps the filters, so coming back from an article shows the same list
+  const change = (next) => {
+    const f = { ...filters, ...next };
+    setFilters(f);
+    setLimit(PAGE);
+    const u = new URL(window.location.href);
+    Object.keys(NO_FILTERS).forEach((k) => (f[k] ? u.searchParams.set(k, f[k]) : u.searchParams.delete(k)));
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  };
+
+  const items = [...insights, ...media].sort(byNewest);
+  const found = items.filter((it) => matches(it, filters));
+  const active = Object.values(filters).some(Boolean);
+
+  const types = TYPES.filter((t) => items.some((it) => it.filter === t)).map((t) => ({ value: t, label: t }));
+  const topics = PRACTICES.filter((p) => items.some((it) => it.practice === p.key)).map((p) => ({ value: p.key, label: p.title }));
+  const used = [...new Set(items.flatMap((it) => it.countries))];
+  const places = [...used.filter((c) => !REGIONS.includes(c)).sort((a, b) => a.localeCompare(b)), ...REGIONS.filter((r) => used.includes(r))].map((c) => ({ value: c, label: c }));
+
+  return (
+    <div className="nw">
+      <div className="nw-wrap">
+        <header className="nw-top">
+          <h1>{heading}</h1>
+          {intro && <p>{intro}</p>}
+        </header>
+
+        {confirmed && (
+          <div role="status" className="nw-note">
+            <p><strong>Your subscription is confirmed</strong></p>
+            <p>Thank you. Your newsletters will reach you by email, and every email has links to change your newsletters or unsubscribe.</p>
+          </div>
+        )}
+
+        <section id="insights-list" aria-label="News and insights">
+          <div role="search" aria-label="Filter news and insights" className="nw-filters">
+            <div className="nw-field nw-field-q">
+              <label htmlFor="in-q">Search</label>
+              <input id="in-q" type="search" placeholder="Search all news and insights" value={filters.q} onChange={(e) => change({ q: e.target.value })} />
+            </div>
+            {types.length > 0 && <Select id="in-type" label="Type" all="All types" value={filters.type} options={types} onChange={(type) => change({ type })} />}
+            {topics.length > 0 && <Select id="in-practice" label="Topic" all="All topics" value={filters.practice} options={topics} onChange={(practice) => change({ practice })} />}
+            {places.length > 0 && <Select id="in-country" label="Country or region" all="All countries and regions" value={filters.country} options={places} onChange={(country) => change({ country })} />}
+          </div>
+
+          <div className="nw-found">
+            <p aria-live="polite">{active ? (found.length === 1 ? '1 item' : `${found.length} items`) : ''}</p>
+            {active && <button type="button" onClick={() => change(NO_FILTERS)}>Clear all filters</button>}
+          </div>
+
+          {found.length > 0
+            ? <NewsRows items={found.slice(0, limit)} />
+            : <p className="nw-none">{active ? 'Nothing matches these filters yet.' : 'Our first news and insights will be here soon.'}</p>}
+
+          {found.length > limit && <button type="button" className="nw-btn nw-more" onClick={() => setLimit(limit + PAGE)}>Show more</button>}
+        </section>
+
+        <section id="newsletters" className="nw-signup">
+          <h2>Get our newsletters</h2>
+          <div>
+            <p>One from each of our practices, by email from Monday to Thursday: Moving Money, Identity This Week, Digital Citizen and Open Economy.</p>
+            <div className="nw-actions">
+              <SubscribeButton label="Subscribe" source="insights" variant="outline" />
+              <a href="/insights/newsletters/" className="nw-link">See our newsletters and every past edition</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }

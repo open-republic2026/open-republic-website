@@ -4,6 +4,6 @@ import Insights from '../../components/pages/Insights.jsx';
 import { loadContent, insightCards, site, mediaCards } from '../../lib/content.js';
 const c = await loadContent();
 ---
-<Base title="Insights" description="News, research, blogs, events and podcast conversations from Open Republic's work across emerging markets." active="insights">
+<Base title="News and insights" description="News, research, blogs, events and podcast conversations from Open Republic's work across emerging markets." active="insights">
   <Insights client:load insights={insightCards(c)} heading={site(c).insightsHeading} intro={site(c).insightsIntro} media={mediaCards(c)} />
 </Base>
