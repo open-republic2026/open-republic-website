@@ -4,7 +4,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import CopyEmail from '../CopyEmail.jsx';
-import { sectionsOf } from '../../lib/article.js';
 interface Props { value: any[] }
 const { value = [] } = Astro.props;
 const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -28,8 +27,6 @@ function spans(block: any) {
     return t;
   }).join('');
 }
-// headings carry an id, so each section can be linked to
-const ids = new Map(sectionsOf(value).map((s) => [s.block, s.id]));
 // group list items
 const out: string[] = [];
 let list: { tag: string; items: string[] } | null = null;
@@ -49,7 +46,7 @@ for (const b of value) {
   }
   if (list) { out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`); list = null; }
   const tag = ({ h2: 'h2', h3: 'h3', blockquote: 'blockquote' } as any)[b.style] || 'p';
-  out.push(`<${tag}${ids.has(b) ? ` id="${ids.get(b)}"` : ''}>${spans(b)}</${tag}>`);
+  out.push(`<${tag}>${spans(b)}</${tag}>`);
 }
 if (list) out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);
 ---

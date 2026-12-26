@@ -1,7 +1,7 @@
 ---
 // One page per insight: news, newsletter issue, research, blog, podcast or event. Rebuilt on 26 December 2026 (Toch) in the
 // style of the OpenAI Foundation's articles: the date, title, author and one action on the left with the picture beside
-// them, then a single column of text with the sections listed on the left, then more news and insights as plain rows.
+// them, then a single column of text, then more news and insights as plain rows. No list of sections (Toch, 26 December).
 import Base from '../../layouts/Base.astro';
 import PortableText from '../../components/astro/PortableText.astro';
 import EnglishOnly from '../../components/astro/EnglishOnly.astro';
@@ -10,7 +10,6 @@ import NewsRows from '../../components/news/NewsRows.jsx';
 import { loadContent, insightCards, personHref, KIND, newsletterEditions } from '../../lib/content.js';
 import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
 import { newsletterCard } from '../../lib/share.js';
-import { sectionsOf } from '../../lib/article.js';
 export async function getStaticPaths() {
   const c = await loadContent();
   return c.insights.map((i) => ({ params: { slug: i.slug }, props: { insight: i } }));
@@ -27,8 +26,6 @@ const kind = KIND[i.kind] ? i.kind : 'news';
 const nl = kind === 'newsletter' ? (NEWSLETTERS.find((n) => n.name === i.label) || NEWSLETTERS.find((n) => n.practiceKey === i.practice)) : null;
 const edition = nl ? (newsletterEditions(c)[nl.key].find((e) => e.slug === i.slug)?.edition || '') : '';
 const body = edition ? i.body.slice(1) : i.body;
-const sections = sectionsOf(body);
-const showSections = sections.length > 2;
 
 // Shared links show the insight's photo, cropped to the 1200 x 630 that apps expect, as a JPEG every app can read;
 // an edition without one shows its newsletter's card
@@ -105,78 +102,68 @@ const eventDetails = [['When', i.eventWhen], ['Time', i.eventTime], ['Where', i.
         </figure>
       </header>
 
-      <div class="nw-body">
-        {showSections && (
-          <nav class="nw-toc" aria-label="On this page" translate={kind === 'newsletter' ? 'no' : undefined}>
-            <ol>
-              {sections.map((s) => <li class={s.level === 3 ? 'is-sub' : undefined}><a href={`#${s.id}`}>{s.text}</a></li>)}
-            </ol>
-          </nav>
+      <div class="nw-text">
+        {i.summary && <p class="nw-dek">{i.summary}</p>}
+
+        {eventDetails.length > 0 && kind === 'event' && (
+          <section class="nw-part" aria-label="Event details">
+            <dl class="nw-facts">{eventDetails.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            {isPast && <p>This event has taken place. To talk to the team, schedule a meeting.</p>}
+          </section>
         )}
 
-        <div class="nw-text">
-          {i.summary && <p class="nw-dek">{i.summary}</p>}
-
-          {eventDetails.length > 0 && kind === 'event' && (
-            <section class="nw-part" aria-label="Event details">
-              <dl class="nw-facts">{eventDetails.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-              {isPast && <p>This event has taken place. To talk to the team, schedule a meeting.</p>}
-            </section>
-          )}
-
-          {kind === 'podcast' && (
-            <section class="nw-part">
-              <h2>Listen to this episode</h2>
-              {i.audio ? <audio controls preload="none" src={i.audio}></audio> : <p>{i.externalUrl || listen.length ? 'Listen in the podcast app you already use.' : 'The episode will be available here soon.'}</p>}
-              {listen.length > 0 && <p class="nw-listen"><span>Also on</span>{listen.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</p>}
-            </section>
-          )}
-
-          {(i.keyPoints || []).length > 0 && (
-            <section class="nw-part">
-              <h2>{KEY_HEADING[kind]}</h2>
-              <ol class="nw-points">{i.keyPoints.map((k) => <li>{k}</li>)}</ol>
-            </section>
-          )}
-
-          {kind === 'newsletter' ? <EnglishOnly note="Our weekly newsletters are written in English." wrap={false}><PortableText value={body} /></EnglishOnly> : <PortableText value={body} />}
-
-          {kind === 'research' && !i.file && i.fileNote && <p class="nw-kind">{i.fileNote}</p>}
-
-          {(people.length > 0 || guests.length > 0) && (
-            <section class="nw-part nw-people">
-              {people.length > 0 && <h2>{PEOPLE_HEADING[kind]}</h2>}
-              {people.length > 0 && (
-                <ul>
-                  {people.map((m) => (
-                    <li><img src={m.photo} alt="" width="56" height="56" loading="lazy" /><div><a href={personHref(m.slug)}>{m.name}</a><p>{m.title}</p></div></li>
-                  ))}
-                </ul>
-              )}
-              {guests.length > 0 && <h2>{guests.length === 1 ? 'Guest' : 'Guests'}</h2>}
-              {guests.length > 0 && <ul>{guests.map((g) => <li><div><strong>{g.name}</strong>{g.role && <p>{g.role}</p>}</div></li>)}</ul>}
-            </section>
-          )}
-
-          {kind === 'news' && (
-            <section class="nw-part">
-              <h2>About Open Republic</h2>
-              <p>Open Republic is a specialist professional services firm for digital economy development and transformation.</p>
-              <a href="/about/" class="nw-link">About us</a>
-            </section>
-          )}
-
+        {kind === 'podcast' && (
           <section class="nw-part">
-            <h2>{askTitle}</h2>
-            <p>{askText}</p>
-            <div class="nw-actions">
-              {kind === 'newsletter'
-                ? <SubscribeButton client:idle label="Subscribe" keys={nl ? [nl.key] : []} source={'issue-' + (nl ? nl.key : 'newsletter')} ariaLabel={nl ? `Subscribe to ${nl.name}` : 'Subscribe'} />
-                : <a href="/schedule-a-meeting/" class="nw-btn is-solid">Schedule a meeting</a>}
-              {nl && <a href={newsletterHref(nl.key)} class="nw-link">All editions</a>}
-            </div>
+            <h2>Listen to this episode</h2>
+            {i.audio ? <audio controls preload="none" src={i.audio}></audio> : <p>{i.externalUrl || listen.length ? 'Listen in the podcast app you already use.' : 'The episode will be available here soon.'}</p>}
+            {listen.length > 0 && <p class="nw-listen"><span>Also on</span>{listen.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</p>}
           </section>
-        </div>
+        )}
+
+        {(i.keyPoints || []).length > 0 && (
+          <section class="nw-part">
+            <h2>{KEY_HEADING[kind]}</h2>
+            <ol class="nw-points">{i.keyPoints.map((k) => <li>{k}</li>)}</ol>
+          </section>
+        )}
+
+        {kind === 'newsletter' ? <EnglishOnly note="Our weekly newsletters are written in English." wrap={false}><PortableText value={body} /></EnglishOnly> : <PortableText value={body} />}
+
+        {kind === 'research' && !i.file && i.fileNote && <p class="nw-kind">{i.fileNote}</p>}
+
+        {(people.length > 0 || guests.length > 0) && (
+          <section class="nw-part nw-people">
+            {people.length > 0 && <h2>{PEOPLE_HEADING[kind]}</h2>}
+            {people.length > 0 && (
+              <ul>
+                {people.map((m) => (
+                  <li><img src={m.photo} alt="" width="56" height="56" loading="lazy" /><div><a href={personHref(m.slug)}>{m.name}</a><p>{m.title}</p></div></li>
+                ))}
+              </ul>
+            )}
+            {guests.length > 0 && <h2>{guests.length === 1 ? 'Guest' : 'Guests'}</h2>}
+            {guests.length > 0 && <ul>{guests.map((g) => <li><div><strong>{g.name}</strong>{g.role && <p>{g.role}</p>}</div></li>)}</ul>}
+          </section>
+        )}
+
+        {kind === 'news' && (
+          <section class="nw-part">
+            <h2>About Open Republic</h2>
+            <p>Open Republic is a specialist professional services firm for digital economy development and transformation.</p>
+            <a href="/about/" class="nw-link">About us</a>
+          </section>
+        )}
+
+        <section class="nw-part">
+          <h2>{askTitle}</h2>
+          <p>{askText}</p>
+          <div class="nw-actions">
+            {kind === 'newsletter'
+              ? <SubscribeButton client:idle label="Subscribe" keys={nl ? [nl.key] : []} source={'issue-' + (nl ? nl.key : 'newsletter')} ariaLabel={nl ? `Subscribe to ${nl.name}` : 'Subscribe'} />
+              : <a href="/schedule-a-meeting/" class="nw-btn is-solid">Schedule a meeting</a>}
+            {nl && <a href={newsletterHref(nl.key)} class="nw-link">All editions</a>}
+          </div>
+        </section>
       </div>
 
       {more.length > 0 && (
@@ -190,23 +177,4 @@ const eventDetails = [['When', i.eventWhen], ['Time', i.eventTime], ['Where', i.
       )}
     </div>
   </article>
-
-  {showSections && (
-    <script is:inline>
-      // Marks the section being read in the list on the left
-      (function () {
-        var links = document.querySelectorAll('.nw-toc a');
-        var parts = [].map.call(links, function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
-        var waiting = false;
-        function mark() {
-          waiting = false;
-          var at = -1;
-          for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i].getBoundingClientRect().top < window.innerHeight * 0.3) at = i;
-          for (var j = 0; j < links.length; j++) { if (j === at) links[j].setAttribute('aria-current', 'location'); else links[j].removeAttribute('aria-current'); }
-        }
-        window.addEventListener('scroll', function () { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
-        mark();
-      })();
-    </script>
-  )}
 </Base>

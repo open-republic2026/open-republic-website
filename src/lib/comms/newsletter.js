@@ -23,35 +23,36 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 
 // newsletter.py's AREAS, plus each newsletter's Brevo list (netlify/lib/brevo.mjs), send day and colour
 // (src/lib/newsletters.js). The day is the Kenya-time day its weekly task runs.
-// news is the heading over the week's news: the newsletter's name, not its subject (Toch, 26 December 2026).
-// newsBefore is the heading in the emails sent before that, so Comms can still read them.
+// newsBefore is the heading over the week's news in the emails sent before 26 December 2026, so Comms can still read them.
 export const AREAS = {
   payments: {
     name: 'Moving Money', tagline: 'Payments in Africa, every week', slug: 'moving-money', team: 'payments specialists',
-    field: 'payments and digital financial services', topic: 'Payments and digital financial services', news: "This week's Moving Money", newsBefore: "This week's payments news",
+    field: 'payments and digital financial services', topic: 'Payments and digital financial services', newsBefore: "This week's payments news",
     categories: ['Payment infrastructure and regulation', 'Fintech', 'Cards', 'Acquiring/POS', 'Mobile Money', 'Remittances', 'Digital Currency', 'Other'],
     list: 8, day: 1, dayName: 'Monday', colour: '#1A97D4',
   },
   identity: {
     name: 'Identity This Week', tagline: 'Digital identity in Africa, every week', slug: 'identity-this-week', team: 'digital identity specialists',
-    field: 'digital identity', topic: 'Identity', news: "Identity This Week", newsBefore: "This week's identity news",
+    field: 'digital identity', topic: 'Identity', newsBefore: "This week's identity news",
     categories: ['Foundational ID and civil registration', 'Digital ID and credentials', 'eKYC and authentication', 'Biometrics and identity technology', 'Data protection and privacy', 'Other'],
     list: 9, day: 2, dayName: 'Tuesday', colour: '#5FBF86',
   },
   egov: {
     name: 'Digital Citizen', tagline: 'Digital government in Africa, every week', slug: 'digital-citizen', team: 'digital government specialists',
-    field: 'digital government', topic: 'E-government services', news: "This week's Digital Citizen", newsBefore: "This week's e-government news",
+    field: 'digital government', topic: 'E-government services', newsBefore: "This week's e-government news",
     categories: ['Digital government strategy and policy', 'Digital public infrastructure and data exchange', 'Online public services', 'Government payments and revenue', 'Cybersecurity and data governance', 'Other'],
     list: 10, day: 3, dayName: 'Wednesday', colour: '#4EC2C2',
   },
   openeconomy: {
     name: 'Open Economy', tagline: 'Open banking, open finance and data sharing in Africa, every week', slug: 'open-economy', team: 'open finance and data-sharing specialists',
-    field: 'open banking, open finance or data sharing', topic: 'Open Economy', news: "This week's Open Economy", newsBefore: "This week's open economy news",
+    field: 'open banking, open finance or data sharing', topic: 'Open Economy', newsBefore: "This week's open economy news",
     categories: ['Open banking', 'Open finance', 'Open data and data sharing', 'APIs, platforms and interoperability', 'Policy and regulation', 'Other'],
     list: 11, day: 4, dayName: 'Thursday', colour: '#F7C941',
   },
 };
 export const AREA_KEYS = Object.keys(AREAS);
+// The heading over the week's news, short like "Events" (Toch, 26 December 2026)
+export const NEWS = 'News';
 export const FORMATS = ['In person', 'Online', 'Hybrid', 'In person and online'];
 
 export const LOGO_URL = 'https://cdn.sanity.io/images/y30kjbe0/production/ef6d1a18b36418121c8ea1e011a530ceba52b870-312x48.png';
@@ -283,7 +284,7 @@ export function renderEmail(x) {
     + signoff(a, au);
   rows.push(`<tr><td style="padding:0 32px 8px;${F}">${p}</td></tr>`);
   // 2. News
-  let n = kicker(a.news) + `<p style="margin:-8px 0 6px;font-size:13px;line-height:1.5;color:${MUTED}">${e(label)}</p>`;
+  let n = kicker(NEWS) + `<p style="margin:-8px 0 6px;font-size:13px;line-height:1.5;color:${MUTED}">${e(label)}</p>`;
   for (const [cat, its] of grouped(x.items || [], a.categories)) {
     n += `<p style="margin:20px 0 2px;padding:0 0 6px;border-bottom:2px solid ${NAVY};font-size:15px;`
       + `font-weight:700;color:${NAVY}">${e(cat)}</p>`;
@@ -341,7 +342,7 @@ export function renderEmail(x) {
   t.push(`Want to talk through what this means for your organisation? Book a call with ${String(au.name).split(' ')[0]}: ${bookingOf(au, a)}`,
     `Or email ${au.email}`, '', 'Best wishes,', au.name);
   if (au.practice) t.push(`${au.practice} practice lead`);
-  t.push(au.title ? `${au.title}, Open Republic` : 'Open Republic', '', a.news.toUpperCase() + ` (${label})`, '');
+  t.push(au.title ? `${au.title}, Open Republic` : 'Open Republic', '', NEWS.toUpperCase() + ` (${label})`, '');
   for (const [cat, its] of grouped(x.items || [], a.categories)) {
     t.push(cat);
     for (const it of its) t.push(`- ${it.title}, ${it.source}, ${ddmmyyyy(it.date)}: ${it.url}`);
@@ -414,8 +415,7 @@ export function websiteDoc(x, published) {
   const span = weekly ? label : x.period.split('(')[0].trim();
   const body = [block(weekly ? `${num}, covering ${label}.` : `${a.name}, ${span}.`)];
   for (const t of x.pitch) body.push(block(t));
-  const news = weekly ? a.news : a.name + ', ' + span;
-  body.push(block(news, 'h2'));
+  body.push(block(NEWS, 'h2'));
   for (const [cat, items] of grouped(x.items || [], a.categories)) {
     body.push(block(cat, 'h3'));
     for (const it of items) body.push(block(`[${it.title}](${it.url}) (${it.source}, ${longDate(it.date)})`, 'normal', 'bullet'));
@@ -577,7 +577,7 @@ export function fromCampaign(html, area) {
     const stop = i + 1 < kickers.length ? kickers[i + 1].at : h.indexOf('from Open Republic</p>');
     return h.slice(kickers[i].end, stop < 0 ? undefined : stop);
   };
-  const news = sectionOf(a.news) || sectionOf(a.newsBefore);
+  const news = sectionOf(NEWS) || sectionOf(a.newsBefore);
   const nre = /<p style="margin:20px 0 2px;padding:0 0 6px;border-bottom:2px solid #092847;[^"]*">([\s\S]*?)<\/p>|<p style="margin:0;padding:10px 0[^"]*"><a href="([^"]*)"[^>]*>([\s\S]*?)<\/a><br><em>([\s\S]*?)<\/em>(?:&nbsp;|\u00a0|\s)*(\d{2})\/(\d{2})\/(\d{4})<\/p>/g;
   let cat = 'Other';
   let m;

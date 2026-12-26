@@ -44,7 +44,7 @@ export const NEWSLETTERS = [
 // What every edition holds, in the order the emails show it (newsletter.py)
 export const EDITION_PARTS = [
   ['The story this week', 'One development, chosen for what it means for Africa, in three short paragraphs: what happened, why it matters and what it changes for the ecosystem.'],
-  ["This week's news", "The week's most significant developments, grouped by topic, each linked to its source."],
+  ["News", "The week's most significant developments, grouped by topic, each linked to its source."],
   ["What we're working on", 'Updates from our own projects in the practice, when there is something to share.'],
   ['Events', "Upcoming global events in each newsletter's sector."],
 ];

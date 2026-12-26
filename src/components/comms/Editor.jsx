@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { api, go, Masthead, Dialog } from './ui.jsx';
 import { PhotoCard } from './Photo.jsx';
-import { AREAS, FORMATS, renderEmail, checks, titleOf, subjectOf, e as esc } from '../../lib/comms/newsletter.js';
+import { AREAS, NEWS, FORMATS, renderEmail, checks, titleOf, subjectOf, e as esc } from '../../lib/comms/newsletter.js';
 
 // ---- A one-paragraph text box with bold and links, kept as the kit's markdown (**bold**, [text](link)) ----
 const mdToHtml = (md) => esc(md || '')
@@ -234,7 +234,7 @@ export default function Editor({ id, onSaved }) {
           </section>
 
           <section className="pa-card" aria-labelledby="ed-n">
-            <div className="pa-card-h"><h2 className="pa-h2" id="ed-n">{a.news} ({x.items.length})</h2></div>
+            <div className="pa-card-h"><h2 className="pa-h2" id="ed-n">{NEWS} ({x.items.length})</h2></div>
             <div className="pa-card-b cm-form">
               {itemsByCat.map(([cat, rows]) => (
                 <fieldset key={cat} className="cm-group">
