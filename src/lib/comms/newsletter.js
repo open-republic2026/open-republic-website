@@ -23,28 +23,30 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 
 // newsletter.py's AREAS, plus each newsletter's Brevo list (netlify/lib/brevo.mjs), send day and colour
 // (src/lib/newsletters.js). The day is the Kenya-time day its weekly task runs.
+// news is the heading over the week's news: the newsletter's name, not its subject (Toch, 26 December 2026).
+// newsBefore is the heading in the emails sent before that, so Comms can still read them.
 export const AREAS = {
   payments: {
     name: 'Moving Money', tagline: 'Payments in Africa, every week', slug: 'moving-money', team: 'payments specialists',
-    field: 'payments and digital financial services', topic: 'Payments and digital financial services', news: "This week's payments news",
+    field: 'payments and digital financial services', topic: 'Payments and digital financial services', news: "This week's Moving Money", newsBefore: "This week's payments news",
     categories: ['Payment infrastructure and regulation', 'Fintech', 'Cards', 'Acquiring/POS', 'Mobile Money', 'Remittances', 'Digital Currency', 'Other'],
     list: 8, day: 1, dayName: 'Monday', colour: '#1A97D4',
   },
   identity: {
     name: 'Identity This Week', tagline: 'Digital identity in Africa, every week', slug: 'identity-this-week', team: 'digital identity specialists',
-    field: 'digital identity', topic: 'Identity', news: "This week's identity news",
+    field: 'digital identity', topic: 'Identity', news: "Identity This Week", newsBefore: "This week's identity news",
     categories: ['Foundational ID and civil registration', 'Digital ID and credentials', 'eKYC and authentication', 'Biometrics and identity technology', 'Data protection and privacy', 'Other'],
     list: 9, day: 2, dayName: 'Tuesday', colour: '#5FBF86',
   },
   egov: {
     name: 'Digital Citizen', tagline: 'Digital government in Africa, every week', slug: 'digital-citizen', team: 'digital government specialists',
-    field: 'digital government', topic: 'E-government services', news: "This week's e-government news",
+    field: 'digital government', topic: 'E-government services', news: "This week's Digital Citizen", newsBefore: "This week's e-government news",
     categories: ['Digital government strategy and policy', 'Digital public infrastructure and data exchange', 'Online public services', 'Government payments and revenue', 'Cybersecurity and data governance', 'Other'],
     list: 10, day: 3, dayName: 'Wednesday', colour: '#4EC2C2',
   },
   openeconomy: {
     name: 'Open Economy', tagline: 'Open banking, open finance and data sharing in Africa, every week', slug: 'open-economy', team: 'open finance and data-sharing specialists',
-    field: 'open banking, open finance or data sharing', topic: 'Open Economy', news: "This week's open economy news",
+    field: 'open banking, open finance or data sharing', topic: 'Open Economy', news: "This week's Open Economy", newsBefore: "This week's open economy news",
     categories: ['Open banking', 'Open finance', 'Open data and data sharing', 'APIs, platforms and interoperability', 'Policy and regulation', 'Other'],
     list: 11, day: 4, dayName: 'Thursday', colour: '#F7C941',
   },
@@ -412,7 +414,7 @@ export function websiteDoc(x, published) {
   const span = weekly ? label : x.period.split('(')[0].trim();
   const body = [block(weekly ? `${num}, covering ${label}.` : `${a.name}, ${span}.`)];
   for (const t of x.pitch) body.push(block(t));
-  const news = weekly ? a.news : a.news.replace("This week's ", '').replace(/^./, (c) => c.toUpperCase()) + ', ' + span;
+  const news = weekly ? a.news : a.name + ', ' + span;
   body.push(block(news, 'h2'));
   for (const [cat, items] of grouped(x.items || [], a.categories)) {
     body.push(block(cat, 'h3'));
@@ -575,7 +577,7 @@ export function fromCampaign(html, area) {
     const stop = i + 1 < kickers.length ? kickers[i + 1].at : h.indexOf('from Open Republic</p>');
     return h.slice(kickers[i].end, stop < 0 ? undefined : stop);
   };
-  const news = sectionOf(a.news);
+  const news = sectionOf(a.news) || sectionOf(a.newsBefore);
   const nre = /<p style="margin:20px 0 2px;padding:0 0 6px;border-bottom:2px solid #092847;[^"]*">([\s\S]*?)<\/p>|<p style="margin:0;padding:10px 0[^"]*"><a href="([^"]*)"[^>]*>([\s\S]*?)<\/a><br><em>([\s\S]*?)<\/em>(?:&nbsp;|\u00a0|\s)*(\d{2})\/(\d{2})\/(\d{4})<\/p>/g;
   let cat = 'Other';
   let m;

@@ -1,5 +1,5 @@
 // The issue's photo in the editor: the picture with the point that stays in view when it is cropped (a click sets it),
-// how it crops in the email (2:1) and on the website (3:1), its description and credit, and "Change the photo":
+// how it crops in the email (2:1) and on the website (16:10), its description and credit, and "Change the photo":
 // upload one from the computer (made smaller in the browser first) or choose one already in the website's library.
 import React, { useEffect, useState } from 'react';
 import { api, Dialog, photoUrl, cropUrl } from './ui.jsx';
@@ -36,7 +36,7 @@ export function PhotoCard({ photo, onChange, onRemove, onRestore, Field }) {
             </div>
             <div className="cm-crops">
               <figure><img src={cropUrl(photo.url, 640, 320, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: '2 / 1', objectPosition: pos(photo.focus) }} /><figcaption>In the email</figcaption></figure>
-              <figure><img src={cropUrl(photo.url, 960, 320, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: '3 / 1', objectPosition: pos(photo.focus) }} /><figcaption>On the website</figcaption></figure>
+              <figure><img src={cropUrl(photo.url, 960, 600, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: '16 / 10', objectPosition: pos(photo.focus) }} /><figcaption>On the website</figcaption></figure>
             </div>
           </div>
           <div className="pa-grid2">
@@ -147,7 +147,7 @@ function PhotoDialog({ current, onClose, onPick }) {
               <input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => pickFile(ev.target.files[0])} />
             </label>
             {preview ? <p className="pa-hint">{file.name}, {preview.w.toLocaleString('en-GB')} × {preview.h.toLocaleString('en-GB')} pixels. <label className="cm-linklike">Choose another<input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => pickFile(ev.target.files[0])} /></label></p> : null}
-            {narrow ? <p className="pa-note pa-note-warn">This picture is {preview.w < 1200 ? 'small' : 'not very wide'}: the email shows photos at 2:1 and the website at 3:1, so much of it will be cropped{preview.w < 1200 ? ' and it may look soft' : ''}.</p> : null}
+            {narrow ? <p className="pa-note pa-note-warn">This picture is {preview.w < 1200 ? 'small' : 'not very wide'}: the email shows photos at 2:1 and the website at 16:10, so much of it may be cropped{preview.w < 1200 ? ' and it may look soft' : ''}.</p> : null}
           </>
         ) : (
           !lib ? <p className="pa-hint" role="status">Loading the photos…</p>

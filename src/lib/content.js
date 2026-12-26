@@ -37,7 +37,7 @@ export const QUERY = `{
   },
   "hubs": *[_type == "hub" && !(_id in path("drafts.**"))] | order(order asc) { city, country, lat, lon, timeZone, utcLabel, order },
   "insights": *[_type == "insight" && !(_id in path("drafts.**"))] | order(date desc) {
-    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, pattern,
+    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, "imageSource": image.asset->source.url, pattern,
     imagePosition, cta, externalUrl, "file": file.asset->url, summary, "authors": authors[]->slug.current, keyPoints, practice, countries,
     "body": body[]{ ..., _type == "figure" => { ..., "url": asset->url } },
     episode, duration, "audio": audio.asset->url, guests[]{ name, role }, listenLinks[]{ label, url }, eventDate, eventWhen, eventTime, eventWhere, eventFormat
@@ -319,7 +319,7 @@ export function insightCards(c) {
     const photo = (i.image || '').startsWith('http');
     return {
       slug: i.slug, title: i.title, url, href: url, target: external(url) ? '_blank' : '_self', kicker: i.label ? `${k[0]} · ${i.label}` : k[0],
-      photo, imageAlt: photo ? (i.imageAlt || '') : '', imageCredit: photo ? (i.imageCredit || '') : '',
+      photo, imageAlt: photo ? (i.imageAlt || '') : '', imageCredit: photo ? (i.imageCredit || '') : '', imageSource: photo && /^https:/.test(i.imageSource || '') ? i.imageSource : '',
       cta: i.cta || k[2], image: img, img, hero: i.hero || img, imagePosition: photo ? 'center' : (i.imagePosition || 'center'), pos: photo ? 'center' : (i.imagePosition || 'center'),
       filter: k[1], typeLabel: k[0],
       summary: i.summary || '', date: i.date || '', dateLabel: i.kind === 'event' ? (i.eventWhen || longDate(i.date)) : longDate(i.date),

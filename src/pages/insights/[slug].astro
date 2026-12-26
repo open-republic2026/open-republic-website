@@ -101,7 +101,7 @@ const eventDetails = [['When', i.eventWhen], ['Time', i.eventTime], ['Where', i.
         </div>
         <figure class="nw-hero-photo">
           <img src={card.hero} alt={card.imageAlt || ''} width="1440" height="900" fetchpriority="high" style={card.photo ? undefined : `object-position: ${card.imagePosition || 'center'}`} />
-          {card.imageCredit && <figcaption>Photo: <span translate="no">{card.imageCredit}</span></figcaption>}
+          {card.imageCredit && <figcaption>Photo: {card.imageSource ? <a href={card.imageSource} target="_blank" rel="noopener" translate="no">{card.imageCredit}</a> : <span translate="no">{card.imageCredit}</span>}</figcaption>}
         </figure>
       </header>
 
