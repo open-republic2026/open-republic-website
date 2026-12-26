@@ -10,7 +10,8 @@ import seedInsights from '../data/seed/insights.json';
 import seedRoles from '../data/seed/roles.json';
 import seedSettings from '../data/seed/settings.json';
 import seedMentions from '../data/seed/mentions.json';
-import { PARTNER_GROUPS, PATTERNS } from './taxonomy.js';
+import { PARTNER_GROUPS, PATTERNS, PRACTICES } from './taxonomy.js';
+import { PRACTICE } from './experience.js';
 import { NEWSLETTERS, newsletterHref } from './newsletters.js';
 
 const env = { ...(typeof process !== 'undefined' ? process.env : {}), ...import.meta.env };
@@ -203,16 +204,59 @@ export function experienceHighlights(c, slug) {
     });
 }
 
-export function projectsProps(c) {
-  const people = {};
-  c.people.forEach((p) => { people[p.slug] = { name: p.name, title: p.title, photo: p.photo, href: personHref(p.slug) }; });
-  const projects = c.projects.map((p) => ({
-    slug: p.slug, origin: p.origin || 'earlier', pr: p.practice || 'pay', t: p.title, c: p.client || '', countries: p.countries || [],
-    y: p.years || '', ws: p.workstreams || [], team: (p.team || []).filter((m) => m.person).map((m) => [m.person, m.role || '']),
-    s: p.summary || '', ctx: p.challenge || '', did: p.scope || [], out: p.outputs || [],
-    cl: (p.clients || []).map((k) => partnerBySlug(c)[k]).filter(Boolean).map((x) => ({ s: x.slug, n: x.name })),
+// One line in a list of projects. A project in more than three countries shows how many instead of naming each.
+function projectRow(p) {
+  const countries = p.countries || [];
+  return {
+    slug: p.slug, title: p.title, client: p.client || '', years: p.years || '', href: `/experience/${p.slug}/`,
+    where: countries.length > 3 ? `${countries.length} countries` : countries.join(', '),
+    practiceLabel: (PRACTICE[p.practice] || PRACTICE.pay)[0],
+  };
+}
+
+const practiceTitle = (key) => (PRACTICES.find((x) => x.key === key) || PRACTICES[0]).title;
+
+// The Experience page: every project as a line, with what its filters and search look at
+export function experienceList(c) {
+  const names = Object.fromEntries(c.people.map((p) => [p.slug, p.name]));
+  const partners = partnerBySlug(c);
+  return c.projects.map((p) => ({
+    ...projectRow(p),
+    practice: p.practice || 'pay', countries: p.countries || [], workstreams: p.workstreams || [],
+    words: [p.title, p.client, ...(p.clients || []).map((k) => partners[k]?.name), ...(p.countries || []), p.summary, p.challenge,
+      ...(p.team || []).map((m) => names[m.person]), ...(p.workstreams || []), practiceTitle(p.practice)].filter(Boolean).join(' ').toLowerCase(),
   }));
-  return { people, projects };
+}
+
+// A project page
+export function projectPage(c, p) {
+  const [, color, pattern] = PRACTICE[p.practice] || PRACTICE.pay;
+  const people = Object.fromEntries(c.people.map((x) => [x.slug, x]));
+  const partners = partnerBySlug(c);
+  return {
+    title: p.title, client: p.client || '', where: (p.countries || []).join(', '), years: p.years || '', summary: p.summary || '',
+    challenge: p.challenge || '', scope: p.scope || [], outputs: p.outputs || [], ours: p.origin === 'dp', color, pattern,
+    practiceTitle: practiceTitle(p.practice), practiceHref: `/experience/?practice=${p.practice || 'pay'}`,
+    workstreams: (p.workstreams || []).map((w) => ({ name: w, href: `/experience/?ws=${encodeURIComponent(w)}` })),
+    clients: (p.clients || []).map((k) => partners[k]).filter(Boolean).map((x) => ({ name: x.name, href: `/partners/${x.slug}/` })),
+    team: (p.team || []).filter((m) => people[m.person]).map((m) => ({
+      name: people[m.person].name, title: people[m.person].title, photo: people[m.person].photo, href: personHref(m.person), role: m.role || '',
+    })),
+  };
+}
+
+// "Related experience": the projects that share the most with this one (country and practice count double)
+export function relatedProjects(c, p, max = 4) {
+  const shared = (key, of = (x) => x) => (x) => {
+    const mine = (p[key] || []).map(of);
+    return (x[key] || []).map(of).filter((v) => mine.includes(v)).length;
+  };
+  const countries = shared('countries');
+  const workstreams = shared('workstreams');
+  const team = shared('team', (m) => m.person);
+  const score = (x) => (x.practice === p.practice ? 2 : 0) + 2 * countries(x) + workstreams(x) + team(x);
+  return c.projects.filter((x) => x.slug !== p.slug).map((x) => ({ x, score: score(x) }))
+    .sort((a, b) => b.score - a.score).slice(0, max).map(({ x }) => projectRow(x));
 }
 
 function partnerBySlug(c) {
@@ -220,14 +264,6 @@ function partnerBySlug(c) {
   c.partners.forEach((p) => { if (p.slug) m[p.slug] = p; });
   return m;
 }
-
-// Practice label, colour and pattern, as on the Experience page
-const PRACTICE = {
-  pay: ['Payments and DFS', '#1A97D4', '/images/patterns/insight-strip.svg'],
-  egov: ['E-government services', '#4EC2C2', '/images/patterns/insight-field.svg'],
-  id: ['Identity', '#5FBF86', '/images/patterns/hubs-field.svg'],
-  oe: ['Open Economy', '#F7C941', '/images/patterns/insight-zigzag.svg'],
-};
 
 // Experience entries linked to a client or partner, for its page
 export function partnerEntries(c, slug) {
