@@ -8,7 +8,7 @@ import SubscribeInline from '../../../components/SubscribeInline.jsx';
 import Editions from '../../../components/news/Editions.jsx';
 import NewsletterRows from '../../../components/news/NewsletterRows.astro';
 import { loadContent, insightCards, newsletterEditions } from '../../../lib/content.js';
-import { NEWSLETTERS, EDITION_PARTS } from '../../../lib/newsletters.js';
+import { NEWSLETTERS, editionParts } from '../../../lib/newsletters.js';
 
 export function getStaticPaths() {
   return NEWSLETTERS.map((n) => ({ params: { key: n.key }, props: { n } }));
@@ -29,7 +29,6 @@ const photo = card?.photo ? card : null;
           <p class="nw-dek">{n.tagline}</p>
           <p>{n.scope}</p>
           <SubscribeInline client:idle keys={[n.key]} name={n.name} source={'newsletter-' + n.key} />
-          <p class="nw-date">Every {n.day}, by email, in English. Change or stop any time.</p>
         </div>
         <div class="nl-latest">
           <figure class="nl-photo">
@@ -60,7 +59,7 @@ const photo = card?.photo ? card : null;
 
       <section class="nl-part nl-split">
         <h2>In every edition</h2>
-        <dl class="nl-list">{EDITION_PARTS.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+        <dl class="nl-list">{editionParts(n).map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
       </section>
 
       <section class="nl-part nl-split">
