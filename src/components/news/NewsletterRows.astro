@@ -1,0 +1,29 @@
+---
+// The newsletters as rows: the day and practice on the left, then the name, what it is about, its latest edition and
+// Subscribe. Used by the newsletters hub and by "Our other newsletters" on each newsletter's page.
+import SubscribeButton from '../SubscribeButton.jsx';
+import { newsletterHref } from '../../lib/newsletters.js';
+const { newsletters, editions, source, headingLevel = 2 } = Astro.props;
+const Title = `h${headingLevel}`;
+---
+<ul class="nw-rows">
+  {newsletters.map((n) => {
+    const last = editions[n.key][0];
+    return (
+      <li class="nw-row">
+        <div class="nw-row-meta">
+          <p class="nw-date">Every {n.day}</p>
+          <p class="nw-kind">{n.practice}</p>
+        </div>
+        <div class="nl-row">
+          <div class="nw-row-main">
+            <Title class="nw-row-title" translate="no"><a href={newsletterHref(n.key)}>{n.name}</a></Title>
+            <p>{n.tagline}</p>
+            {last && <p class="nw-row-sub nl-row-latest">Latest: <a translate="no" href={last.url}>{last.title}</a></p>}
+          </div>
+          <div class="nl-row-act"><SubscribeButton client:idle label="Subscribe" keys={[n.key]} source={`${source}-${n.key}`} variant="outline" ariaLabel={`Subscribe to ${n.name}`} /></div>
+        </div>
+      </li>
+    );
+  })}
+</ul>
