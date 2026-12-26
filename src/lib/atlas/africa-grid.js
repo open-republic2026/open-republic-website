@@ -1,4 +1,4 @@
-// Policy Atlas map of Africa: the same 1.5-degree grid as the homepage footprint map (Natural Earth, see Main.jsx),
+// Policy Atlas map of Africa: the same 1.5-degree grid as the homepage footprint map (Natural Earth, see data/world-grid.json),
 // cut to Africa and keyed by ISO country code. Each run is [row, first column, last column] on the world grid.
 // Equatorial Guinea and Seychelles are too small for the grid, so they are drawn as a single mark (DOTS).
 export const GRID = {"step": 1.5, "lon0": -180.0, "latTop": 75.0, "rows": [25, 72], "cols": [103, 158]};

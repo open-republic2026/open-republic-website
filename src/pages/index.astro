@@ -1,11 +1,166 @@
 ---
+// The homepage in the style of the OpenAI Foundation's (Toch, 26 December 2026: "let's try the landing page to see what it
+// looks like in the OpenAI style"): white, one statement in the middle of the page, one large picture, thin lines instead
+// of boxes. The wording is the earlier homepage's.
 import Base from '../layouts/Base.astro';
-import Main from '../components/pages/Main.jsx';
+import HeroVideo from '../components/home/HeroVideo.jsx';
+import FootprintMap from '../components/home/FootprintMap.jsx';
 import RegisterAsk from '../components/RegisterAsk.jsx';
 import { loadContent, mapProps, stripProps, insightCards, mentionsProps } from '../lib/content.js';
+
 const c = await loadContent();
+const map = mapProps(c);
+const partners = stripProps(c);
+const latest = insightCards(c).slice(0, 6);
+const mentions = mentionsProps(c);
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const hubWord = WORDS[map.hubs.length] || String(map.hubs.length);
+
+// Pexels photos from the Sanity library, none of them used by the six latest stories below
+const photo = (id) => `https://cdn.sanity.io/images/y30kjbe0/production/${id}?w=720&h=540&fit=crop&auto=format&q=75`;
+const PRACTICES = [
+  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', id: '330993a2e3359783d250c41c599f4895d723dd4c-1920x1280.jpg', alt: 'Two men look at a mobile phone on a street in Dakar, Senegal',
+    text: 'Payments that every person can use, simply and safely: strategy, regulation, research and delivery support for central banks, commercial banks, payment companies and mobile money providers.' },
+  { name: 'E-government services', href: '/what-we-do/e-government-services/', id: '97e5c44fa0655dafd2815aea00a8db9da48bfcd1-1920x1281.jpg', alt: 'A woman works with a mobile phone and a laptop at her desk',
+    text: 'Public services that people can reach, trust and use in a few taps: strategy, policy and delivery support for digital government.' },
+  { name: 'Identity', href: '/what-we-do/identity/', id: '17a8881638641b2a40d720ff7fbce40805ca9e4a-1920x1280.jpg', alt: 'A man waves the flag of Ghana in front of the Black Star Gate in Accra',
+    text: 'Digital identity that everyone can get, trust and use: policy, strategy and inclusion support, for the authorities that issue it and the companies that rely on it.' },
+  { name: 'Open Economy', href: '/what-we-do/open-economy/', id: '134e6a635eed9523fc8f24fd896f9de938693c85-1920x1280.jpg', alt: 'A software developer works on code across two screens',
+    text: 'Data that works for people, shared safely and with consent: from open banking and open finance to open data and an open economy.' },
+];
+const STAGES = [
+  ['Shape', 'Set the direction', 'Research, diagnostics and strategy that decide what to change, why and in what order, and the policy and regulation that make it possible.'],
+  ['Deliver', 'Make it happen', 'Delivery units, programme management and hands-on support that turn strategies and reforms into results, alongside the people who own them.'],
+  ['Sustain', 'Prove and sustain the impact', 'Inclusion, impact measurement and research that widen use, show what has changed and shape the next strategy.'],
+];
+const WORKSTREAMS = [
+  ['Strategy', 'strategy'], ['Policy', 'policy'], ['Programme management', 'programme-management'], ['Inclusion', 'inclusion'],
+  ['Impact measurement', 'impact-measurement'], ['Research and insight', 'research-and-insight'], ['AI', 'ai'],
+];
 ---
 <Base title="Open Republic" description="Specialist professional services firm for digital economy development and transformation." active="home">
-  <Main client:load map={mapProps(c)} strip={stripProps(c)} latest={insightCards(c).slice(0, 3)} mentions={mentionsProps(c)} />
+  <div class="nw hm">
+    <section id="top" class="nw-wrap hm-hero">
+      <h1>We help emerging countries and regions build sustainable digital societies.</h1>
+      <p>Specialist professional services firm for digital economy development and transformation</p>
+      <div class="nw-actions">
+        <a href="/contact/" class="nw-btn is-solid">Talk to us</a>
+        <a href="/what-we-do/" class="nw-btn">Explore what we do</a>
+      </div>
+    </section>
+
+    <section class="nw-wrap hm-lead">
+      <div>
+        <p>Strategy, policy, delivery and evidence for the countries and companies building digital economies: the systems people use to pay, prove who they are, reach public services and share their data, from the first diagnosis to lasting impact.</p>
+        <a href="/about/#mission" class="nw-btn is-solid">Read our story</a>
+      </div>
+      <HeroVideo client:load />
+    </section>
+
+    <section id="practices" class="nw-wrap hm-part">
+      <h2 class="hm-centre">Specialist expertise in every practice</h2>
+      <div class="hm-cards">
+        {PRACTICES.map((p) => (
+          <article>
+            <img src={photo(p.id)} alt={p.alt} width="720" height="540" loading="lazy" />
+            <h3><a href={p.href}>{p.name}</a></h3>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="hm-credit">Photos: <span translate="no">Pexels</span></p>
+    </section>
+
+    {partners.length > 0 && (
+      <section id="partners" class="nw-wrap hm-part nl-split">
+        <div class="hm-side">
+          <h2>Clients and partners</h2>
+          <p>Organisations our specialists have worked for and with, at Open Republic and in previous roles, and the institutions in our Global South DPI Learning Network.</p>
+          <a href="/partners/" class="nw-link">See all clients and partners</a>
+        </div>
+        <ul class="hm-names">{partners.map((p) => <li>{p.n}</li>)}</ul>
+      </section>
+    )}
+
+    <section class="nw-wrap hm-part nl-split">
+      <div class="hm-side">
+        <h2>With you through the whole lifecycle</h2>
+        <p>Our seven workstreams form one lifecycle, from the first diagnosis and strategy to delivery, inclusion, artificial intelligence (AI) and proof of impact. One team stays with you throughout, whether the work is a strategy, a reform, a product or a programme.</p>
+      </div>
+      <div>
+        <ol class="hm-stages">
+          {STAGES.map(([stage, title, text]) => <li><p class="nw-date">{stage}</p><div><h3>{title}</h3><p>{text}</p></div></li>)}
+        </ol>
+        <h3 class="hm-sub">Our seven workstreams</h3>
+        <ul class="hm-names hm-links">{WORKSTREAMS.map(([name, slug]) => <li><a href={`/what-we-do/${slug}/`}>{name}</a></li>)}</ul>
+      </div>
+    </section>
+
+    {latest.length > 0 && (
+      <section id="insights" class="nw-wrap hm-part">
+        <div class="nw-next-head">
+          <h2>Latest from our specialists</h2>
+          <a href="/insights/" class="nw-link">All insights</a>
+        </div>
+        <ul class="hm-news">
+          {latest.map((it) => (
+            <li>
+              <img src={it.image} alt="" width="320" height="320" loading="lazy" />
+              <div>
+                <h3><a href={it.url} target={it.target === '_blank' ? '_blank' : undefined} rel="noopener">{it.title}</a></h3>
+                <p class="nw-date">{it.dateLabel}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {mentions.length > 0 && (
+      <section class="nw-wrap hm-part">
+        <div class="nw-next-head">
+          <h2>Open Republic in the news</h2>
+          <a href="/insights/?type=media#insights-list" class="nw-link">See more media mentions</a>
+        </div>
+        <ul class="nw-rows">
+          {mentions.map((m) => (
+            <li class="nw-row">
+              <div class="nw-row-meta"><p class="nw-date">{m.date}</p><p class="nw-kind">{m.outlet}</p></div>
+              <h3 class="nw-row-title"><a href={m.url} target="_blank" rel="noopener" aria-label={`${m.outlet}: ${m.headline} (opens in a new tab)`}>{m.headline}</a></h3>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section id="where" class="nw-wrap hm-part hm-where">
+      <div class="hm-side">
+        <h2>{hubWord} hubs, one global team</h2>
+        <p>We work wherever our clients need us, across emerging markets, in English, French and Portuguese.</p>
+        <p>{`Our ${hubWord.toLowerCase()} hubs are where our people are based. We hire globally, and everyone in the team, wherever they live, is affiliated with one of these hubs.`}</p>
+        <ul class="hm-hubs">{map.hubs.map((h) => <li><strong>{h.city}</strong><span>{h.country}</span></li>)}</ul>
+      </div>
+      <FootprintMap client:visible map={map} />
+    </section>
+
+    <section class="nw-wrap hm-part hm-say">
+      <h2>Global South DPI Learning Network</h2>
+      <p>Central banks, identity agencies, payment operators and data protection authorities from across the Global South, learning from each other on real digital public infrastructure projects, and paid for it.</p>
+      <div class="nw-actions">
+        <a href="/learning-network/" class="nw-btn is-solid">Explore the network</a>
+        <a href="/learning-network/register/" class="nw-btn" data-register-ask="true">Register your institution</a>
+      </div>
+    </section>
+
+    <section id="contact" class="hm-close">
+      <div class="nw-wrap hm-say">
+        <h2>Bold leaders transform economies. We work beside them.</h2>
+        <div class="nw-actions">
+          <a href="/contact/" class="nw-btn is-solid">Talk to us</a>
+          <a href="/schedule-a-meeting/" class="nw-link">Or schedule a meeting</a>
+        </div>
+      </div>
+    </section>
+  </div>
   <RegisterAsk client:load />
 </Base>
