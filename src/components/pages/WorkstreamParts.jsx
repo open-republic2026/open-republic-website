@@ -175,24 +175,28 @@ const WORKSTREAMS = [
   ['06', 'Research and insight', '/what-we-do/research-and-insight/'],
   ['07', 'Artificial intelligence', '/what-we-do/ai/'],
 ];
+// The row of numbered boxes, shared with the homepage. There no page is current, so every box is a link.
+export const WorkstreamBoxes = ({ current }) => (
+  <ul className="or-strip" style={{ listStyle: 'none', padding: '0', margin: '0' }}>
+    {WORKSTREAMS.map(([n, name, href]) => {
+      const here = name === current;
+      const style = { height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '76px', padding: '12px 14px', fontSize: '15px', lineHeight: '1.3', fontWeight: '700', textDecoration: 'none', border: `1.5px solid ${here ? NAVY : LINE}`, background: here ? NAVY : '#ffffff', color: here ? '#ffffff' : NAVY };
+      const num = <span style={{ fontSize: '13px', color: here ? SUN : DEEP }}>{n}</span>;
+      return (
+        <li key={n}>
+          {here
+            ? <span aria-current="page" style={style}>{num}{name}</span>
+            : <a className="ws-link" href={href} style={style}>{num}{name}</a>}
+        </li>
+      );
+    })}
+  </ul>
+);
 export const WorkstreamStrip = ({ current }) => (
   <nav aria-label="Our seven workstreams" style={{ background: '#ffffff', borderTop: `1px solid ${LINE}` }}>
     <div style={{ ...WRAP, paddingTop: '36px', paddingBottom: '44px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <p style={kicker(DEEP)}>Our seven workstreams</p>
-      <ul className="or-strip" style={{ listStyle: 'none', padding: '0', margin: '0' }}>
-        {WORKSTREAMS.map(([n, name, href]) => {
-          const here = name === current;
-          const style = { height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: '76px', padding: '12px 14px', fontSize: '15px', lineHeight: '1.3', fontWeight: '700', textDecoration: 'none', border: `1.5px solid ${here ? NAVY : LINE}`, background: here ? NAVY : '#ffffff', color: here ? '#ffffff' : NAVY };
-          const num = <span style={{ fontSize: '13px', color: here ? SUN : DEEP }}>{n}</span>;
-          return (
-            <li key={n}>
-              {here
-                ? <span aria-current="page" style={style}>{num}{name}</span>
-                : <a className="ws-link" href={href} style={style}>{num}{name}</a>}
-            </li>
-          );
-        })}
-      </ul>
+      <WorkstreamBoxes current={current} />
     </div>
   </nav>
 );

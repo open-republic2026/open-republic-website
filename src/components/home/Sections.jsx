@@ -4,18 +4,16 @@
 import React from 'react';
 import FootprintMap from './FootprintMap.jsx';
 import NewsRows from '../news/NewsRows.jsx';
+import { DEEP, kicker, WorkstreamBoxes } from '../pages/WorkstreamParts.jsx';
 
 const STAGES = [
   ['Shape', 'Set the direction', 'Research, diagnostics and strategy that decide what to change, why and in what order, and the policy and regulation that make it possible.'],
   ['Deliver', 'Make it happen', 'Delivery units, programme management and hands-on support that turn strategies and reforms into results, alongside the people who own them.'],
   ['Sustain', 'Prove and sustain the impact', 'Inclusion, impact measurement and research that widen use, show what has changed and shape the next strategy.'],
 ];
-const WORKSTREAMS = [
-  ['Strategy', 'strategy'], ['Policy', 'policy'], ['Programme management', 'programme-management'], ['Inclusion', 'inclusion'],
-  ['Impact measurement', 'impact-measurement'], ['Research and insight', 'research-and-insight'], ['Artificial intelligence', 'ai'],
-];
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
+// The workstreams are the same strip of numbered boxes as on the workstream pages (Toch, 27 December 2026).
 export function Lifecycle() {
   return (
     <section className="nw-wrap hm-part nl-split">
@@ -27,8 +25,10 @@ export function Lifecycle() {
         <ol className="hm-stages">
           {STAGES.map(([stage, title, text]) => <li key={stage}><p className="nw-date">{stage}</p><div><h3>{title}</h3><p>{text}</p></div></li>)}
         </ol>
-        <h3 className="hm-sub">Our seven workstreams</h3>
-        <ul className="hm-links">{WORKSTREAMS.map(([name, slug]) => <li key={slug}><a href={`/what-we-do/${slug}/`}>{name}</a></li>)}</ul>
+      </div>
+      <div className="hm-strip">
+        <h3 style={kicker(DEEP)}>Our seven workstreams</h3>
+        <WorkstreamBoxes />
       </div>
     </section>
   );
