@@ -12,7 +12,7 @@ const STAGES = [
 ];
 const WORKSTREAMS = [
   ['Strategy', 'strategy'], ['Policy', 'policy'], ['Programme management', 'programme-management'], ['Inclusion', 'inclusion'],
-  ['Impact measurement', 'impact-measurement'], ['Research and insight', 'research-and-insight'], ['AI', 'ai'],
+  ['Impact measurement', 'impact-measurement'], ['Research and insight', 'research-and-insight'], ['Artificial intelligence', 'ai'],
 ];
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
