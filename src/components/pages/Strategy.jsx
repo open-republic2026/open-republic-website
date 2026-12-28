@@ -10,7 +10,7 @@ import { PLANS, PRICE_NOTE, HREF as COPILOT } from './StrategyCoPilot.jsx';
 const NATIONAL = [
   ['Payment strategies', 'National payment and e-payments strategies, from the diagnostic to the action plan'],
   ['Financial inclusion', 'Strategies that bring more people and small businesses into formal finance'],
-  ['E-government and DPI', 'Roadmaps that make identity, payments, data sharing and online services work together'],
+  ['Digital government and DPI', 'Roadmaps that make identity, payments, data sharing and online services work together'],
   ['Open economy', 'The order in which to open up banking, finance and data, and the rules each step needs'],
   ['Regional integration', 'Joining up payment infrastructure across the countries of a region'],
 ];

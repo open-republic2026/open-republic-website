@@ -29,7 +29,7 @@ const JOBS = [
   ['Sets the priorities', 'Agrees a short list of digital priorities with the head of state and turns them into a costed, sequenced roadmap.'],
   ['Aligns everyone behind one plan', 'Brings ministries, agencies and development partners behind the roadmap, with clear owners and fast decisions.'],
   ['Keeps delivery on track', 'Runs the programme office: tracks every commitment, manages suppliers against milestones and unblocks problems early.'],
-  ['Joins up the building blocks', 'Connects digital identity, payments, data exchange and e-government services so they work together for people and businesses.'],
+  ['Joins up the building blocks', 'Connects digital identity, payments, data exchange and digital government so they work together for people and businesses.'],
   ['Shows the results', 'Reports progress to the head of state, the cabinet and the public with a small set of clear measures.'],
   ['Builds the team that takes over', 'Recruits and trains a permanent government unit from the first day, and hands over when it is ready.'],
 ];
@@ -57,7 +57,7 @@ const PRINCIPLES = [
 
 const PRACTICES = [
   { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'Government payments, revenue collection and the national payment system' },
-  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'Public services online, from strategy to take-up' },
+  { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'Public services online, from strategy to take-up' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'Digital identity that lets people reach services safely' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Data shared safely between agencies and providers, with consent' },
 ];
@@ -198,7 +198,7 @@ export default function PresidentialDelivery({ lead }) {
         kicker="Presidential delivery lead"
         person={{ slug: 'tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner' }}
         lead={lead}
-        bio="Tochukwu co-founded Open Republic and leads our presidential delivery work and our e-government services practice. He has ten years of experience across more than 20 countries, leading national strategies, regional payment system programmes and impact measurement and learning partnerships with governments, central banks and development partners. Based in Dubai."
+        bio="Tochukwu co-founded Open Republic and leads our presidential delivery work and our digital government practice. He has ten years of experience across more than 20 countries, leading national strategies, regional payment system programmes and impact measurement and learning partnerships with governments, central banks and development partners. Based in Dubai."
       />
 
       <Band text="Want your government's digital priorities delivered?" />

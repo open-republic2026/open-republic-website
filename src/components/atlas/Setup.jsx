@@ -61,7 +61,7 @@ export function OrgFields({ v, set, association }) {
         <ChipChoice options={SECTORS} value={v.sectors} onChange={(sectors) => set({ sectors })} label={association ? 'Whom your members include' : 'What your company is'} />
       </div>
       <div className="pa-field">Which parts of digital public infrastructure {association ? 'your members work in' : 'you work in'}
-        <span className="pa-hint">Payments, digital identity, data exchange and the open economy, and e-government services.</span>
+        <span className="pa-hint">Payments, digital identity, data exchange and the open economy, and digital government.</span>
         <ChipChoice options={DPI.map(([k, t]) => [k, t])} value={v.dpi} onChange={(dpi) => set({ dpi })} label="Parts of DPI" />
       </div>
       <div className="pa-field">{association ? 'Your association\'s names' : 'Your company\'s names and brands'}

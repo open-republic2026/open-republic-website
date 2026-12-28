@@ -76,7 +76,7 @@ const COPILOT = [
 
 const PRACTICES = [
   { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A payment switch, an instant payment system or a DFS programme' },
-  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'An e-government system, service platform or data exchange' },
+  { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'A government system, service platform or data exchange' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A digital identity system and the agency that runs it' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking, open finance or open data implementation' },
 ];
@@ -106,7 +106,7 @@ export default function ProgrammeManagement({ lead }) {
     <Page>
       <Hero
         title="Programme management, from diagnosis to handover"
-        lead="Payment systems, digital financial services (DFS) programmes, identity systems, e-government solutions and open economy implementations bring together public institutions, banks and payment companies, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
+        lead="Payment systems, digital financial services (DFS) programmes, identity systems, digital government solutions and open economy implementations bring together public institutions, banks and payment companies, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
         strip={LAGOON}
       />
 

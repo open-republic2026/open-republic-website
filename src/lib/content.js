@@ -182,7 +182,7 @@ export function personProfile(c, p) {
 
 // "Experience highlights" on a profile: the projects where this person is on the team and marked
 // "Show in their Experience highlights", in the Projects page order, each linking to its project page.
-const PRACTICE_LABEL = { pay: 'Payments and DFS', egov: 'E-government services', id: 'Identity', oe: 'Open Economy' };
+const PRACTICE_LABEL = { pay: 'Payments and DFS', egov: 'Digital government', id: 'Identity', oe: 'Open Economy' };
 function placeLabel(countries = []) {
   const n = countries.length;
   if (n === 0) return '';
@@ -340,7 +340,7 @@ export function mapProps(c) {
 export const KIND = { news: ['News', 'News', 'Read more'], newsletter: ['Newsletter', 'Newsletters', 'Read the issue'], research: ['Research', 'Research', 'Read the research'], blog: ['Blog', 'Blog', 'Read the blog'], podcast: ['Podcast', 'Podcasts', 'Listen to the episode'], event: ['Event', 'Events', 'Find out more'] };
 export const insightHref = (i) => `/insights/${i.slug}/`;
 
-const PRACTICE_FULL = { pay: 'Payments and digital financial services', egov: 'E-government services', id: 'Identity', oe: 'Open Economy' };
+const PRACTICE_FULL = { pay: 'Payments and digital financial services', egov: 'Digital government', id: 'Identity', oe: 'Open Economy' };
 const longDate = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 

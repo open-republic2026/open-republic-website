@@ -34,7 +34,7 @@ const STEPS = [
 
 const PRACTICES = [
   { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A plan for a regulator or a bank to bring in merchants and first-time users' },
-  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'A digital inclusion plan for a newly digitised public service' },
+  { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'A digital inclusion plan for a newly digitised public service' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A registration and use plan for the people hardest to reach' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Use cases that bring small businesses into open finance' },
 ];

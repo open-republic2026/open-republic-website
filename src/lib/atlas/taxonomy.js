@@ -22,7 +22,7 @@ export const AREAS = [
   ['data-sharing', 'Open data and data sharing'],
   ['identity', 'Digital identity'],
   ['data-protection', 'Data protection and privacy'],
-  ['egov', 'E-government services'],
+  ['egov', 'Digital government'],
   ['virtual-assets', 'Virtual assets and digital currencies'],
   ['cross-border', 'Cross-border payments and remittances'],
   ['licensing', 'Licensing and market entry'],
@@ -118,7 +118,7 @@ export const DPI = [
   ['payments', 'Payments', ['payments', 'cross-border']],
   ['identity', 'Digital identity', ['identity']],
   ['data-exchange', 'Data exchange and the open economy', ['open-finance', 'data-sharing', 'data-protection']],
-  ['egov', 'E-government services', ['egov']],
+  ['egov', 'Digital government', ['egov']],
 ];
 
 // What kind of instrument a policy matter is. The last two are for decisions and cases, which can be aimed at

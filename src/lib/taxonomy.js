@@ -32,7 +32,7 @@ export const PARTNER_GROUPS = [
 
 export const PRACTICES = [
   { key: 'pay', title: 'Payments and digital financial services' },
-  { key: 'egov', title: 'E-government services' },
+  { key: 'egov', title: 'Digital government' },
   { key: 'id', title: 'Identity' },
   { key: 'oe', title: 'Open Economy' },
 ];

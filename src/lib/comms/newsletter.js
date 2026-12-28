@@ -39,7 +39,7 @@ export const AREAS = {
   },
   egov: {
     name: 'Digital Citizen', tagline: 'Digital government in Africa, every week', slug: 'digital-citizen', team: 'digital government specialists',
-    field: 'digital government', topic: 'E-government services', newsBefore: "This week's e-government news",
+    field: 'digital government', topic: 'Digital government', newsBefore: "This week's e-government news",
     categories: ['Digital government strategy and policy', 'Digital public infrastructure and data exchange', 'Online public services', 'Government payments and revenue', 'Cybersecurity and data governance', 'Other'],
     list: 10, day: 3, dayName: 'Wednesday', colour: '#4EC2C2',
   },
@@ -105,7 +105,7 @@ export const LEADS = {
     photo: 'image-368462df19be44a59280004f922d8c5f0a37ddf2-400x400-webp', email: 'judith@open-republic.co', booking: '' },
   identity: { person: 'person-ashish-chakrabarti', name: 'Ashish Chakrabarti', title: 'Principal', practice: 'Identity',
     photo: 'image-b2c74caba63b23c90b5dd86c17f5ad949971c7f9-400x400-webp', email: 'ashish@open-republic.co', booking: '' },
-  egov: { person: 'person-tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner', practice: 'E-government services',
+  egov: { person: 'person-tochukwu-egesi', name: 'Tochukwu Egesi', title: 'Managing Partner', practice: 'Digital government',
     photo: 'image-e6e12ff9fbd94a4d4f011a21475986cfdf492de9-400x400-webp', email: 'tochukwu@open-republic.co', booking: TOCH_BOOKING },
   openeconomy: { person: 'person-monica-fluke', name: 'Monica Fluke', title: 'Manager', practice: 'Open Economy',
     photo: 'image-5b3c96a34008e452177622743bdcffaca031f182-400x400-webp', email: 'monica@open-republic.co', booking: '' },
@@ -510,14 +510,15 @@ export function parseEventLine(line, { withNote = false } = {}) {
 }
 
 // The author from the sign-off (emails from 22 December 2026; older ones were all signed by Tochukwu and give null,
-// so the newsletter's lead signs them when they are made again)
+// so the newsletter's lead signs them when they are made again). The practice called E-government services until
+// 28 December 2026 is now Digital government, so older emails are read under the new name.
 function authorFromEmail(h) {
   const sign = /font-style:italic;font-weight:700;color:#092847">Best wishes,<\/p><p style="margin:4px 0 0;[^"]*">([\s\S]*?)<\/p>((?:<p style="margin:2px 0 0;[^"]*">[\s\S]*?<\/p>)+)/.exec(h);
   if (!sign) return null;
   const name = text(sign[1]);
   const lines = [...sign[2].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
   const roleLine = lines[lines.length - 1];
-  const practice = lines.length > 1 ? lines[0].replace(/ practice lead$/, '') : '';
+  const practice = lines.length > 1 ? lines[0].replace(/ practice lead$/, '').replace(/^E-government services$/, 'Digital government') : '';
   const title = roleLine === 'Open Republic' ? '' : roleLine.replace(/, Open Republic$/, '');
   const img = /<img src="([^"]+)" width="88" height="88"/.exec(h);
   const mail = /<a href="mailto:([^"]+)"/.exec(h);

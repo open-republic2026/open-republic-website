@@ -26,7 +26,7 @@ const PREFIX = [
   ['/learning-network/members/', 'network-members'],
   ['/learning-network/', 'learning-network'],
   ['/what-we-do/payments-and-digital-financial-services/', 'payments'],
-  ['/what-we-do/e-government-services/', 'e-government'],
+  ['/what-we-do/digital-government/', 'digital-government'],
   ['/what-we-do/identity/', 'identity'],
   ['/what-we-do/open-economy/', 'open-economy'],
   ['/what-we-do/strategy-co-pilot/', 'strategy-co-pilot'],

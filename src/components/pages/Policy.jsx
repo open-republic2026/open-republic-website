@@ -50,7 +50,7 @@ const RETAINER_STEPS = [
 
 const PRACTICES = [
   { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'Payment system laws, scheme rules, oversight and cross-border arrangements' },
-  { name: 'E-government services', href: '/what-we-do/e-government-services/', colour: LAGOON, line: 'Policy and legal frameworks for digital government and public services' },
+  { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'Policy and legal frameworks for online public services' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'Rules for digital identity, data protection and privacy' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Open banking, open finance and data-sharing rules, and the order to bring them in' },
 ];
