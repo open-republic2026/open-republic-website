@@ -24,8 +24,8 @@ export const NEWSLETTERS = [
     topics: ['Foundational ID and civil registration', 'Digital ID and credentials', 'eKYC and authentication', 'Biometrics and identity technology', 'Data protection and privacy'],
   },
   {
-    key: 'digital-citizen', day: 'Wednesday', team: 'digital government specialists', field: 'digital government', topic: 'E-government services', name: 'Digital Citizen', practice: 'E-government services', practiceKey: 'egov',
-    practiceHref: '/what-we-do/e-government-services/', colour: '#4EC2C2', pattern: '/images/patterns/insight-field.svg',
+    key: 'digital-citizen', day: 'Wednesday', team: 'digital government specialists', field: 'digital government', topic: 'Digital government', name: 'Digital Citizen', practice: 'Digital government', practiceKey: 'egov',
+    practiceHref: '/what-we-do/digital-government/', colour: '#4EC2C2', pattern: '/images/patterns/insight-field.svg',
     tagline: 'Digital government in Africa, every week',
     scope: 'Digital government strategies and laws, digital public infrastructure and data exchange, online public services, government payments and revenue collection, and the cybersecurity and data governance of government systems.',
     events: 'Upcoming global events in digital government.',

@@ -7,7 +7,7 @@ import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Sectio
 const DPI = [
   ['Payment systems', 'Payment strategies, switches and instant payment systems'],
   ['Digital identity', 'Coverage, use and trust, and who is still missing'],
-  ['E-government', 'Services reached, time saved and costs cut'],
+  ['Digital government', 'Services reached, time saved and costs cut'],
   ['Data sharing', 'Uptake and outcomes of open banking and open finance'],
   ['Readiness and maturity', 'Where a country stands, and how fast it is moving'],
 ];

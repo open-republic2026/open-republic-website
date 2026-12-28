@@ -42,7 +42,7 @@ CARDS = {
     'network-letter': ('Global South DPI Learning Network', 'Request an invitation letter'),
     'expertise': ('Expertise', 'Four practices, seven workstreams and specialists in each'),
     'payments': ('Payments and digital financial services', 'Payments and financial services that work for everyone'),
-    'e-government': ('E-government services', 'Public services that people can reach, trust and use online'),
+    'digital-government': ('Digital government', 'Public services that people can reach, trust and use online'),
     'identity': ('Identity', 'Digital identity that everyone can get, trust and use'),
     'open-economy': ('Open Economy', 'Data that works for people, shared safely and with their consent'),
     'strategy': ('Strategy', 'Strategies that public institutions and companies can deliver'),

@@ -7,7 +7,7 @@ renderVals() {
 // (People entries with the role "Senior Advisor"); placeholders until real members join
 const DATA = this.props.members || [];
 const GROUPS = [["institution", "Institutions", "#4EC2C2"], ["advisor", "Senior Advisors", "#137BB0"]];
-const PRACTICES = [["pay", "Payments and digital financial services", "Payments and DFS", "#1A97D4"], ["egov", "E-government services", "E-government services", "#4EC2C2"], ["id", "Identity", "Identity", "#5FBF86"], ["oe", "Open Economy", "Open Economy", "#F7C941"], ["pd", "Presidential delivery", "Presidential delivery", "#F79B5A"]];
+const PRACTICES = [["pay", "Payments and digital financial services", "Payments and DFS", "#1A97D4"], ["egov", "Digital government", "Digital government", "#4EC2C2"], ["id", "Identity", "Identity", "#5FBF86"], ["oe", "Open Economy", "Open Economy", "#F7C941"], ["pd", "Presidential delivery", "Presidential delivery", "#F79B5A"]];
 const PL = {};
 const PC = {};
 PRACTICES.forEach(([k, long, short, c]) => { PL[k] = short; PC[k] = c; });

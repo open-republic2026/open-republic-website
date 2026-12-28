@@ -36,6 +36,7 @@ connosco, eletrónico).
 | Strategy, Policy, Programme management | Stratégie, Politiques publiques, Gestion de programmes | Estratégia, Políticas públicas, Gestão de programas |
 | Inclusion, Impact measurement, Research and insight | Inclusion, Mesure d'impact, Recherche et analyse | Inclusão, Medição de impacto, Investigação e análise |
 | Artificial intelligence (AI) | Intelligence artificielle (IA) | Inteligência artificial (IA) |
+| Digital government (the practice, called E-government services until 28 December 2026) | Gouvernement numérique | Governo digital |
 | mobile money | mobile money | dinheiro móvel |
 | roadmap, midterm, results framework | feuille de route, mi-parcours, cadre de résultats | roteiro, intercalar, quadro de resultados |
 

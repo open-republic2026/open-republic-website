@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import DigitalGovernment from '../../components/pages/DigitalGovernment.jsx';
+import { loadContent, practiceLead } from '../../lib/content.js';
+const c = await loadContent();
+---
+<Base title="Digital government" description="Strategy, policy, service design and delivery support for digital government and public services that people can reach, trust and use online." active="what">
+  <DigitalGovernment client:load lead={practiceLead(c, "tochukwu-egesi")} />
+</Base>

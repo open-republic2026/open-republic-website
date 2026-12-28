@@ -96,7 +96,7 @@ export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including
 
 export const AREAS = [
   'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',
-  'Digital identity', 'Data protection and privacy', 'E-government services', 'Virtual assets',
+  'Digital identity', 'Data protection and privacy', 'Digital government', 'Virtual assets',
   'Cross-border payments', 'Licensing and market entry', 'Consumer protection',
 ];
 const REGIONS = ['East Africa', 'West Africa', 'Southern Africa', 'Central Africa', 'North Africa'];

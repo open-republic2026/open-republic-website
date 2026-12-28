@@ -34,7 +34,7 @@ fallback();
 renderVals() {
 const PEOPLE = this.props.people || [];
 // practice labels and colours for "Talk to me about" (presidential delivery counts as a practice here)
-const PRACTICES = {"pay": ["Payments and digital financial services", "#1A97D4"], "egov": ["E-government services", "#4EC2C2"], "id": ["Identity", "#5FBF86"], "oe": ["Open Economy", "#F7C941"], "pd": ["Presidential delivery", "#F79B5A"]};
+const PRACTICES = {"pay": ["Payments and digital financial services", "#1A97D4"], "egov": ["Digital government", "#4EC2C2"], "id": ["Identity", "#5FBF86"], "oe": ["Open Economy", "#F7C941"], "pd": ["Presidential delivery", "#F79B5A"]};
 const st = this.state;
 const shown = PEOPLE.filter((p) => (!st.lang || p.langs.indexOf(st.lang) > -1)).map((p) => {
 return {

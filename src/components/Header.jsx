@@ -41,7 +41,7 @@ function buildMenus(site) {
       groups: [
         { label: 'Practices', links: [
           ['Payments and DFS', '/what-we-do/payments-and-digital-financial-services/'],
-          ['E-government services', '/what-we-do/e-government-services/'],
+          ['Digital government', '/what-we-do/digital-government/'],
           ['Identity', '/what-we-do/identity/'],
           ['Open Economy', '/what-we-do/open-economy/'],
         ] },
