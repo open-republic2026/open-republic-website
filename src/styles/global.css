@@ -513,9 +513,8 @@ html.or-dr-lock,html.or-dr-lock body{overflow:hidden}
 @media (max-width:1023px){.or-five{grid-template-columns:repeat(2,minmax(0,1fr))}.or-five>*,.or-five>:nth-child(n+4){grid-column:auto}.or-five>:nth-child(5){grid-column:1/-1}}
 @media (max-width:620px){.or-five{grid-template-columns:minmax(0,1fr)}}
 /* Profile: practices and workstreams, side by side and starting level, each a link to its page */
-.pp-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;padding:28px 0;border-top:1px solid #D5DDE5;border-bottom:1px solid #D5DDE5}
+.pp-areas{padding:28px 0;border-top:1px solid #D5DDE5;border-bottom:1px solid #D5DDE5}
 .pp-areas h2{margin:0 0 14px;font-size:13px;line-height:1.4;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#137BB0}
 .pp-areas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .pp-areas a{display:block;padding:7px 13px;border:1px solid #E8F4FA;background:#E8F4FA;color:#092847;font-size:14px;line-height:1.4;font-weight:600;text-decoration:none}
 .pp-areas a:hover{border-color:#092847;background:#092847;color:#ffffff}
-@media (max-width:640px){.pp-areas{grid-template-columns:minmax(0,1fr)}}
