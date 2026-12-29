@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ImpactMeasurement from '../../components/pages/ImpactMeasurement.jsx';
-import { loadContent, projectRows } from '../../lib/content.js';
+import { loadContent, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const experience = projectRows(c, ['adfi-mel', 'uganda-neps-review', 'rwanda-rnps']);
+const latest = latestRows(c);
 ---
 <Base title="Impact measurement" description="Baselines, results frameworks and evaluations that show what changed, for whom and why, in digital public infrastructure and digital financial services." active="what">
-  <ImpactMeasurement experience={experience} />
+  <ImpactMeasurement experience={experience} latest={latest} />
 </Base>

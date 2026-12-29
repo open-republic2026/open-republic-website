@@ -51,7 +51,7 @@ const NEXT = [
   ['Impact measurement', 'Showing what has changed, and shaping the next strategy.', '/what-we-do/impact-measurement/'],
 ];
 
-export default function Strategy({ experience = [], lead }) {
+export default function Strategy({ experience = [], latest = [], lead }) {
   return (
     <Page>
       <Hero
@@ -135,7 +135,7 @@ export default function Strategy({ experience = [], lead }) {
         <Steps items={APPROACH} />
       </Section>
 
-      <ExperienceSection title="Strategies our specialists have shaped" projects={experience} allHref="/experience/?ws=Strategy" allLabel="See all strategy experience" />
+      <ExperienceSection title="Strategies our specialists have shaped" projects={experience} latest={latest} allHref="/experience/?ws=Strategy" allLabel="See all strategy experience" />
 
       <LeadBlock
         person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}

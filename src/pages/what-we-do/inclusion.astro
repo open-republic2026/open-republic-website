@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Inclusion from '../../components/pages/Inclusion.jsx';
-import { loadContent, practiceLead, projectRows, insightRows } from '../../lib/content.js';
+import { loadContent, practiceLead, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const experience = projectRows(c, ['bank-of-agriculture', 'tugende-marketing', 'cgap-rural-agents']);
-const insights = insightRows(c, ['what-makes-an-instant-payment-system-inclusive']);
+const latest = latestRows(c, { keep: ['what-makes-an-instant-payment-system-inclusive'] });
 ---
 <Base title="Inclusion" description="Digital and financial inclusion: getting people and merchants using digital and financial services, with behavioural economics behind each plan." active="what">
-  <Inclusion client:load experience={experience} insights={insights} lead={practiceLead(c, "betty-chiwayu")} />
+  <Inclusion client:load experience={experience} latest={latest} lead={practiceLead(c, "betty-chiwayu")} />
 </Base>

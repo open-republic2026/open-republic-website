@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DigitalGovernment from '../../components/pages/DigitalGovernment.jsx';
-import { loadContent, practiceLead, projectRows } from '../../lib/content.js';
+import { loadContent, practiceLead, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const experience = projectRows(c, ['nigeria-states-dpi', 'firs-taxpayer-experience', 'ai4d-midterm-evaluation', 'kenya-creative-innovation']);
+const latest = latestRows(c, { practice: 'egov' });
 ---
 <Base title="Digital government" description="Strategy, policy, service design and delivery support for digital government and public services that people can reach, trust and use online." active="what">
-  <DigitalGovernment client:load experience={experience} lead={practiceLead(c, "tochukwu-egesi")} />
+  <DigitalGovernment client:load experience={experience} latest={latest} lead={practiceLead(c, "tochukwu-egesi")} />
 </Base>

@@ -216,7 +216,16 @@ function projectRow(p) {
 // The lines a practice or workstream page shows, in the order given (only published entries reach the page)
 const pick = (items, slugs) => slugs.map((s) => items.find((x) => x.slug === s)).filter(Boolean);
 export const projectRows = (c, slugs) => pick(c.projects, slugs).map(projectRow);
-export const insightRows = (c, slugs) => pick(insightCards(c), slugs);
+// The latest stories for a page: a practice's own (key), or the newest of all on a workstream page, as on the homepage.
+// Digital financial services has no newsletter of its own, so it shows Moving Money, which covers it (lib/newsletters.js).
+// keep: articles that stay in the list, at its end, once newer stories have pushed them out.
+export function latestRows(c, { practice = '', keep = [], max = practice ? 3 : 4 } = {}) {
+  const all = insightCards(c);
+  const mine = all.filter((x) => !practice || x.practice === practice || (practice === 'dfs' && x.practice === 'pay' && x.typeLabel === KIND.newsletter[0]));
+  const newest = mine.slice(0, max);
+  return [...newest, ...pick(all, keep).filter((x) => !newest.includes(x))]
+    .map(({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel }));
+}
 
 const practiceTitle = (key) => (PRACTICES.find((x) => x.key === key) || PRACTICES[0]).title;
 

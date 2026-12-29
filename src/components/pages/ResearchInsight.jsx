@@ -43,7 +43,7 @@ const APPROACH = [
     outputs: ['Reports and briefs', 'Dashboards', 'Datasets'] },
 ];
 
-export default function ResearchInsight({ experience = [], lead }) {
+export default function ResearchInsight({ experience = [], latest = [], lead }) {
   return (
     <Page>
       <Hero
@@ -98,7 +98,7 @@ export default function ResearchInsight({ experience = [], lead }) {
         <Steps items={APPROACH} />
       </Section>
 
-      <ExperienceSection title="Research our specialists have led" projects={experience} allHref="/experience/?ws=Research%20and%20insight" allLabel="See all research experience" />
+      <ExperienceSection title="Research our specialists have led" projects={experience} latest={latest} allHref="/experience/?ws=Research%20and%20insight" allLabel="See all research experience" />
 
       <Section id="newsletters" kicker="Insight every week" title="Four newsletters from our practices" lead="Every day from Monday to Thursday, one of our practices picks the development that mattered most for Africa in the week before and explains why, then rounds up the rest of that week's news." aside={<MoreLink href="/insights/newsletters/">All newsletters</MoreLink>}>
         <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>

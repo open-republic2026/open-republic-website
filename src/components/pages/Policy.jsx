@@ -66,7 +66,7 @@ const WHO = [
   'Fintech, payments and banking associations, through the Association Policy Desk',
 ];
 
-export default function Policy({ experience = [], lead }) {
+export default function Policy({ experience = [], latest = [], lead }) {
   return (
     <Page>
       <Hero
@@ -187,7 +187,7 @@ export default function Policy({ experience = [], lead }) {
         </div>
       </section>
 
-      <ExperienceSection title="Policy work our specialists have led" projects={experience} allHref="/experience/?ws=Policy" allLabel="See all policy experience" />
+      <ExperienceSection title="Policy work our specialists have led" projects={experience} latest={latest} allHref="/experience/?ws=Policy" allLabel="See all policy experience" />
 
       <Section id="who-for" bg={MIST} kicker="Who we do it for" title="In every practice, and across the market">
         <div className="or-split">

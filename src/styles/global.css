@@ -481,10 +481,9 @@ html.or-dr-lock,html.or-dr-lock body{overflow:hidden}
 .nw-light .nw-row{padding:18px 0}
 .nw-light .nw-row-main{gap:4px}
 .nw-light .nw-row-sub{font-size:15px}
-.nw-light .nw-btn{margin-top:32px}
-.nw-light .nw-actions{gap:12px 16px;margin-top:32px}
-.nw-light .nw-actions .nw-btn{margin-top:0}
+.nw-light .nw-btn{margin-top:32px;padding:10px 20px;line-height:1.4}
 .nw-exp{padding:clamp(58px,6.67vw,96px) 0;scroll-margin-top:24px}
+.nw-exp+.nw-exp{padding-top:0}
 @media (max-width:860px){.nw-hero{grid-template-columns:minmax(0,1fr);padding-bottom:80px}.nw-hero-text{gap:28px}.nw-row,.nw-signup{grid-template-columns:minmax(0,1fr)}.nw-row{padding:22px 0}.nw-row-meta{display:flex;flex-wrap:wrap;gap:0 14px}.nw-field{flex-basis:calc(50% - 14px)}.nw-field-q{flex-basis:100%}}
 @media (min-width:481px) and (max-width:1180px){.nw-filters.is-four .nw-field{flex:1 1 calc(50% - 24px)}}
 @media (max-width:860px){.nl-split,.nl-list>div{grid-template-columns:minmax(0,1fr)}.nl-intro{max-width:none}}

@@ -91,13 +91,13 @@ const JoinedUp = ({ title, links }) => (
   </Section>
 );
 
-export const PracticePage = ({ practice, hero, services, examples, clients, evidence, joined, person, bio, lead, experience, insights }) => (
+export const PracticePage = ({ practice, hero, services, examples, clients, evidence, joined, person, bio, lead, experience, latest }) => (
   <Page>
     <PracticeHero title={hero.title} lead={hero.lead} colour={PRACTICE_LINKS[practice].colour} />
     <Section kicker="What we help with" title={services.title}><ServiceGroups groups={services.groups} /></Section>
     <LifecycleExamples title={examples.title} rows={examples.rows} />
     <Clients title={clients.title} items={clients.items} />
-    <ExperienceSection title={evidence.title} projects={experience} insights={insights} showing="workstreams" allHref={`/experience/?practice=${practice}`} allLabel={evidence.all} insightsLink />
+    <ExperienceSection title={evidence.title} projects={experience} latest={latest} showing="workstreams" allHref={`/experience/?practice=${practice}`} allLabel={evidence.all} />
     <JoinedUp title={joined.title} links={joined.links} />
     <LeadBlock kicker="Practice lead" person={person} bio={bio} lead={lead} />
   </Page>
