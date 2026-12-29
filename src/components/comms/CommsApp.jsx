@@ -1,7 +1,7 @@
 // Open Republic Comms (/comms/): the team's place to write, review, approve and publish everything in News and insights:
 // the four weekly newsletters, blogs, reports, our own news, media coverage, podcasts and events.
 // Pages after the # in the address: #/ (waiting for approval), #/drafts, #/done (published and sent), #/aside (set aside),
-// #/team (who has access, practice leads), #/new (choose what to write), #/new/<kind>, #/item/<id> and #/item/<id>/edit.
+// #/team (who has access, practice leads), #/guide (how to use Comms), #/new (choose what to write), #/new/<kind>, #/item/<id> and #/item/<id>/edit.
 // The API is netlify/functions/comms.mjs.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SignIn from './SignIn.jsx';
@@ -10,8 +10,10 @@ import Editor from './Editor.jsx';
 import PieceItem from './PieceItem.jsx';
 import PieceEditor from './PieceEditor.jsx';
 import Team from './Team.jsx';
+import Guide from './Guide.jsx';
 import { api, useRoute, ago, fmtDay, fmtWhen, StatePill, Masthead, plural, names, Avatar, Field, SIGNED_OUT } from './ui.jsx';
 import { PIECE_KINDS, PIECE_ORDER, isPieceId } from '../../lib/comms/pieces.js';
+import { untilText } from '../../lib/comms/steps.js';
 
 const TABS = [
   ['/', 'To approve', 'waiting'],
@@ -19,6 +21,7 @@ const TABS = [
   ['/done', 'Published', 'done'],
   ['/aside', 'Set aside', 'aside'],
   ['/team', 'Team', null],
+  ['/guide', 'Guide', null],
 ];
 
 export default function CommsApp() {
@@ -49,10 +52,15 @@ export default function CommsApp() {
     return () => document.removeEventListener('visibilitychange', on);
   }, [viewer, refresh, route.path]);
 
+  // on a phone the tabs scroll sideways: the open one is always in view
+  useEffect(() => { document.querySelector('.pa-nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [viewer, route.path]);
+
   if (offline) return <div className="pa-loading" role="alert"><p className="cm-offline">{offline} <button type="button" className="pa-btn" onClick={() => window.location.reload()}>Try again</button></p></div>;
   if (viewer === undefined) return <div className="pa-loading" role="status">Loading Comms…</div>;
   if (!viewer) return <SignIn />;
 
+  // who stands in for the comms manager can change what this person may do
+  const reread = () => { api('me').then((r) => { if (r.ok) setViewer(r.data.viewer); }); };
   const signOut = async () => { await api('sign-out', { method: 'POST' }); window.location.hash = ''; setViewer(null); };
   const itemMatch = /^\/item\/([\w-]+)(\/edit)?$/.exec(route.path);
   const newMatch = /^\/new(?:\/(\w+))?$/.exec(route.path);
@@ -91,8 +99,9 @@ export default function CommsApp() {
             : itemMatch ? (piece ? <PieceItem id={itemMatch[1]} viewer={viewer} onChanged={refresh} /> : <Item id={itemMatch[1]} viewer={viewer} onChanged={refresh} />)
               : newMatch && newMatch[1] ? <PieceEditor key={'new-' + newMatch[1]} kind={newMatch[1]} viewer={viewer} onSaved={refresh} />
                 : newMatch ? <Chooser viewer={viewer} />
-                  : section[0] === '/team' ? <Team viewer={viewer} />
-                    : <List kind={section[2]} items={items} error={loadError} viewer={viewer} forMe={mineToDo(section[2])} />}
+                  : section[0] === '/team' ? <Team viewer={viewer} onChanged={reread} />
+                    : section[0] === '/guide' ? <Guide />
+                      : <List kind={section[2]} items={items} error={loadError} viewer={viewer} forMe={mineToDo(section[2])} />}
         </div>
       </main>
     </div>
@@ -148,6 +157,8 @@ function List({ kind, items, error, viewer, forMe }) {
         <p className="pa-lead">{lead}</p>
       </div>
       {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
+      {kind === 'waiting' && viewer.standsInFor ? <p className="pa-note">You stand in for {viewer.standsInFor.name} as comms manager{untilText(viewer.standsInFor.until)}. Everything comes to you for the final approval.</p> : null}
+      {kind === 'waiting' && viewer.away ? <p className="pa-note">{viewer.away.name} stands in for you as comms manager{untilText(viewer.away.until)}. Are you back? <a href="#/team">End it on the Team page</a>.</p> : null}
       {forMe && kind === 'waiting' ? <p className="pa-note" role="status">{forMe === 1 ? 'One is waiting for you to approve.' : `${forMe} are waiting for you to approve.`}</p> : null}
       {forMe && kind === 'drafts' ? <p className="pa-note" role="status">{forMe === 1 ? 'One came back to you with changes to make.' : `${forMe} came back to you with changes to make.`}</p> : null}
       {all && all.length > 1 ? (

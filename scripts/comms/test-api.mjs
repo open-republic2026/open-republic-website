@@ -139,6 +139,7 @@ ok(!r.data.allow.edit && !r.data.allow.approve && r.data.allow.changes, 'a viewe
 ok((await call('POST', 'save', { cookie: V, body: { id: MM, issue: mm0.issueData } })).status === 403, 'a viewer cannot save');
 ok((await call('POST', 'approve', { cookie: V, body: { id: MM, email: 'now' } })).status === 403, 'a viewer cannot approve');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: 'Is the TerraPay figure right?' } })).status === 200, 'a viewer can comment');
+ok(lastTo('judith@open-republic.co').subject.startsWith('Comment on Moving Money') && /Is the TerraPay figure right/.test(lastTo('judith@open-republic.co').text), 'and the newsletter\'s lead gets it by email', lastTo('judith@open-republic.co').subject);
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'aside' } })).status === 403, 'a viewer cannot set an issue aside');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: '   ' } })).status === 400, 'an empty comment is refused');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: 'x' }, origin: 'https://evil.example' })).status === 403, 'a change from another site is refused');
@@ -146,7 +147,7 @@ ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', not
 // ---- Leads: the newsletter's lead approves it first, whatever their role; the comms manager then sends it ----
 r = await call('GET', 'item?id=' + MM, { cookie: J });
 ok(r.data.allow.approve && r.data.allow.edit && r.data.allow.aside && r.data.yours && r.data.lead.name === 'Judith Mwangoe', 'the lead (a viewer by role) can edit and approve her newsletter', r.data.allow);
-ok(!r.data.approval.publishes && r.data.approval.stage === 'lead' && r.data.approval.final.map((b) => b.name).join() === 'Amina' && r.data.approval.standIns.map((b) => b.name).join() === 'Tochukwu Egesi' && !r.data.allow.lead, 'the issue says who gives the final approval; the lead cannot hand it to someone else', r.data.approval);
+ok(!r.data.approval.publishes && r.data.approval.stage === 'lead' && r.data.approval.final.map((b) => b.name).join() === 'Amina' && r.data.approval.backups.map((b) => b.name).join() === 'Tochukwu Egesi' && !r.data.allow.lead, 'the issue says who gives the final approval; the lead cannot hand it to someone else', r.data.approval);
 r = await call('GET', 'item?id=' + ITW, { cookie: J });
 ok(!r.data.allow.approve && !r.data.allow.edit && r.data.lead.name === 'Ashish Chakrabarti' && !r.data.lead.access, 'she cannot approve another newsletter; its lead has no access yet', r.data.lead);
 ok((await call('POST', 'note', { cookie: J, body: { id: ITW, what: 'aside' } })).status === 403, 'nor set it aside');

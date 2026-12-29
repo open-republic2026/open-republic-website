@@ -5,12 +5,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, fmtDay, Dialog, Field, Avatar } from './ui.jsx';
 import { HowItGoesOut } from './Steps.jsx';
+import StandIns from './StandIns.jsx';
 import { ROLES, ROLE_ORDER, LEAD_NOTE } from '../../lib/comms/roles.js';
 
-export default function Team({ viewer }) {
+export default function Team({ viewer, onChanged }) {
   const [members, setMembers] = useState(null);
   const [leads, setLeads] = useState(null);
   const [people, setPeople] = useState([]);
+  const [cover, setCover] = useState({ standIns: [], today: '' });
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ name: '', email: '', role: 'writer' });
@@ -20,16 +22,18 @@ export default function Team({ viewer }) {
 
   const load = useCallback(async () => {
     const r = await api('team');
-    if (r.ok) { setMembers(r.data.members); setLeads(r.data.practices || []); setPeople(r.data.people || []); } else setError(r.data.error || 'The team could not be loaded.');
+    if (r.ok) { setMembers(r.data.members); setLeads(r.data.practices || []); setPeople(r.data.people || []); setCover({ standIns: r.data.standIns || [], today: r.data.today }); } else setError(r.data.error || 'The team could not be loaded.');
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const change = async (body, done, path = 'team') => {
+  // onError: where a dialog shows what went wrong, in place of the top of the page
+  const change = async (body, done, path = 'team', onError = setError) => {
     setBusy(true); setError(''); setNotice('');
     const r = await api(path, { method: 'POST', body });
     setBusy(false);
-    if (!r.ok) { setError(r.data.error || 'That did not work.'); return false; }
+    if (!r.ok) { onError(r.data.error || 'That did not work.'); return false; }
     await load();
+    onChanged();
     setNotice(typeof done === 'function' ? done(r.data) : done);
     return true;
   };
@@ -66,9 +70,11 @@ export default function Team({ viewer }) {
       {members ? (
         <section className="pa-card" aria-labelledby="tm-how">
           <div className="pa-card-h"><h2 className="pa-h2" id="tm-how">How something goes out</h2></div>
-          <div className="pa-card-b"><HowItGoesOut managers={members.filter((m) => m.role === 'approver').map((m) => m.name || m.email)} owners={members.filter((m) => m.role === 'owner').map((m) => m.name || m.email)} /></div>
+          <div className="pa-card-b"><HowItGoesOut managers={members.filter((m) => (m.role === 'approver' && !m.away) || m.standsInFor).map((m) => ({ name: m.name || m.email, standsIn: m.standsInFor?.name, until: m.standsInFor?.until }))} owners={members.filter((m) => m.role === 'owner').map((m) => m.name || m.email)} /></div>
         </section>
       ) : null}
+
+      {members?.some((m) => m.role === 'approver') ? <StandIns {...cover} members={members} viewer={viewer} busy={busy} change={change} /> : null}
 
       <section className="pa-card" aria-labelledby="tm-leads">
         <div className="pa-card-h"><h2 className="pa-h2" id="tm-leads">Practice leads</h2></div>
@@ -114,11 +120,11 @@ export default function Team({ viewer }) {
               <tbody>
                 {members.map((m) => (
                   <tr key={m.email}>
-                    <td><strong>{m.name || m.email}</strong>{m.name ? <span className="cm-sub">{m.email}</span> : null}{m.email === viewer.email ? <span className="cm-sub">You</span> : null}</td>
+                    <td><strong>{m.name || m.email}</strong>{m.name ? <span className="cm-sub">{m.email}</span> : null}{m.email === viewer.email ? <span className="cm-sub">You</span> : null}{m.away ? <span className="cm-sub">Away: {m.away.name} stands in</span> : null}{m.standsInFor ? <span className="cm-sub">Stands in for {m.standsInFor.name} as comms manager</span> : null}</td>
                     <td>
                       {owner && !m.fixed && m.email !== viewer.email ? (
                         <select className="pa-input cm-role" aria-label={`Role for ${m.name || m.email}`} value={m.role} disabled={busy}
-                          onChange={(ev) => change({ op: 'role', email: m.email, role: ev.target.value }, `${m.name || m.email} is now ${ROLES[ev.target.value].name.toLowerCase()}.`)}>
+                          onChange={(ev) => change({ op: 'role', email: m.email, role: ev.target.value }, `${m.name || m.email} is now ${ROLES[ev.target.value].name.toLowerCase()}.${ev.target.value === 'approver' ? '' : cover.standIns.filter((x) => x.manager === m.email).map((x) => ` ${x.name} no longer stands in for them.`).join('')}`)}>
                           {ROLE_ORDER.map((k) => <option key={k} value={k}>{ROLES[k].name}</option>)}
                         </select>
                       ) : <span>{m.roleName}{m.fixed ? <span className="cm-sub">Always an owner</span> : null}</span>}
@@ -172,6 +178,7 @@ export default function Team({ viewer }) {
         <Dialog title={`Take ${removing.name || removing.email} off Comms?`} onClose={() => setRemoving(null)}>
           <div className="cm-form">
             <p style={{ margin: 0 }}>They will no longer be able to sign in. What they wrote keeps their name, and what they did stays in the activity. You can add them again later.</p>
+            {cover.standIns.filter((s) => s.person === removing.email).map((s) => <p key={s.manager} style={{ margin: 0 }}>They are named to stand in for {members.find((m) => m.email === s.manager)?.name || s.manager}. That ends too, so choose someone else.</p>)}
             <div className="cm-dialog-acts">
               <button type="button" className="pa-btn pa-btn-danger" disabled={busy} onClick={async () => { const m = removing; setRemoving(null); await change({ op: 'remove', email: m.email }, `${m.name || m.email} no longer has access.`); }}>Take them off</button>
               <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setRemoving(null)}>Cancel</button>

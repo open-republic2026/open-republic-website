@@ -35,7 +35,9 @@ html{scrollbar-gutter:stable}
 .pa-who-name{display:flex;flex-direction:column;line-height:1.3;font-size:13px}
 .pa-who-name > *{overflow:hidden;text-overflow:ellipsis}
 .pa-who-name strong{font-size:14px}
-@media (max-width:860px){.pa-who-name{display:none}}
+/* six tabs: no name on laptops, where it would be cut short, and the tabs on their own row on tablets */
+@media (max-width:1439px){.pa-who-name{display:none}}
+@media (min-width:861px) and (max-width:1139px){.pa-top-in{padding-top:10px}.pa-nav{order:3;flex-basis:100%;margin:0 -12px}.pa-nav a{min-height:52px}.pa-who{margin-left:auto}}
 @media (max-width:560px){.pa-top-in{column-gap:12px}.pa-who{gap:12px}.pa-who a.cm-write{padding:0 14px;min-height:44px}.pa-who a.cm-write span{display:none}}
 @media (max-width:480px){.pa-brand{gap:8px}.pa-brand img{height:16px}.pa-brand-name{font-size:15px}.pa-who{flex:0 0 auto}}
 @media (max-width:374px){.pa-brand-rule{display:none}.pa-brand img{height:14px}.pa-who a.cm-write{padding:0 11px}}
@@ -253,6 +255,7 @@ html{scrollbar-gutter:stable}
 .cm-leads li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1fr);gap:6px 28px;align-items:center;padding:14px 0;border-bottom:1px solid #D5DDE5;color:#092847;font-size:14.5px}
 .cm-leads li:last-child{border-bottom:0;padding-bottom:0}
 .cm-leads p{margin:0}
+.cm-away-acts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .cm-leads-p{display:flex;gap:12px;align-items:center}
 .cm-leads-p .cm-role{flex:1 1 auto;min-width:0;max-width:320px}
 @media (max-width:860px){.cm-leads li{grid-template-columns:minmax(0,1fr)}}
@@ -355,3 +358,34 @@ html{scrollbar-gutter:stable}
 @media (max-width:1080px){.cm-edit.cm-edit-piece{grid-template-columns:minmax(0,1fr)}}
 .cm-actions-end{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 20px}
 .cm-actions .cm-actions-end .pa-linkbtn.pa-danger{margin-left:0}
+
+/* The guide (#/guide) */
+.cm-g-short{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cm-g-short li{background:#E8F4FA;padding:18px 20px;color:#092847;display:flex;flex-direction:column;gap:6px}
+.cm-g-short strong{font-size:16px}
+.cm-g-short span{font-size:15px;line-height:1.5}
+.cm-g-body{display:grid;grid-template-columns:minmax(0,220px) minmax(0,760px);gap:32px 56px;align-items:start}
+.cm-g-nav{position:sticky;top:24px}
+.cm-g-nav p{margin:0 0 8px}
+.cm-g-nav ul{list-style:none;margin:0;padding:0;border-top:1px solid #092847}
+.cm-g-nav li{border-bottom:1px solid #D5DDE5}
+.cm-g-nav button{display:block;width:100%;min-height:44px;text-align:left;text-decoration:none}
+.cm-g-nav button:hover{text-decoration:underline}
+.cm-g-text{display:flex;flex-direction:column;gap:44px;color:#404041;font-size:16px;line-height:1.6}
+.cm-g-text section{display:flex;flex-direction:column;gap:18px}
+.cm-g-text h2{font-size:24px;scroll-margin-top:24px;outline:0}
+.cm-g-text p{margin:0}
+.cm-g-text strong{color:#092847}
+.cm-g-steps{list-style:none;margin:0;padding:0;border-top:1px solid #092847}
+.cm-g-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid #D5DDE5}
+.cm-g-steps b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:14px;color:#092847;background:#E8F4FA}
+.cm-g-steps span{display:block;margin-top:2px;font-size:15px}
+.cm-g-points{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.cm-g-points li::marker{color:#1A97D4}
+.cm-g-table{font-size:15px}
+.cm-g-table thead th{padding:10px 20px 10px 0;border-bottom-color:#092847}
+.cm-g-table tbody th{width:32%;padding:12px 20px 12px 0;font-size:15px;letter-spacing:0;text-transform:none;white-space:normal;color:#092847;vertical-align:top;border-bottom:1px solid #D5DDE5}
+.cm-g-table td{padding:12px 20px 12px 0;color:#404041;border-bottom:1px solid #D5DDE5}
+.cm-g-table tr:last-child :is(th,td){border-bottom:1px solid #D5DDE5}
+@media (max-width:700px){.cm-g-table,.cm-g-table tbody th{display:block;width:auto;padding:0;border:0}.cm-g-table tr{padding:12px 0}.cm-g-table td,.cm-g-table tr:last-child :is(th,td){padding:2px 0;border:0}}
+@media (max-width:980px){.cm-g-body{grid-template-columns:minmax(0,1fr)}.cm-g-nav{position:static}.cm-g-short{grid-template-columns:minmax(0,1fr);gap:10px}}

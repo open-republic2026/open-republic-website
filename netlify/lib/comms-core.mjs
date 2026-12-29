@@ -11,7 +11,7 @@
 // always have full access.
 import { ROLES, aRole } from '../../src/lib/comms/roles.js';
 import { PRACTICES } from '../../src/lib/taxonomy.js';
-import { approvalSteps, approvalRights, approvalView, stageText, namesWithRoles } from '../../src/lib/comms/steps.js';
+import { approvalSteps, approvalRights, approvalView, stageText, namesWithRoles, withStandIns } from '../../src/lib/comms/steps.js';
 import {
   AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
   LEADS, authorOf, authorFrom, senderOf,
@@ -21,14 +21,15 @@ import {
 // ---- Roles ----
 // Each practice has a lead (below), who approves what is written for their practice first and leads its newsletter,
 // whatever their role. A comms manager (stored as 'approver') then gives everything its final approval and publishes it;
-// an owner does while there is none, or when they are away (steps.js). Writers write their own blogs, reports and news.
+// an owner does while there is none, or when they are away (steps.js), unless someone stands in for them
+// (comms-standin.mjs). Writers write their own blogs, reports and news.
 export { ROLES };
 export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, write: 2, edit: 3, approve: 4, people: 5 }[what];
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
 export const key = () => Math.random().toString(16).slice(2, 14).padEnd(12, '0');
 export const clean = (s, n = 2000) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
-// The people with access: the team list, with the owners always on it
+// The people with access: the team list, with the owners always on it, and who stands in for the comms manager today
 export async function teamOf(ctx) {
   const doc = (await ctx.store.team()) || { members: [] };
   const members = (doc.members || []).filter((m) => m && m.email).map((m) => ({ ...m, email: m.email.toLowerCase() }));
@@ -40,14 +41,22 @@ export async function teamOf(ctx) {
   // people added without a name get the one the website has for them
   const people = await peopleOf(ctx);
   for (const m of members) if (!m.name) m.name = people.find((p) => p.email === m.email)?.name || '';
-  return { doc, members };
+  return { doc, members: withStandIns(members, doc.standIns, kenyaDate(ctx.now)) };
 }
 export async function memberOf(ctx, email) {
   const { members } = await teamOf(ctx);
   return members.find((m) => m.email === String(email || '').toLowerCase()) || null;
 }
-export const viewerOf = (m) => (m ? { email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role,
-  can: { write: can(m.role, 'write'), edit: can(m.role, 'edit'), approve: can(m.role, 'approve'), people: can(m.role, 'people') } } : null);
+// role: what they can do today, so a stand-in's is the comms manager's
+export function viewerOf(m) {
+  if (!m) return null;
+  const role = m.standsInFor && m.role !== 'owner' ? 'approver' : m.role;
+  return {
+    email: m.email, name: m.name || '', role, roleName: m.standsInFor ? 'Stand-in comms manager' : ROLES[role]?.name || role,
+    can: { write: can(role, 'write'), edit: can(role, 'edit'), approve: can(role, 'approve'), people: can(role, 'people') },
+    ...(m.standsInFor ? { standsInFor: m.standsInFor } : {}), ...(m.away ? { away: m.away } : {}),
+  };
+}
 
 // ---- Practice leads, who also lead their practice's newsletter ----
 // Toch, 22 Dec 2026: each newsletter goes out from the lead of its practice, who writes, reviews and approves it;
@@ -451,6 +460,12 @@ export async function addNote(ctx, id, viewer, { what, note }) {
   if (what === 'comment') {
     if (!text) return { status: 400, error: 'Write a comment first.' };
     log(rec, viewer, 'comment', text, ctx.now);
+    // while it waits: its lead, whoever it waits for, and the others who have commented on it
+    if (WAITING.includes(state)) {
+      const { S, lead } = await rightsOn(ctx, viewer, L);
+      const hear = [...(lead ? [lead] : []), ...S.asked, ...(L.rec?.history || []).filter((h) => ['comment', 'changes'].includes(h.what)).map((h) => ({ email: h.by, name: h.name }))];
+      tell = () => tellAbout(ctx, L, viewer, hear.filter((p, i) => hear.findIndex((q) => q.email === p.email) === i), commentEmail, { note: text });
+    }
   } else if (what === 'changes') {
     if (!WAITING.includes(state)) return { status: 400, error: 'This issue is no longer waiting for approval.' };
     if (!text) return { status: 400, error: 'Say what should change.' };
@@ -514,6 +529,9 @@ async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
   delete rec.emailError;
 }
 
+// What the activity says about a final approval: whom it was given for, and without
+export const approvedNote = (viewer, skips) => [viewer.standsInFor ? `Standing in for ${viewer.standsInFor.name} as comms manager.` : '', skips.length ? `It went ahead without ${namesWithRoles(skips)}.` : ''].filter(Boolean).join(' ');
+
 // Step 1, the lead's approval, hands the issue to the comms manager: nothing is published or sent. Step 2, theirs, does
 // both. instead: they know someone who normally approves it has not (steps.js skips). note: from the lead to them.
 export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '', instead = false, note = '' } = {}) {
@@ -552,7 +570,7 @@ export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '
   rec.email = email;
   if (may.S.leadDone && !may.isLead) rec.approvedLead = may.S.leadDone.name || may.S.leadDone.by; else delete rec.approvedLead;
   delete rec.leadApproved;
-  log(rec, viewer, 'approved', may.skips.length ? `It went ahead without ${namesWithRoles(may.skips)}.` : '', ctx.now);
+  log(rec, viewer, 'approved', approvedNote(viewer, may.skips), ctx.now);
   const p = await ctx.store.publish(id);
   if (p.error) return { status: 400, error: p.error };
   rec.websitePublishedAt = ctx.now;
@@ -721,7 +739,8 @@ export const setNewsletterLead = (ctx, viewer, { area, person }) => setPracticeL
 export async function teamList(ctx) {
   const { members } = await teamOf(ctx);
   const people = await peopleOf(ctx);
-  return members.map((m) => ({ email: m.email, name: m.name || people.find((p) => p.email === m.email)?.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role, addedAt: m.addedAt || '', addedBy: m.addedBy || '', lastSignIn: m.lastSignIn || '', fixed: ctx.owners.includes(m.email) }));
+  return members.map((m) => ({ email: m.email, name: m.name || people.find((p) => p.email === m.email)?.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role, addedAt: m.addedAt || '', addedBy: m.addedBy || '', lastSignIn: m.lastSignIn || '', fixed: ctx.owners.includes(m.email),
+    ...(m.standsInFor ? { standsInFor: m.standsInFor } : {}), ...(m.away ? { away: m.away } : {}) }));
 }
 export async function changeTeam(ctx, viewer, { op, email, name, role }) {
   if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can change who has access.' };
@@ -744,7 +763,9 @@ export async function changeTeam(ctx, viewer, { op, email, name, role }) {
     if (addr === viewer.email) return { status: 400, error: 'You cannot remove yourself.' };
     members.splice(i, 1);
   } else return { status: 400, error: 'Unknown change' };
-  await ctx.store.putTeam({ ...doc, members });
+  // standing in ends when the comms manager or their stand-in goes, or the comms manager gets another role
+  const left = (doc.standIns || []).filter((s) => !(op === 'remove' && s.person === addr) && !(s.manager === addr && (op === 'remove' || (op === 'role' && role !== 'approver'))));
+  await ctx.store.putTeam({ ...doc, members, ...(doc.standIns ? { standIns: left } : {}) });
   // someone who leads a practice is told so in their invitation
   const lead = op === 'add' ? (await peopleOf(ctx)).find((p) => p.email === addr)?.id : '';
   const leads = lead ? PRACTICES.filter((p) => practiceLeadIds(doc)[p.key] === lead).map((p) => p.title) : [];
@@ -777,7 +798,7 @@ export const inviteEmail = (link, { by, role, leads = [] }) => ({
   ...card([`${by} added you to Open Republic Comms, where we write what goes on our website, and approve it and the newsletters before they go out.`,
     `You are ${aRole(role)}, so you can ${ROLES[role].you}.`,
     ...(leads.length ? [`You lead ${leads.join(' and ')}: what is written for ${leads.length > 1 ? 'them' : 'it'} comes to you to approve first, and we email you when something is waiting.`] : [])],
-    'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page.'),
+    'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page. A short guide is there too, under Guide.'),
 });
 // New issues, to whoever approves them first: the lead (yours), or the comms manager when there is no lead who can sign in
 export function readyEmail(rows, origin) {
@@ -803,6 +824,8 @@ const finalEmail = ({ id, name, title, by, note }, origin) => ({ subject: `For f
 // To the lead: changes asked for, a change after they approved it, and the final approval
 const changesEmail = ({ id, name, by, note }, origin) => ({ subject: `Changes asked for: ${name}`, ...card([
   `${by} asked for changes to ${name}:`, note, 'Make the changes in Comms, then approve it again.'], 'Open it in Comms', issueLink(origin, id), LEAD_FOOT) });
+const commentEmail = ({ id, name, title, by, note }, origin) => ({ subject: `Comment on ${name}`, ...card([`${by} commented on ${name}: “${title}”.`, note],
+  'Open it in Comms', issueLink(origin, id), 'You get this email because you lead or approve this newsletter in Open Republic Comms, or commented on it.') });
 const againEmail = ({ id, name, by }, origin) => ({ subject: `To approve again: ${name}`, ...card([
   `${by} changed ${name} after you approved it, so it is back with you to approve.`], 'Review it in Comms', issueLink(origin, id), LEAD_FOOT) });
 const handedEmail = ({ id, name, title, by }, origin) => ({ subject: `To approve: ${name}`, ...card([

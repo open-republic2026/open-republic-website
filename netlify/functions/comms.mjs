@@ -26,6 +26,8 @@
 //   GET  team                            who has access, each practice's lead (and newsletter), and the website's people
 //   POST leads     { practice, person }  owners only: who leads a practice (approves for it first and leads its newsletter)
 //   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
+//   POST standin   { manager, person, from, until } or { manager, end: true }   the comms manager who is away, or an
+//                                        owner: who stands in for them, and when (netlify/lib/comms-standin.mjs)
 // The rules are in netlify/lib/comms-core.mjs (newsletters, people) and comms-pieces.mjs
 // (everything else on News and insights); sign-in, Sanity and Brevo in netlify/lib/comms.mjs.
 import {
@@ -39,6 +41,7 @@ import {
 import {
   listAll, pieceDetail, createPiece, savePiece, submitPiece, approvePiece, notePiece, deletePiece, unpublishPiece, uploadReport, isPieceId, FILE_MAX,
 } from '../lib/comms-pieces.mjs';
+import { standInList, setStandIn } from '../lib/comms-standin.mjs';
 
 const json = (status, data, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
 const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', ...headers } });
@@ -100,8 +103,9 @@ export default async (req) => {
       return json(r.status, r);
     }
     if (op === 'create' && post) { const r = await createPiece(ctx, viewer, await body(req)); return json(r.status, r); }
-    if (op === 'team' && req.method === 'GET') return json(200, { members: await teamList(ctx), ...(await leadsList(ctx)) });
+    if (op === 'team' && req.method === 'GET') return json(200, { members: await teamList(ctx), ...(await leadsList(ctx)), ...(await standInList(ctx)) });
     if (op === 'leads' && post) { const r = await setPracticeLead(ctx, viewer, await body(req)); return json(r.status, r); }
+    if (op === 'standin' && post) { const r = await setStandIn(ctx, viewer, await body(req)); return json(r.status, r); }
     if (op === 'team' && post) {
       const data = await body(req);
       const r = await changeTeam(ctx, viewer, data);

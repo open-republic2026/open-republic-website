@@ -3,7 +3,7 @@
 import React from 'react';
 import { Avatar, fmtDay } from './ui.jsx';
 import { NoteDialog } from './Item.jsx';
-import { leadStepText, finalStepText, listWith } from '../../lib/comms/steps.js';
+import { leadStepText, finalStepText, listWith, withRole, untilText } from '../../lib/comms/steps.js';
 
 const first = (name) => String(name || '').split(' ')[0];
 const meFirst = (people) => people.map((p) => (p.you ? 'you' : p.name)).sort((p, q) => (q === 'you') - (p === 'you'));
@@ -19,7 +19,7 @@ export function waitingText(ap) {
 export function approveLabel(ap) {
   if (!ap.publishes) return 'Approve';
   if (!ap.skips.length) return 'Approve and publish';
-  return ap.skips.length > 1 ? 'Publish without waiting' : `Publish without the ${ap.skips[0].role === 'practice lead' ? 'lead' : 'comms manager'}`;
+  return ap.skips.length > 1 ? 'Publish without waiting' : `Publish without ${ap.skips[0].standsIn ? first(ap.skips[0].name) : `the ${ap.skips[0].role === 'practice lead' ? 'lead' : 'comms manager'}`}`;
 }
 
 // Who approves it, step by step. item: a piece or a newsletter issue; onLead: opens "Who leads this issue?"
@@ -62,27 +62,30 @@ function Step({ n, at, title, person, people = [], text, done }) {
 // The lead's approval: nothing is published yet, and the comms manager can be told something
 export function PassDialog({ ap, what, onClose, onDone }) {
   const to = listWith(ap.final.map((p) => p.name), 'or');
-  return <NoteDialog title="Approve it" button={`Approve and send to ${ap.final.length === 1 && ap.final[0].role === 'comms manager' ? 'the comms manager' : to}`} label={`A note for ${to} (optional)`}
+  return <NoteDialog title="Approve it" button={`Approve and send to ${ap.final.length === 1 && ap.final[0].role === 'comms manager' && !ap.final[0].standsIn ? 'the comms manager' : to}`} label={`A note for ${to} (optional)`}
     lead={`It goes to ${to} for the final approval, with an email. ${what} until then.`} onClose={onClose} onDone={onDone} />;
 }
 
 // Going ahead without someone who normally approves it: said once, on purpose
 export function SkipTick({ skips, checked, onChange }) {
   if (!skips.length) return null;
-  const names = listWith(skips.map((p) => `${p.name} (${p.role})`), 'and');
+  const names = listWith(skips.map(withRole), 'and');
+  const manager = skips.find((p) => p.role === 'comms manager');
   return (
     <label className="cm-tick cm-tick-top"><input type="checkbox" required checked={checked} onChange={(ev) => onChange(ev.target.checked)} />
-      <span>Go ahead without {names}<span className="cm-sub">Only when {skips.length > 1 ? 'they are' : `${first(skips[0].name)} is`} away: {skips.length > 1 ? 'they have' : `${first(skips[0].name)} has`} not approved it, and will get an email that it went out.</span></span></label>
+      <span>Go ahead without {names}<span className="cm-sub">Only when {skips.length > 1 ? 'they are' : `${first(skips[0].name)} is`} away: {skips.length > 1 ? 'they have' : `${first(skips[0].name)} has`} not approved it, and will get an email that it went out.{manager ? ' If it is for longer, choose who stands in on the Team page.' : ''}</span></span></label>
   );
 }
 
 // How anything goes out, for the Team page
+// managers: the comms managers who are here and whoever stands in for one ({ name, standsIn, until }); owners: names
 export function HowItGoesOut({ managers, owners }) {
+  const covers = managers.find((m) => m.standsIn);
   return (
     <ol className="cm-how">
       <li><b aria-hidden="true">1</b><p><strong>Someone writes it</strong><span>A blog, a report, news or anything else. The weekly newsletters are prepared for you.</span></p></li>
       <li><b aria-hidden="true">2</b><p><strong>The practice lead approves it</strong><span>Or changes it, or asks for changes.</span></p></li>
-      <li><b aria-hidden="true">3</b><p><strong>The comms manager approves and publishes it</strong><span>{managers.length ? `${listWith(managers, 'or')} sees everything before it goes out.` : `There is no comms manager yet, so ${listWith(owners, 'or')} does this.`}</span></p></li>
+      <li><b aria-hidden="true">3</b><p><strong>The comms manager approves and publishes it</strong><span>{covers ? `${covers.name} stands in for ${covers.standsIn}${untilText(covers.until)} and sees everything before it goes out.` : managers.length ? `${listWith(managers.map((m) => m.name), 'or')} sees everything before it goes out.` : `There is no comms manager yet, so ${listWith(owners, 'or')} does this.`}</span></p></li>
     </ol>
   );
 }

@@ -11,7 +11,7 @@
 //
 // Each piece has a record next to the newsletters' (comms.<id>, kind "piece") with its state, who wrote it and what
 // happened. Pieces written in the Sanity Studio show here too, as drafts with no writer.
-import { teamOf, peopleOf, practiceLeadIds, can, clean, log, card, kenyaDate } from './comms-core.mjs';
+import { teamOf, peopleOf, practiceLeadIds, can, clean, log, card, kenyaDate, approvedNote } from './comms-core.mjs';
 import { AREA_KEYS } from '../../src/lib/comms/newsletter.js';
 import {
   PIECE_KINDS, INSIGHT_PIECE_KINDS, isPieceId, newPieceId, kindOf, docToPiece, cleanPiece, pieceFields, pieceChecks, pagePreview,
@@ -385,7 +385,7 @@ export async function approvePiece(ctx, id, viewer, { rev = '', today = false, i
   if (A.leadDone && A.leadDone.by !== viewer.email) rec.approvedLead = A.leadDone.name || A.leadDone.by; else delete rec.approvedLead;
   delete rec.leadApproved;
   const without = m.skips.length ? `It went ahead without ${namesWithRoles(m.skips)}.` : '';
-  log(rec, viewer, 'approved', without, ctx.now);
+  log(rec, viewer, 'approved', approvedNote(viewer, m.skips), ctx.now);
   log(rec, viewer, 'published', x.kind === 'mention' ? 'Put it on the website: it shows in News and insights once the website has rebuilt, in a few minutes.' : `Published the page on the website${redate ? ', dated today' : ''}. It shows once the website has rebuilt, in a few minutes.`, ctx.now);
   await ctx.store.putRecord(rec);
   // its authors, the lead who approved it, and anyone it went ahead without
