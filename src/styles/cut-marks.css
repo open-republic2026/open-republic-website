@@ -8,6 +8,9 @@ width:calc(round(down,100% - 2*var(--pad) - var(--mark-w) + 1px,var(--step-x)) +
 /* A navy panel in place of a photo */
 .or-marks-panel{--pad:24px;position:absolute;inset:0;background:#092847}
 .or-marks-panel::before{inset:0;margin:auto}
+/* A row of marks under text starts level with the text */
+.or-marks-row::before{left:0;right:auto}
 /* Beside a text section on wide screens, three rows under it on narrow ones */
 .or-marks-aside{flex:1 1 100%;height:calc(2*var(--step-y) + var(--mark-h));margin-bottom:48px}
 @media (min-width:1000px){.or-marks-aside{flex:0 0 calc(6*var(--step-x) + var(--mark-w));height:auto;margin-bottom:0}}
+@media (max-width:999px){.or-marks-aside::before{left:0;right:auto}}
