@@ -134,8 +134,10 @@ function seedBlock(b) {
 export const personHref = (slug) => `/people/${slug}/`;
 const external = (u) => /^https?:\/\//.test(u || '');
 
-// Toch, 22 December 2026; the address in Website settings, once filled in, takes its place
-const HQ_ADDRESS = 'Eden Square Complex,\nChiromo Road, Westlands,\nNairobi, Kenya';
+// Toch, 22 December 2026; the address in Website settings, once filled in, takes its place. It shows beside
+// "Nairobi, Kenya" in the hubs list on the contact page (29 December 2026), so it does not repeat the city and country.
+const HQ_CITY = 'Nairobi';
+const HQ_ADDRESS = 'Eden Square Complex,\nChiromo Road, Westlands';
 
 export function site(c) {
   return {
@@ -478,7 +480,7 @@ export function recipients(c) {
 }
 
 export function hubsList(c) {
-  return c.hubs.map((h) => ({ city: h.city, country: h.country }));
+  return c.hubs.map((h) => ({ city: h.city, country: h.country, address: h.city === HQ_CITY ? site(c).address.trim() : '' }));
 }
 
 // ---------------------------------------------------------------- Global South DPI Learning Network
