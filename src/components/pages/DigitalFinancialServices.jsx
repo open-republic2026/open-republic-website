@@ -40,7 +40,7 @@ const CLIENTS = [
   'Digital lenders', 'Fintechs', 'Mobile money and telecoms operators', 'Development partners and funders',
 ];
 
-export default function DigitalFinancialServices({ experience, insights, lead }) {
+export default function DigitalFinancialServices({ experience, latest, lead }) {
   return (
     <PracticePage
       practice="dfs"
@@ -51,7 +51,7 @@ export default function DigitalFinancialServices({ experience, insights, lead })
       services={{ title: 'From a first savings account to a market that protects its customers', groups: SERVICES }}
       examples={{ title: 'What our seven workstreams look like in digital financial services', rows: EXAMPLES }}
       clients={{ title: 'Banks, fintechs, insurers, regulators and their partners', items: CLIENTS }}
-      evidence={{ title: 'Digital financial services experience and insights', all: 'See all digital financial services experience' }}
+      evidence={{ title: 'Digital financial services experience', all: 'See all digital financial services experience' }}
       joined={{
         title: 'How digital financial services connects to our other practices',
         links: [
@@ -64,7 +64,7 @@ export default function DigitalFinancialServices({ experience, insights, lead })
       person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}
       bio="Chinonso leads our digital financial services practice and our strategy workstream. He has five years of experience advising fintechs, banks, telecommunications operators and payment switches in Nigeria and Ethiopia. His work includes customer experience at FirstBank and United Capital, the product development lifecycle of the fintech infrastructure provider eTranzact, and MTN Nigeria's information technology strategy, including its mobile money business. Based in Lagos."
       experience={experience}
-      insights={insights}
+      latest={latest}
       lead={lead}
     />
   );

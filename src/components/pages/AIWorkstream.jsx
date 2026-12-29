@@ -3,6 +3,7 @@
 // clients, and the role AI will play in payments, identity and digital public infrastructure as a whole.
 import React from 'react';
 import { NAVY, SUNSET, SUN, MIST, LAGOON, LEAF, SKY, Page, Hero, Section, ListPanel, Steps, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 
 const INSTITUTION = [
   ['AI strategy', 'Where AI pays for itself, what comes first and the business case'],
@@ -36,7 +37,7 @@ const APPROACH = [
   { title: 'Scale and hand over', text: 'Roll-out with oversight, and knowledge transfer to your team.', colour: SUN },
 ];
 
-export default function AIWorkstream({ ethiopia = false, firstbank = false }) {
+export default function AIWorkstream({ ethiopia = false, firstbank = false, experience = [], latest = [] }) {
   return (
     <Page>
       <Hero
@@ -90,6 +91,8 @@ export default function AIWorkstream({ ethiopia = false, firstbank = false }) {
       <Section id="approach" kicker="How we work" title="From readiness to responsible scale">
         <Steps items={APPROACH} />
       </Section>
+
+      <ExperienceSection title="AI projects our specialists have worked on" projects={experience} latest={latest} allHref="/experience/?ws=AI" allLabel="See all AI experience" />
 
       <WorkstreamStrip current="Artificial intelligence" />
       <Band text="Thinking about AI in your organisation or your market?" />

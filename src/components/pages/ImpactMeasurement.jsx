@@ -40,7 +40,7 @@ const APPROACH = [
     outputs: ['Midterm and final evaluations', 'Impact evaluations', 'Reports for funders and the public'] },
 ];
 
-export default function ImpactMeasurement({ experience = [] }) {
+export default function ImpactMeasurement({ experience = [], latest = [] }) {
   return (
     <Page>
       <Hero
@@ -92,7 +92,7 @@ export default function ImpactMeasurement({ experience = [] }) {
         <Steps items={APPROACH} />
       </Section>
 
-      <ExperienceSection title="Impact measurement our specialists have led" projects={experience} allHref="/experience/?ws=Impact%20measurement" allLabel="See all impact measurement experience" />
+      <ExperienceSection title="Impact measurement our specialists have led" projects={experience} latest={latest} allHref="/experience/?ws=Impact%20measurement" allLabel="See all impact measurement experience" />
 
       <WorkstreamStrip current="Impact measurement" />
       <Band text="Need to show what your programme or product has changed?" />

@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ResearchInsight from '../../components/pages/ResearchInsight.jsx';
-import { loadContent, practiceLead, projectRows } from '../../lib/content.js';
+import { loadContent, practiceLead, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const experience = projectRows(c, ['siips-2026', 'absa-mauritius-business-banking', 'gsma-open-banking', 'king-price-insurance-sizing', 'fsca-banking-competition', 'standard-bank-trade-barometer']);
+const latest = latestRows(c);
 ---
 <Base title="Research and insight" description="Market studies, diagnostics, surveys and data analysis on payments, digital finance, identity, digital government and the open economy, for public decisions and business ones." active="what">
-  <ResearchInsight client:load experience={experience} lead={practiceLead(c, "monica-fluke")} />
+  <ResearchInsight client:load experience={experience} latest={latest} lead={practiceLead(c, "monica-fluke")} />
 </Base>

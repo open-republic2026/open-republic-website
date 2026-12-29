@@ -1,10 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AIWorkstream from '../../components/pages/AIWorkstream.jsx';
-import { loadContent } from '../../lib/content.js';
+import { loadContent, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const published = (slug) => (c.projects || []).some((p) => p.slug === slug);
+const experience = projectRows(c, ['namclear-4ir-ai-readiness', 'firstbank-cx-ai-platform', 'ai4d-midterm-evaluation']);
+const latest = latestRows(c);
 ---
 <Base title="Artificial intelligence" description="Artificial intelligence (AI) strategy and implementation support, and the role of AI across payments, identity and the wider digital economy." active="what">
-  <AIWorkstream ethiopia={published('ethiopia-ndps-2')} firstbank={published('firstbank-cx-ai-platform')} />
+  <AIWorkstream experience={experience} latest={latest} ethiopia={published('ethiopia-ndps-2')} firstbank={published('firstbank-cx-ai-platform')} />
 </Base>

@@ -50,7 +50,7 @@ const INSTITUTIONS = [
   'Development partners and funders',
 ];
 
-export default function Inclusion({ lead, experience = [], insights = [] }) {
+export default function Inclusion({ lead, experience = [], latest = [] }) {
   return (
     <Page>
       <Hero
@@ -126,7 +126,7 @@ export default function Inclusion({ lead, experience = [], insights = [] }) {
         </div>
       </Section>
 
-      <ExperienceSection title="Inclusion work our specialists have led" projects={experience} insights={insights} insightsLink allHref="/experience/?ws=Inclusion" allLabel="See all inclusion experience" />
+      <ExperienceSection title="Inclusion work our specialists have led" projects={experience} latest={latest} allHref="/experience/?ws=Inclusion" allLabel="See all inclusion experience" />
 
       <LeadBlock
         person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}

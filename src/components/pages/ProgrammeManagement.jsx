@@ -10,6 +10,7 @@ import {
   NAVY, DEEP, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, MUTED, LINE, ON_NAVY, WRAP, CHIP, kicker, H2, LEAD,
   Page, Hero, Section, Badge, Chevron, Tick, Mark, Arrow, MoreLink, WorkstreamStrip, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 
 const STAGES = [
   { n: '01', colour: SKY, title: 'Diagnose', text: 'Know where you stand and what the programme has to solve.',
@@ -102,7 +103,7 @@ const AUDIENCES = [
     link: ['All programme management experience', '/experience/?ws=Programme%20management'] },
 ];
 
-export default function ProgrammeManagement({ lead }) {
+export default function ProgrammeManagement({ lead, experience = [], latest = [] }) {
   return (
     <Page>
       <Hero
@@ -270,6 +271,8 @@ export default function ProgrammeManagement({ lead }) {
           </div>
         </div>
       </Section>
+
+      <ExperienceSection title="Programmes our specialists have helped deliver" projects={experience} latest={latest} allHref="/experience/?ws=Programme%20management" allLabel="See all programme management experience" />
 
       <LeadBlock
         person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}

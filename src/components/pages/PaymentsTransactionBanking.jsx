@@ -39,7 +39,7 @@ const CLIENTS = [
   'Card schemes', 'Money transfer operators', 'Development partners and funders',
 ];
 
-export default function PaymentsTransactionBanking({ experience, insights, lead }) {
+export default function PaymentsTransactionBanking({ experience, latest, lead }) {
   return (
     <PracticePage
       practice="pay"
@@ -50,7 +50,7 @@ export default function PaymentsTransactionBanking({ experience, insights, lead 
       services={{ title: "From the national payment system to a company's bank account", groups: SERVICES }}
       examples={{ title: 'What our seven workstreams look like in payments and transaction banking', rows: EXAMPLES }}
       clients={{ title: 'Public institutions, banks, payment companies and their partners', items: CLIENTS }}
-      evidence={{ title: 'Payments experience and insights', all: 'See all payments experience' }}
+      evidence={{ title: 'Payments experience', all: 'See all payments experience' }}
       joined={{
         title: 'How payments connects to our other practices',
         links: [
@@ -63,7 +63,7 @@ export default function PaymentsTransactionBanking({ experience, insights, lead 
       person={{ slug: 'judith-mwangoe', name: 'Judith Mwangoe', title: 'Principal' }}
       bio="Judith leads our payments and transaction banking practice. She has 15 years of experience in payment technology, instant payments and digital financial services, from running bank payment switches to designing regional payment infrastructure. She led the industry-wide rollout of PesaLink, Kenya's instant payment system, and has directed technical assistance on regional payment infrastructure across West Africa. Based in Nairobi."
       experience={experience}
-      insights={insights}
+      latest={latest}
       lead={lead}
     />
   );

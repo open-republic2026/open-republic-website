@@ -1,27 +1,35 @@
-// The experience section of a practice or workstream page: a heading, the projects (and any articles) as lines, and a
-// button to the full list. It follows "Latest from our specialists" on the homepage and the rows of the Experience page
-// (Toch, 29 December 2026: "everything should align"). Before, these sections were cards.
-// projects: projectRows() in lib/content.js; insights: insightRows(). Neither returns anything unpublished.
+// The experience part of every practice and workstream page: the projects as lines with a button to the full list, then
+// the latest stories under the homepage's own heading, "Latest from our specialists". Same light list as the homepage,
+// same rows as the Experience page (Toch, 29 December 2026: "everything should align", "add this for all workstreams and
+// practices"). Before, these sections were cards.
+// projects: projectRows() in lib/content.js; latest: latestRows(). Neither returns anything unpublished, and a part with
+// nothing to show is left out (Identity has no published project yet).
 // showing: what stands under the years, 'practice' on a workstream page and 'workstreams' on a practice page.
 import React from 'react';
 import { ProjectRow } from './ProjectRows.jsx';
-import { NewsRow } from '../news/NewsRows.jsx';
+import NewsRows from '../news/NewsRows.jsx';
 
-export default function ExperienceSection({ title, projects = [], insights = [], showing = 'practice', allHref, allLabel, insightsLink = false }) {
-  if (!projects.length && !insights.length) return null;
+export default function ExperienceSection({ title, projects = [], latest = [], showing = 'practice', allHref, allLabel }) {
   return (
-    <section id="experience" className="nw nw-exp">
-      <div className="nw-wrap nw-light">
-        <h2>{title}</h2>
-        <ul className="nw-rows">
-          {projects.map((p) => <ProjectRow key={p.slug} project={p} headingLevel={3} showing={showing} />)}
-          {insights.map((it) => <NewsRow key={it.slug} item={it} headingLevel={3} />)}
-        </ul>
-        <div className="nw-actions">
-          <a href={allHref} className="nw-btn">{allLabel}</a>
-          {insightsLink && <a href="/insights/" className="nw-btn">See all news and insights</a>}
-        </div>
-      </div>
-    </section>
+    <>
+      {projects.length > 0 && (
+        <section id="experience" className="nw nw-exp">
+          <div className="nw-wrap nw-light">
+            <h2>{title}</h2>
+            <ul className="nw-rows">{projects.map((p) => <ProjectRow key={p.slug} project={p} headingLevel={3} showing={showing} />)}</ul>
+            <a href={allHref} className="nw-btn">{allLabel}</a>
+          </div>
+        </section>
+      )}
+      {latest.length > 0 && (
+        <section id="latest" className="nw nw-exp">
+          <div className="nw-wrap nw-light">
+            <h2>Latest from our specialists</h2>
+            <NewsRows items={latest} headingLevel={3} />
+            <a href="/insights/" className="nw-btn">See all news and insights</a>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

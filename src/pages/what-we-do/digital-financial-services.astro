@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import DigitalFinancialServices from '../../components/pages/DigitalFinancialServices.jsx';
-import { loadContent, practiceLead, projectRows } from '../../lib/content.js';
+import { loadContent, practiceLead, projectRows, latestRows } from '../../lib/content.js';
 const c = await loadContent();
 const experience = projectRows(c, ['rwanda-savings-groups', 'kenya-shared-agent-network', 'king-price-insurance-sizing', 'warehouse-receipt-financing']);
+const latest = latestRows(c, { practice: 'dfs' });
 ---
 <Base title="Digital financial services" description="Credit, savings and insurance that people can reach, afford and trust: support for banks, fintechs, insurers, mobile money providers and the regulators that oversee them." active="what">
-  <DigitalFinancialServices client:load experience={experience} lead={practiceLead(c, "chinonso-ezebuiro")} />
+  <DigitalFinancialServices client:load experience={experience} latest={latest} lead={practiceLead(c, "chinonso-ezebuiro")} />
 </Base>
