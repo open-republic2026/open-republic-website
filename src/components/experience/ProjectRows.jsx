@@ -4,10 +4,10 @@
 // ones in news/NewsRows.jsx.
 import React from 'react';
 
-// showing: 'practice' or 'workstreams', the line under the years
+// showing: 'practice', 'workstreams' or 'role' (the person's own, on a profile), the line under the years
 export function ProjectRow({ project: p, headingLevel = 2, showing = 'practice' }) {
   const Title = `h${headingLevel}`;
-  const kinds = showing === 'workstreams' ? p.workstreams : [p.practiceLabel];
+  const kinds = { workstreams: p.workstreams, role: [p.role] }[showing] || [p.practiceLabel];
   return (
     <li className="nw-row">
       <div className="nw-row-meta">
