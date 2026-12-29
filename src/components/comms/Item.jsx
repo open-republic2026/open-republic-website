@@ -1,12 +1,14 @@
 // One newsletter issue in Comms: the email exactly as Brevo will send it, the page as the website will show it, the
 // checks, what happened so far (edits, comments, approval), and the buttons the person's role allows.
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, go, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural, Avatar } from './ui.jsx';
+import { api, go, ago, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural } from './ui.jsx';
+import { listWith } from '../../lib/comms/steps.js';
 import PagePreview from './PagePreview.jsx';
+import { ApprovalCard, PassDialog, SkipTick, approveLabel, waitingText } from './Steps.jsx';
 
 const WHAT = {
   edited: 'edited', comment: 'commented', changes: 'asked for changes', aside: 'set it aside', restore: 'brought it back',
-  approved: 'approved it', published: 'published the page', sent: 'sent the email', scheduled: 'scheduled the email',
+  leadok: 'approved it as its lead', approved: 'gave the final approval', published: 'published the page', sent: 'sent the email', scheduled: 'scheduled the email',
   unscheduled: 'stopped the schedule', 'email-failed': 'tried to send the email; it did not go', lead: 'changed the lead',
 };
 
@@ -19,6 +21,7 @@ export default function Item({ id, viewer, onChanged }) {
   const [notice, setNotice] = useState(() => {
     const saved = parseHash().params.get('saved');
     return saved === '1' ? { text: 'Saved. The email in Brevo and the draft page now have your changes.' }
+      : saved === 'back' ? { text: 'Saved. Its lead had approved it before this change, so it is back with them to approve.' }
       : saved === 'same' ? { text: 'Nothing had changed, so nothing was saved.' } : null;
   });
   const [busy, setBusy] = useState('');
@@ -32,6 +35,7 @@ export default function Item({ id, viewer, onChanged }) {
     setBusy(op);
     const r = await api(op, { method: 'POST', body: { id, ...body } });
     setBusy('');
+    if (r.data.conflict) await load(); // show the version it has now
     if (!r.ok) return { error: r.data.error || 'That did not work. Please try again.' };
     await load();
     onChanged();
@@ -39,16 +43,17 @@ export default function Item({ id, viewer, onChanged }) {
     return { ok: true, data: r.data };
   };
 
-  if (error) return <div className="pa-stack"><a className="pa-back" href="#/">All newsletters</a><p className="pa-note pa-note-warn" role="alert">{error}</p></div>;
+  if (error) return <div className="pa-stack"><a className="pa-back" href="#/">← Back to the list</a><p className="pa-note pa-note-warn" role="alert">{error}</p></div>;
   if (!item) return <div className="pa-loading" role="status">Loading the issue…</div>;
   const a = item.allow;
+  const ap = item.approval;
   const warn = item.checks.filter((c) => c.level !== 'ok');
   const c = item.campaign;
   const subscribers = c?.listSize != null ? plural(c.listSize, 'subscriber', 'subscribers') : 'subscribers';
 
   return (
     <div className="pa-stack">
-      <a className="pa-back" href={item.state === 'aside' ? '#/aside' : ['review', 'changes'].includes(item.state) ? '#/' : '#/done'}>← All newsletters</a>
+      <a className="pa-back" href={item.state === 'aside' ? '#/aside' : ['review', 'changes'].includes(item.state) ? '#/' : '#/done'}>← Back to the list</a>
       <div className="cm-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '900px' }}>
           <p className="cm-row-k"><Masthead item={item} /><span>{item.weekly ? `Issue ${item.issue || '?'} · ${item.period}` : 'Pilot issue'}</span></p>
@@ -56,7 +61,8 @@ export default function Item({ id, viewer, onChanged }) {
           <p className="cm-head-m"><StatePill state={item.state} text={item.stateText} />
             <span>{item.state === 'scheduled' ? `The email goes ${fmtWhen(c?.scheduledAt)} (Kenya time).`
               : item.state === 'sent' ? `Sent ${fmtWhen(c?.sentDate)} to ${subscribers}.`
-                : ['review', 'changes'].includes(item.state) ? `${item.name} usually goes out on ${item.day}s.` : ''}
+                : item.state === 'review' ? `${waitingText(ap)} ${item.name} usually goes out on ${item.day}s.`
+                  : item.state === 'changes' ? `${item.name} usually goes out on ${item.day}s.` : ''}
               {item.approvedBy ? ` Approved by ${item.approvedBy} on ${fmtDay(item.approvedAt)}.` : ''}</span></p>
         </div>
       </div>
@@ -65,8 +71,8 @@ export default function Item({ id, viewer, onChanged }) {
 
       {(a.approve || a.approveBlocked || a.edit || a.changes || a.test || a.send || a.unschedule || a.restore) ? (
         <div className="cm-actions" role="group" aria-label="What you can do">
-          {a.approve ? <button type="button" className="pa-btn" onClick={() => setDialog('approve')}>Approve and publish</button> : null}
-          {a.approveBlocked ? <span className="cm-blocked">Fix the red check before approving.</span> : null}
+          {a.approve && !ap.skips.length ? <button type="button" className="pa-btn" onClick={() => setDialog('approve')}>{approveLabel(ap)}</button> : null}
+          {a.approveBlocked ? <span className="cm-blocked">Fix what is marked red under Checks, then it can be approved.</span> : null}
           {a.send ? <button type="button" className="pa-btn" onClick={() => setDialog('send')}>Send the email</button> : null}
           {a.edit ? <a className="pa-btn pa-btn-ghost" href={`#/item/${id}/edit`}>Edit</a> : null}
           {a.test ? <button type="button" className="pa-btn pa-btn-ghost" disabled={busy === 'test'} onClick={async () => {
@@ -74,6 +80,7 @@ export default function Item({ id, viewer, onChanged }) {
             if (r.error) setNotice({ text: r.error, warn: true });
           }}>{busy === 'test' ? 'Sending…' : 'Email me a test'}</button> : null}
           {a.changes ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setDialog('changes')}>Ask for changes</button> : null}
+          {a.approve && ap.skips.length ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setDialog('approve')}>{approveLabel(ap)}</button> : null}
           {a.unschedule ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setDialog('unschedule')}>Stop the scheduled email</button> : null}
           {a.restore ? <button type="button" className="pa-btn" onClick={() => act('note', { what: 'restore' }, { text: 'It is back on the list to approve.' })}>Bring it back to approve</button> : null}
           {a.aside ? <button type="button" className="pa-linkbtn pa-danger" onClick={() => setDialog('aside')}>Set aside</button> : null}
@@ -109,7 +116,9 @@ export default function Item({ id, viewer, onChanged }) {
         </section>
 
         <aside className="pa-stack" aria-label="About this issue">
-          <LeadCard item={item} onChange={() => setDialog('lead')} />
+          <ApprovalCard item={item} onLead={a.lead ? () => setDialog('lead') : null}>
+            <p className="pa-hint">{ap.lead ? `${ap.lead.name} signs it${item.lead.own ? `. ${item.name} is usually led by ${item.newsletterLead || 'nobody'}` : ''}.` : ''}</p>
+          </ApprovalCard>
           <section className="pa-card">
             <div className="pa-card-h"><h2 className="pa-h2">Checks</h2><span className="pa-muted" style={{ fontSize: '14px' }}>{warn.length ? plural(warn.length, 'thing', 'things') + ' to look at' : 'All clear'}</span></div>
             <ul className="cm-checks">{item.checks.map((k, i) => <li key={i} data-level={k.level}><span className="cm-check-i" aria-label={k.level === 'ok' ? 'Fine' : k.level === 'stop' ? 'Must fix' : 'Look at this'} />{k.text}</li>)}</ul>
@@ -126,8 +135,10 @@ export default function Item({ id, viewer, onChanged }) {
         </aside>
       </div>
 
-      {dialog === 'approve' ? <ApproveDialog item={item} warn={warn} onClose={() => setDialog('')} onDone={async (body) => {
-        const r = await act('approve', body, (d) => ({ text: d.warning || (body.email === 'now' ? `Approved. The page is published (it shows on the website in a few minutes) and the email is on its way to ${subscribers}.` : body.email === 'schedule' ? `Approved. The page is published and the email goes ${fmtWhen(body.at)} (Kenya time).` : 'Approved. The page is published. Send the email from here when you are ready.'), warn: !!d.warning }));
+      {dialog === 'approve' && a.approve && !ap.publishes ? <PassDialog ap={ap} what="Nothing is published or sent" onClose={() => setDialog('')}
+        onDone={(note) => act('approve', { rev: item.rev, note }, (d) => ({ text: `Approved. It is with ${listWith(d.to, 'or')} now for the final approval${d.sent ? '' : ', but the email did not go: tell them yourself'}.`, warn: !d.sent }))} /> : null}
+      {dialog === 'approve' && a.approve && ap.publishes ? <ApproveDialog item={item} warn={warn} onClose={() => setDialog('')} onDone={async (body) => {
+        const r = await act('approve', { ...body, rev: item.rev }, (d) => ({ text: d.warning || (body.email === 'now' ? `Approved. The page is published (it shows on the website in a few minutes) and the email is on its way to ${subscribers}.` : body.email === 'schedule' ? `Approved. The page is published and the email goes ${fmtWhen(body.at)} (Kenya time).` : 'Approved. The page is published. Send the email from here when you are ready.'), warn: !!d.warning }));
         if (r.ok) setDialog('');
         return r;
       }} /> : null}
@@ -136,7 +147,8 @@ export default function Item({ id, viewer, onChanged }) {
         if (r.ok) setDialog('');
         return r;
       }} /> : null}
-      {dialog === 'changes' ? <NoteDialog title="Ask for changes" label="What should change?" button="Ask for changes" required onClose={() => setDialog('')}
+      {dialog === 'changes' ? <NoteDialog title="Ask for changes" label="What should change?" button="Ask for changes" required
+        lead={ap.lead?.access && !ap.lead.you ? `${ap.lead.name}, its lead, gets an email with your note, and approves it again once the changes are made.` : 'Anyone who can edit it can make them. It then waits for approval again.'} onClose={() => setDialog('')}
         onDone={(note) => act('note', { what: 'changes', note }, { text: 'Marked as needing changes. It stays on the list to approve.' })} /> : null}
       {dialog === 'lead' ? <LeadDialog item={item} onClose={() => setDialog('')}
         onDone={(person) => act('lead', { person }, (d) => (d.unchanged ? null : { text: 'The lead has changed for this issue.' }))} /> : null}
@@ -159,7 +171,7 @@ function EmailFrame({ html, width }) {
   );
 }
 
-function Activity({ item, viewer, onPost }) {
+export function Activity({ item, viewer, onPost, what = WHAT, first }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -177,34 +189,12 @@ function Activity({ item, viewer, onPost }) {
         <ol className="cm-history">
           {item.history.map((h) => (
             <li key={h._key} data-what={h.what}>
-              <p><strong>{h.name || h.by}</strong> {WHAT[h.what] || h.what} <span className="pa-muted">· {fmtWhen(h.at)}</span></p>
+              <p><strong>{h.name || h.by}</strong> {what[h.what] || h.what} <time dateTime={h.at} title={`${fmtWhen(h.at)}, Kenya time`}>{ago(h.at)}</time></p>
               {h.note ? <p className={h.what === 'comment' || h.what === 'changes' ? 'cm-quote' : 'pa-muted'}>{h.note}</p> : null}
             </li>
           ))}
-          <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <span className="pa-muted">· {fmtDay(item.date)}</span></p></li>
+          {first !== undefined ? first : <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <time dateTime={item.date}>{fmtDay(item.date)}</time></p></li>}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-// Who leads this issue: they write, review and approve it; a comms manager or owner can step in
-function LeadCard({ item, onChange }) {
-  const l = item.lead;
-  const names = item.backups.map((b) => `${b.name} (${b.role})`);
-  const or = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
-  return (
-    <section className="pa-card cm-lead" aria-labelledby="cm-lead-h">
-      <div className="pa-card-h"><h2 className="pa-h2" id="cm-lead-h">Lead</h2>{item.allow.lead ? <button type="button" className="pa-linkbtn" onClick={onChange}>Change</button> : null}</div>
-      <div className="pa-card-b">
-        {l ? (
-          <div className="cm-lead-p">
-            <Avatar person={l} size={48} />
-            <p><strong>{l.name}</strong>{item.yours ? <span className="pa-chip cm-you">You</span> : null}<span className="cm-sub">{l.title}{l.own ? ` · for this issue (${item.name}'s lead is ${item.newsletterLead || 'not set'})` : ` · leads ${item.name}`}</span></p>
-          </div>
-        ) : <p className="pa-hint">{item.name} has no lead.</p>}
-        <p className="pa-hint">{l ? `${l.name.split(' ')[0]} reviews and approves it.` : 'A comms manager or owner approves it.'}{l && or ? ` If ${l.name.split(' ')[0]} is away, ${or} can approve it instead.` : ''}</p>
-        {l && !l.access ? <p className="pa-note pa-note-warn">{l.name.split(' ')[0]} cannot sign in to Comms yet. An owner can give access on the Team page.</p> : null}
       </div>
     </section>
   );
@@ -226,7 +216,7 @@ function LeadDialog({ item, onClose, onDone }) {
   return (
     <Dialog title="Who leads this issue?" onClose={onClose}>
       <form className="cm-form" onSubmit={submit}>
-        <p className="pa-hint">The lead reviews and approves the issue. This changes it for this issue only; the Team page sets each newsletter's lead.</p>
+        <p className="pa-hint">The lead signs the issue and approves it first. This changes it for this issue only; the Team page sets each newsletter's lead.</p>
         <label className="pa-field" htmlFor="cm-lead-pick">Lead
           <select id="cm-lead-pick" className="pa-input" value={pick} onChange={(e) => setPick(e.target.value)} disabled={!people}>
             <option value="">{item.name}'s lead{item.newsletterLead ? ` (${item.newsletterLead})` : ''}</option>
@@ -251,22 +241,25 @@ function ApproveDialog({ item, warn, later, onClose, onDone }) {
   const [time, setTime] = useState(slot.time);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [instead, setInstead] = useState(false);
+  const skips = later ? [] : item.approval.skips;
   const n = c?.listSize;
   const who = n != null ? plural(n, 'subscriber', 'subscribers') : 'the subscribers';
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setErr('');
-    const r = await onDone({ email, at: email === 'schedule' ? fromKenya(date, time) : '' });
+    const r = await onDone({ email, at: email === 'schedule' ? fromKenya(date, time) : '', ...(skips.length ? { instead } : {}) });
     setBusy(false);
     if (r?.error) setErr(r.error);
   };
   const label = later ? (email === 'now' ? `Send to ${who} now` : 'Schedule the email')
     : email === 'now' ? `Approve, publish and send to ${who}` : email === 'schedule' ? 'Approve, publish and schedule' : 'Approve and publish the page';
   return (
-    <Dialog title={later ? 'Send the email' : 'Approve and publish'} onClose={onClose} wide>
+    <Dialog title={later ? 'Send the email' : skips.length ? approveLabel(item.approval) : 'Approve and publish'} onClose={onClose} wide>
       <form onSubmit={submit} className="cm-form">
         {!later ? <p style={{ margin: 0 }}>Approving publishes the issue's page on open-republic.co (it shows once the website has rebuilt, in a few minutes){c ? ` and sends the email to ${who} of ${item.name}` : ''}.</p> : null}
+        <SkipTick skips={skips} checked={instead} onChange={setInstead} />
         {warn.length ? (
           <div className="pa-note pa-note-warn"><strong>{plural(warn.length, 'thing', 'things')} to look at first:</strong>
             <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>{warn.map((k, i) => <li key={i}>{k.text}</li>)}</ul></div>
@@ -290,7 +283,7 @@ function ApproveDialog({ item, warn, later, onClose, onDone }) {
         {email === 'none' && c ? <p className="pa-muted" style={{ margin: 0 }}>The email stays a draft in Brevo. Send or schedule it from this page later.</p> : null}
         {err ? <p className="pa-note pa-note-warn" role="alert">{err}</p> : null}
         <div className="cm-dialog-acts">
-          <button type="submit" className="pa-btn" disabled={busy}>{busy ? 'Working…' : label}</button>
+          <button type="submit" className="pa-btn" disabled={busy || (skips.length > 0 && !instead)}>{busy ? 'Working…' : label}</button>
           <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
         </div>
       </form>
@@ -298,7 +291,7 @@ function ApproveDialog({ item, warn, later, onClose, onDone }) {
   );
 }
 
-function NoteDialog({ title, label, button, lead, required, danger, noNote, onClose, onDone }) {
+export function NoteDialog({ title, label, button, lead, required, danger, noNote, onClose, onDone }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');

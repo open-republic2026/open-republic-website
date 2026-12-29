@@ -91,7 +91,7 @@ ok((await call('GET', 'item?id=../etc', { cookie: T })).status === 404, 'a malfo
 const add = (email, name, role, cookie = T) => call('POST', 'team', { cookie, body: { op: 'add', email, name, role } });
 r = await add('amina@open-republic.co', 'Amina', 'approver');
 ok(r.status === 200 && r.data.invited && /gave you access/.test(lastTo('amina@open-republic.co')?.subject || ''), 'adding someone emails them an invitation', r.data);
-ok(/as comms manager: approves every newsletter, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
+ok(/You are a comms manager, so you can see everything before it goes out, change it or ask for changes, give it the final approval and publish it/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do', lastTo('amina@open-republic.co').text);
 await add('eddie@open-republic.co', 'Eddie', 'editor');
 await add('vera@partner.org', 'Vera', 'viewer');
 await add('judith@open-republic.co', 'Judith Mwangoe', 'viewer');
@@ -100,12 +100,12 @@ ok((await add('bad', '', 'viewer')).status === 400, 'a bad address cannot be add
 ok((await add('x@y.org', '', 'boss')).status === 400, 'an unknown role is refused');
 r = await call('GET', 'team', { cookie: T });
 ok(r.data.members.length === 5 && r.data.members.find((m) => m.email === 'tochukwu@open-republic.co').fixed, 'the team lists five people, the permanent owner fixed', r.data.members);
-const leadName = (d, area) => d.leads.find((l) => l.area === area)?.person?.name;
+const leadName = (d, area) => d.practices.find((l) => l.newsletter?.area === area)?.person?.name;
 ok(leadName(r.data, 'payments') === 'Judith Mwangoe' && leadName(r.data, 'identity') === 'Ashish Chakrabarti' && leadName(r.data, 'egov') === 'Tochukwu Egesi' && leadName(r.data, 'openeconomy') === 'Monica Fluke',
-  'each newsletter starts with its practice lead (Toch, 22 Dec)', r.data.leads?.map((l) => [l.area, l.person?.name]));
-ok(r.data.leads.find((l) => l.area === 'payments').access === 'Viewer' && r.data.leads.find((l) => l.area === 'identity').access === '' && r.data.people.length === 7,
-  'the team page says which leads can sign in, and lists the website team to choose from', r.data.leads);
-ok(r.data.leads.find((l) => l.area === 'payments').person.email === 'judith@open-republic.co', 'a lead\'s address is their first name at open-republic.co');
+  'each newsletter starts with its practice lead (Toch, 22 Dec)', r.data.practices?.map((l) => [l.practice, l.person?.name]));
+ok(r.data.practices.find((l) => l.practice === 'pay').access === 'Viewer' && r.data.practices.find((l) => l.practice === 'id').access === '' && r.data.people.length === 7,
+  'the team page says which leads can sign in, and lists the website team to choose from', r.data.practices);
+ok(r.data.practices.find((l) => l.practice === 'pay').person.email === 'judith@open-republic.co', 'a lead\'s address is their first name at open-republic.co');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'remove', email: 'tochukwu@open-republic.co' } })).status === 400, 'the permanent owner cannot be removed');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'tochukwu@open-republic.co', role: 'viewer' } })).status === 400, 'the permanent owner keeps the owner role');
 ok(B.docs.get('comms.team')?._type === 'commsTeam', 'the team is kept in a private Sanity record (comms.team)');
@@ -122,16 +122,16 @@ ok((await add('z@y.org', '', 'viewer', A)).status === 403, 'only owners can add 
 r = await call('GET', 'team', { cookie: V });
 ok(r.status === 200 && r.data.members.find((m) => m.email === 'vera@partner.org').lastSignIn, 'everyone can see the team; sign-ins are recorded');
 
-// ---- The hourly email to approvers ----
+// ---- The hourly email to whoever approves first ----
 await digest();
 const ready = B.inbox.filter((m) => /to approve/i.test(m.subject || ''));
-ok(ready.length === 3 && ready.some((m) => m.to === 'tochukwu@open-republic.co') && ready.some((m) => m.to === 'amina@open-republic.co') && !ready.some((m) => /eddie|vera/.test(m.to)), 'the owner and comms manager hear about both issues, the editor and viewer do not', ready.map((m) => m.to));
-const toch2 = ready.find((m) => m.to === 'tochukwu@open-republic.co');
-ok(/2 newsletters to approve/.test(toch2.subject) && /comms\/"/.test(toch2.html) && /Judith Mwangoe leads it/.test(toch2.text), 'the email lists both, says who leads each, and links to Comms', toch2.subject);
+ok(ready.map((m) => m.to).sort().join() === 'amina@open-republic.co,judith@open-republic.co', 'each issue goes to one step: its lead, or the comms manager when the lead cannot sign in', ready.map((m) => m.to));
+const am1 = ready.find((m) => m.to === 'amina@open-republic.co');
+ok(/^To approve: Identity This Week/.test(am1.subject) && /Ashish Chakrabarti leads it but cannot sign in to Comms yet, so it comes straight to you/.test(am1.text), 'the comms manager hears why it came straight to them', am1.text);
 const jud = ready.find((m) => m.to === 'judith@open-republic.co');
-ok(jud && /^To approve: Moving Money/.test(jud.subject) && /You lead it/.test(jud.text) && /#\/item\/newsletter-payments-2026-12-14/.test(jud.html), 'the lead hears about her own newsletter only, with a link to it', jud?.subject);
+ok(jud && /^To approve: Moving Money/.test(jud.subject) && /You lead it/.test(jud.text) && /it goes to Amina \(comms manager\) for the final approval, and then it is published and sent/.test(jud.text) && /#\/item\/newsletter-payments-2026-12-14/.test(jud.html), 'the lead hears about her own newsletter only, with a link to it', jud?.subject);
 await digest();
-ok(B.inbox.filter((m) => /to approve/i.test(m.subject || '')).length === 3, 'the hourly run tells people only once per issue');
+ok(B.inbox.filter((m) => /to approve/i.test(m.subject || '')).length === 2, 'the hourly run tells people only once per issue');
 
 // ---- What each role can do ----
 r = await call('GET', 'item?id=' + MM, { cookie: V });
@@ -139,14 +139,15 @@ ok(!r.data.allow.edit && !r.data.allow.approve && r.data.allow.changes, 'a viewe
 ok((await call('POST', 'save', { cookie: V, body: { id: MM, issue: mm0.issueData } })).status === 403, 'a viewer cannot save');
 ok((await call('POST', 'approve', { cookie: V, body: { id: MM, email: 'now' } })).status === 403, 'a viewer cannot approve');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: 'Is the TerraPay figure right?' } })).status === 200, 'a viewer can comment');
+ok(lastTo('judith@open-republic.co').subject.startsWith('Comment on Moving Money') && /Is the TerraPay figure right/.test(lastTo('judith@open-republic.co').text), 'and the newsletter\'s lead gets it by email', lastTo('judith@open-republic.co').subject);
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'aside' } })).status === 403, 'a viewer cannot set an issue aside');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: '   ' } })).status === 400, 'an empty comment is refused');
 ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'comment', note: 'x' }, origin: 'https://evil.example' })).status === 403, 'a change from another site is refused');
 
-// ---- Leads: the newsletter's lead approves it, whatever their role; a comms manager or owner can step in ----
+// ---- Leads: the newsletter's lead approves it first, whatever their role; the comms manager then sends it ----
 r = await call('GET', 'item?id=' + MM, { cookie: J });
 ok(r.data.allow.approve && r.data.allow.edit && r.data.allow.aside && r.data.yours && r.data.lead.name === 'Judith Mwangoe', 'the lead (a viewer by role) can edit and approve her newsletter', r.data.allow);
-ok(r.data.backups.map((b) => b.name).join() === 'Tochukwu Egesi,Amina' && !r.data.allow.lead, 'the issue says who can step in; the lead cannot hand it to someone else', r.data.backups);
+ok(!r.data.approval.publishes && r.data.approval.stage === 'lead' && r.data.approval.final.map((b) => b.name).join() === 'Amina' && r.data.approval.backups.map((b) => b.name).join() === 'Tochukwu Egesi' && !r.data.allow.lead, 'the issue says who gives the final approval; the lead cannot hand it to someone else', r.data.approval);
 r = await call('GET', 'item?id=' + ITW, { cookie: J });
 ok(!r.data.allow.approve && !r.data.allow.edit && r.data.lead.name === 'Ashish Chakrabarti' && !r.data.lead.access, 'she cannot approve another newsletter; its lead has no access yet', r.data.lead);
 ok((await call('POST', 'note', { cookie: J, body: { id: ITW, what: 'aside' } })).status === 403, 'nor set it aside');
@@ -203,6 +204,12 @@ ok((await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, he
 ok((await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, pitch: [] } } })).status === 400, 'a story with no paragraphs is refused');
 r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: edit } });
 ok(r.status === 200 && r.data.unchanged, 'saving without changes changes nothing');
+// two people at once: the later save is stopped unless they choose to save over the other
+ok(mm0.rev && (await call('GET', 'item?id=' + MM, { cookie: E })).data.rev !== mm0.rev, 'every save makes a new version');
+r = await call('POST', 'save', { cookie: A, body: { id: MM, rev: mm0.rev, issue: { ...edit, headline_rest: 'from an old window' } } });
+ok(r.status === 409 && r.data.conflict && r.data.by === 'Eddie' && !c13.subject.includes('old window'), 'saving over someone else\'s newer issue is stopped, in the email too', r.data);
+r = await call('POST', 'approve', { cookie: A, body: { id: MM, rev: mm0.rev, email: 'now' } });
+ok(r.status === 409 && !B.docs.has(MM) && c13.status === 'draft', 'an issue that changed since it was opened is neither published nor sent', r.data);
 // a photo taken out goes from both
 const noPhoto = { ...edit, photo: null };
 r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: noPhoto } });
@@ -242,16 +249,39 @@ await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, photo:
 r = await call('GET', 'item?id=' + MM, { cookie: A });
 ok(r.data.state === 'review', 'an edit after a change request puts it back to waiting for approval', r.data.state);
 
-// ---- Approving with a scheduled email, stopping it, sending it ----
+// ---- The lead approves first; an editor's change sends it back; the comms manager asks for changes ----
+ok((await call('POST', 'approve', { cookie: A, body: { id: MM, email: 'now' } })).data.skips && !B.docs.has(MM) && c13.status === 'draft', 'the comms manager cannot send it past its lead without saying so');
+let k0 = B.inbox.length;
+r = await call('POST', 'approve', { cookie: J, body: { id: MM, email: 'now', note: 'Check the third item.' } });
+ok(r.status === 200 && r.data.passed && r.data.to.join() === 'Amina' && !B.docs.has(MM) && c13.status === 'draft', 'the lead approves: nothing is published or sent, whatever the request says', r.data);
+ok(B.inbox.length === k0 + 1 && lastTo('amina@open-republic.co').subject.startsWith('For final approval: Moving Money') && /Check the third item/.test(lastTo('amina@open-republic.co').text), 'the comms manager gets it, with the lead\'s note', lastTo('amina@open-republic.co').subject);
+ok((await call('POST', 'approve', { cookie: J, body: { id: MM, email: 'now' } })).status === 403, 'the lead cannot send it');
+ok((await call('POST', 'note', { cookie: V, body: { id: MM, what: 'changes', note: 'x' } })).status === 403, 'a viewer cannot send it back once the lead has approved it');
+r = await call('GET', 'items', { cookie: A });
+ok(r.data.waiting[0].id === MM && r.data.waiting[0].forYou && r.data.waiting[0].leadDone === 'Judith Mwangoe' && r.data.waiting[0].stateText === 'With the comms manager', 'it waits for the comms manager, first in the list', r.data.waiting.map((x) => [x.id, x.forYou, x.stateText]));
+r = await call('POST', 'save', { cookie: A, body: { id: MM, issue: { ...edit, preheader: 'The comms manager\'s line' } } });
+ok(r.status === 200 && !r.data.again && (await call('GET', 'item?id=' + MM, { cookie: A })).data.approval.stage === 'final', 'the comms manager edits it and keeps it');
+k0 = B.inbox.length;
+r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, preheader: 'An editor\'s line' } } });
+ok(r.data.again && B.inbox.slice(k0).map((m) => m.to).join() === 'judith@open-republic.co' && (await call('GET', 'item?id=' + MM, { cookie: A })).data.approval.stage === 'lead', 'an editor changes it: it is back with the lead', r.data);
+await call('POST', 'approve', { cookie: J, body: { id: MM } });
+k0 = B.inbox.length;
+await call('POST', 'note', { cookie: A, body: { id: MM, what: 'changes', note: 'Swap the first two items.' } });
+ok(B.inbox.slice(k0).map((m) => m.to).join() === 'judith@open-republic.co' && /Swap the first two items/.test(lastTo('judith@open-republic.co').text) && (await call('GET', 'items', { cookie: J })).data.waiting.find((x) => x.id === MM).forYou, 'the comms manager asks for changes: the lead hears, and it is theirs again', B.inbox.slice(k0).map((m) => [m.to, m.subject]));
+await call('POST', 'save', { cookie: J, body: { id: MM, issue: { ...edit, photo: { ...edit.photo, alt: 'Fruit stalls on a Nairobi street' } } } });
+await call('POST', 'approve', { cookie: J, body: { id: MM } });
+
+// ---- The final approval: a scheduled email, stopping it, sending it ----
 ok((await call('POST', 'approve', { cookie: A, body: { id: MM, email: 'schedule', at: inHours(0.05) } })).status === 400, 'a schedule less than 10 minutes ahead is refused');
 const at = inHours(20);
 r = await call('POST', 'approve', { cookie: A, body: { id: MM, email: 'schedule', at } });
-ok(r.status === 200 && !r.data.warning, 'the approver approves and schedules', r.data);
+ok(r.status === 200 && !r.data.warning, 'the comms manager approves and schedules', r.data);
+ok(/^Published: Moving Money/.test(lastTo('judith@open-republic.co').subject) && /The email goes .* \(Kenya time\)/.test(lastTo('judith@open-republic.co').text), 'and its lead hears when it goes', lastTo('judith@open-republic.co').text);
 ok(B.docs.has(MM) && !B.docs.has('drafts.' + MM) && B.docs.get(MM).title.startsWith('Safaricom and Airtel link'), 'approving publishes the edited page and removes the draft');
 ok(c13.status === 'queued' && c13.scheduledAt === new Date(at).toISOString(), 'the email is scheduled in Brevo', c13);
 r = await call('GET', 'item?id=' + MM, { cookie: A });
 ok(r.data.state === 'scheduled' && r.data.allow.unschedule && !r.data.allow.edit && !r.data.allow.approve, 'the issue shows as scheduled; it can no longer be edited', r.data.allow);
-ok(r.data.approvedBy === 'amina@open-republic.co' && r.data.history.some((h) => h.what === 'published') && r.data.history.some((h) => h.what === 'scheduled'), 'who approved, published and scheduled is recorded');
+ok(r.data.approvedBy === 'Judith Mwangoe and Amina' && r.data.history.some((h) => h.what === 'published') && r.data.history.some((h) => h.what === 'scheduled'), 'who approved, published and scheduled is recorded');
 ok((await call('POST', 'approve', { cookie: A, body: { id: MM, email: 'now' } })).status === 400, 'an issue cannot be approved twice');
 ok((await call('POST', 'save', { cookie: T, body: { id: MM, issue: edit } })).status === 404, 'an approved issue cannot be edited');
 r = await call('POST', 'unschedule', { cookie: A, body: { id: MM } });
@@ -259,6 +289,7 @@ ok(r.status === 200 && c13.status === 'draft' && !c13.scheduledAt, 'stopping the
 r = await call('GET', 'item?id=' + MM, { cookie: A });
 ok(r.data.state === 'website' && r.data.allow.send, 'it is then on the website only, ready to send', r.data.state);
 const before = B.inbox.length;
+ok((await call('POST', 'send', { cookie: J, body: { id: MM, email: 'now' } })).status === 403, 'only the comms manager or an owner sends it later');
 r = await call('POST', 'send', { cookie: A, body: { id: MM, email: 'now' } });
 ok(r.status === 200 && c13.status === 'sent' && B.inbox.slice(before).some((m) => m.kind === 'campaign' && /list 8/.test(m.to)), 'send now sends it to the list', r.data);
 r = await call('GET', 'items', { cookie: A });
@@ -286,7 +317,8 @@ ok(r.status === 502 && /Add amina@open-republic.co in Brevo/.test(r.data.error),
 r = await call('POST', 'test', { cookie: T, body: { id: ITW } });
 ok(r.status === 200 && lastTo('tochukwu@open-republic.co').kind === 'test', 'a test goes to the person who asked', r.data);
 B.fail.sendNow = 'Not enough email credits';
-r = await call('POST', 'approve', { cookie: T, body: { id: ITW, email: 'now' } });
+ok((await call('POST', 'approve', { cookie: T, body: { id: ITW, email: 'now' } })).data.skips, 'an owner cannot send it past the comms manager without saying so');
+r = await call('POST', 'approve', { cookie: T, body: { id: ITW, email: 'now', instead: true } });
 ok(r.status === 200 && /email did not go: Brevo 400: Not enough email credits/.test(r.data.warning) && B.docs.has(ITW), 'if Brevo refuses, the page is still published and the reason shown', r.data);
 r = await call('GET', 'item?id=' + ITW, { cookie: T });
 ok(r.data.state === 'email-failed' && r.data.allow.send, 'the issue says the email did not go, with a button to try again', r.data.state);

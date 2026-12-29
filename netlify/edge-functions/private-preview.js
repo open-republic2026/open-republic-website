@@ -36,6 +36,11 @@ async function sha256(text) {
 // Share pictures and icons, and the logo and fonts of the coming soon page: open to everyone (see above)
 const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png|images\/logo\/wordmark-white\.svg|fonts\/letter\/Montserrat-(Bold|Regular)\.ttf)$/;
 
+// Comms has its own sign-in, by a link sent to people on its team list, and shows nothing without it. Colleagues who are
+// invited have not opened the preview link, so the gate lets Comms through (29 December 2026): its page, its API, the
+// website's scripts, styles and fonts, and the cut marks. No page of the website is among them.
+const COMMS = /^\/(comms\/?|comms\/index\.html|api\/comms\/[a-z-]+|assets\/[\w.~-]+\.(js|css|woff2?)|images\/patterns\/cut-marks\.svg)$/;
+
 const TITLE = 'Open Republic | Digital economy development and transformation';
 const DESCRIPTION = 'Specialist professional services firm for digital economy development and transformation.';
 
@@ -90,7 +95,7 @@ export default async (request, context) => {
   if (Netlify.env.get('SITE_PUBLIC') === 'true') return;
 
   const url = new URL(request.url);
-  if (OPEN.test(url.pathname)) return;
+  if (OPEN.test(url.pathname) || COMMS.test(url.pathname)) return;
 
   const given = url.searchParams.get('access');
   if (given && (await sha256(given)) === KEY_HASH) {

@@ -1,13 +1,13 @@
 // Comms sign-in: an email address, then a link by email (no passwords). The answer is the same whether or not the
 // address has access, so the page never says who is on the team. Owners give access on the Team page.
 import React, { useState } from 'react';
-import { api, parseHash, SUN } from './ui.jsx';
+import { api, parseHash } from './ui.jsx';
 
 const POINTS = [
-  'Every newsletter the weekly tasks prepare waits here for a person to approve it',
-  'Read it as subscribers will get it, and as it will look on the website',
-  'Fix a word or a link once: the email and the page change together',
-  'Approve to publish the page and send the email, now or at a set time',
+  'Write blogs, reports and news, alone or with colleagues',
+  'The lead of the practice approves each one first',
+  'The comms manager sees everything before it goes out, and publishes it',
+  'Read every newsletter as subscribers will get it before it is sent',
 ];
 
 export default function SignIn() {
@@ -31,12 +31,12 @@ export default function SignIn() {
       <section className="pa-signin-side" aria-label="About Comms">
         <img src="/images/logo/wordmark-white.svg" alt="Open Republic" width="180" height="28" style={{ display: 'block' }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: 'auto' }}>
-          <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: SUN }}>Open Republic Comms</p>
-          <h1 style={{ margin: 0, fontSize: 'clamp(32px,3.6vw,48px)', lineHeight: 1.1, fontWeight: 700, color: '#fff', letterSpacing: '-.02em', maxWidth: '560px', textWrap: 'balance' }}>Nothing goes out until someone has read it</h1>
+          <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: '#C9D6E3' }}>Open Republic Comms</p>
+          <h1 style={{ margin: 0, fontSize: 'clamp(32px,3.6vw,48px)', lineHeight: 1.12, fontWeight: 500, color: '#fff', letterSpacing: '-.02em', maxWidth: '560px', textWrap: 'balance' }}>Everything we publish, read before it goes out</h1>
           <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '520px' }}>
             {POINTS.map((p) => (
               <li key={p} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '16px', lineHeight: 1.5 }}>
-                <svg width="10" height="17" viewBox="0 0 12 20" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><path d="M0 6.8L12 0V13.2L0 20Z" fill={SUN} /></svg>{p}
+                <svg width="10" height="17" viewBox="0 0 12 20" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><path d="M0 6.8L12 0V13.2L0 20Z" fill="#1A97D4" /></svg>{p}
               </li>
             ))}
           </ul>
@@ -55,7 +55,7 @@ export default function SignIn() {
           ) : (
             <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }} noValidate>
               <h2 className="pa-h1" style={{ fontSize: '30px' }}>Sign in to Comms</h2>
-              <p className="pa-lead">Enter your email and we will send you a link to sign in. No password needed.</p>
+              <p className="pa-lead">Enter your work email and we will send you a link to sign in. There is no password.</p>
               {state === 'expired' ? <p className="pa-note pa-note-warn" role="alert">That link has expired or no longer works. Enter your email and we will send you a new one.</p> : null}
               {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
               <label className="pa-field" htmlFor="cm-email">Email

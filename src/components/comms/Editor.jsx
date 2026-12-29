@@ -3,7 +3,8 @@
 // Brevo and the draft page in Sanity from them, with the same layout the weekly kit uses (src/lib/comms/newsletter.js),
 // so what is approved is exactly what was read here. Nothing is published or sent by saving.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { api, go, Masthead, Dialog } from './ui.jsx';
+import { api, go, ago, Masthead, Dialog, ConflictDialog, Field } from './ui.jsx';
+import { readKept, keep, forget } from './kept.js';
 import { PhotoCard } from './Photo.jsx';
 import { AREAS, NEWS, FORMATS, renderEmail, checks, titleOf, subjectOf, e as esc } from '../../lib/comms/newsletter.js';
 
@@ -88,19 +89,11 @@ function RichText({ value, onChange, label, id, rows = 5 }) {
   );
 }
 
-const Field = ({ label, children, hint, count, max }) => (
-  <label className="pa-field">
-    <span className="cm-label">{label}{count != null ? <span className={`cm-count${max && count > max ? ' cm-count-over' : ''}`}>{count}{max ? ` / ${max}` : ''}</span> : null}</span>
-    {children}
-    {hint ? <span className="pa-hint">{hint}</span> : null}
-  </label>
-);
-
 const blankItem = (cat, date) => ({ category: cat, date, title: '', source: '', url: '' });
 const blankEvent = () => ({ name: '', url: '', start: '', end: '', organiser: '', location: '', format: 'In person', note: '', ours: false });
 const blankProject = () => ({ name: '', client: '', country: '', status: '', update: '' });
 
-export default function Editor({ id, onSaved }) {
+export default function Editor({ id, viewer, onSaved }) {
   const [item, setItem] = useState(null);
   const [error, setError] = useState('');
   const [x, setX] = useState(null);
@@ -109,7 +102,10 @@ export default function Editor({ id, onSaved }) {
   const [saveErr, setSaveErr] = useState('');
   const [preview, setPreview] = useState({ html: '', w: 'desktop' });
   const [leaving, setLeaving] = useState(false);
-  const [restored, setRestored] = useState(false);
+  const [restored, setRestored] = useState(0);
+  const [rev, setRev] = useState('');
+  const [conflict, setConflict] = useState(null);
+  const who = viewer.email;
 
   useEffect(() => {
     api('item?id=' + encodeURIComponent(id)).then((r) => {
@@ -121,15 +117,16 @@ export default function Editor({ id, onSaved }) {
       d.events = (d.events || []).map((v) => ({ ...blankEvent(), ...v, end: v.end || '', organiser: v.organiser || '', location: v.location || '', format: v.format || '', note: v.note || '' }));
       d.projects = d.projects.map((p) => ({ ...blankProject(), ...p, client: p.client || '', country: p.country || '', status: p.status || '' }));
       const base = JSON.stringify(d);
-      const kept = keptDraft(id);
+      const kept = readKept(who, id);
       setItem(r.data); setOrig(base);
-      if (kept && kept.base === base && kept.x !== base) { setX(JSON.parse(kept.x)); setRestored(true); } else { forget(id); setX(d); }
+      // with the version they were made on: if someone has saved since, saving asks first
+      if (kept && kept.x !== base) { setX({ ...d, ...JSON.parse(kept.x) }); setRev(kept.rev || r.data.rev); setRestored(kept.at); } else { setX(d); setRev(r.data.rev); }
     });
-  }, [id]);
+  }, [id, who]);
 
   const dirty = x && JSON.stringify(x) !== orig;
   // unsaved changes are kept in this browser, so leaving the page by mistake loses nothing
-  useEffect(() => { if (x && orig) { if (dirty) keep(id, orig, JSON.stringify(x)); else forget(id); } }, [x, orig, dirty, id]);
+  useEffect(() => { if (x && orig) { if (dirty) keep(who, id, { rev, x: JSON.stringify(x) }); else forget(who, id); } }, [x, orig, rev, dirty, id, who]);
   useEffect(() => {
     if (!dirty) return undefined;
     const warn = (ev) => { ev.preventDefault(); ev.returnValue = ''; };
@@ -157,17 +154,18 @@ export default function Editor({ id, onSaved }) {
   const drop = (list, i) => setX((p) => ({ ...p, [list]: p[list].filter((_, j) => j !== i) }));
   const add = (list, row) => setX((p) => ({ ...p, [list]: [...p[list], row] }));
   const leave = () => { if (dirty) setLeaving(true); else go(`/item/${id}`); };
-  const discard = () => { forget(id); setX(JSON.parse(orig)); setLeaving(false); go(`/item/${id}`); };
+  const discard = () => { forget(who, id); setX(JSON.parse(orig)); setLeaving(false); go(`/item/${id}`); };
 
-  const save = async () => {
+  const save = async (over = false) => {
     setBusy(true); setSaveErr('');
-    const r = await api('save', { method: 'POST', body: { id, issue: toIssue(x) } });
+    const r = await api('save', { method: 'POST', body: { id, issue: toIssue(x), rev, over } });
     setBusy(false);
+    if (r.data.conflict) { setConflict(r.data); return; }
     if (!r.ok) { setSaveErr(r.data.error || 'The changes could not be saved.'); return; }
-    forget(id);
+    forget(who, id);
     setOrig(JSON.stringify(x));
     onSaved?.();
-    go(`/item/${id}?saved=${r.data.unchanged ? 'same' : '1'}`);
+    go(`/item/${id}?saved=${r.data.unchanged ? 'same' : r.data.again ? 'back' : '1'}`);
   };
 
   const title = titleOf(x);
@@ -181,11 +179,11 @@ export default function Editor({ id, onSaved }) {
         <div>
           <p className="cm-row-k"><Masthead item={item} /><span>{item.weekly ? `Issue ${item.issue || '?'} · ${item.period}` : 'Pilot issue'}</span></p>
           <h1 className="pa-h1">Edit this issue</h1>
-          <p className="pa-lead">Change any part, then save. The email in Brevo and the draft page on the website are both re-made from this form, so they stay the same.</p>
+          <p className="pa-lead">Change any part, then save. The email in Brevo and the draft page on the website are both made again from this form, so they stay the same.{item.undoes ? ` ${item.approval.leadDone.name} has approved this issue. If you change it, it goes back to them to approve again.` : ''}</p>
         </div>
       </div>
 
-      {restored ? <p className="pa-note" role="status">Your unsaved changes from before are back. Save them, or press Cancel to drop them.</p> : null}
+      {restored ? <p className="pa-note cm-restored" role="status"><span>What you changed and did not save is back, from {ago(new Date(restored).toISOString())}.</span> <button type="button" className="pa-linkbtn" onClick={() => setLeaving(true)}>Drop it</button></p> : null}
 
       <div className="cm-edit">
         <div className="cm-edit-form">
@@ -336,14 +334,15 @@ export default function Editor({ id, onSaved }) {
 
       <div className="cm-savebar" role="region" aria-label="Save">
         <div className="pa-wrap cm-savebar-in">
-          <p>{saveErr ? <strong className="cm-err" role="alert">{saveErr}</strong> : dirty ? 'Saving changes the email in Brevo and the draft page on the website. Nothing is published or sent until someone approves it.' : 'No changes yet.'}</p>
+          <p>{saveErr ? <strong className="cm-err" role="alert">{saveErr}</strong> : dirty ? 'Saving changes the email in Brevo and the draft page on the website. Nothing is published or sent until it has the final approval.' : 'No changes yet.'}</p>
           <div className="cm-dialog-acts">
             <button type="button" className="pa-btn pa-btn-ghost" onClick={leave}>{dirty ? 'Cancel' : 'Back to the issue'}</button>
-            <button type="button" className="pa-btn" disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : 'Save changes'}</button>
+            <button type="button" className="pa-btn" disabled={!dirty || busy} onClick={() => save()}>{busy ? 'Saving…' : 'Save changes'}</button>
           </div>
         </div>
       </div>
 
+      {conflict ? <ConflictDialog conflict={conflict} href={`#/item/${id}`} busy={busy} onClose={() => setConflict(null)} onOver={() => { setConflict(null); save(true); }} /> : null}
       {leaving ? (
         <Dialog title="Leave without saving?" onClose={() => setLeaving(false)}>
           <div className="cm-form">
@@ -358,11 +357,6 @@ export default function Editor({ id, onSaved }) {
     </div>
   );
 }
-
-const KEY = (id) => 'cm-edit-' + id;
-function keptDraft(id) { try { return JSON.parse(sessionStorage.getItem(KEY(id)) || 'null'); } catch { return null; } }
-function keep(id, base, x) { try { sessionStorage.setItem(KEY(id), JSON.stringify({ base, x })); } catch { /* storage off */ } }
-function forget(id) { try { sessionStorage.removeItem(KEY(id)); } catch { /* storage off */ } }
 
 // The form's values as the kit's issue (optional fields left out when empty)
 function toIssue(x) {
