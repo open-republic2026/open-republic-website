@@ -10,7 +10,7 @@ import seedInsights from '../data/seed/insights.json';
 import seedRoles from '../data/seed/roles.json';
 import seedSettings from '../data/seed/settings.json';
 import seedMentions from '../data/seed/mentions.json';
-import { PARTNER_GROUPS, PRACTICES } from './taxonomy.js';
+import { PARTNER_GROUPS, PERSON_PRACTICES, PRACTICES } from './taxonomy.js';
 import { PRACTICE } from './experience.js';
 import { NEWSLETTERS, newsletterHref } from './newsletters.js';
 
@@ -25,7 +25,7 @@ export const QUERY = `{
   "people": *[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc) {
     "slug": slug.current, name, firstName, kind, basedIn, memberLine, title, email, "hub": hub->city, "timeZone": hub->timeZone, "utcLabel": hub->utcLabel,
     "photo": photo.asset->url + "${IMG}", linkedin, bookingUrl, languages, "languagesText": array::join(languages, ", "),
-    practices, workstreams, expertise, intro, "bio": bio, education, countries, order
+    practices, workstreams, intro, "bio": bio, education, countries, order
   },
   "projects": *[_type == "project" && !(_id in path("drafts.**")) && cleared == true] | order(order asc, title asc) {
     "slug": slug.current, title, client, origin, practice, countries, years, workstreams,
@@ -166,6 +166,8 @@ export function workEmail(p) {
   return first ? `${first}@open-republic.co` : '';
 }
 
+// Every practice and workstream page sits at its name: /what-we-do/digital-government/
+const areaLink = (name) => ({ name, href: `/what-we-do/${name.toLowerCase().replace(/ /g, '-')}/` });
 export function personProfile(c, p) {
   const book = p.bookingUrl || '/contact/';
   return {
@@ -173,8 +175,12 @@ export function personProfile(c, p) {
     // Senior Advisors: no "Copy email" (empty address) and no "Schedule a meeting" (team: false)
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
-    tags: p.expertise || [], edu: p.education || [],
-    projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`,
+    edu: p.education || [],
+    // What they are allocated to in Sanity, each linked to its page. No areas of expertise (Toch, 29 December 2026:
+    // "Just show their practice, assigned practices, and workstreams").
+    practices: (p.practices || []).map((k) => PERSON_PRACTICES.find((x) => x.key === k)).filter(Boolean).map((x) => areaLink(x.title)),
+    workstreams: (p.workstreams || []).map(areaLink),
+    projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`, stories: staffStories(c, p),
     book, bookTarget: external(book) ? '_blank' : '_self',
   };
 }
@@ -215,8 +221,18 @@ export function latestRows(c, { practice = '', keep = [], max = practice ? 3 : 4
   const all = insightCards(c);
   const mine = all.filter((x) => !practice || x.practice === practice || (practice === 'dfs' && x.practice === 'pay' && x.typeLabel === KIND.newsletter[0]));
   const newest = mine.slice(0, max);
-  return [...newest, ...pick(all, keep).filter((x) => !newest.includes(x))]
-    .map(({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel }));
+  return [...newest, ...pick(all, keep).filter((x) => !newest.includes(x))].map(storyRow);
+}
+const storyRow = ({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel });
+// The stories on a profile (Toch, 29 December 2026: "add latest insights from Tochukwu to the staff page - do this for
+// all"): the person's own four newest, with a button to News and insights filtered by them. Someone who has not published
+// yet keeps the heading over an empty list (Toch, same day), with a button to the whole page.
+export function staffStories(c, p, max = 4) {
+  const mine = insightCards(c).filter((x) => x.people.some((a) => a.slug === p.slug));
+  return {
+    latest: mine.slice(0, max).map(storyRow), latestTitle: `Latest insights from ${p.name.split(' ')[0]}`, latestAlways: true,
+    ...(mine.length > 0 && { latestHref: `/insights/?staff=${p.slug}`, latestLabel: 'See all insights' }),
+  };
 }
 
 const practiceTitle = (key) => (PRACTICES.find((x) => x.key === key) || PRACTICES[0]).title;
@@ -234,7 +250,13 @@ export function experienceList(c) {
 }
 
 // The names in its staff filter: everyone with a project there, in the order the team is listed everywhere
-export const experienceStaff = (c) => c.people.filter((x) => c.projects.some(onTeam(x.slug))).map((x) => ({ value: x.slug, label: x.name }));
+export const experienceStaff = (c) => staffOptions(c, (slug) => c.projects.some(onTeam(slug)));
+// The same for News and insights: everyone with a story or a media mention
+export const insightStaff = (c) => {
+  const items = [...insightCards(c), ...mediaCards(c)];
+  return staffOptions(c, (slug) => items.some((x) => x.people.some((p) => p.slug === slug)));
+};
+const staffOptions = (c, has) => c.people.filter((x) => has(x.slug)).map((x) => ({ value: x.slug, label: x.name }));
 
 // A project page
 export function projectPage(c, p) {
