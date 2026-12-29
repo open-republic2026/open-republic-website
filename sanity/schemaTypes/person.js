@@ -45,7 +45,7 @@ export default defineType({
     defineField({ name: 'intro', title: 'Opening paragraph', type: 'text', rows: 3, group: 'profile' }),
     defineField({ name: 'bio', title: 'Further paragraphs', type: 'array', group: 'profile', of: [{ type: 'text', rows: 4 }] }),
     defineField({ name: 'education', title: 'Education', type: 'array', group: 'profile', of: [{ type: 'string' }] }),
-    // Experience highlights come from the Projects: tick "Show in their Experience highlights" on the project's team.
+    // Experience highlights come from the Projects: tick "Show first in their Experience highlights" on the project's team.
     defineField({ name: 'countries', title: 'Countries they have worked in', type: 'array', group: 'profile', of: [{ type: 'string' }], options: { list: COUNTRIES }, description: 'Adds these countries to the map on the homepage.' }),
   ],
   orderings: [{ title: 'People page order', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],

@@ -6,16 +6,18 @@ import { useListFilters, Pager, SearchField, SelectField } from '../ListFilters.
 import { PRACTICES, WORKSTREAMS } from '../../lib/taxonomy.js';
 import { REGIONS } from '../../lib/countries.js';
 
-const NO_FILTERS = { q: '', practice: '', ws: '', country: '' };
+const NO_FILTERS = { q: '', practice: '', ws: '', country: '', staff: '' };
 
 function matches(p, f) {
   if (f.practice && p.practice !== f.practice) return false;
   if (f.ws && !p.workstreams.includes(f.ws)) return false;
   if (f.country && !p.countries.includes(f.country)) return false;
+  if (f.staff && !p.staff.includes(f.staff)) return false;
   return p.words.includes(f.q.trim().toLowerCase());
 }
 
-export default function Experience({ projects = [] }) {
+// staff: [{ value: slug, label: name }]. A profile's "See all experience" opens /experience/?staff=<slug>.
+export default function Experience({ projects = [], staff = [] }) {
   const { filters, change, clear, active, pageOf, listRef } = useListFilters(NO_FILTERS);
 
   // Older links opened a project with /experience/#project-<name>
@@ -41,11 +43,12 @@ export default function Experience({ projects = [] }) {
         </header>
 
         <section ref={listRef} tabIndex={-1} aria-label="Experience" className="nw-list">
-          <div role="search" aria-label="Filter our experience" className="nw-filters is-four">
+          <div role="search" aria-label="Filter our experience" className="nw-filters is-five">
             <SearchField id="pj-q" placeholder="Client, country, topic or person" value={filters.q} onChange={(q) => change({ q })} />
             <SelectField id="pj-practice" label="Practice" all="All practices" value={filters.practice} options={practices} onChange={(practice) => change({ practice })} />
             <SelectField id="pj-ws" label="Workstream" all="All workstreams" value={filters.ws} options={workstreams} onChange={(ws) => change({ ws })} />
             <SelectField id="pj-country" label="Country or region" all="All countries and regions" value={filters.country} options={places} onChange={(country) => change({ country })} />
+            <SelectField id="pj-staff" label="Staff" all="All staff" value={filters.staff} options={staff} onChange={(staff) => change({ staff })} />
           </div>
 
           <div className="nw-found">

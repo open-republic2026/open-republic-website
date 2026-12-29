@@ -10,7 +10,7 @@ import seedInsights from '../data/seed/insights.json';
 import seedRoles from '../data/seed/roles.json';
 import seedSettings from '../data/seed/settings.json';
 import seedMentions from '../data/seed/mentions.json';
-import { PARTNER_GROUPS, PATTERNS, PRACTICES } from './taxonomy.js';
+import { PARTNER_GROUPS, PRACTICES } from './taxonomy.js';
 import { PRACTICE } from './experience.js';
 import { NEWSLETTERS, newsletterHref } from './newsletters.js';
 
@@ -174,14 +174,11 @@ export function personProfile(c, p) {
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
     tags: p.expertise || [], edu: p.education || [],
-    highlights: experienceHighlights(c, p.slug),
-    hasHighlights: experienceHighlights(c, p.slug).length > 0,
+    projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`,
     book, bookTarget: external(book) ? '_blank' : '_self',
   };
 }
 
-// "Experience highlights" on a profile: the projects where this person is on the team and marked
-// "Show in their Experience highlights", in the Projects page order, each linking to its project page.
 function placeLabel(countries = []) {
   const n = countries.length;
   if (n === 0) return '';
@@ -189,20 +186,6 @@ function placeLabel(countries = []) {
   if (n <= 3) return countries.slice(0, -1).join(', ') + ' and ' + countries[n - 1];
   return `${n} countries`;
 }
-export function experienceHighlights(c, slug) {
-  return c.projects
-    .filter((pr) => (pr.team || []).some((m) => m.person === slug && m.highlight))
-    .map((pr, i) => {
-      const m = pr.team.find((t) => t.person === slug) || {};
-      const first = (pr.workstreams || [])[0] || (PRACTICE[pr.practice] || [''])[0];
-      return {
-        kicker: [first, placeLabel(pr.countries)].filter(Boolean).join(' · '),
-        title: pr.title, summary: pr.summary || '', role: m.role || '',
-        img: PATTERNS[i % PATTERNS.length], url: `/experience/${pr.slug}/`,
-      };
-    });
-}
-
 // One line in a list of projects. A project in more than three countries shows how many instead of naming each.
 function projectRow(p) {
   const countries = p.countries || [];
@@ -216,6 +199,15 @@ function projectRow(p) {
 // The lines a practice or workstream page shows, in the order given (only published entries reach the page)
 const pick = (items, slugs) => slugs.map((s) => items.find((x) => x.slug === s)).filter(Boolean);
 export const projectRows = (c, slugs) => pick(c.projects, slugs).map(projectRow);
+// "Experience highlights" on a profile: four projects this person is on the team of, with their role. The ones marked
+// "Show first in their Experience highlights" in Sanity are chosen first, then the next ones on the Experience page.
+// Shown in the Experience page's order.
+const onTeam = (slug) => (p) => (p.team || []).some((m) => m.person === slug);
+export function staffRows(c, slug, max = 4) {
+  const theirs = c.projects.filter(onTeam(slug)).map((p) => ({ p, mine: p.team.find((m) => m.person === slug) }));
+  const chosen = [...theirs.filter((x) => x.mine.highlight), ...theirs.filter((x) => !x.mine.highlight)].slice(0, max);
+  return theirs.filter((x) => chosen.includes(x)).map(({ p, mine }) => ({ ...projectRow(p), role: mine.role || '' }));
+}
 // The latest stories for a page: a practice's own (key), or the newest of all on a workstream page, as on the homepage.
 // Digital financial services has no newsletter of its own, so it shows Moving Money, which covers it (lib/newsletters.js).
 // keep: articles that stay in the list, at its end, once newer stories have pushed them out.
@@ -235,11 +227,14 @@ export function experienceList(c) {
   const partners = partnerBySlug(c);
   return c.projects.map((p) => ({
     ...projectRow(p),
-    practice: p.practice || 'pay', countries: p.countries || [],
+    practice: p.practice || 'pay', countries: p.countries || [], staff: (p.team || []).map((m) => m.person),
     words: [p.title, p.client, ...(p.clients || []).map((k) => partners[k]?.name), ...(p.countries || []), p.summary, p.challenge,
       ...(p.team || []).map((m) => names[m.person]), ...(p.workstreams || []), practiceTitle(p.practice)].filter(Boolean).join(' ').toLowerCase(),
   }));
 }
+
+// The names in its staff filter: everyone with a project there, in the order the team is listed everywhere
+export const experienceStaff = (c) => c.people.filter((x) => c.projects.some(onTeam(x.slug))).map((x) => ({ value: x.slug, label: x.name }));
 
 // A project page
 export function projectPage(c, p) {

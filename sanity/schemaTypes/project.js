@@ -28,7 +28,7 @@ export default defineType({
         fields: [
           { name: 'person', title: 'Person', type: 'reference', to: [{ type: 'person' }] },
           { name: 'role', title: 'Role', type: 'string' },
-          { name: 'highlight', title: 'Show in their Experience highlights', type: 'boolean', initialValue: false, description: 'Lists this entry on their profile page, with their role, linking here.' },
+          { name: 'highlight', title: 'Show first in their Experience highlights', type: 'boolean', initialValue: false, description: 'Their profile page shows four entries, with their role. Ticked ones come first; the rest are filled in the order of the Experience page.' },
         ],
         preview: { select: { title: 'person.name', subtitle: 'role', highlight: 'highlight' }, prepare: ({ title, subtitle, highlight }) => ({ title: (highlight ? '★ ' : '') + (title || ''), subtitle }) },
       })],

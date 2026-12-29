@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Experience from '../../components/pages/Experience.jsx';
-import { loadContent, experienceList } from '../../lib/content.js';
+import { loadContent, experienceList, experienceStaff } from '../../lib/content.js';
 const c = await loadContent();
 ---
 <Base title="Experience" description="Open Republic's work and what our specialists led in previous roles, with central banks, governments, regional bodies and development partners." active="projects">
-  <Experience client:load projects={experienceList(c)} />
+  <Experience client:load projects={experienceList(c)} staff={experienceStaff(c)} />
 </Base>
