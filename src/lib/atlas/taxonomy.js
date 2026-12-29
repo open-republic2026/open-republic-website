@@ -15,9 +15,11 @@
 // through its stages (internally the Sanity type is still "atlasIssue", from before the name changed on 20 December).
 import { COUNTRY_LIST } from '../country-list.js';
 
-// The broad policy areas. The first ten are the areas on the Corporate Policy Support page.
+// The broad policy areas. The first eleven are the areas on the Corporate Policy Support page. Payments and digital
+// financial services were one area until 29 December 2026, when Toch split the practice of that name in two.
 export const AREAS = [
-  ['payments', 'Payments and digital financial services'],
+  ['payments', 'Payments and transaction banking'],
+  ['dfs', 'Digital financial services'],
   ['open-finance', 'Open banking and open finance'],
   ['data-sharing', 'Open data and data sharing'],
   ['identity', 'Digital identity'],
@@ -44,15 +46,15 @@ export const TOPICS = [
   ['nps-law', 'National payment system laws and strategies', 'payments'],
   ['instant-payments', 'Instant and fast payment systems', 'payments'],
   ['interoperability', 'Interoperability between banks, wallets and mobile money', 'payments'],
-  ['mobile-money', 'Mobile money and e-money', 'payments'],
   ['cards', 'Card payments and card schemes', 'payments'],
   ['merchant-payments', 'Merchant payments and QR codes', 'payments'],
   ['online-payments', 'Online payments, payment facilitators and offshore merchants', 'payments'],
   ['switches', 'National switches and payment infrastructure', 'payments'],
   ['settlement', 'Settlement, RTGS and access to payment systems', 'payments'],
-  ['agents', 'Agent networks and cash-in, cash-out', 'payments'],
   ['fees', 'Fees, charges and interchange', 'payments'],
   ['cash-policy', 'Cash limits, cheques and cash-lite policy', 'payments'],
+  ['mobile-money', 'Mobile money and e-money', 'dfs'],
+  ['agents', 'Agent networks and cash-in, cash-out', 'dfs'],
   ['open-banking', 'Open banking and APIs', 'open-finance'],
   ['open-finance-wider', 'Open finance beyond banking', 'open-finance'],
   ['consent', 'Customer consent and data portability', 'open-finance'],
@@ -115,7 +117,7 @@ export const TOPICS = [
 
 // The parts of digital public infrastructure an organisation can say it works in, and the areas each one opens first
 export const DPI = [
-  ['payments', 'Payments', ['payments', 'cross-border']],
+  ['payments', 'Payments', ['payments', 'dfs', 'cross-border']],
   ['identity', 'Digital identity', ['identity']],
   ['data-exchange', 'Data exchange and the open economy', ['open-finance', 'data-sharing', 'data-protection']],
   ['egov', 'Digital government', ['egov']],

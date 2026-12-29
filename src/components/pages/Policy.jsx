@@ -49,7 +49,8 @@ const RETAINER_STEPS = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'Payment system laws, scheme rules, oversight and cross-border arrangements' },
+  { name: 'Payments and transaction banking', href: '/what-we-do/payments-and-transaction-banking/', colour: SKY, line: 'Payment system laws, scheme rules, oversight and cross-border arrangements' },
+  { name: 'Digital financial services', href: '/what-we-do/digital-financial-services/', colour: SUNSET, line: 'Rules for digital lenders, agents, e-money and insurance, and for consumer protection and fraud' },
   { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'Policy and legal frameworks for online public services' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'Rules for digital identity, data protection and privacy' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Open banking, open finance and data-sharing rules, and the order to bring them in' },
@@ -69,7 +70,7 @@ export default function Policy({ experience = [], lead }) {
     <Page>
       <Hero
         title="Policy that works in practice"
-        lead="Laws, regulations, scheme rules and oversight frameworks for payments, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets in Policy Atlas, as they change."
+        lead="Laws, regulations, scheme rules and oversight frameworks for payments, digital financial services, identity, digital government and the open economy, drafted with the people who will apply them. For companies, Corporate Policy Support tracks the rules in their markets in Policy Atlas, as they change."
         strip={LAGOON}
       />
 

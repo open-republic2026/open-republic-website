@@ -19,7 +19,8 @@ export const LETTER = {
 
 // The practice areas and ways of taking part offered on the form (value, label)
 export const LETTER_PRACTICES = [
-  ['Payments and digital financial services', 'payments and digital financial services'],
+  ['Payments and transaction banking', 'payments and transaction banking'],
+  ['Digital financial services', 'digital financial services'],
   ['Digital government', 'digital government'],
   ['Identity', 'digital identity'],
   ['Open Economy', 'open economy and data sharing'],
@@ -71,7 +72,7 @@ export function letterFileName(f) {
 }
 
 // Open Republic's mission, story and work (Toch, 1 December 2026), as on the website; the goal is left out of the letter
-export const LETTER_STORY = 'Open Republic was founded by specialists who have spent their careers helping countries build their digital economies, and is backed by the AfricaNenda Foundation, to put that experience at the service of every country that needs it. We work alongside governments, regulators and service providers to design, build and run the systems their countries depend on: payments, identity, open data and digital government.';
+export const LETTER_STORY = 'Open Republic was founded by specialists who have spent their careers helping countries build their digital economies, and is backed by the AfricaNenda Foundation, to put that experience at the service of every country that needs it. We work alongside governments, regulators and service providers to design, build and run the systems their countries depend on: payments, digital financial services, identity, open data and digital government.';
 export const LETTER_MISSION = 'Our mission is a world where every person can pay, prove who they are and reach public services, simply and safely.';
 
 // The letter, as blocks the page and the PDF lay out the same way. It is personal throughout: it names the institution

@@ -1,4 +1,5 @@
-// The four weekly newsletters, one per practice. Used by the newsletter sign-up (footer, Insights page and the
+// The four weekly newsletters. Moving Money belongs to Payments and transaction banking and also covers digital financial
+// services (fintech, mobile money), which has no newsletter of its own; the other three practices have one each. Used by the newsletter sign-up (footer, Insights page and the
 // newsletters pages), the newsletters hub at /insights/newsletters/ and each newsletter's page.
 // The keys must match NEWSLETTERS in netlify/lib/brevo.mjs, which maps each one to its Brevo list.
 // tagline, scope and topics follow the weekly newsletter tasks and newsletter.py (the email renderer), so the
@@ -8,8 +9,8 @@
 // (Toch, 18 December 2026; until then all four went out on Mondays). The weekly newsletter tasks run on the same days.
 export const NEWSLETTERS = [
   {
-    key: 'moving-money', day: 'Monday', team: 'payments specialists', field: 'payments and digital financial services', topic: 'Payments and digital financial services', name: 'Moving Money', practice: 'Payments and digital financial services', practiceKey: 'pay',
-    practiceHref: '/what-we-do/payments-and-digital-financial-services/', colour: '#1A97D4', pattern: '/images/patterns/insight-strip.svg',
+    key: 'moving-money', day: 'Monday', team: 'payments specialists', field: 'payments and digital financial services', topic: 'Payments and transaction banking', name: 'Moving Money', practice: 'Payments and transaction banking', practiceKey: 'pay',
+    practiceHref: '/what-we-do/payments-and-transaction-banking/', colour: '#1A97D4', pattern: '/images/patterns/insight-strip.svg',
     tagline: 'Payments in Africa, every week',
     scope: 'Payment systems, payment regulation, national payment strategies, fintech, cards, mobile money, remittances, cross-border payments and digital currencies, with the global moves that set the direction for Africa.',
     events: 'Upcoming global events in payments.',

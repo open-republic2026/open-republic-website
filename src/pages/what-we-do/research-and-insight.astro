@@ -6,6 +6,6 @@ import { loadContent, practiceLead } from '../../lib/content.js';
 const c = await loadContent();
 const experience = pickExperience(c.projects, ['siips-2026', 'absa-mauritius-business-banking', 'gsma-open-banking', 'king-price-insurance-sizing', 'fsca-banking-competition', 'standard-bank-trade-barometer']);
 ---
-<Base title="Research and insight" description="Market studies, diagnostics, surveys and data analysis on payments, identity, digital government and the open economy, for public decisions and business ones." active="what">
+<Base title="Research and insight" description="Market studies, diagnostics, surveys and data analysis on payments, digital finance, identity, digital government and the open economy, for public decisions and business ones." active="what">
   <ResearchInsight client:load experience={experience} lead={practiceLead(c, "monica-fluke")} />
 </Base>

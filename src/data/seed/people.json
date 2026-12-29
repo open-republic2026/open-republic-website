@@ -21,6 +21,7 @@
     "practices": [
       "egov",
       "pay",
+      "dfs",
       "pd"
     ],
     "workstreams": [
@@ -69,6 +70,7 @@
     "languagesText": "English",
     "practices": [
       "pay",
+      "dfs",
       "egov"
     ],
     "workstreams": [
@@ -116,7 +118,8 @@
     ],
     "languagesText": "English, Shona",
     "practices": [
-      "pay"
+      "pay",
+      "dfs"
     ],
     "workstreams": [
       "Programme management",
@@ -164,6 +167,7 @@
     "languagesText": "French, English",
     "practices": [
       "pay",
+      "dfs",
       "oe"
     ],
     "workstreams": [
@@ -257,7 +261,8 @@
     "languagesText": "English, Afrikaans",
     "practices": [
       "oe",
-      "pay"
+      "pay",
+      "dfs"
     ],
     "workstreams": [
       "Research and insight",
@@ -303,6 +308,7 @@
     ],
     "languagesText": "English",
     "practices": [
+      "dfs",
       "pay"
     ],
     "workstreams": [

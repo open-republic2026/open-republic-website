@@ -80,7 +80,7 @@ const SPECIALIST = [
   ['Side by side with your team', 'Works with the strategy office to keep every action moving'],
   ['Coordinates the Digital Co-Pilot', 'Follows up on updates, prepares the meetings and drafts the reports'],
   ['In your office or remote', 'Based in your office every working day, or dedicated to you and working remotely'],
-  ['Backed by our specialists', 'Supported by our specialists in strategy, policy, payments, identity, digital government and open economy'],
+  ['Backed by our specialists', 'Supported by our specialists in strategy, policy, payments, digital financial services, identity, digital government and open economy'],
 ];
 
 const FEATURES = [
@@ -315,7 +315,7 @@ export default class StrategyCoPilot extends React.Component {
           kicker="Strategy workstream lead"
           person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}
           lead={this.props.lead}
-          bio="Chinonso leads our strategy workstream. He works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia. He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch. Based in Lagos."
+          bio="Chinonso leads our strategy workstream and our digital financial services practice. He works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia. He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch. Based in Lagos."
         />
 
         <Band text="Delivering a national strategy?" />

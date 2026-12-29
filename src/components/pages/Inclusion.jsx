@@ -33,7 +33,8 @@ const STEPS = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A plan for a regulator or a bank to bring in merchants and first-time users' },
+  { name: 'Payments and transaction banking', href: '/what-we-do/payments-and-transaction-banking/', colour: SKY, line: 'A plan for a central bank or a bank to bring in small merchants' },
+  { name: 'Digital financial services', href: '/what-we-do/digital-financial-services/', colour: SUNSET, line: 'Savings, credit and insurance designed with women, rural customers and people on low incomes' },
   { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'A digital inclusion plan for a newly digitised public service' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A registration and use plan for the people hardest to reach' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Use cases that bring small businesses into open finance' },

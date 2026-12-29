@@ -1,5 +1,5 @@
 // Programme management workstream page (Toch, 15 December 2026; tightened the same day): what programme management
-// means at Open Republic, from the first diagnostic to transition and close-out, across all four practices.
+// means at Open Republic, from the first diagnostic to transition and close-out, across all five practices.
 // Knowledge transfer moved here from How we work. The roadmap shows a typical technology-based programme (payment
 // system, identity system or open economy); Toch asked that no client or country be named there.
 // Betty leads the workstream (Toch, 17 December 2026); her block keeps "Copy email", so the page loads on the client.
@@ -75,7 +75,8 @@ const COPILOT = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'A payment switch, an instant payment system or a DFS programme' },
+  { name: 'Payments and transaction banking', href: '/what-we-do/payments-and-transaction-banking/', colour: SKY, line: 'A payment switch, an instant payment system or a bank\'s new payment platform' },
+  { name: 'Digital financial services', href: '/what-we-do/digital-financial-services/', colour: SUNSET, line: 'An agent network, a savings group programme or a new digital credit product' },
   { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'A government system, service platform or data exchange' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'A digital identity system and the agency that runs it' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'An open banking, open finance or open data implementation' },

@@ -40,7 +40,8 @@ function buildMenus(site) {
       key: 'what', label: 'Expertise', href: '/what-we-do/',
       groups: [
         { label: 'Practices', links: [
-          ['Payments and DFS', '/what-we-do/payments-and-digital-financial-services/'],
+          ['Payments and transaction banking', '/what-we-do/payments-and-transaction-banking/'],
+          ['Digital financial services', '/what-we-do/digital-financial-services/'],
           ['Digital government', '/what-we-do/digital-government/'],
           ['Identity', '/what-we-do/identity/'],
           ['Open Economy', '/what-we-do/open-economy/'],
