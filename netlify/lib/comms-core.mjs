@@ -8,6 +8,7 @@
 //
 // ctx: { store, brevo, send, now, origin }. Each person's role is on the team list (comms.team); owners (COMMS_OWNERS)
 // always have full access.
+import { PRACTICES } from '../../src/lib/taxonomy.js';
 import {
   AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
   LEADS, authorOf, authorFrom, senderOf,
@@ -15,18 +16,21 @@ import {
 } from '../../src/lib/comms/newsletter.js';
 
 // ---- Roles ----
-// Each newsletter also has a lead (below), who writes, reviews and approves it whatever their role. A comms manager
-// (stored as 'approver') or an owner can approve any newsletter, so someone can step in when the lead is away.
+// Each practice has a lead (below), who approves what is written for their practice and leads its newsletter,
+// whatever their role. A comms manager (stored as 'approver') or an owner can approve anything, so someone can step
+// in when the lead is away. Nobody approves a piece they wrote (Toch, 29 December 2026: "one person writes a blog,
+// but another person has to review it"). Writers (29 December 2026) write their own blogs, reports and news.
 export const ROLES = {
-  owner: { name: 'Owner', what: 'Approves every newsletter, edits and comments, chooses the leads and adds or removes people.', rank: 4 },
-  approver: { name: 'Comms manager', what: 'Approves every newsletter, edits and comments.', rank: 3 },
-  editor: { name: 'Editor', what: 'Edits and comments; approves only the newsletters they lead.', rank: 2 },
-  viewer: { name: 'Viewer', what: 'Reads and comments; approves only the newsletters they lead.', rank: 1 },
+  owner: { name: 'Owner', what: 'Approves everything except what they wrote, edits and comments, chooses the practice leads and adds or removes people.', rank: 5 },
+  approver: { name: 'Comms manager', what: 'Approves everything except what they wrote, edits and comments.', rank: 4 },
+  editor: { name: 'Editor', what: 'Writes, edits everything and comments; approves only for the practice they lead.', rank: 3 },
+  writer: { name: 'Writer', what: 'Writes blogs, reports and news, edits what they wrote and comments; approves only for the practice they lead.', rank: 2 },
+  viewer: { name: 'Viewer', what: 'Reads and comments; approves only for the practice they lead.', rank: 1 },
 };
-export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, edit: 2, approve: 3, people: 4 }[what];
+export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, write: 2, edit: 3, approve: 4, people: 5 }[what];
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
-const key = () => Math.random().toString(16).slice(2, 14).padEnd(12, '0');
-const clean = (s, n = 2000) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+export const key = () => Math.random().toString(16).slice(2, 14).padEnd(12, '0');
+export const clean = (s, n = 2000) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
 // The people with access: the team list, with the owners always on it
 export async function teamOf(ctx) {
@@ -47,14 +51,18 @@ export async function memberOf(ctx, email) {
   return members.find((m) => m.email === String(email || '').toLowerCase()) || null;
 }
 export const viewerOf = (m) => (m ? { email: m.email, name: m.name || '', role: m.role, roleName: ROLES[m.role]?.name || m.role,
-  can: { edit: can(m.role, 'edit'), approve: can(m.role, 'approve'), people: can(m.role, 'people') } } : null);
-const who = (v) => v.name || v.email;
+  can: { write: can(m.role, 'write'), edit: can(m.role, 'edit'), approve: can(m.role, 'approve'), people: can(m.role, 'people') } } : null);
 
-// ---- Newsletter leads ----
+// ---- Practice leads, who also lead their practice's newsletter ----
 // Toch, 22 Dec 2026: each newsletter goes out from the lead of its practice, who writes, reviews and approves it;
-// if they are away, Toch or a comms manager approves. Leads are the people on the website (Sanity person documents).
-// An owner can change a newsletter's lead (Team page), and an owner or comms manager can give one issue its own lead.
-export const DEFAULT_LEADS = { payments: 'person-judith-mwangoe', identity: 'person-ashish-chakrabarti', egov: 'person-tochukwu-egesi', openeconomy: 'person-monica-fluke' };
+// if they are away, Toch or a comms manager approves. Toch, 29 Dec 2026: a blog goes "to the practice lead for
+// approval". Leads are the people on the website (Sanity person documents). An owner changes a practice's lead on the
+// Team page (comms.team: practiceLeads, and leads for the newsletter, which the weekly tasks read), and an owner or
+// comms manager can give one newsletter issue its own lead.
+export const DEFAULT_PRACTICE_LEADS = { pay: 'person-judith-mwangoe', dfs: 'person-chinonso-ezebuiro', egov: 'person-tochukwu-egesi', id: 'person-ashish-chakrabarti', oe: 'person-monica-fluke' };
+export const AREA_PRACTICE = { payments: 'pay', identity: 'id', egov: 'egov', openeconomy: 'oe' };
+export const PRACTICE_AREA = Object.fromEntries(Object.entries(AREA_PRACTICE).map(([a, p]) => [p, a]));
+export const DEFAULT_LEADS = Object.fromEntries(Object.entries(AREA_PRACTICE).map(([a, p]) => [a, DEFAULT_PRACTICE_LEADS[p]]));
 // everyone's work address is their first name at open-republic.co, unless the website has another (as src/lib/content.js)
 const workEmail = (p) => (p.email || `${String(p.name || '').trim().split(/\s+/)[0].toLowerCase()}@open-republic.co`).toLowerCase();
 export function peopleOf(ctx) {
@@ -66,10 +74,17 @@ export function peopleOf(ctx) {
   }
   return ctx.peopleCache;
 }
-export function leadIdsOf(doc) {
-  const out = { ...DEFAULT_LEADS };
-  for (const l of doc?.leads || []) if (l && AREAS[l.area] && typeof l.person === 'string') out[l.area] = l.person;
+// Each practice's lead: as chosen on the Team page, else a newsletter lead chosen before practices had leads, else the default
+export function practiceLeadIds(doc) {
+  const out = { ...DEFAULT_PRACTICE_LEADS };
+  for (const l of doc?.leads || []) if (l && AREA_PRACTICE[l.area] && typeof l.person === 'string') out[AREA_PRACTICE[l.area]] = l.person;
+  for (const l of doc?.practiceLeads || []) if (l && l.practice in DEFAULT_PRACTICE_LEADS && typeof l.person === 'string') out[l.practice] = l.person;
   return out;
+}
+// Each newsletter's lead: its practice's
+export function leadIdsOf(doc) {
+  const p = practiceLeadIds(doc);
+  return Object.fromEntries(Object.entries(AREA_PRACTICE).map(([a, k]) => [a, p[k] || '']));
 }
 // The issue's lead: its own if one was chosen for it, else the newsletter's. null when there is none.
 async function leadOf(ctx, area, rec, team) {
@@ -149,7 +164,7 @@ function row({ id, draft, published, rec, campaign }) {
   const doc = draft || published;
   const state = stateOf({ draft, published, rec, campaign });
   return {
-    id, area: meta.area, name: a.name, colour: a.colour, day: a.dayName, weekly: meta.weekly,
+    type: 'newsletter', id, area: meta.area, name: a.name, colour: a.colour, day: a.dayName, weekly: meta.weekly,
     week_start: meta.week_start, period: meta.weekly ? periodLabel(meta) : 'Pilot',
     issue: issueNumberOf(doc, campaign), title: doc?.title || '', summary: doc?.summary || '', date: doc?.date || '',
     state, stateText: STATE_TEXT[state], hasDraft: !!draft, published: !!published,
@@ -289,7 +304,7 @@ export async function itemDetail(ctx, id, viewer) {
 
 // ---- Changing an issue ----
 const ensureRecord = (L, viewer) => ({ doc: L.meta.id, kind: 'newsletter', status: 'review', history: [], ...(L.rec || {}), campaignId: L.campaign?.id || L.rec?.campaignId || null });
-const log = (rec, viewer, what, note = '', at) => { rec.history = [...(rec.history || []), { _key: key(), at, by: viewer.email, name: viewer.name || '', what, note: clean(note, 2000) }].slice(-200); rec.updatedAt = at; };
+export const log = (rec, viewer, what, note = '', at) => { rec.history = [...(rec.history || []), { _key: key(), at, by: viewer.email, name: viewer.name || '', what, note: clean(note, 2000) }].slice(-200); rec.updatedAt = at; };
 
 // Only the fields an issue has, cleaned, with the area and week kept as they were
 export function cleanIssue(input, base) {
@@ -543,12 +558,14 @@ export async function sendTest(ctx, id, viewer) {
 
 // ---- Photos ----
 const PHOTO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+// a publication's logo may also be an SVG (media coverage)
+const LOGO_TYPES = { ...PHOTO_TYPES, 'image/svg+xml': 'svg' };
 // Netlify takes request bodies up to 6 MB, and a picture travels as base64 (a third larger), so 4 MB is the most
 export const PHOTO_MAX = 4 * 1024 * 1024;
-export async function uploadPhoto(ctx, viewer, { bytes, type, name }) {
-  if (!can(viewer.role, 'edit')) return { status: 403, error: 'Your role can read and comment, but not change photos.' };
-  const ext = PHOTO_TYPES[String(type || '').split(';')[0].trim()];
-  if (!ext) return { status: 400, error: 'Use a JPEG, PNG or WebP picture.' };
+export async function uploadPhoto(ctx, viewer, { bytes, type, name, logo = false }) {
+  if (!can(viewer.role, 'write')) return { status: 403, error: 'Your role can read and comment, but not add pictures.' };
+  const ext = (logo ? LOGO_TYPES : PHOTO_TYPES)[String(type || '').split(';')[0].trim()];
+  if (!ext) return { status: 400, error: logo ? 'Use an SVG, PNG, JPEG or WebP file for the logo.' : 'Use a JPEG, PNG or WebP picture.' };
   if (!bytes || !bytes.byteLength) return { status: 400, error: 'The picture is empty.' };
   if (bytes.byteLength > PHOTO_MAX) return { status: 413, error: 'The picture is too large: keep it under 4 MB.' };
   const base = String(name || 'newsletter-photo').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w-]+/g, '-').slice(0, 60) || 'newsletter-photo';
@@ -579,47 +596,61 @@ export async function setIssueLead(ctx, id, viewer, { person }) {
   await ctx.store.putRecord(rec);
   return { status: 200, ok: true, signed };
 }
+// The practices with their leads (and newsletters, for the four that have one), for the Team page
 export async function leadsList(ctx) {
   const team = await teamOf(ctx);
-  const ids = leadIdsOf(team.doc);
+  const ids = practiceLeadIds(team.doc);
   const people = await peopleOf(ctx);
   return {
-    leads: AREA_KEYS.map((area) => {
-      const p = people.find((x) => x.id === ids[area]) || null;
+    practices: PRACTICES.map((pr) => {
+      const p = people.find((x) => x.id === ids[pr.key]) || null;
       const m = p ? team.members.find((x) => x.email === p.email) : null;
-      return { area, name: AREAS[area].name, colour: AREAS[area].colour, day: AREAS[area].dayName, person: p, access: m ? ROLES[m.role].name : '' };
+      const area = PRACTICE_AREA[pr.key];
+      return {
+        practice: pr.key, name: pr.title, person: p, access: m ? ROLES[m.role].name : '',
+        newsletter: area ? { area, name: AREAS[area].name, colour: AREAS[area].colour, day: AREAS[area].dayName } : null,
+      };
     }),
     people,
   };
 }
-export async function setNewsletterLead(ctx, viewer, { area, person: chosen }) {
-  if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can choose who leads each newsletter.' };
-  if (!AREAS[area]) return { status: 400, error: 'Choose a newsletter.' };
+// Owners choose who leads a practice: they approve what is written for it and lead its newsletter. Kept in comms.team
+// as practiceLeads and, for a practice with a newsletter, in leads too, which the weekly newsletter tasks read.
+export async function setPracticeLead(ctx, viewer, { practice, area, person: chosen }) {
+  if (!can(viewer.role, 'people')) return { status: 403, error: 'Only owners can choose who leads each practice.' };
+  const pr = practice || AREA_PRACTICE[area];
+  if (!(pr in DEFAULT_PRACTICE_LEADS)) return { status: 400, error: 'Choose a practice.' };
   const pid = String(chosen || '');
   const people = await peopleOf(ctx);
   if (pid && !people.some((p) => p.id === pid)) return { status: 400, error: 'Choose someone from the Open Republic team.' };
   const { doc } = await teamOf(ctx);
-  const leads = (doc.leads || []).filter((l) => l && l.area !== area);
-  leads.push({ _key: key(), area, person: pid, setBy: viewer.email, setAt: ctx.now });
-  await ctx.store.putTeam({ ...doc, leads });
-  // the issues of this newsletter still waiting, unless one has its own lead, are now signed by the new lead
+  const practiceLeads = (doc.practiceLeads || []).filter((l) => l && l.practice !== pr);
+  practiceLeads.push({ _key: key(), practice: pr, person: pid, setBy: viewer.email, setAt: ctx.now });
+  const nl = PRACTICE_AREA[pr];
+  const leads = (doc.leads || []).filter((l) => l && l.area !== nl);
+  if (nl) leads.push({ _key: key(), area: nl, person: pid, setBy: viewer.email, setAt: ctx.now });
+  await ctx.store.putTeam({ ...doc, practiceLeads, leads });
+  // the issues of this practice's newsletter still waiting, unless one has its own lead, are now signed by the new lead
   const person = people.find((p) => p.id === pid) || null;
   let resigned = 0;
-  for (const n of await ctx.store.newsletters()) {
-    const meta = parseId(n.id);
-    if (!meta || meta.area !== area || !n.draft) continue;
-    const L = await load(ctx, n.id);
-    if (!L) continue;
-    const rec = ensureRecord(L, viewer);
-    if (rec.lead) continue;
-    if (await resign(ctx, L, rec)) {
-      log(rec, viewer, 'lead', `${person ? person.name : 'Nobody'} now leads ${AREAS[area].name}, so this issue is signed by them and the email comes from them.`, ctx.now);
-      await ctx.store.putRecord(rec);
-      resigned++;
+  if (nl) {
+    for (const n of await ctx.store.newsletters()) {
+      const meta = parseId(n.id);
+      if (!meta || meta.area !== nl || !n.draft) continue;
+      const L = await load(ctx, n.id);
+      if (!L) continue;
+      const rec = ensureRecord(L, viewer);
+      if (rec.lead) continue;
+      if (await resign(ctx, L, rec)) {
+        log(rec, viewer, 'lead', `${person ? person.name : 'Nobody'} now leads ${AREAS[nl].name}, so this issue is signed by them and the email comes from them.`, ctx.now);
+        await ctx.store.putRecord(rec);
+        resigned++;
+      }
     }
   }
   return { status: 200, ok: true, person, resigned };
 }
+export const setNewsletterLead = (ctx, viewer, { area, person }) => setPracticeLead(ctx, viewer, { area, person });
 
 // ---- People ----
 export async function teamList(ctx) {
@@ -661,7 +692,7 @@ export async function touchSignIn(ctx, email) {
 }
 
 // ---- Comms' emails: sign-in, invitations, and "ready for you to approve" ----
-function card(lines, button, link, foot) {
+export function card(lines, button, link, foot) {
   const html = `<div style="background:#F4F8FB;padding:32px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif">
 <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:540px;margin:0 auto;background:#ffffff;border-top:4px solid #F7C941;width:100%">
 <tr><td style="background:#092847;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">Comms <span style="color:#C9D6E3;font-weight:400;font-size:14px">&nbsp;Open Republic</span></td></tr>
@@ -675,7 +706,7 @@ ${foot ? `<p style="margin:0 0 8px;font-size:14px;color:#4F5B66">${esc(foot)}</p
 export const signInEmail = (link, minutes) => ({ subject: 'Your sign-in link for Open Republic Comms', ...card(['Here is your link to sign in to Open Republic Comms.'], 'Sign in to Comms', link, `The link works for ${minutes} minutes. If you did not ask for it, you can ignore this email.`) });
 export const inviteEmail = (link, { by, role }) => ({
   subject: `${by} gave you access to Open Republic Comms`,
-  ...card([`${by} added you to Open Republic Comms as ${ROLES[role].name.toLowerCase()}: ${ROLES[role].what.toLowerCase()}`, 'Comms is where the team reviews the newsletters before they are published on the website and emailed to subscribers.'],
+  ...card([`${by} added you to Open Republic Comms as ${ROLES[role].name.toLowerCase()}: ${ROLES[role].what.toLowerCase()}`, 'Comms is where the team writes blogs, reports and news, and reviews them and the newsletters before they are published on the website or emailed.'],
     'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page.'),
 });
 export function readyEmail(rows, origin) {

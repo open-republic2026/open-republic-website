@@ -129,6 +129,47 @@ export const store = {
   photos: () => raw(`*[_type == "sanity.imageAsset" && metadata.dimensions.width >= 1000 && metadata.dimensions.aspectRatio >= 1.25] | order(_createdAt desc)[0...60]{
     _id, url, description, creditLine, "w": metadata.dimensions.width, "h": metadata.dimensions.height,
     "newsletter": count(*[_type == "insight" && kind == "newsletter" && image.asset._ref == ^._id]) > 0 }`),
+  // ---- Blogs, research, news, podcasts, events and media coverage (comms-pieces.mjs) ----
+  // every piece, drafts and published (light fields)
+  async pieces() {
+    const docs = await raw(`*[(_type == "insight" && kind != "newsletter") || _type == "mediaMention"] | order(_updatedAt desc)[0...500]{
+      _id, _type, kind, title, headline, outlet, summary, date, practice, label, show, "slug": slug.current,
+      "authors": authors[]._ref, "people": people[]._ref, "hasImage": defined(image.asset) || defined(logo.asset), _updatedAt }`);
+    const by = new Map();
+    for (const doc of docs || []) {
+      const draft = doc._id.startsWith('drafts.');
+      const id = draft ? doc._id.slice(7) : doc._id;
+      const cur = by.get(id) || { id, draft: null, published: null };
+      cur[draft ? 'draft' : 'published'] = doc;
+      by.set(id, cur);
+    }
+    return [...by.values()];
+  },
+  async piece(id) {
+    const docs = await raw('*[_id in [$id, $draft]]', { id, draft: 'drafts.' + id });
+    return { id, draft: (docs || []).find((x) => x._id === 'drafts.' + id) || null, published: (docs || []).find((x) => x._id === id) || null };
+  },
+  putDraft: (doc) => mutate([{ createOrReplace: { ...strip(doc), _id: 'drafts.' + doc._id.replace(/^drafts\./, '') } }]),
+  deleteDraft: (id) => mutate([{ delete: { id: 'drafts.' + id } }]),
+  deleteRecord: (id) => mutate([{ delete: { id: 'comms.' + id } }]),
+  // another insight page with this web address (drafts included), other than this one
+  slugTaken: (slug, id) => raw('count(*[_type == "insight" && slug.current == $slug && !(_id in [$id, $draft])]) > 0', { slug, id, draft: 'drafts.' + id }),
+  fileAsset: (ref) => raw('*[_id == $ref][0]{ _id, url, originalFilename, size }', { ref }),
+  // a report (PDF) into the website's file library (Sanity file assets)
+  async uploadFile(bytes, { filename, contentType }) {
+    const url = `https://${project()}.api.sanity.io/${API}/assets/files/${dataset()}?filename=${encodeURIComponent(filename)}`;
+    const res = await fetch(url, { method: 'POST', headers: { ...auth(), 'content-type': contentType }, body: bytes });
+    if (!res.ok) throw new Error(`Sanity upload ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const d = (await res.json()).document;
+    return { _id: d._id, url: d.url, name: d.originalFilename || filename, size: d.size || bytes.byteLength };
+  },
+  // taking a page off the website: it goes back to being a draft (unless it already has one), so nothing is lost
+  async unpublish(id) {
+    const [pub, draft] = await Promise.all([raw('*[_id == $id][0]', { id }), raw('*[_id == $d][0]', { d: 'drafts.' + id })]);
+    if (!pub) return { error: 'It is not on the website.' };
+    await mutate([...(draft ? [] : [{ createOrReplace: { ...strip(pub), _id: 'drafts.' + id } }]), { delete: { id } }]);
+    return { ok: true };
+  },
   // publishing: the draft becomes the page (one website build, from the Sanity publish hook)
   async publish(id) {
     const d = await raw('*[_id == $id][0]', { id: 'drafts.' + id });

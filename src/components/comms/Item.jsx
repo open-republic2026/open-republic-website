@@ -159,7 +159,7 @@ function EmailFrame({ html, width }) {
   );
 }
 
-function Activity({ item, viewer, onPost }) {
+export function Activity({ item, viewer, onPost, what = WHAT, first }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -177,11 +177,11 @@ function Activity({ item, viewer, onPost }) {
         <ol className="cm-history">
           {item.history.map((h) => (
             <li key={h._key} data-what={h.what}>
-              <p><strong>{h.name || h.by}</strong> {WHAT[h.what] || h.what} <span className="pa-muted">· {fmtWhen(h.at)}</span></p>
+              <p><strong>{h.name || h.by}</strong> {what[h.what] || h.what} <span className="pa-muted">· {fmtWhen(h.at)}</span></p>
               {h.note ? <p className={h.what === 'comment' || h.what === 'changes' ? 'cm-quote' : 'pa-muted'}>{h.note}</p> : null}
             </li>
           ))}
-          <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <span className="pa-muted">· {fmtDay(item.date)}</span></p></li>
+          {first !== undefined ? first : <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <span className="pa-muted">· {fmtDay(item.date)}</span></p></li>}
         </ol>
       </div>
     </section>
@@ -298,7 +298,7 @@ function ApproveDialog({ item, warn, later, onClose, onDone }) {
   );
 }
 
-function NoteDialog({ title, label, button, lead, required, danger, noNote, onClose, onDone }) {
+export function NoteDialog({ title, label, button, lead, required, danger, noNote, onClose, onDone }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');

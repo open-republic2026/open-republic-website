@@ -78,7 +78,7 @@ export function Dialog({ title, onClose, children, wide }) {
   }, [onClose]);
   return (
     <div className="pa-dialog" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="pa-dialog-box" role="dialog" aria-modal="true" aria-labelledby="cm-dialog-t" style={wide ? { maxWidth: '680px' } : undefined}>
+      <div className="pa-dialog-box" role="dialog" aria-modal="true" aria-labelledby="cm-dialog-t" style={wide ? { maxWidth: typeof wide === 'number' ? `${wide}px` : '680px' } : undefined}>
         <div className="pa-card-h"><h2 className="pa-h2" id="cm-dialog-t">{title}</h2><button type="button" className="cm-x" onClick={onClose} aria-label="Close">×</button></div>
         <div className="pa-card-b">{children}</div>
       </div>

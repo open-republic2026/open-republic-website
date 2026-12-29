@@ -27,6 +27,7 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
   async function sanity(url, init) {
     if (!/Bearer \S+/.test(init?.headers?.authorization || '')) return json(401, { error: 'Unauthorized' });
     if (url.pathname.includes('/assets/images/')) return upload(url, init);
+    if (url.pathname.includes('/assets/files/')) return uploadFile(url, init);
     const body = init?.body ? JSON.parse(init.body) : {};
     if (url.pathname.includes('/data/query/')) {
       const tree = groq.parse(body.query);
@@ -58,14 +59,26 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
   function upload(url, init) {
     const bytes = new Uint8Array(init.body);
     const type = init.headers?.['content-type'] || '';
-    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[type];
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[type];
     if (!ext) return json(415, { error: { description: 'Unsupported image type' } });
-    const [w, h] = sizeOf(bytes) || [1600, 1067];
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    const hash = sha1(bin);
+    const [w, h] = sizeOf(bytes) || (ext === 'svg' ? [400, 120] : [1600, 1067]);
+    const hash = sha1(binOf(bytes));
     const _id = `image-${hash}-${w}x${h}-${ext}`;
     const doc = { _id, _type: 'sanity.imageAsset', url: urlFromAssetId(_id), originalFilename: url.searchParams.get('filename') || '', mimeType: type, metadata: { dimensions: { width: w, height: h, aspectRatio: w / h } } };
+    docs.set(_id, touch({ _createdAt: clock(), ...doc }));
+    uploads.set(doc.url, { type, bytes });
+    return json(200, { document: doc });
+  }
+
+  // A file (a report's PDF) into the library: file-<sha1>-<ext>
+  function uploadFile(url, init) {
+    const bytes = new Uint8Array(init.body);
+    const type = init.headers?.['content-type'] || '';
+    const ext = { 'application/pdf': 'pdf' }[type] || 'bin';
+    const hash = sha1(binOf(bytes));
+    const _id = `file-${hash}-${ext}`;
+    const name = url.searchParams.get('filename') || `file.${ext}`;
+    const doc = { _id, _type: 'sanity.fileAsset', url: `https://cdn.sanity.io/files/y30kjbe0/production/${hash}.${ext}`, originalFilename: name, mimeType: type, size: bytes.byteLength };
     docs.set(_id, touch({ _createdAt: clock(), ...doc }));
     uploads.set(doc.url, { type, bytes });
     return json(200, { document: doc });
@@ -155,6 +168,12 @@ export function createBackend({ groq, seed, clock = () => new Date().toISOString
   }
 
   return { fetch, docs, campaigns, lists, contacts, inbox, fail, uploads };
+}
+
+function binOf(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return bin;
 }
 
 // Width and height of a JPEG or PNG, as Sanity reads them

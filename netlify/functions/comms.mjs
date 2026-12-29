@@ -3,8 +3,9 @@
 //   GET  verify?t=                       (the email link) starts a 30-day session and opens Comms
 //   POST sign-out
 //   GET  me                              who is signed in, and their role
-//   GET  items                           the newsletter issues: waiting for approval, done, set aside
-//   GET  item?id=                        one issue: the email as Brevo has it, the page, checks, activity
+//   GET  items                           newsletters and pieces: waiting for approval, drafts, done, set aside
+//   GET  item?id=                        one issue (the email as Brevo has it, the page, checks, activity) or one
+//                                        piece (blog, research, news, podcast, event, media coverage)
 //   POST save      { id, issue }         edits the issue: the email in Brevo and the draft page in Sanity together
 //   POST note      { id, what, note }    what: comment | changes (ask for changes) | aside | restore
 //   POST approve   { id, email, at }     publishes the page and sends the email (email: now | schedule | none)
@@ -12,20 +13,28 @@
 //   POST unschedule { id }               stops a scheduled email
 //   POST test      { id }                sends the signed-in person a test of the email (Brevo test send)
 //   POST lead      { id, person }        comms managers and owners: gives one issue its own lead ('' = the newsletter's)
-//   POST photo?name=  (the picture's bytes)  editors and up: adds a photo to the website's picture library
-//   GET  photos                          wide photos already in the library, to choose one for an issue
-//   GET  team                            who has access, each newsletter's lead, and the website's people
-//   POST leads     { area, person }      owners only: who leads a newsletter (writes, reviews and approves it)
+//   POST photo?name=[&logo=1]  (bytes)   writers and up: adds a photo (or a publication's logo) to the picture library
+//   GET  photos                          wide photos already in the library, to choose one
+//   POST file?name=  (the PDF's bytes)   writers and up: adds a report to the website's file library
+//   POST create    { kind, piece }       writers and up: starts a blog, research, news, podcast, event or media coverage
+//   For a piece (id insight-... or mention-...), the same addresses as for an issue, and:
+//   POST save { id, piece } | submit { id, note } | approve { id } | note { id, what, note } | delete { id } | unpublish { id }
+//   GET  team                            who has access, each practice's lead (and newsletter), and the website's people
+//   POST leads     { practice, person }  owners only: who leads a practice (approves for it and leads its newsletter)
 //   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
-// The rules are in netlify/lib/comms-core.mjs; sign-in, Sanity and Brevo in netlify/lib/comms.mjs.
+// The rules are in netlify/lib/comms-core.mjs (newsletters, people) and comms-pieces.mjs
+// (everything else on News and insights); sign-in, Sanity and Brevo in netlify/lib/comms.mjs.
 import {
   configured, owners, now, store, brevo, sendEmail, readToken, sessionToken, sessionCookie, clearCookie, cookieValue,
   signInLink, safeNext, COOKIE, LINK_MINUTES, INVITE_DAYS,
 } from '../lib/comms.mjs';
 import {
   memberOf, viewerOf, listItems, itemDetail, saveIssue, addNote, approve, sendLater, unschedule, sendTest, teamList,
-  changeTeam, touchSignIn, signInEmail, inviteEmail, validEmail, parseId, uploadPhoto, photoLibrary, PHOTO_MAX, leadsList, setNewsletterLead, setIssueLead,
+  changeTeam, touchSignIn, signInEmail, inviteEmail, validEmail, parseId, uploadPhoto, photoLibrary, PHOTO_MAX, leadsList, setPracticeLead, setIssueLead,
 } from '../lib/comms-core.mjs';
+import {
+  listAll, pieceDetail, createPiece, savePiece, submitPiece, approvePiece, notePiece, deletePiece, unpublishPiece, uploadReport, isPieceId, FILE_MAX,
+} from '../lib/comms-pieces.mjs';
 
 const json = (status, data, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
 const redirect = (to, headers = {}) => new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', ...headers } });
@@ -67,20 +76,28 @@ export default async (req) => {
     if (!viewer) return json(401, { error: 'Please sign in.' }, s ? { 'set-cookie': clearCookie() } : {});
 
     if (op === 'me') return json(200, { viewer });
-    if (op === 'items') return json(200, await listItems(ctx, viewer));
+    if (op === 'items') return json(200, await listAll(ctx, viewer, listItems));
     if (op === 'item' && req.method === 'GET') {
-      const item = await itemDetail(ctx, url.searchParams.get('id') || '', viewer);
-      return item ? json(200, item) : json(404, { error: 'This issue was not found.' });
+      const id = url.searchParams.get('id') || '';
+      const item = isPieceId(id) ? await pieceDetail(ctx, id, viewer) : await itemDetail(ctx, id, viewer);
+      return item ? json(200, item) : json(404, { error: 'This was not found.' });
     }
     if (op === 'photos' && req.method === 'GET') return json(200, { photos: await photoLibrary(ctx) });
     if (op === 'photo' && post) {
       if (Number(req.headers.get('content-length') || 0) > PHOTO_MAX) return json(413, { error: 'The picture is too large: keep it under 4 MB.' });
       const bytes = new Uint8Array(await req.arrayBuffer());
-      const r = await uploadPhoto(ctx, viewer, { bytes, type: req.headers.get('content-type'), name: url.searchParams.get('name') });
+      const r = await uploadPhoto(ctx, viewer, { bytes, type: req.headers.get('content-type'), name: url.searchParams.get('name'), logo: url.searchParams.get('logo') === '1' });
       return json(r.status, r);
     }
+    if (op === 'file' && post) {
+      if (Number(req.headers.get('content-length') || 0) > FILE_MAX) return json(413, { error: 'The PDF is too large: keep it under 5.5 MB.' });
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      const r = await uploadReport(ctx, viewer, { bytes, type: req.headers.get('content-type'), name: url.searchParams.get('name') });
+      return json(r.status, r);
+    }
+    if (op === 'create' && post) { const r = await createPiece(ctx, viewer, await body(req)); return json(r.status, r); }
     if (op === 'team' && req.method === 'GET') return json(200, { members: await teamList(ctx), ...(await leadsList(ctx)) });
-    if (op === 'leads' && post) { const r = await setNewsletterLead(ctx, viewer, await body(req)); return json(r.status, r); }
+    if (op === 'leads' && post) { const r = await setPracticeLead(ctx, viewer, await body(req)); return json(r.status, r); }
     if (op === 'team' && post) {
       const data = await body(req);
       const r = await changeTeam(ctx, viewer, data);
@@ -94,6 +111,15 @@ export default async (req) => {
     if (post) {
       const data = await body(req);
       const id = String(data.id || '');
+      if (isPieceId(id)) {
+        const r = op === 'save' ? await savePiece(ctx, id, viewer, data)
+          : op === 'submit' ? await submitPiece(ctx, id, viewer, data)
+            : op === 'approve' ? await approvePiece(ctx, id, viewer)
+              : op === 'note' ? await notePiece(ctx, id, viewer, data)
+                : op === 'delete' ? await deletePiece(ctx, id, viewer)
+                  : op === 'unpublish' ? await unpublishPiece(ctx, id, viewer) : { status: 404, error: 'Not found' };
+        return json(r.status || 200, r);
+      }
       if (!parseId(id)) return json(404, { error: 'This issue was not found.' });
       const r = op === 'save' ? await saveIssue(ctx, id, data.issue, viewer)
         : op === 'note' ? await addNote(ctx, id, viewer, data)

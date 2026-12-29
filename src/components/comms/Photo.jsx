@@ -6,7 +6,9 @@ import { api, Dialog, photoUrl, cropUrl } from './ui.jsx';
 
 const pos = (f) => `${Math.round((f?.[0] ?? 0.5) * 100)}% ${Math.round((f?.[1] ?? 0.5) * 100)}%`;
 
-export function PhotoCard({ photo, onChange, onRemove, onRestore, Field }) {
+// crops: the shapes to preview ([2:1 email, 16:10 website] for a newsletter; the website's alone for a blog or report)
+const CROPS = { email: ['In the email', 640, 320, '2 / 1'], website: ['On the website', 960, 600, '16 / 10'] };
+export function PhotoCard({ photo, onChange, onRemove, onRestore, Field, crops = ['email', 'website'], none = 'No photo. The email shows the brand band and the page the brand pattern.' }) {
   const [picking, setPicking] = useState(false);
   const setFocus = (ev) => {
     const r = ev.currentTarget.getBoundingClientRect();
@@ -35,8 +37,10 @@ export function PhotoCard({ photo, onChange, onRemove, onRestore, Field }) {
               <p className="pa-hint">Click the part of the picture that must stay in view when it is cropped.</p>
             </div>
             <div className="cm-crops">
-              <figure><img src={cropUrl(photo.url, 640, 320, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: '2 / 1', objectPosition: pos(photo.focus) }} /><figcaption>In the email</figcaption></figure>
-              <figure><img src={cropUrl(photo.url, 960, 600, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: '16 / 10', objectPosition: pos(photo.focus) }} /><figcaption>On the website</figcaption></figure>
+              {crops.map((k) => {
+                const [cap, w, h, ratio] = CROPS[k];
+                return <figure key={k}><img src={cropUrl(photo.url, w, h, photo.focus || [0.5, 0.5])} alt="" style={{ aspectRatio: ratio, objectPosition: pos(photo.focus) }} /><figcaption>{cap}</figcaption></figure>;
+              })}
             </div>
           </div>
           <div className="pa-grid2">
@@ -50,7 +54,7 @@ export function PhotoCard({ photo, onChange, onRemove, onRestore, Field }) {
         </>
       ) : (
         <>
-          <p className="pa-hint">No photo. The email shows the brand band and the page the brand pattern.</p>
+          <p className="pa-hint">{none}</p>
           <div className="cm-photo-acts">
             <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setPicking(true)}>Add a photo</button>
             {onRestore ? <button type="button" className="pa-linkbtn" onClick={onRestore}>Put the old photo back</button> : null}
@@ -86,7 +90,8 @@ async function shrink(file) {
   } finally { URL.revokeObjectURL(src); }
 }
 
-function PhotoDialog({ current, onClose, onPick }) {
+// figure: a picture inside an article, with a description and an optional caption instead of a credit
+export function PhotoDialog({ current, onClose, onPick, figure = false }) {
   const [tab, setTab] = useState('upload');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -114,27 +119,28 @@ function PhotoDialog({ current, onClose, onPick }) {
     i.src = url;
     setFile(f);
   };
-  const choose = (p) => { setChosen(p); setAlt(p.alt || ''); setCredit(p.credit || ''); setErr(''); };
+  const choose = (p) => { setChosen(p); setAlt(p.alt || ''); setCredit(figure ? '' : p.credit || ''); setErr(''); };
 
   const use = async () => {
     setErr('');
     if (!alt.trim()) { setErr('Add a description: say what the picture shows.'); return; }
-    if (!credit.trim()) { setErr('Add the credit: the photographer or the site it comes from, for example Pexels.'); return; }
-    if (tab === 'library') { onPick({ asset: chosen.asset, url: chosen.url, alt: alt.trim(), credit: credit.trim() }); return; }
+    if (!figure && !credit.trim()) { setErr('Add the credit: the photographer or the site it comes from, for example Pexels.'); return; }
+    const words = figure ? { alt: alt.trim(), caption: credit.trim() } : { alt: alt.trim(), credit: credit.trim() };
+    if (tab === 'library') { onPick({ asset: chosen.asset, url: chosen.url, ...words }); return; }
     setBusy(true);
     try {
       const { blob } = await shrink(file);
       const res = await fetch('/api/comms/photo?name=' + encodeURIComponent(file.name), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type || 'image/jpeg' }, body: blob });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || 'The photo could not be uploaded.');
-      onPick({ asset: d.photo.asset, url: d.photo.url, alt: alt.trim(), credit: credit.trim() });
+      onPick({ asset: d.photo.asset, url: d.photo.url, ...words });
     } catch (e) { setErr(e.message); setBusy(false); }
   };
 
   const narrow = preview && (preview.w < 1200 || preview.w / preview.h < 1.25);
   const ready = tab === 'upload' ? !!preview : !!chosen;
   return (
-    <Dialog title={current ? 'Change the photo' : 'Add a photo'} onClose={onClose} wide>
+    <Dialog title={figure ? 'Add a picture to the article' : current ? 'Change the photo' : 'Add a photo'} onClose={onClose} wide>
       <div className="cm-form">
         <div className="pa-seg pa-seg-sm" role="group" aria-label="Where the photo comes from">
           <button type="button" aria-pressed={tab === 'upload'} onClick={() => { setTab('upload'); setErr(''); }}>Upload from your computer</button>
@@ -159,7 +165,7 @@ function PhotoDialog({ current, onClose, onPick }) {
                       <button type="button" aria-pressed={chosen?.asset === p.asset} onClick={() => choose(p)}>
                         <img src={photoUrl(p.url, 480)} alt="" loading="lazy" />
                         <span>{p.alt || 'No description'}</span>
-                        {p.asset === current?.asset ? <small>This issue's photo now</small> : p.newsletter ? <small>Used in a newsletter</small> : null}
+                        {p.asset === current?.asset ? <small>Chosen now</small> : p.newsletter ? <small>Used in a newsletter</small> : null}
                       </button>
                     </li>
                   ))}
@@ -169,13 +175,15 @@ function PhotoDialog({ current, onClose, onPick }) {
         {ready ? (
           <div className="pa-grid2">
             <label className="pa-field">Description for screen readers<input className="pa-input" value={alt} onChange={(ev) => setAlt(ev.target.value)} placeholder="What the picture shows" /></label>
-            <label className="pa-field">Credit<input className="pa-input" value={credit} onChange={(ev) => setCredit(ev.target.value)} placeholder="For example: Pexels" /></label>
+            {figure
+              ? <label className="pa-field">Caption (optional)<input className="pa-input" value={credit} onChange={(ev) => setCredit(ev.target.value)} placeholder="Shown under the picture" /></label>
+              : <label className="pa-field">Credit<input className="pa-input" value={credit} onChange={(ev) => setCredit(ev.target.value)} placeholder="For example: Pexels" /></label>}
           </div>
         ) : null}
         {err ? <p className="pa-note pa-note-warn" role="alert">{err}</p> : null}
-        <p className="pa-hint">{tab === 'upload' ? 'The picture is added to the website\'s picture library. ' : ''}The issue only changes when you save it.</p>
+        <p className="pa-hint">{tab === 'upload' ? 'The picture is added to the website\'s picture library. ' : ''}{figure ? 'It goes where the cursor was.' : 'Nothing changes until you save.'}</p>
         <div className="cm-dialog-acts">
-          <button type="button" className="pa-btn" disabled={!ready || busy} onClick={use}>{busy ? 'Uploading…' : 'Use this photo'}</button>
+          <button type="button" className="pa-btn" disabled={!ready || busy} onClick={use}>{busy ? 'Uploading…' : figure ? 'Add the picture' : 'Use this photo'}</button>
           <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
         </div>
       </div>

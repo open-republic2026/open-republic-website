@@ -133,7 +133,7 @@ const eventDetails = [['When', i.eventWhen], ['Time', i.eventTime], ['Where', i.
 
         {(people.length > 0 || guests.length > 0) && (
           <section class="nw-part nw-people">
-            {people.length > 0 && <h2>{PEOPLE_HEADING[kind]}</h2>}
+            {people.length > 0 && <h2>{kind === 'blog' && people.length > 1 ? 'About the authors' : PEOPLE_HEADING[kind]}</h2>}
             {people.length > 0 && (
               <ul>
                 {people.map((m) => (

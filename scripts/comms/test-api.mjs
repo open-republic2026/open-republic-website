@@ -91,7 +91,7 @@ ok((await call('GET', 'item?id=../etc', { cookie: T })).status === 404, 'a malfo
 const add = (email, name, role, cookie = T) => call('POST', 'team', { cookie, body: { op: 'add', email, name, role } });
 r = await add('amina@open-republic.co', 'Amina', 'approver');
 ok(r.status === 200 && r.data.invited && /gave you access/.test(lastTo('amina@open-republic.co')?.subject || ''), 'adding someone emails them an invitation', r.data);
-ok(/as comms manager: approves every newsletter, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
+ok(/as comms manager: approves everything except what they wrote, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
 await add('eddie@open-republic.co', 'Eddie', 'editor');
 await add('vera@partner.org', 'Vera', 'viewer');
 await add('judith@open-republic.co', 'Judith Mwangoe', 'viewer');
@@ -100,12 +100,12 @@ ok((await add('bad', '', 'viewer')).status === 400, 'a bad address cannot be add
 ok((await add('x@y.org', '', 'boss')).status === 400, 'an unknown role is refused');
 r = await call('GET', 'team', { cookie: T });
 ok(r.data.members.length === 5 && r.data.members.find((m) => m.email === 'tochukwu@open-republic.co').fixed, 'the team lists five people, the permanent owner fixed', r.data.members);
-const leadName = (d, area) => d.leads.find((l) => l.area === area)?.person?.name;
+const leadName = (d, area) => d.practices.find((l) => l.newsletter?.area === area)?.person?.name;
 ok(leadName(r.data, 'payments') === 'Judith Mwangoe' && leadName(r.data, 'identity') === 'Ashish Chakrabarti' && leadName(r.data, 'egov') === 'Tochukwu Egesi' && leadName(r.data, 'openeconomy') === 'Monica Fluke',
-  'each newsletter starts with its practice lead (Toch, 22 Dec)', r.data.leads?.map((l) => [l.area, l.person?.name]));
-ok(r.data.leads.find((l) => l.area === 'payments').access === 'Viewer' && r.data.leads.find((l) => l.area === 'identity').access === '' && r.data.people.length === 7,
-  'the team page says which leads can sign in, and lists the website team to choose from', r.data.leads);
-ok(r.data.leads.find((l) => l.area === 'payments').person.email === 'judith@open-republic.co', 'a lead\'s address is their first name at open-republic.co');
+  'each newsletter starts with its practice lead (Toch, 22 Dec)', r.data.practices?.map((l) => [l.practice, l.person?.name]));
+ok(r.data.practices.find((l) => l.practice === 'pay').access === 'Viewer' && r.data.practices.find((l) => l.practice === 'id').access === '' && r.data.people.length === 7,
+  'the team page says which leads can sign in, and lists the website team to choose from', r.data.practices);
+ok(r.data.practices.find((l) => l.practice === 'pay').person.email === 'judith@open-republic.co', 'a lead\'s address is their first name at open-republic.co');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'remove', email: 'tochukwu@open-republic.co' } })).status === 400, 'the permanent owner cannot be removed');
 ok((await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'tochukwu@open-republic.co', role: 'viewer' } })).status === 400, 'the permanent owner keeps the owner role');
 ok(B.docs.get('comms.team')?._type === 'commsTeam', 'the team is kept in a private Sanity record (comms.team)');

@@ -9,7 +9,8 @@
 //
 // Uploading a picture or file to Sanity (a newsletter photo, for example) can also call the hook, but changes
 // no page until a document that uses it is published, so those builds always stop here. So do changes to Comms's own
-// records (ids starting "comms.", types starting "comms": who has access, comments, approvals), which no page uses.
+// records (ids starting "comms.", types starting "comms": who has access, comments, approvals), which no page uses,
+// and to drafts, which the website never shows.
 import { existsSync } from 'node:fs';
 
 const env = process.env;
@@ -22,6 +23,13 @@ try { changed = JSON.parse(env.INCOMING_HOOK_BODY || ''); } catch { changed = nu
 const assetOnly = Boolean(changed) && (/^sanity\.(image|file)Asset$/.test(changed._type || '') || /^(image|file)-[0-9a-f]{40}/.test(changed._id || ''));
 
 const commsOnly = Boolean(changed) && (/^comms/.test(changed._type || '') || /^comms\./.test(changed._id || ''));
+// A draft (Comms saves blogs, reports and newsletter issues as drafts until they are approved) is on no page either
+const draftOnly = Boolean(changed) && /^drafts\./.test(changed._id || '');
+
+if (fromHook && draftOnly) {
+  console.error(`[build-guard] Draft ${changed._id} changed; the website shows only published documents, so this build stops here.`);
+  process.exit(1);
+}
 
 if (fromHook && commsOnly) {
   console.error(`[build-guard] Comms record ${changed._id || ''} changed; no page uses it, so this build stops here.`);
