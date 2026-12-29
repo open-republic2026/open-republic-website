@@ -9,7 +9,7 @@ import BodyEditor from './BodyEditor.jsx';
 import PagePreview from './PagePreview.jsx';
 import {
   PIECE_KINDS, INSIGHT_PIECE_KINDS, PRACTICES, PRACTICE_NAME, PLACES, EVENT_FORMATS, blankPiece, cleanPiece, pieceChecks, pagePreview, slugify, longDay,
-  whoApproves, approvalText, wordCount,
+  whoApproves, pieceApproval, NEEDS_PRACTICE, approvalText, wordCount,
 } from '../../lib/comms/pieces.js';
 
 const Card = ({ title, id, children, aside }) => (
@@ -121,8 +121,8 @@ export default function PieceEditor({ id: openId, kind: newKind, viewer, onSaved
   // who will approve it, as the server will decide it
   const ap = useMemo(() => {
     if (!clean || !team) return null;
-    const A = whoApproves({ ...clean, writer: item ? item.writer?.email : who }, { people: team.people, members: team.members, leads: Object.fromEntries(team.practices.map((p) => [p.practice, p.person?.id])) });
-    return { practice: clean.practice, practiceName: PRACTICE_NAME[clean.practice] || '', lead: A.lead ? { name: A.lead.name, access: A.leadCanSignIn, author: A.leadIsAuthor } : null, backups: A.backups, nobody: A.nobody };
+    const A = whoApproves({ ...clean, writer: item ? item.writer?.email : who, wrote: item?.wrote }, { people: team.people, members: team.members, leads: Object.fromEntries(team.practices.map((p) => [p.practice, p.person?.id])) });
+    return pieceApproval(A, clean.practice, { email: who });
   }, [clean, team, item, who]);
   const isLive = !!item?.live;
   const checks = useMemo(() => (clean && ap ? pieceChecks(clean, { nobody: ap.nobody, today: isLive ? '' : kenyaParts(new Date().toISOString()).date }).filter((c) => c.level !== 'ok') : []), [clean, ap, isLive]);
@@ -145,7 +145,7 @@ export default function PieceEditor({ id: openId, kind: newKind, viewer, onSaved
     forget(who, store);
     onSaved?.();
     const saved = id || r.data.id;
-    if (then !== 'stay') { go(`/item/${saved}?${then === 'send' ? 'send=1' : `saved=${r.data.unchanged ? 'same' : id ? '1' : 'new'}`}`); return; }
+    if (then !== 'stay') { go(`/item/${saved}?${then === 'send' ? 'send=1' : `saved=${r.data.unchanged ? 'same' : r.data.again ? 'back' : id ? '1' : 'new'}`}`); return; }
     // still writing: the address becomes the draft's own, without opening the form again
     if (!id) { setId(saved); window.history.replaceState(null, '', `#/item/${saved}/edit`); }
     setRev(r.data.rev);
@@ -192,10 +192,10 @@ export default function PieceEditor({ id: openId, kind: newKind, viewer, onSaved
           </Card>
 
           <Card title="Practice and places" id="pe-prac">
-            <Field label={kind === 'blog' ? 'Which practice does it speak to?' : 'Practice (optional)'} id="pe-practice"
-              hint={kind === 'blog' && !x.practice ? 'Its lead reviews and approves the blog.' : approvalText(ap)}>
+            <Field label={NEEDS_PRACTICE.includes(kind) ? 'Which practice does it speak to?' : 'Practice'} id="pe-practice"
+              hint={NEEDS_PRACTICE.includes(kind) && !x.practice ? `Its lead approves the ${K.noun} first, then the comms manager.` : approvalText(ap)}>
               <select id="pe-practice" className="pa-input" value={x.practice} onChange={(ev) => set('practice', ev.target.value)}>
-                <option value="">{kind === 'blog' ? 'Choose a practice' : 'The whole firm'}</option>
+                <option value="">{NEEDS_PRACTICE.includes(kind) ? 'Choose a practice' : 'The whole firm'}</option>
                 {PRACTICES.map((p) => <option key={p.key} value={p.key}>{p.title}</option>)}
               </select>
             </Field>
@@ -211,7 +211,7 @@ export default function PieceEditor({ id: openId, kind: newKind, viewer, onSaved
         <div>
           <p className="cm-row-k"><span className="cm-kind" data-kind={kind}>{K.name}</span></p>
           <h1 className="pa-h1">{heading}</h1>
-          <p className="pa-lead">{isLive ? 'The website keeps the page as it is until your changes are approved.' : waiting ? 'It is waiting for approval. Whoever approves it reads it with your changes.' : 'It is a draft until someone who did not write it approves it. Only then does it go on the website.'}</p>
+          <p className="pa-lead">{waiting && item.undoes ? `${item.approval.leadDone.name} has approved it. If you change it, it goes back to them to approve again.` : waiting ? 'It is waiting for approval. Whoever approves it reads it with your changes.' : isLive ? 'The website keeps the page as it is until your changes have both approvals: the practice lead\'s, then the comms manager\'s.' : 'It is a draft until you send it for review. The practice lead approves it first, then the comms manager, who publishes it.'}</p>
         </div>
       </div>
       {restored ? <p className="pa-note cm-restored" role="status"><span>What you wrote and did not save is back, from {ago(new Date(restored).toISOString())}.</span> <button type="button" className="pa-linkbtn" onClick={() => setLeaving(true)}>Drop it</button></p> : null}
@@ -319,7 +319,7 @@ export default function PieceEditor({ id: openId, kind: newKind, viewer, onSaved
                   </select>
                 </Field>
                 <div className="pa-grid2">
-                  <Field label="Date" id="pe-date" hint={`Shown above the title${x.date ? ` as ${fmtDay(x.date)}` : ''}. ${isLive ? 'The newest come first on the website.' : 'Whoever approves it can change it to the day it goes up.'}`}><input id="pe-date" type="date" className="pa-input" value={x.date} onChange={(ev) => set('date', ev.target.value)} /></Field>
+                  <Field label="Date" id="pe-date" hint={`Shown above the title${x.date ? ` as ${fmtDay(x.date)}` : ''}. ${isLive ? 'The newest come first on the website.' : 'Whoever publishes it can change it to the day it goes up.'}`}><input id="pe-date" type="date" className="pa-input" value={x.date} onChange={(ev) => set('date', ev.target.value)} /></Field>
                   <Field label="Topic (optional)" id="pe-label" hint={`Shown after the type: ${K.site} · ${x.label || 'your topic'}.`}><input id="pe-label" className="pa-input" value={x.label} onChange={(ev) => set('label', ev.target.value)} /></Field>
                 </div>
                 {isLive ? <p className="pa-hint">Web address: <strong>open-republic.co/insights/{x.slug}/</strong>. It stays the same so that links to the page keep working.</p> : (

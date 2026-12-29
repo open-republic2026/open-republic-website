@@ -8,7 +8,9 @@
 //                                        piece (blog, research, news, podcast, event, media coverage)
 //   POST save      { id, issue, rev, over }       edits the issue: the email in Brevo and the draft page in Sanity together
 //   POST note      { id, what, note }    what: comment | changes (ask for changes) | aside | restore
-//   POST approve   { id, email, at }     publishes the page and sends the email (email: now | schedule | none)
+//   POST approve   { id, rev, note }     step 1, the lead's approval: hands it to the comms manager
+//   POST approve   { id, rev, email, at, instead }   step 2, the final one: publishes the page and sends the email
+//                                        (email: now | schedule | none; instead: go ahead without someone who is away)
 //   POST send      { id, email, at }     sends or schedules the email of an approved issue that has not gone
 //   POST unschedule { id }               stops a scheduled email
 //   POST test      { id }                sends the signed-in person a test of the email (Brevo test send)
@@ -18,11 +20,11 @@
 //   POST file?name=  (the PDF's bytes)   writers and up: adds a report to the website's file library
 //   POST create    { kind, piece }       writers and up: starts a blog, research, news, podcast, event or media coverage
 //   For a piece (id insight-... or mention-...), the same addresses as for an issue, and:
-//   POST save { id, piece, rev, over } | submit { id, note } | approve { id, rev, today } | note { id, what, note } |
+//   POST save { id, piece, rev, over } | submit { id, note } | approve { id, rev, today, instead, note } | note { id, what, note } |
 //   delete { id } | unpublish { id }     rev: the version the person opened, so nobody saves over, or approves, words they
 //                                        have not seen (409, conflict: true)
 //   GET  team                            who has access, each practice's lead (and newsletter), and the website's people
-//   POST leads     { practice, person }  owners only: who leads a practice (approves for it and leads its newsletter)
+//   POST leads     { practice, person }  owners only: who leads a practice (approves for it first and leads its newsletter)
 //   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
 // The rules are in netlify/lib/comms-core.mjs (newsletters, people) and comms-pieces.mjs
 // (everything else on News and insights); sign-in, Sanity and Brevo in netlify/lib/comms.mjs.

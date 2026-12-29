@@ -165,7 +165,7 @@ export default function Editor({ id, viewer, onSaved }) {
     forget(who, id);
     setOrig(JSON.stringify(x));
     onSaved?.();
-    go(`/item/${id}?saved=${r.data.unchanged ? 'same' : '1'}`);
+    go(`/item/${id}?saved=${r.data.unchanged ? 'same' : r.data.again ? 'back' : '1'}`);
   };
 
   const title = titleOf(x);
@@ -179,7 +179,7 @@ export default function Editor({ id, viewer, onSaved }) {
         <div>
           <p className="cm-row-k"><Masthead item={item} /><span>{item.weekly ? `Issue ${item.issue || '?'} · ${item.period}` : 'Pilot issue'}</span></p>
           <h1 className="pa-h1">Edit this issue</h1>
-          <p className="pa-lead">Change any part, then save. The email in Brevo and the draft page on the website are both made again from this form, so they stay the same.</p>
+          <p className="pa-lead">Change any part, then save. The email in Brevo and the draft page on the website are both made again from this form, so they stay the same.{item.undoes ? ` ${item.approval.leadDone.name} has approved this issue. If you change it, it goes back to them to approve again.` : ''}</p>
         </div>
       </div>
 
@@ -334,7 +334,7 @@ export default function Editor({ id, viewer, onSaved }) {
 
       <div className="cm-savebar" role="region" aria-label="Save">
         <div className="pa-wrap cm-savebar-in">
-          <p>{saveErr ? <strong className="cm-err" role="alert">{saveErr}</strong> : dirty ? 'Saving changes the email in Brevo and the draft page on the website. Nothing is published or sent until someone approves it.' : 'No changes yet.'}</p>
+          <p>{saveErr ? <strong className="cm-err" role="alert">{saveErr}</strong> : dirty ? 'Saving changes the email in Brevo and the draft page on the website. Nothing is published or sent until it has the final approval.' : 'No changes yet.'}</p>
           <div className="cm-dialog-acts">
             <button type="button" className="pa-btn pa-btn-ghost" onClick={leave}>{dirty ? 'Cancel' : 'Back to the issue'}</button>
             <button type="button" className="pa-btn" disabled={!dirty || busy} onClick={() => save()}>{busy ? 'Saving…' : 'Save changes'}</button>

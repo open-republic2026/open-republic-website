@@ -1,5 +1,6 @@
-// Open Republic Comms: the hourly run. When a weekly newsletter task leaves a new issue, everyone who can approve it
-// gets one email saying it is ready, with a link to it in Comms (once per issue). Nothing is published or sent here.
+// Open Republic Comms: the hourly run. When a weekly newsletter task leaves a new issue, its lead gets one
+// email saying it is ready to approve, with a link to it in Comms (once per issue); the comms manager gets it when the
+// lead cannot sign in. Nothing is published or sent here.
 // Off when COMMS_NOTIFY=off, and until Comms is switched on (see netlify/lib/comms.mjs).
 import { configured, notifyOn, owners, now, store, brevo, sendEmail } from '../lib/comms.mjs';
 import { runDigest } from '../lib/comms-core.mjs';

@@ -3,13 +3,15 @@
 //
 // The four weekly newsletter tasks (newsletter kit) leave each issue in two places: a draft page in Sanity
 // (drafts.newsletter-<area>-<Monday>) and a draft email campaign in Brevo for the newsletter's list. Comms shows them
-// together, lets people with the right role edit them (one edit changes both), and on approval publishes the page and
-// sends or schedules the email. Nothing is published or sent without an approval in Comms (Toch, 22 December 2026).
+// together, lets people with the right role edit them (one edit changes both), and on the final approval publishes the
+// page and sends or schedules the email. Nothing is published or sent without an approval in Comms (Toch, 22 December
+// 2026), and since 29 December 2026 everything needs two: the lead's, then the comms manager's (src/lib/comms/steps.js).
 //
 // ctx: { store, brevo, send, now, origin }. Each person's role is on the team list (comms.team); owners (COMMS_OWNERS)
 // always have full access.
 import { ROLES, aRole } from '../../src/lib/comms/roles.js';
 import { PRACTICES } from '../../src/lib/taxonomy.js';
+import { approvalSteps, approvalRights, approvalView, stageText, namesWithRoles } from '../../src/lib/comms/steps.js';
 import {
   AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
   LEADS, authorOf, authorFrom, senderOf,
@@ -17,10 +19,9 @@ import {
 } from '../../src/lib/comms/newsletter.js';
 
 // ---- Roles ----
-// Each practice has a lead (below), who approves what is written for their practice and leads its newsletter,
-// whatever their role. A comms manager (stored as 'approver') or an owner can approve anything, so someone can step
-// in when the lead is away. Nobody approves a piece they wrote (Toch, 29 December 2026: "one person writes a blog,
-// but another person has to review it"). Writers (29 December 2026) write their own blogs, reports and news.
+// Each practice has a lead (below), who approves what is written for their practice first and leads its newsletter,
+// whatever their role. A comms manager (stored as 'approver') then gives everything its final approval and publishes it;
+// an owner does while there is none, or when they are away (steps.js). Writers write their own blogs, reports and news.
 export { ROLES };
 export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, write: 2, edit: 3, approve: 4, people: 5 }[what];
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
@@ -98,13 +99,24 @@ function authorForLead(lead, area) {
   if (lead.leadsNewsletter && LEADS[area]?.person === lead.id) return { ...LEADS[area] };
   return authorFrom(lead.raw || { _id: lead.id, name: lead.name, title: lead.title, email: lead.email }, area, lead.leadsNewsletter);
 }
-// What the viewer may do with one issue: the lead edits and approves it, whatever their role
+// Its two approvals: the lead's (which counts for the lead who gave it), then the comms manager's. The weekly task
+// prepares the issue, so nobody has written it.
+const stepsOf = (lead, rec, team) => approvalSteps({ lead, approved: lead && rec?.leadApproved?.by === lead.email ? rec.leadApproved : null }, team.members);
+// What the viewer may do with one issue: the lead edits it and approves it first, whatever their role. reviews: may set
+// it aside and bring it back, whichever step it is at
 async function rightsOn(ctx, viewer, L, team) {
+  team = team || await teamOf(ctx);
   const lead = await leadOf(ctx, L.meta.area, L.rec, team);
-  const mine = !!lead && lead.email === viewer.email;
-  return { lead, mine, edit: can(viewer.role, 'edit') || mine, approve: can(viewer.role, 'approve') || mine };
+  const S = stepsOf(lead, L.rec, team);
+  const R = approvalRights(S, viewer);
+  return { ...R, S, lead, mine: R.isLead, edit: can(viewer.role, 'edit') || R.isLead, reviews: can(viewer.role, 'approve') || R.isLead };
 }
+// The lead approved the words they read: a change by an editor after that goes back to them; one by the lead, or by
+// whoever gives the final approval, does not
+const undoes = (may, viewer) => !!may.S.leadDone && !may.isLead && !can(viewer.role, 'approve');
 const NO_APPROVE = 'Only this newsletter\'s lead, a comms manager or an owner can do that.';
+const NO_FINAL = 'Only a comms manager or an owner can do that.';
+const LATER = 'Its lead has approved it. It is waiting for the final approval now.';
 
 // ---- Newsletters ----
 const ID_RE = /^newsletter-(payments|identity|egov|openeconomy)-(\d{4}-\d{2}-\d{2}|pilot)$/;
@@ -153,7 +165,7 @@ export const STATE_TEXT = {
 };
 export const WAITING = ['review', 'changes'];
 
-function row({ id, draft, published, rec, campaign }) {
+function row({ id, draft, published, rec, campaign, S }) {
   const meta = parseId(id);
   const a = AREAS[meta.area];
   const doc = draft || published;
@@ -162,7 +174,7 @@ function row({ id, draft, published, rec, campaign }) {
     type: 'newsletter', id, area: meta.area, name: a.name, colour: a.colour, day: a.dayName, weekly: meta.weekly,
     week_start: meta.week_start, period: meta.weekly ? periodLabel(meta) : 'Pilot',
     issue: issueNumberOf(doc, campaign), title: doc?.title || '', summary: doc?.summary || '', date: doc?.date || '',
-    state, stateText: STATE_TEXT[state], hasDraft: !!draft, published: !!published,
+    state, stateText: state === 'review' ? stageText(S) : STATE_TEXT[state], stage: S.stage, leadDone: state === 'review' ? S.leadDone?.name || '' : '', hasDraft: !!draft, published: !!published,
     edited: !!rec?.issueJson, comments: (rec?.history || []).filter((h) => h.what === 'comment').length,
     approvedBy: rec?.approvedBy || '', approvedAt: rec?.approvedAt || '',
     email: campaign ? { id: campaign.id, status: campaign.status, scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, stats: campaign.stats } : null,
@@ -176,14 +188,18 @@ export async function listItems(ctx, viewer) {
   const rows = await Promise.all(nls.filter((n) => parseId(n.id)).map(async (n) => {
     const rec = recOf.get(n.id);
     const lead = await leadOf(ctx, parseId(n.id).area, rec, team);
+    const S = stepsOf(lead, rec, team);
     return {
-      ...row({ ...n, rec, campaign: matchCampaign(campaigns, parseId(n.id), rec?.campaignId) }),
-      lead: lead ? { name: lead.name, photo: lead.photo, email: lead.email } : null,
+      ...row({ ...n, rec, S, campaign: matchCampaign(campaigns, parseId(n.id), rec?.campaignId) }),
+      lead: lead ? { name: lead.name, photo: lead.photo, email: lead.email, access: S.leadCanSignIn } : null,
+      asked: S.asked, final: S.final,
       yours: !!lead && !!viewer && lead.email === viewer.email,
     };
   }));
   const order = (r) => `${r.week_start || '0000'}${9 - AREA_KEYS.indexOf(r.area)}`;
   rows.sort((p, q) => (order(p) < order(q) ? 1 : -1));
+  // for you: it waits for you to approve it, or you lead it and changes were asked for
+  for (const x of rows) x.forYou = !!viewer && ((x.state === 'review' && x.asked.some((p) => p.email === viewer.email)) || (x.state === 'changes' && x.yours));
   return {
     waiting: rows.filter((r) => WAITING.includes(r.state)),
     done: rows.filter((r) => !WAITING.includes(r.state) && r.state !== 'aside'),
@@ -246,15 +262,10 @@ export async function itemDetail(ctx, id, viewer) {
   const L = await load(ctx, id);
   if (!L) return null;
   const { meta, rec, campaign, draft, published, asset } = L;
-  const r = row({ id, draft, published, rec, campaign });
   const team = await teamOf(ctx);
   const may = await rightsOn(ctx, viewer, L, team);
   const lead = may.lead;
-  // who can approve: the lead, then the comms managers and owners who can step in
-  const people = await peopleOf(ctx);
-  const backups = team.members.filter((m) => can(m.role, 'approve') && m.email !== lead?.email)
-    .map((m) => ({ name: m.name || people.find((p) => p.email === m.email)?.name || m.email, role: ROLES[m.role].name.toLowerCase() }));
-  const leadAccess = lead ? team.members.find((m) => m.email === lead.email) : null;
+  const r = row({ id, draft, published, rec, campaign, S: may.S });
   const x = issueOf(L);
   const rendered = renderEmail(x);
   const doc = draft || published;
@@ -279,19 +290,24 @@ export async function itemDetail(ctx, id, viewer) {
     campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, sender: campaign.sender || null, replyTo: campaign.replyTo || '', scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
     page, checks: list, history: [...(rec?.history || [])].reverse(),
     nextSlot: nextSlot(meta.area, ctx.now), today,
-    lead: lead ? { id: lead.id, name: lead.name, title: lead.title, photo: lead.photo, email: lead.email, own: lead.own, access: !!leadAccess } : null,
+    lead: lead ? { id: lead.id, name: lead.name, title: lead.title, photo: lead.photo, email: lead.email, own: lead.own, access: may.S.leadCanSignIn } : null,
     newsletterLead: (await leadOf(ctx, meta.area, null, team))?.name || '',
-    backups, yours: may.mine,
+    approval: { ...approvalView(may.S, viewer), newsletter: true, leads: lead?.own ? 'this issue' : AREAS[meta.area].name, none: `${AREAS[meta.area].name} has no lead`,
+      lead: lead ? { name: lead.name, title: lead.title, photo: lead.photo, access: may.S.leadCanSignIn, author: false, you: may.isLead } : null },
+    approvedBy: [rec?.approvedLead, rec?.approvedName || rec?.approvedBy].filter(Boolean).join(' and '),
+    yours: may.mine,
+    // its lead has approved it, and a change by this person would send it back to them (saveIssue)
+    undoes: undoes(may, viewer),
     allow: {
       edit: waiting && !!draft && may.edit,
       approve: waiting && !!draft && may.approve && !stop,
       approveBlocked: waiting && !!draft && may.approve && stop,
-      send: !waiting && !!campaign && ['draft', 'suspended'].includes(campaign.status) && may.approve && r.state !== 'aside',
-      unschedule: r.state === 'scheduled' && may.approve,
-      aside: waiting && may.approve,
-      restore: r.state === 'aside' && may.approve,
+      send: !waiting && !!campaign && ['draft', 'suspended'].includes(campaign.status) && can(viewer.role, 'approve') && r.state !== 'aside',
+      unschedule: r.state === 'scheduled' && may.reviews,
+      aside: waiting && may.reviews,
+      restore: r.state === 'aside' && may.reviews,
       lead: r.state !== 'sent' && can(viewer.role, 'approve'),
-      changes: waiting && can(viewer.role, 'comment'),
+      changes: waiting && (rec?.leadApproved ? may.edit : can(viewer.role, 'comment')),
       test: !!campaign && r.state !== 'sent',
     },
   };
@@ -417,9 +433,12 @@ export async function saveIssue(ctx, id, input, viewer, { rev = '', over = false
   }
   rec.issueJson = JSON.stringify(x);
   if (rec.status === 'changes') rec.status = 'review';
-  log(rec, viewer, 'edited', `Changed the ${parts.join(', ')}${L.campaign ? ', in the email and on the page' : ' on the page'}.`, ctx.now);
+  const again = undoes(may, viewer);
+  if (again) delete rec.leadApproved;
+  log(rec, viewer, 'edited', `Changed the ${parts.join(', ')}${L.campaign ? ', in the email and on the page' : ' on the page'}.${again ? ` ${may.lead.name} had approved it before this change, so it goes back to them to approve.` : ''}`, ctx.now);
   await ctx.store.putRecord(rec);
-  return { status: 200, ok: true, parts };
+  if (again) await tellAbout(ctx, L, viewer, [{ email: may.lead.email, name: may.lead.name }], againEmail);
+  return { status: 200, ok: true, parts, again, to: again ? [may.lead.name] : [] };
 }
 
 export async function addNote(ctx, id, viewer, { what, note }) {
@@ -428,30 +447,52 @@ export async function addNote(ctx, id, viewer, { what, note }) {
   const rec = ensureRecord(L, viewer);
   const state = stateOf({ ...L, rec });
   const text = clean(note, 2000);
+  let tell = async () => {}; // the email, once the record is kept
   if (what === 'comment') {
     if (!text) return { status: 400, error: 'Write a comment first.' };
     log(rec, viewer, 'comment', text, ctx.now);
   } else if (what === 'changes') {
     if (!WAITING.includes(state)) return { status: 400, error: 'This issue is no longer waiting for approval.' };
     if (!text) return { status: 400, error: 'Say what should change.' };
+    const may = await rightsOn(ctx, viewer, L);
+    if (rec.leadApproved && !may.edit) return { status: 403, error: LATER };
+    // the lead makes them, or someone who edits, and the lead approves it again
     rec.status = 'changes';
+    delete rec.leadApproved;
     log(rec, viewer, 'changes', text, ctx.now);
+    if (may.lead && !may.isLead) tell = () => tellAbout(ctx, L, viewer, [{ email: may.lead.email, name: may.lead.name }], changesEmail, { note: text });
   } else if (what === 'aside') {
-    if (!(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
+    if (!(await rightsOn(ctx, viewer, L)).reviews) return { status: 403, error: NO_APPROVE };
     if (!WAITING.includes(state)) return { status: 400, error: 'Only an issue waiting for approval can be set aside.' };
     rec.status = 'aside';
+    delete rec.leadApproved;
     log(rec, viewer, 'aside', text, ctx.now);
   } else if (what === 'restore') {
-    if (!(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
+    if (!(await rightsOn(ctx, viewer, L)).reviews) return { status: 403, error: NO_APPROVE };
     if (state !== 'aside') return { status: 400, error: 'This issue is not set aside.' };
     rec.status = 'review';
     log(rec, viewer, 'restore', text, ctx.now);
   } else return { status: 400, error: 'Unknown action' };
   await ctx.store.putRecord(rec);
+  await tell();
   return { status: 200, ok: true };
 }
 
-// Approving always publishes the page; email: "now", "schedule" (at, an ISO time) or "none" (the page only, for now)
+// Email people who can sign in, other than whoever did this, about one issue. mail: (about, origin) => the email
+async function tellAbout(ctx, L, viewer, to, mail, more = {}) {
+  const { members } = await teamOf(ctx);
+  const doc = L.draft || L.published;
+  const about = { id: L.meta.id, name: `${AREAS[L.meta.area].name}, issue ${issueNumberOf(doc, L.campaign)} (${L.meta.weekly ? periodLabel(L.meta) : 'pilot'})`, title: doc?.title || '', by: viewer.name || viewer.email, ...more };
+  let sent = 0;
+  for (const p of to) {
+    if (p.email === viewer.email || !members.some((m) => m.email === p.email)) continue;
+    const r = await ctx.send({ to: { email: p.email, name: p.name || undefined }, ...mail(about, ctx.origin) }).catch(() => ({ ok: false }));
+    if (r.ok) sent++;
+  }
+  return sent;
+}
+
+// The final approval always publishes the page; email: "now", "schedule" (at, an ISO time) or "none" (the page only, for now)
 async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
   const c = L.campaign;
   // it goes out from whoever signs it, even if Brevo still has an older sender
@@ -473,16 +514,29 @@ async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
   delete rec.emailError;
 }
 
-export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '' } = {}) {
+// Step 1, the lead's approval, hands the issue to the comms manager: nothing is published or sent. Step 2, theirs, does
+// both. instead: they know someone who normally approves it has not (steps.js skips). note: from the lead to them.
+export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '', instead = false, note = '' } = {}) {
   const L = await load(ctx, id);
-  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
-  if (!L || !L.draft) return { status: 400, error: 'There is no draft of this issue waiting for approval.' };
+  const may = L ? await rightsOn(ctx, viewer, L) : null;
+  if (!may?.approve) return { status: 403, error: may?.isLead ? LATER : NO_APPROVE };
+  if (!L.draft) return { status: 400, error: 'There is no draft of this issue waiting for approval.' };
   if (rev && rev !== L.draft._rev) return { status: 409, conflict: true, error: 'It has changed since you opened it, so nothing was published or sent. Read it again, then approve it.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue is not waiting for approval.' };
   const x = issueOf(L);
   const stops = checks(x, {}).filter((c) => c.level === 'stop');
   if (stops.length) return { status: 400, error: `Fix this first: ${stops[0].text}` };
+  if (may.skips.length && instead !== true) return { status: 400, skips: true, error: `${namesWithRoles(may.skips)} ${may.skips.length > 1 ? 'have' : 'has'} not approved it. Say that it should go ahead without them.` };
+  if (!may.publishes) {
+    rec.status = 'review';
+    rec.leadApproved = { by: viewer.email, name: viewer.name || '', at: ctx.now };
+    const text = clean(note, 1000);
+    log(rec, viewer, 'leadok', [text, `Sent to ${namesWithRoles(may.S.final)} for the final approval.`].filter(Boolean).join(' '), ctx.now);
+    await ctx.store.putRecord(rec);
+    const sent = await tellAbout(ctx, L, viewer, may.S.final, finalEmail, { note: text });
+    return { status: 200, ok: true, passed: true, to: may.S.final.map((p) => p.name), sent };
+  }
   if (!['now', 'schedule', 'none'].includes(email)) return { status: 400, error: 'Choose when the email goes.' };
   if (email !== 'none' && !L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue. Approve it for the website only.' };
   if (email !== 'none' && L.campaign.status !== 'draft') return { status: 400, error: `The email in Brevo is already ${L.campaign.status}.` };
@@ -496,7 +550,9 @@ export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '
   rec.approvedName = viewer.name || '';
   rec.approvedAt = ctx.now;
   rec.email = email;
-  log(rec, viewer, 'approved', '', ctx.now);
+  if (may.S.leadDone && !may.isLead) rec.approvedLead = may.S.leadDone.name || may.S.leadDone.by; else delete rec.approvedLead;
+  delete rec.leadApproved;
+  log(rec, viewer, 'approved', may.skips.length ? `It went ahead without ${namesWithRoles(may.skips)}.` : '', ctx.now);
   const p = await ctx.store.publish(id);
   if (p.error) return { status: 400, error: p.error };
   rec.websitePublishedAt = ctx.now;
@@ -512,14 +568,17 @@ export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '
   // the page now lives at its published id; the issue as approved is kept
   rec.issueJson = rec.issueJson || JSON.stringify(x);
   await ctx.store.putRecord(rec);
+  // the lead, and anyone it went ahead without
+  const hear = [...(may.lead ? [may.lead] : []), ...may.skips].filter((p, i, all) => all.findIndex((q) => q.email === p.email) === i);
+  await tellAbout(ctx, L, viewer, hear, approvedEmail, { without: may.skips.length ? namesWithRoles(may.skips) : '', email: warning ? 'failed' : email, at });
   return { status: 200, ok: true, warning };
 }
 
 // After approval: send or schedule an email that did not go (or was held back), publish a page held back, or stop a schedule
 export async function sendLater(ctx, id, viewer, { email = 'now', at = '' } = {}) {
   const L = await load(ctx, id);
-  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
-  if (!L || !L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue.' };
+  if (!L || !can(viewer.role, 'approve')) return { status: 403, error: NO_FINAL };
+  if (!L.campaign) return { status: 400, error: 'There is no email draft in Brevo for this issue.' };
   const rec = ensureRecord(L, viewer);
   if (rec.status !== 'approved') return { status: 400, error: 'Approve the issue first.' };
   if (!['draft', 'suspended'].includes(L.campaign.status)) return { status: 400, error: `The email in Brevo is ${L.campaign.status}.` };
@@ -540,7 +599,7 @@ export async function sendLater(ctx, id, viewer, { email = 'now', at = '' } = {}
 
 export async function unschedule(ctx, id, viewer) {
   const L = await load(ctx, id);
-  if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
+  if (!L || !(await rightsOn(ctx, viewer, L)).reviews) return { status: 403, error: NO_APPROVE };
   if (!L?.campaign || L.campaign.status !== 'queued') return { status: 400, error: 'The email is not scheduled.' };
   const rec = ensureRecord(L, viewer);
   try { await ctx.brevo.setStatus(L.campaign.id, 'draft'); } catch { await ctx.brevo.setStatus(L.campaign.id, 'suspended'); }
@@ -586,6 +645,7 @@ export async function setIssueLead(ctx, id, viewer, { person }) {
   const L = await load(ctx, id);
   if (!L) return { status: 404, error: 'This issue was not found.' };
   const rec = ensureRecord(L, viewer);
+  const waiting = WAITING.includes(stateOf({ ...L, rec }));
   if (stateOf({ ...L, rec }) === 'sent') return { status: 400, error: 'This issue has gone out, so its lead stays as it was.' };
   const pid = String(person || '');
   const people = await peopleOf(ctx);
@@ -597,6 +657,8 @@ export async function setIssueLead(ctx, id, viewer, { person }) {
   log(rec, viewer, 'lead', (pid ? `Made ${lead?.name || pid} the lead for this issue.` : `This issue is led by the newsletter's lead again${lead ? `, ${lead.name}` : ''}.`)
     + (signed ? ` The email and the page are now signed by ${lead.name}, and the email comes from them.` : ''), ctx.now);
   await ctx.store.putRecord(rec);
+  // it is theirs to approve first now
+  if (waiting && L.draft && lead) await tellAbout(ctx, L, viewer, [lead], handedEmail);
   return { status: 200, ok: true, signed };
 }
 // The practices with their leads (and newsletters, for the four that have one), for the Team page
@@ -714,33 +776,56 @@ export const inviteEmail = (link, { by, role, leads = [] }) => ({
   subject: `${by} gave you access to Open Republic Comms`,
   ...card([`${by} added you to Open Republic Comms, where we write what goes on our website, and approve it and the newsletters before they go out.`,
     `You are ${aRole(role)}, so you can ${ROLES[role].you}.`,
-    ...(leads.length ? [`You lead ${leads.join(' and ')}: what is written for ${leads.length > 1 ? 'them' : 'it'} comes to you to approve, and we email you when something is waiting.`] : [])],
+    ...(leads.length ? [`You lead ${leads.join(' and ')}: what is written for ${leads.length > 1 ? 'them' : 'it'} comes to you to approve first, and we email you when something is waiting.`] : [])],
     'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page.'),
 });
+// New issues, to whoever approves them first: the lead (yours), or the comms manager when there is no lead who can sign in
 export function readyEmail(rows, origin) {
   const one = rows.length === 1 ? rows[0] : null;
-  const led = (r) => (r.yours ? ' You lead it.' : r.lead ? ` ${r.lead.name} leads it.` : '');
+  const next = (r) => (r.stage === 'lead' && !r.final.some((p) => p.email === r.lead?.email) ? r.final : []);
+  const led = (r) => (r.yours ? ' You lead it.' : r.lead ? ` ${r.lead.name} leads it but cannot sign in to Comms yet, so it comes straight to you.` : '');
+  const after = one && next(one).length ? [`When you approve it, it goes to ${namesWithRoles(next(one), 'or')} for the final approval, and then it is published and sent.`]
+    : rows.some((r) => next(r).length) ? ['When you approve one, it goes to the comms manager for the final approval, and then it is published and sent.'] : [];
   const lines = one
-    ? [`${one.name}, issue ${one.issue} (${one.period}), is ready for you to approve: "${one.title}".${led(one)}`, `Nothing is published or emailed until someone approves it in Comms.`]
-    : [`${rows.length} newsletter issues are ready for you to approve:`, ...rows.map((r) => `${r.name}, issue ${r.issue} (${r.period}): ${r.title}.${led(r)}`), 'Nothing is published or emailed until someone approves it in Comms.'];
-  const why = rows.every((r) => r.yours) ? 'You get this email because you lead this newsletter in Open Republic Comms.' : 'You get this email because you can approve in Open Republic Comms: the lead approves, or a comms manager or owner steps in.';
+    ? [`${one.name}, issue ${one.issue} (${one.period}), is ready for you to approve: "${one.title}".${led(one)}`]
+    : [`${rows.length} newsletter issues are ready for you to approve:`, ...rows.map((r) => `${r.name}, issue ${r.issue} (${r.period}): ${r.title}.${led(r)}`)];
+  lines.push(...after, 'Nothing is published or emailed until it has the final approval in Comms.');
+  const why = rows.every((r) => r.yours) ? 'You get this email because you lead this newsletter in Open Republic Comms.' : 'You get this email because you give the final approval in Open Republic Comms.';
   return { subject: one ? `To approve: ${one.name}, ${one.period}` : `${rows.length} newsletters to approve`, ...card(lines, one ? 'Review it in Comms' : 'Review them in Comms', one ? `${origin}/comms/#/item/${one.id}` : `${origin}/comms/`, why) };
 }
+const issueLink = (origin, id) => `${origin}/comms/#/item/${id}`;
+const LEAD_FOOT = 'You get this email because you lead this newsletter in Open Republic Comms.';
+// The lead has approved an issue: to the comms manager
+const finalEmail = ({ id, name, title, by, note }, origin) => ({ subject: `For final approval: ${name}`, ...card([
+  `${by} approved ${name}: “${title}”. It now needs your final approval.`, ...(note ? [`Their note: ${note}`] : []),
+  'Approving it publishes the page and sends or schedules the email. Until then nothing goes out.'],
+'Review it in Comms', issueLink(origin, id), 'You get this email because you give the final approval in Open Republic Comms.') });
+// To the lead: changes asked for, a change after they approved it, and the final approval
+const changesEmail = ({ id, name, by, note }, origin) => ({ subject: `Changes asked for: ${name}`, ...card([
+  `${by} asked for changes to ${name}:`, note, 'Make the changes in Comms, then approve it again.'], 'Open it in Comms', issueLink(origin, id), LEAD_FOOT) });
+const againEmail = ({ id, name, by }, origin) => ({ subject: `To approve again: ${name}`, ...card([
+  `${by} changed ${name} after you approved it, so it is back with you to approve.`], 'Review it in Comms', issueLink(origin, id), LEAD_FOOT) });
+const handedEmail = ({ id, name, title, by }, origin) => ({ subject: `To approve: ${name}`, ...card([
+  `${by} made you the lead of ${name}: “${title}”. It is yours to approve first, and it is signed by you.`], 'Review it in Comms', issueLink(origin, id), LEAD_FOOT) });
+const approvedEmail = ({ id, name, title, by, without, email, at }, origin) => ({ subject: `Published: ${name}`, ...card([
+  `${by} gave ${name} the final approval: “${title}”.`, ...(without ? [`It went ahead without ${without}.`] : []),
+  `The page will be on the website in a few minutes. ${{ now: 'The email has gone to its subscribers.', schedule: `The email goes ${at ? kenyaTime(at) : 'later'} (Kenya time).`, none: 'The email has not been sent yet.', failed: 'The email did not go: it can be tried again from its page.' }[email]}`],
+'See it in Comms', issueLink(origin, id), 'You get this email because you approve this newsletter in Open Republic Comms.') });
 
-// The hourly run: tells approvers about issues that arrived since the last run (once per issue)
+// The hourly run: tells whoever approves them first about issues that arrived since the last run (once per issue)
 export async function runDigest(ctx) {
   const { waiting } = await listItems(ctx, null);
   const recs = await ctx.store.records();
   const recOf = new Map((recs || []).map((r) => [r.doc, r]));
   const fresh = waiting.filter((r) => r.state === 'review' && !recOf.get(r.id)?.notifiedAt);
   if (!fresh.length) return { sent: 0 };
-  // each issue goes to its lead and to the comms managers and owners, who can step in
+  // each issue goes to its lead; to the comms manager when it has no lead who can sign in
   const team = await teamOf(ctx);
   const byEmail = new Map();
   for (const r of fresh) {
     for (const m of team.members) {
+      if (!r.asked.some((p) => p.email === m.email)) continue;
       const lead = r.lead?.email === m.email;
-      if (!lead && !can(m.role, 'approve')) continue;
       if (!byEmail.has(m.email)) byEmail.set(m.email, { m, rows: [] });
       byEmail.get(m.email).rows.push({ ...r, yours: lead });
     }

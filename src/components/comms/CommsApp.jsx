@@ -58,9 +58,9 @@ export default function CommsApp() {
   const newMatch = /^\/new(?:\/(\w+))?$/.exec(route.path);
   const section = itemMatch || newMatch ? null : TABS.find(([p]) => p === route.path) || TABS[0];
   const piece = itemMatch && isPieceId(itemMatch[1]);
-  // what waits for this person: to approve, and what came back to them with changes to make
-  const mineToDo = (k) => items?.[k]?.filter(forYou).length || 0;
-  const count = { waiting: (viewer.can.approve ? items?.waiting?.length : mineToDo('waiting')) || 0, drafts: mineToDo('drafts') };
+  // what waits for this person: to approve at the step it is at, and what came back to them with changes to make
+  const mineToDo = (k) => items?.[k]?.filter((r) => r.forYou).length || 0;
+  const count = { waiting: mineToDo('waiting'), drafts: mineToDo('drafts') };
 
   return (
     <div className="pa-shell">
@@ -74,7 +74,7 @@ export default function CommsApp() {
           <nav className="pa-nav" aria-label="Comms">
             {TABS.map(([p, label, k]) => (
               <a key={p} href={'#' + p} aria-current={section && section[0] === p ? 'page' : undefined}>
-                {label}{count[k] ? <span className="pa-count" aria-label={k === 'drafts' ? `${count[k]} for you to change` : `${count[k]} waiting`}>{count[k]}</span> : null}
+                {label}{count[k] ? <span className="pa-count" aria-label={k === 'drafts' ? `${count[k]} for you to change` : `${count[k]} waiting for you`}>{count[k]}</span> : null}
               </a>
             ))}
           </nav>
@@ -106,7 +106,7 @@ function Chooser({ viewer }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '860px' }}>
         <p className="pa-kicker">Write something</p>
         <h1 className="pa-h1">What are you writing?</h1>
-        <p className="pa-lead">It stays a draft until you send it for review. The lead of the practice it speaks to reads it and approves it, and then it is on the website.</p>
+        <p className="pa-lead">It stays a draft until you send it for review. The lead of the practice it speaks to approves it first. Then it goes to the comms manager, who gives the final approval and publishes it.</p>
       </div>
       {!viewer.can.write ? <p className="pa-note pa-note-warn">Your role can read and comment. An owner can make you a writer.</p> : (
         <ul className="cm-choose">
@@ -121,12 +121,13 @@ function Chooser({ viewer }) {
 }
 
 const INTRO = {
-  waiting: ['To approve', 'Sent for review and not published yet. Open one to read it as people will see it, then approve it or ask for changes.'],
+  waiting: ['To approve', 'Sent for review and not published yet. The practice lead approves each one first. Then the comms manager gives the final approval, and it goes out.'],
   drafts: ['Drafts', 'What the team is writing, and what came back with changes to make. Everyone can read and comment.'],
   done: ['Published', 'What is on the website, the newest first. Each newsletter shows how its email did.'],
   aside: ['Set aside', 'What we decided not to publish for now. Any of it can be brought back.'],
 };
-const forYou = (r) => r.forYou || (r.type === 'newsletter' && r.yours && r.state === 'review');
+// the pill of a row that waits for this person
+const youText = (r) => (r.state === 'changes' ? 'For you to change' : r.stage === 'final' ? 'Waiting for your final approval' : 'Waiting for you to approve');
 const FILTERS = [['all', 'Everything'], ['newsletter', 'Newsletters'], ...PIECE_ORDER.map((k) => [k, PIECE_KINDS[k].name])];
 
 function List({ kind, items, error, viewer, forMe }) {
@@ -165,7 +166,7 @@ function List({ kind, items, error, viewer, forMe }) {
           : !rows.length ? <p className="pa-empty">{all.length ? 'Nothing here matches.' : kind === 'waiting' ? 'Nothing is waiting for approval. Blogs, reports and news arrive when their authors send them for review, and each newsletter on the morning of its day: Moving Money on Monday, Identity This Week on Tuesday, Digital Citizen on Wednesday and Open Economy on Thursday.' : kind === 'drafts' ? (viewer.can.write ? <>Nobody is writing anything at the moment. <a href="#/new">Write something</a></> : 'Nobody is writing anything at the moment.') : 'Nothing here yet.'}</p>
             : <ul className="pa-rows">{rows.map((r) => <li key={r.id}>{r.type === 'piece' ? <PieceRow r={r} /> : <Row r={r} />}</li>)}</ul>}
       </section>
-      {kind === 'waiting' && !viewer.can.approve && all?.length ? <p className="pa-hint">You can read and comment on all of these. You approve what is written for a practice you lead; the Team page shows who leads each one.</p> : null}
+      {kind === 'waiting' && !viewer.can.approve && all?.length ? <p className="pa-hint">You can read and comment on all of these. You approve what is written for a practice you lead. The Team page shows who leads each one, and who gives the final approval.</p> : null}
     </div>
   );
 }
@@ -185,9 +186,10 @@ function PieceRow({ r }) {
         <a className="pa-row-t" href={`#/item/${r.id}`}>{r.title || '(no title yet)'}</a>
         {r.summary ? <p className="pa-row-m">{r.summary}</p> : null}
         <div className="pa-row-c">
-          {r.forYou ? <StatePill state="you" text={r.state === 'changes' ? 'For you to change' : 'Waiting for you to approve'} /> : <StatePill state={r.state} text={r.stateText} />}
+          {r.forYou ? <StatePill state="you" text={youText(r)} /> : <StatePill state={r.state} text={r.stateText} />}
           {byLine(r) ? <span className="cm-row-lead">{r.authors.slice(0, 3).map((a) => <Avatar key={a.name} person={a} size={22} />)}{byLine(r)}</span> : null}
-          {r.state === 'review' && r.lead && !r.lead.author && r.lead.access && !r.forYou ? <span className="pa-chip">{r.lead.name} approves it</span> : null}
+          {r.state === 'review' && r.stage === 'lead' && !r.forYou ? <span className="pa-chip">{r.lead.name} approves it first</span> : null}
+          {r.leadDone ? <span className="pa-chip">{r.leadDone} approved it</span> : null}
           {r.changesToLive ? <span className="pa-chip">Changes to a page on the website</span> : null}
           {r.comments ? <span className="pa-chip">{plural(r.comments, 'comment', 'comments')}</span> : null}
         </div>
@@ -210,8 +212,9 @@ function Row({ r }) {
         <a className="pa-row-t" href={`#/item/${r.id}`}>{r.title || '(no title)'}</a>
         {r.summary ? <p className="pa-row-m">{r.summary}</p> : null}
         <div className="pa-row-c">
-          {forYou(r) ? <StatePill state="you" text="Waiting for you to approve" /> : <StatePill state={r.state} text={r.stateText} />}
+          {r.forYou ? <StatePill state="you" text={youText(r)} /> : <StatePill state={r.state} text={r.stateText} />}
           {r.lead ? <span className="cm-row-lead"><Avatar person={r.lead} size={22} />{r.yours ? 'You lead it' : `Lead: ${r.lead.name}`}</span> : null}
+          {r.leadDone ? <span className="pa-chip">{r.leadDone} approved it</span> : null}
           {r.edited ? <span className="pa-chip">Edited in Comms</span> : null}
           {r.comments ? <span className="pa-chip">{plural(r.comments, 'comment', 'comments')}</span> : null}
           {!r.email && (r.state === 'review' || r.state === 'changes') ? <span className="pa-chip pa-chip-flag">No email draft in Brevo</span> : null}

@@ -247,8 +247,6 @@ html{scrollbar-gutter:stable}
 /* Leads: avatars, the lead card on an issue, the lead on list rows, and the four newsletters on the Team page */
 .cm-av{display:inline-block;flex:none;border-radius:50%;object-fit:cover;background:#E8F4FA}
 .cm-av-i{display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#092847;background:#E8F4FA;border:1px solid #D5DDE5}
-.cm-lead-p{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.cm-lead-p p{margin:0;display:flex;flex-direction:column;gap:2px;color:#092847}
 .cm-lead .pa-card-h{display:flex;align-items:center;justify-content:space-between}
 .cm-row-lead{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#092847}
 .cm-leads{list-style:none;margin:0;padding:0;border-top:1px solid #092847}
@@ -258,6 +256,29 @@ html{scrollbar-gutter:stable}
 .cm-leads-p{display:flex;gap:12px;align-items:center}
 .cm-leads-p .cm-role{flex:1 1 auto;min-width:0;max-width:320px}
 @media (max-width:860px){.cm-leads li{grid-template-columns:minmax(0,1fr)}}
+/* the two approvals: on each page (a list down the side) and on the Team page (three across) */
+.cm-steps{list-style:none;margin:0;padding:0}
+.cm-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;padding-bottom:18px;position:relative}
+.cm-steps li + li{padding-bottom:0}
+.cm-steps li:first-child::before{content:"";position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:#B8C4D0}
+.cm-step-n,.cm-how b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;font-size:14px;font-weight:700;line-height:1;color:#092847;background:#fff;box-shadow:inset 0 0 0 1px #B8C4D0}
+.cm-steps li[data-at="now"] .cm-step-n{background:#137BB0;color:#fff;box-shadow:none}
+.cm-steps li[data-at="done"] .cm-step-n{background:#2A764A;color:#fff;box-shadow:none}
+.cm-steps li[data-at="none"] .cm-step-n{color:#4F5B66;background:#EEF2F6;box-shadow:none}
+.cm-steps p{margin:0}
+.cm-step-k{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-height:28px;padding-top:4px;font-size:13px;font-weight:700;color:#4F5B66}
+.cm-step-k span{font-weight:600}
+.cm-steps li[data-at="now"] .cm-step-k span{color:#137BB0}
+.cm-steps li[data-at="done"] .cm-step-k span{color:#2A764A}
+.cm-step-p{display:flex;gap:10px;align-items:center;color:#092847;padding:2px 0 6px}
+.cm-steps + .pa-hint:not(:empty){margin:14px 0 0;padding-top:12px;border-top:1px solid #D5DDE5}
+.cm-steps + .pa-hint:empty{display:none}
+.cm-how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}
+.cm-how li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;color:#092847}
+.cm-how b{background:#E8F4FA;box-shadow:none}
+.cm-how p{margin:0;padding-top:3px;font-size:15px;line-height:1.45}
+.cm-how span{display:block;margin-top:4px;font-size:14px;color:#4F5B66}
+@media (max-width:860px){.cm-how{grid-template-columns:minmax(0,1fr)}}
 
 /* Pieces: blogs, reports, our news, media coverage, podcasts and events */
 .cm-kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#137BB0}

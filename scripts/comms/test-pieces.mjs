@@ -114,7 +114,7 @@ ok(r.status === 200 && doc('drafts.' + BLOG).image.asset._ref === PHOTO && doc('
   'an editor can change it; the photo keeps its focus, and its description and credit go on the picture', doc('drafts.' + BLOG).image);
 ok((await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: blog({ photo: { asset: 'image-2222222222222222222222222222222222222222-10x10-jpg', alt: 'x', credit: 'y' } }) } })).status === 400, 'a photo that is not in the library is refused');
 
-// ---- Review: the practice lead approves, never an author ----
+// ---- Step 1: the practice lead approves first, never an author ----
 const before = B.inbox.length;
 r = await call('POST', 'submit', { cookie: AL, body: { id: BLOG, note: 'Ready when you are.' } });
 ok(r.status === 200 && r.data.to.join() === 'Judith Mwangoe', 'the writer sends it for review to the practice lead', r.data);
@@ -124,7 +124,8 @@ ok(sent.length === 1 && sent[0].to === 'judith@open-republic.co' && /^To approve
 r = await call('GET', 'items', { cookie: J });
 ok(r.data.waiting.some((x) => x.id === BLOG && x.forYou && x.state === 'review'), 'it waits for approval, marked for the lead', r.data.waiting.map((x) => [x.id, x.forYou]));
 r = await call('GET', 'items', { cookie: A });
-ok(r.data.waiting.some((x) => x.id === BLOG && !x.forYou), 'a comms manager sees it, but it is the lead\'s to approve');
+ok(r.data.waiting.some((x) => x.id === BLOG && !x.forYou && x.stage === 'lead' && x.stateText === 'With the practice lead'), 'a comms manager sees it, but it is with the practice lead');
+ok(/It then goes to Amina \(comms manager\) for the final approval, which publishes it/.test(sent[0].text), 'the email says what happens after the lead approves it', sent[0].text);
 ok((await call('POST', 'approve', { cookie: AL, body: { id: BLOG } })).status === 403, 'its writer cannot approve it');
 ok((await call('POST', 'approve', { cookie: CH, body: { id: BLOG } })).status === 403, 'a writer who does not lead the practice cannot approve it');
 r = await call('POST', 'note', { cookie: J, body: { id: BLOG, what: 'changes', note: 'Add a line on merchants.' } });
@@ -136,12 +137,52 @@ ok(!(await call('GET', 'items', { cookie: J })).data.drafts.find((x) => x.id ===
 await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: blog({ summary: 'Free to use is not free to run, for banks or merchants.', photo: { asset: PHOTO, alt: 'Traders at a market', credit: 'Pexels', focus: [0.3, 0.6] } }) } });
 ok((await call('GET', 'item?id=' + BLOG, { cookie: J })).data.state === 'changes', 'editing keeps it with the writer until they send it back');
 ok((await call('POST', 'submit', { cookie: AL, body: { id: BLOG } })).status === 200, 'the writer sends it back for review');
-r = await call('POST', 'approve', { cookie: J, body: { id: BLOG } });
+let b0 = B.inbox.length;
+r = await call('GET', 'item?id=' + BLOG, { cookie: J });
+ok(r.data.allow.approve && !r.data.approval.publishes && r.data.approval.stage === 'lead' && r.data.approval.final.map((p) => p.name).join() === 'Amina', 'the lead can approve it, which does not publish it', r.data.approval);
+r = await call('POST', 'approve', { cookie: J, body: { id: BLOG, note: 'Good to go.' } });
+ok(r.status === 200 && r.data.passed && r.data.to.join() === 'Amina' && !doc(BLOG) && doc('drafts.' + BLOG), 'the lead approves: it goes to the comms manager, and is not on the website', r.data);
+let ms = B.inbox.slice(b0);
+ok(ms.length === 2 && ms[0].to === 'amina@open-republic.co' && /^For final approval: /.test(ms[0].subject) && /Judith Mwangoe approved .* for Payments and transaction banking\. It now needs your final approval/.test(ms[0].text) && /Good to go/.test(ms[0].text), 'the comms manager gets an email, with the lead\'s note', ms.map((m) => [m.to, m.subject]));
+ok(ms[1].to === 'alexandra@open-republic.co' && /^Approved by Judith Mwangoe: /.test(ms[1].subject) && /now with Amina \(comms manager\) for the final approval/.test(ms[1].text), 'the writer hears where it is', ms[1]);
+ok((await call('POST', 'approve', { cookie: J, body: { id: BLOG } })).status === 403, 'the lead cannot give the final approval too');
+
+// ---- Step 2: the comms manager approves and publishes ----
+r = await call('GET', 'items', { cookie: A });
+ok(r.data.waiting[0].id === BLOG && r.data.waiting[0].forYou && r.data.waiting[0].leadDone === 'Judith Mwangoe', 'it now waits for the comms manager, first in the list', r.data.waiting.map((x) => [x.id, x.forYou]));
+ok(!(await call('GET', 'items', { cookie: J })).data.waiting.find((x) => x.id === BLOG).forYou && (await call('GET', 'items', { cookie: T })).data.waiting.find((x) => x.id === BLOG).stateText === 'With the comms manager', 'and not for the lead; everyone sees it is with the comms manager');
+const p1 = blog({ summary: 'Free to use is not free to run, for banks or merchants.', photo: { asset: PHOTO, alt: 'Traders at a market', credit: 'Pexels', focus: [0.3, 0.6] } });
+// the comms manager's own edit keeps the lead's approval; an author's or an editor's sends it back to the lead
+r = await call('POST', 'save', { cookie: A, body: { id: BLOG, piece: { ...p1, summary: 'Free to use is not free to run, for banks and merchants.' } } });
+ok(r.status === 200 && !r.data.again && (await call('GET', 'item?id=' + BLOG, { cookie: A })).data.approval.stage === 'final', 'the comms manager edits it and it stays with them', r.data);
+ok(!(await call('GET', 'item?id=' + BLOG, { cookie: A })).data.undoes && (await call('GET', 'item?id=' + BLOG, { cookie: AL })).data.undoes && (await call('GET', 'item?id=' + BLOG, { cookie: E })).data.undoes, 'its author and an editor are told that a change sends it back to the lead');
+b0 = B.inbox.length;
+r = await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: p1 } });
+ms = B.inbox.slice(b0);
+ok(r.status === 200 && r.data.again && r.data.to.join() === 'Judith Mwangoe' && ms.length === 1 && ms[0].to === 'judith@open-republic.co' && /after you approved it, so it is back with you/.test(ms[0].text), 'its author changes it: it is back with the lead, who hears', [r.data, ms.map((m) => [m.to, m.subject])]);
+r = await call('POST', 'approve', { cookie: T, body: { id: BLOG } });
+ok(r.status === 400 && r.data.skips && /Judith Mwangoe \(practice lead\) and Amina \(comms manager\) have not approved it/.test(r.data.error) && !doc(BLOG), 'an owner cannot go past both without saying so', r.data);
+ok((await call('POST', 'approve', { cookie: A, body: { id: BLOG } })).data.skips, 'nor the comms manager past the lead');
+await call('POST', 'approve', { cookie: J, body: { id: BLOG } });
+r = await call('POST', 'approve', { cookie: T, body: { id: BLOG } });
+ok(r.status === 400 && /^Amina \(comms manager\) has not approved it/.test(r.data.error), 'nor an owner past the comms manager', r.data);
+// the comms manager asks for changes: back to the writer, and through the lead again
+b0 = B.inbox.length;
+r = await call('POST', 'note', { cookie: A, body: { id: BLOG, what: 'changes', note: 'Shorter title, please.' } });
+ms = B.inbox.slice(b0);
+ok(r.status === 200 && ms.map((m) => m.to).join() === 'alexandra@open-republic.co,judith@open-republic.co' && /which you approved/.test(ms[1].text) && /send it for review again/.test(ms[0].text), 'the comms manager asks for changes: the writer and the lead hear', ms.map((m) => [m.to, m.subject]));
+r = await call('POST', 'submit', { cookie: AL, body: { id: BLOG } });
+ok(r.data.to.join() === 'Judith Mwangoe', 'sent back, it goes through the lead again', r.data);
+await call('POST', 'approve', { cookie: J, body: { id: BLOG } });
+b0 = B.inbox.length;
+r = await call('POST', 'approve', { cookie: A, body: { id: BLOG } });
 d = doc(BLOG);
-ok(r.status === 200 && d && !doc('drafts.' + BLOG) && d.title === 'Why instant payments need a business model' && d.authors.length === 2 && d.summary.includes('merchants'), 'the lead approves: the page is published', r.data);
-ok(/^Approved: /.test(lastTo('alexandra@open-republic.co').subject) && /open-republic.co\/insights\/why-instant-payments-need-a-business-model\//.test(lastTo('alexandra@open-republic.co').text), 'the writer hears it is approved, with the address');
+ok(r.status === 200 && d && !doc('drafts.' + BLOG) && d.title === 'Why instant payments need a business model' && d.authors.length === 2 && d.summary.includes('merchants'), 'the comms manager gives the final approval: the page is published', r.data);
+ms = B.inbox.slice(b0);
+ok(ms.map((m) => m.to).sort().join() === 'alexandra@open-republic.co,judith@open-republic.co' && /^Published: /.test(ms[0].subject) && /open-republic.co\/insights\/why-instant-payments-need-a-business-model\//.test(ms[0].text), 'the writer and the lead hear it is published, with the address', ms.map((m) => [m.to, m.subject]));
 r = await call('GET', 'item?id=' + BLOG, { cookie: AL });
-ok(r.data.state === 'published' && r.data.allow.edit && !r.data.allow.unpublish && r.data.history.some((h) => h.what === 'approved' && h.name === 'Judith Mwangoe'), 'it is on the website; the writer can edit it but not take it down', r.data.allow);
+ok(r.data.state === 'published' && r.data.approvedBy === 'Judith Mwangoe and Amina' && r.data.allow.edit && !r.data.allow.unpublish && ['leadok', 'approved'].every((w) => r.data.history.some((h) => h.what === w)), 'it is on the website, approved by both; the writer can edit it but not take it down', [r.data.approvedBy, r.data.allow]);
+const both = async (id, more = {}) => { await call('POST', 'approve', { cookie: J, body: { id } }); return call('POST', 'approve', { cookie: A, body: { id, ...more } }); };
 
 // ---- Changing a published page ----
 r = await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: blog({ title: 'Instant payments need a business model', slug: 'new-address', photo: { asset: PHOTO, alt: 'Traders at a market', credit: 'Pexels', focus: [0.3, 0.6] } }) } });
@@ -152,8 +193,9 @@ ok(r.data.drafts.some((x) => x.id === BLOG && x.changesToLive), 'it shows in Dra
 r = await call('POST', 'delete', { cookie: AL, body: { id: BLOG } });
 ok(r.status === 200 && r.data.kept && !doc('drafts.' + BLOG) && doc(BLOG), 'throwing the changes away keeps the published page', r.data);
 ok((await call('POST', 'unpublish', { cookie: AL, body: { id: BLOG } })).status === 403, 'its writer cannot take it off the website');
-r = await call('POST', 'unpublish', { cookie: J, body: { id: BLOG } });
-ok(r.status === 200 && !doc(BLOG) && doc('drafts.' + BLOG) && (await call('GET', 'item?id=' + BLOG, { cookie: J })).data.state === 'writing', 'the practice lead takes it off the website: it is a draft again');
+ok((await call('POST', 'unpublish', { cookie: J, body: { id: BLOG } })).status === 403, 'nor its lead: what is on the website is with the comms manager');
+r = await call('POST', 'unpublish', { cookie: A, body: { id: BLOG } });
+ok(r.status === 200 && !doc(BLOG) && doc('drafts.' + BLOG) && (await call('GET', 'item?id=' + BLOG, { cookie: J })).data.state === 'writing', 'the comms manager takes it off the website: it is a draft again');
 
 // ---- Two people at once ----
 const seen = async (id, cookie) => (await call('GET', 'item?id=' + id, { cookie })).data;
@@ -175,27 +217,33 @@ const read1 = await seen(BLOG, J);
 ok(read1.approval.asked.length === 1 && read1.approval.asked[0].you, 'the lead sees that it waits for them', read1.approval.asked);
 await call('POST', 'save', { cookie: AL, body: { id: BLOG, rev: read1.rev, piece: words({ summary: 'Changed after the lead opened it.', date: '2026-12-01' }) } });
 r = await call('POST', 'approve', { cookie: J, body: { id: BLOG, rev: read1.rev } });
-ok(r.status === 409 && !doc(BLOG), 'a version the lead has not read is not published', r.data);
+ok(r.status === 409 && (await seen(BLOG, J)).approval.stage === 'lead', 'a version the lead has not read is not approved', r.data);
+await call('POST', 'approve', { cookie: J, body: { id: BLOG, rev: (await seen(BLOG, J)).rev } });
+const read2 = await seen(BLOG, A);
+await call('POST', 'save', { cookie: J, body: { id: BLOG, piece: words({ summary: 'The lead changes a word after approving it.', date: '2026-12-01' }) } });
+ok((await seen(BLOG, A)).approval.stage === 'final', 'the lead can still change it after approving it');
+r = await call('POST', 'approve', { cookie: A, body: { id: BLOG, rev: read2.rev } });
+ok(r.status === 409 && !doc(BLOG), 'and a version the comms manager has not read is not published', r.data);
 
 // ---- Another practice while it waits: its lead is asked ----
 let m0 = B.inbox.length;
 r = await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: words({ practice: 'egov' }) } });
 ok(r.status === 200 && B.inbox.slice(m0).map((m) => m.to).join() === 'tochukwu@open-republic.co' && /^To approve: /.test(B.inbox.at(-1).subject), 'when its practice changes while it waits, the new lead gets the email', B.inbox.slice(m0).map((m) => [m.to, m.subject]));
-ok((await call('POST', 'approve', { cookie: J, body: { id: BLOG } })).status === 403, 'and the lead of the old one no longer approves it');
+ok((await call('POST', 'approve', { cookie: J, body: { id: BLOG } })).status === 403, 'and the lead of the old one no longer approves it, though they had');
 await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: words({ practice: 'pay', date: '2026-12-01' }) } });
 
 // ---- Comments reach the people concerned ----
 m0 = B.inbox.length;
 r = await call('POST', 'note', { cookie: E, body: { id: BLOG, what: 'comment', note: 'Is the BIS figure from 2026?' } });
-ok(r.status === 200 && B.inbox.slice(m0).map((m) => m.to).sort().join() === 'alexandra@open-republic.co,judith@open-republic.co' && B.inbox.slice(m0).every((m) => /Is the BIS figure from 2026\?/.test(m.text)), 'a comment is emailed to its author and to whoever is asked to approve it, not to who wrote it', B.inbox.slice(m0).map((m) => [m.to, m.subject]));
+ok(r.status === 200 && B.inbox.slice(m0).map((m) => m.to).sort().join() === 'alexandra@open-republic.co,amina@open-republic.co,judith@open-republic.co' && B.inbox.slice(m0).every((m) => /Is the BIS figure from 2026\?/.test(m.text)), 'a comment is emailed to its author, to whoever is asked to approve it and to who said something before, not to who wrote it', B.inbox.slice(m0).map((m) => [m.to, m.subject]));
 
 // ---- Dated the day it goes up ----
 const kenyaToday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-r = await call('POST', 'approve', { cookie: J, body: { id: BLOG, rev: (await seen(BLOG, J)).rev, today: true } });
-ok(r.status === 200 && doc(BLOG).date === kenyaToday, 'the approver can date it the day it goes up', [doc(BLOG)?.date, kenyaToday, r.data]);
+r = await both(BLOG, { today: true });
+ok(r.status === 200 && doc(BLOG).date === kenyaToday, 'the comms manager can date it the day it goes up', [doc(BLOG)?.date, kenyaToday, r.data]);
 r = await call('POST', 'save', { cookie: AL, body: { id: BLOG, piece: (await seen(BLOG, AL)).piece } });
 ok(r.status === 200 && r.data.unchanged && !doc('drafts.' + BLOG), 'saving a live page without a change starts no draft', r.data);
-await call('POST', 'unpublish', { cookie: J, body: { id: BLOG } });
+await call('POST', 'unpublish', { cookie: A, body: { id: BLOG } });
 
 // ---- Taking one's own name off does not make one an approver ----
 await call('POST', 'save', { cookie: J, body: { id: BLOG, piece: words({ authors: ['person-judith-mwangoe', 'person-alexandra-essirard'] }) } }).then((q) => ok(q.status === 200, 'the lead edits it and joins its authors', q.data));
@@ -206,28 +254,70 @@ m0 = B.inbox.length;
 await call('POST', 'note', { cookie: A, body: { id: BLOG, what: 'aside', note: 'After the summit.' } });
 ok(B.inbox.slice(m0).some((m) => m.to === 'alexandra@open-republic.co' && /After the summit/.test(m.text)), 'its author hears when it is set aside, and why', B.inbox.slice(m0).map((m) => [m.to, m.subject]));
 
-// ---- When the lead wrote it, a comms manager or owner approves ----
+// ---- When the lead wrote it, it goes straight to the comms manager ----
 await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'judith@open-republic.co', role: 'writer' } });
 r = await call('POST', 'create', { cookie: J, body: { kind: 'news', piece: { title: 'Open Republic opens in Lusaka', date: '2026-12-29', summary: 'Our seventh hub.', practice: 'pay', authors: ['person-judith-mwangoe'], body: [{ _type: 'block', children: [{ _type: 'span', text: 'We are in Lusaka.' }] }] } } });
 const NEWS = r.data.id;
 let n0 = B.inbox.length;
 r = await call('POST', 'submit', { cookie: J, body: { id: NEWS } });
-ok(r.status === 200 && r.data.to.join() === 'Tochukwu Egesi,Amina' && B.inbox.slice(n0).map((m) => m.to).sort().join() === 'amina@open-republic.co,tochukwu@open-republic.co', 'the lead\'s own piece goes to the owners and comms managers', r.data);
+ok(r.status === 200 && r.data.to.join() === 'Amina' && B.inbox.slice(n0).map((m) => m.to).join() === 'amina@open-republic.co' && /Judith Mwangoe leads that practice and wrote it, so it comes straight to you/.test(B.inbox.at(-1).text), 'the lead\'s own piece goes straight to the comms manager', r.data);
 ok((await call('POST', 'approve', { cookie: J, body: { id: NEWS } })).status === 403, 'the lead cannot approve what they wrote');
 r = await call('GET', 'items', { cookie: A });
 ok(r.data.waiting.some((x) => x.id === NEWS && x.forYou), 'it is marked for the comms manager');
-ok((await call('POST', 'approve', { cookie: A, body: { id: NEWS } })).status === 200 && doc(NEWS)?.kind === 'news', 'the comms manager approves it');
+ok((await call('POST', 'approve', { cookie: A, body: { id: NEWS } })).status === 200 && doc(NEWS)?.kind === 'news', 'the comms manager approves it, once');
+
+// ---- When the comms manager wrote it, the lead approves it and they publish it ----
+const text1 = [{ _type: 'block', children: [{ _type: 'span', text: 'Text.' }] }];
+r = await call('POST', 'create', { cookie: A, body: { kind: 'news', piece: { title: 'We joined the payments forum', date: '2026-12-29', summary: 'x', practice: 'pay', body: text1 } } });
+const CMN = r.data.id;
+r = await call('POST', 'submit', { cookie: A, body: { id: CMN } });
+ok(r.data.to.join() === 'Judith Mwangoe', 'what the comms manager writes goes to the practice lead', r.data);
+ok((await call('POST', 'approve', { cookie: A, body: { id: CMN, instead: true } })).status === 403, 'the comms manager cannot go past the lead with their own writing');
+b0 = B.inbox.length;
+await call('POST', 'approve', { cookie: J, body: { id: CMN } });
+ok(B.inbox.slice(b0).map((m) => m.to).join() === 'amina@open-republic.co', 'one email, not two, to a comms manager who wrote it', B.inbox.slice(b0).map((m) => [m.to, m.subject]));
+ok((await call('POST', 'approve', { cookie: A, body: { id: CMN } })).status === 200 && doc(CMN), 'and publishes it once the lead has approved it');
+r = await call('POST', 'create', { cookie: A, body: { kind: 'news', piece: { title: 'No practice', date: '2026-12-29', summary: 'x', body: text1 } } });
+const NOP = r.data.id;
+r = await call('POST', 'submit', { cookie: A, body: { id: NOP } });
+ok(r.data.to.join() === 'Tochukwu Egesi' && (await call('POST', 'approve', { cookie: A, body: { id: NOP } })).status === 403, 'without a practice lead, an owner approves what the only comms manager wrote', r.data);
+await call('POST', 'delete', { cookie: A, body: { id: NOP } });
+
+// ---- Going ahead when someone is away, and saying so ----
+r = await call('POST', 'create', { cookie: AL, body: { kind: 'news', piece: { title: 'Urgent news', date: '2026-12-29', summary: 'x', practice: 'pay', body: text1 } } });
+const URG = r.data.id;
+await call('POST', 'submit', { cookie: AL, body: { id: URG } });
+r = await call('GET', 'item?id=' + URG, { cookie: A });
+ok(r.data.allow.approve && r.data.approval.publishes && r.data.approval.skips.map((p) => p.role).join() === 'practice lead', 'the comms manager may go ahead without the lead', r.data.approval);
+b0 = B.inbox.length;
+r = await call('POST', 'approve', { cookie: T, body: { id: URG, instead: true } });
+ms = B.inbox.slice(b0);
+ok(r.status === 200 && doc(URG) && ms.map((m) => m.to).sort().join() === 'alexandra@open-republic.co,amina@open-republic.co,judith@open-republic.co' && ms.every((m) => /went ahead without Judith Mwangoe \(practice lead\) and Amina \(comms manager\)/.test(m.text)), 'an owner goes ahead without both: they hear, and the activity says so', ms.map((m) => [m.to, m.subject]));
+ok((await call('GET', 'item?id=' + URG, { cookie: A })).data.history.some((h) => h.what === 'approved' && /went ahead without/.test(h.note)), 'in the activity too');
 
 // ---- Nobody else can approve ----
 await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'amina@open-republic.co', role: 'editor' } });
 r = await call('POST', 'create', { cookie: T, body: { kind: 'blog', piece: { title: 'Digital government in 2027', date: '2026-12-29', summary: 'A look ahead.', practice: 'egov', authors: ['person-tochukwu-egesi'], body: [{ _type: 'block', children: [{ _type: 'span', text: 'Text.' }] }] } } });
 const OWN = r.data.id;
 r = await call('GET', 'item?id=' + OWN, { cookie: T });
-ok(r.data.approval.nobody && r.data.checks.some((c) => c.level === 'stop' && /Nobody else can approve/.test(c.text)), 'when everyone who approves wrote it, Comms says so', r.data.approval);
+ok(r.data.approval.nobody && r.data.checks.some((c) => c.level === 'stop' && /Nobody can give the final approval yet/.test(c.text)), 'when everyone who approves wrote it, Comms says so', r.data.approval);
 ok((await call('POST', 'submit', { cookie: T, body: { id: OWN } })).status === 400, 'and it cannot be sent for review');
+// no comms manager yet, as on the real team on 29 December 2026: the owner gives the final approval
+r = await call('POST', 'create', { cookie: AL, body: { kind: 'news', piece: { title: 'For digital government', date: '2026-12-29', summary: 'x', practice: 'egov', body: text1 } } });
+let q = r.data.id;
+r = await call('POST', 'submit', { cookie: AL, body: { id: q } });
+ok(r.data.to.join() === 'Tochukwu Egesi' && /You also give the final approval, so approving it publishes it/.test(B.inbox.at(-1).text) && (await call('GET', 'item?id=' + q, { cookie: T })).data.approval.both, 'an owner who also leads the practice approves once for both', B.inbox.at(-1).text);
+ok((await call('POST', 'approve', { cookie: T, body: { id: q } })).status === 200 && doc(q), 'and that publishes it');
+r = await call('POST', 'create', { cookie: T, body: { kind: 'news', piece: { title: 'By the owner', date: '2026-12-29', summary: 'x', practice: 'pay', body: text1 } } });
+q = r.data.id;
+ok((await call('POST', 'submit', { cookie: T, body: { id: q } })).data.to.join() === 'Judith Mwangoe', 'what the owner writes goes to the practice lead');
+await call('POST', 'approve', { cookie: J, body: { id: q } });
+r = await call('GET', 'items', { cookie: T });
+ok(r.data.waiting.find((x) => x.id === q).forYou && r.data.waiting.find((x) => x.id === q).stateText === 'With an owner' && (await call('POST', 'approve', { cookie: T, body: { id: q } })).status === 200, 'and back to them to publish');
 await call('POST', 'team', { cookie: T, body: { op: 'role', email: 'amina@open-republic.co', role: 'approver' } });
 ok((await call('POST', 'submit', { cookie: T, body: { id: OWN } })).status === 200, 'with a comms manager again, it can');
 ok((await call('POST', 'approve', { cookie: T, body: { id: OWN } })).status === 403, 'an owner cannot approve their own blog');
+ok((await call('POST', 'approve', { cookie: T, body: { id: OWN, instead: true } })).status === 403, 'not even by saying the comms manager is away');
 r = await call('POST', 'note', { cookie: A, body: { id: OWN, what: 'aside', note: 'Wait until January.' } });
 ok(r.status === 200 && (await call('GET', 'item?id=' + OWN, { cookie: T })).data.state === 'aside', 'a comms manager sets it aside');
 ok((await call('POST', 'save', { cookie: T, body: { id: OWN, piece: { kind: 'blog', title: 'x' } } })).status === 400, 'a piece set aside is not edited');
@@ -245,7 +335,7 @@ const REP = r.data.id;
 d = doc('drafts.' + REP);
 ok(d.file.asset._ref === FILE.asset && d.kind === 'research', 'the report is attached to the page', d.file);
 r = await call('GET', 'item?id=' + REP, { cookie: CH });
-ok(r.data.approval.lead.name === 'Chinonso Ezebuiro' && r.data.approval.lead.author && r.data.approval.asked.map((x) => x.name).join() === 'Tochukwu Egesi,Amina', 'the DFS lead wrote it, so an owner or comms manager approves it', r.data.approval);
+ok(r.data.approval.lead.name === 'Chinonso Ezebuiro' && r.data.approval.lead.author && r.data.approval.asked.map((x) => x.name).join() === 'Amina', 'the DFS lead wrote it, so it goes straight to the comms manager', r.data.approval);
 ok(r.data.piece.file.name === 'Agent-banking-in-Zambia.pdf', 'the editor shows the file\'s name');
 r = await call('POST', 'create', { cookie: CH, body: { kind: 'research', piece: { title: 'Agent banking in Zambia', date: '2026-12-29' } } });
 ok(doc('drafts.' + r.data.id).slug.current === 'agent-banking-in-zambia-2', 'a second page with the same title gets its own address');

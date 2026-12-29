@@ -1,19 +1,19 @@
 // One blog, report, news piece, podcast, event or media coverage in Comms: the page as the website will show it, who
 // approves it, the checks, what happened so far, and the buttons the person's role allows. Whoever wrote it sends it for
-// review; the lead of its practice approves it (a comms manager or an owner when the lead wrote it, cannot sign in, or
-// there is none). Nobody approves what they wrote.
+// review; the lead of its practice approves it, then the comms manager, who publishes it (src/lib/comms/steps.js).
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, go, parseHash, fmtDay, kenyaParts, StatePill, Avatar, Dialog } from './ui.jsx';
+import { api, go, parseHash, fmtDay, kenyaParts, StatePill, Dialog } from './ui.jsx';
 import PagePreview from './PagePreview.jsx';
 import { Activity, NoteDialog } from './Item.jsx';
-import { PIECE_KINDS, approvalText, listWith } from '../../lib/comms/pieces.js';
+import { ApprovalCard, PassDialog, SkipTick, approveLabel, askedNames, waitingText } from './Steps.jsx';
+import { PIECE_KINDS, listWith } from '../../lib/comms/pieces.js';
 
 const WHAT = {
   created: 'started it', edited: 'edited it', submitted: 'sent it for review', comment: 'commented', changes: 'asked for changes',
-  aside: 'set it aside', restore: 'brought it back', approved: 'approved it', published: 'published it', discarded: 'threw away the changes',
+  aside: 'set it aside', restore: 'brought it back', leadok: 'approved it as practice lead', approved: 'gave the final approval', published: 'published it', discarded: 'threw away the changes',
   unpublished: 'took it off the website',
 };
-const SAVED = { new: 'Saved as a draft. Nobody is told about it until you send it for review.', 1: 'Saved.', same: 'Nothing had changed, so nothing was saved.' };
+const SAVED = { new: 'Saved as a draft. Nobody is told about it until you send it for review.', 1: 'Saved.', back: 'Saved. The practice lead had approved it before this change, so it is back with them to approve.', same: 'Nothing had changed, so nothing was saved.' };
 const listOf = (s) => (s === 'review' ? '#/' : ['writing', 'changes'].includes(s) ? '#/drafts' : s === 'aside' ? '#/aside' : '#/done');
 
 export default function PieceItem({ id, viewer, onChanged }) {
@@ -51,7 +51,6 @@ export default function PieceItem({ id, viewer, onChanged }) {
   const warn = item.checks.filter((c) => c.level !== 'ok');
   const stops = item.checks.filter((c) => c.level === 'stop');
   const who = `this ${PIECE_KINDS[item.piece.kind].noun}`;
-  const approvers = ap.asked.map((p) => (p.you ? 'you' : p.name)).sort((p, q) => (q === 'you') - (p === 'you'));
   const lastAsk = item.state === 'changes' ? item.history.find((h) => h.what === 'changes') : null;
 
   return (
@@ -62,7 +61,7 @@ export default function PieceItem({ id, viewer, onChanged }) {
           <p className="cm-row-k"><span className="cm-kind" data-kind={item.kind}>{item.kindName}</span>{ap.practiceName ? <span>{ap.practiceName}</span> : null}{item.piece.date ? <span>{fmtDay(item.piece.date)}</span> : null}</p>
           <h1 className="pa-h1">{item.title || '(no title yet)'}</h1>
           <p className="cm-head-m"><StatePill state={item.state} text={item.stateText} />
-            <span>{item.state === 'review' ? `Waiting for ${approvers.length ? listWith(approvers, 'or') : 'someone who did not write it'} to approve it.`
+            <span>{item.state === 'review' ? waitingText(ap)
               : item.state === 'changes' ? 'Make the changes, then send it for review again.'
                 : item.state === 'writing' ? (item.changesToLive ? 'Changes to a page on the website, not sent for review yet. The website shows the page as it was.' : 'Nobody is asked to approve it until it is sent for review.')
                   : item.state === 'published' ? `On the website.${item.approvedBy ? ` Approved by ${item.approvedBy} on ${fmtDay(item.approvedAt)}.` : ''}` : ''}</span></p>
@@ -75,12 +74,13 @@ export default function PieceItem({ id, viewer, onChanged }) {
 
       {(a.edit || a.submit || a.submitBlocked || a.approve || a.approveBlocked || a.changes || a.restore || a.unpublish || a.aside || a.delete || a.discard) ? (
         <div className="cm-actions" role="group" aria-label="What you can do">
-          {a.approve ? <button type="button" className="pa-btn" onClick={() => setDialog('approve')}>Approve and publish</button> : null}
+          {a.approve && !ap.skips.length ? <button type="button" className="pa-btn" onClick={() => setDialog('approve')}>{approveLabel(ap)}</button> : null}
           {a.approveBlocked ? <span className="cm-blocked">{stops.length === 1 ? 'One check is' : `${stops.length} checks are`} red. It can be approved once {stops.length === 1 ? 'that is' : 'they are'} fixed.</span> : null}
           {a.submit ? <button type="button" className="pa-btn" onClick={() => setDialog('submit')}>Send for review</button> : null}
           {a.submitBlocked ? <span className="cm-blocked">{stops.length === 1 ? 'One thing is' : `${stops.length} things are`} left to do before it can go for review. See Checks.</span> : null}
           {a.edit ? <a className="pa-btn pa-btn-ghost" href={`#/item/${id}/edit`}>{item.live && !item.hasDraft ? 'Change the page' : 'Edit'}</a> : null}
           {a.changes ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setDialog('changes')}>Ask for changes</button> : null}
+          {a.approve && ap.skips.length ? <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setDialog('approve')}>{approveLabel(ap)}</button> : null}
           {a.restore ? <button type="button" className="pa-btn" onClick={() => act('note', { what: 'restore' }, { text: 'It is back in Drafts.' })}>Bring it back</button> : null}
           {a.unpublish || a.aside || a.discard || a.delete ? (
             <span className="cm-actions-end">
@@ -98,7 +98,7 @@ export default function PieceItem({ id, viewer, onChanged }) {
           <div className="pa-card-h"><h2 className="pa-h2">{item.kind === 'mention' ? 'How it shows on the website' : 'The website page'}</h2>
             {item.live && item.url ? <a className="pa-linkbtn" href={item.url} target="_blank" rel="noreferrer">{item.kind === 'mention' ? 'Open the article' : 'Open the live page'}</a> : null}</div>
           <PagePreview page={item.page} published={item.live && !item.hasDraft}
-            note={item.changesToLive ? 'With the changes, which are not on the website yet. The website keeps the page as it was until they are approved.' : undefined} />
+            note={item.changesToLive ? 'With the changes, which are not on the website yet. The website keeps the page as it was until they have the final approval.' : undefined} />
         </section>
 
         <aside className="pa-stack" aria-label="About it">
@@ -119,14 +119,16 @@ export default function PieceItem({ id, viewer, onChanged }) {
         </aside>
       </div>
 
-      {dialog === 'submit' && a.submit ? <NoteDialog title="Send for review" label="A note for whoever approves it (optional)" button="Send for review"
-        lead={`${listWith(approvers, 'and')} will get an email with a link to read and approve ${who}.${warn.length ? ` Worth a look first: ${warn.map((c) => c.text).join(' ')}` : ''}`}
+      {dialog === 'submit' && a.submit ? <NoteDialog title="Send for review" label={`A note for ${askedNames(ap, 'and')} (optional)`} button="Send for review"
+        lead={`${askedNames(ap, 'and')} will get an email with a link to read and approve ${who}.${ap.stage === 'lead' && !ap.both ? ` After that, ${listWith(ap.final.map((p) => (p.you ? 'you' : p.name)), 'or')} ${ap.final.length === 1 && ap.final[0].you ? 'give' : 'gives'} the final approval, which publishes it.` : ' That approval publishes it.'}${warn.length ? ` Worth a look first: ${warn.map((c) => c.text).join(' ')}` : ''}`}
         onClose={() => setDialog('')}
         onDone={(note) => act('submit', { note }, (d) => ({ text: `Sent for review. ${d.to?.length ? `${listWith(d.to, 'and')} ${d.sent ? `${d.to.length > 1 ? 'have' : 'has'} an email with the link` : 'will see it under To approve, but the email did not go: tell them yourself'}.` : ''}`, warn: !d.sent }))} /> : null}
-      {dialog === 'approve' ? <ApproveDialog item={item} warn={warn} onClose={() => setDialog('')}
-        onDone={(today) => act('approve', { rev: item.rev, today }, { text: item.kind === 'mention' ? 'Approved. It will show in News and insights in a few minutes.' : 'Approved and published. The page will be on the website in a few minutes.' })} /> : null}
+      {dialog === 'approve' && a.approve && !ap.publishes ? <PassDialog ap={ap} what={item.live ? 'The website keeps the page as it is' : 'It is not on the website'} onClose={() => setDialog('')}
+        onDone={(note) => act('approve', { rev: item.rev, note }, (d) => ({ text: `Approved. It is with ${listWith(d.to, 'or')} now for the final approval${d.sent ? '' : ', but the email did not go: tell them yourself'}.`, warn: !d.sent }))} /> : null}
+      {dialog === 'approve' && a.approve && ap.publishes ? <ApproveDialog item={item} warn={warn} onClose={() => setDialog('')}
+        onDone={(today, instead) => act('approve', { rev: item.rev, today, instead }, { text: item.kind === 'mention' ? 'Approved. It will show in News and insights in a few minutes.' : 'Approved and published. The page will be on the website in a few minutes.' })} /> : null}
       {dialog === 'changes' ? <NoteDialog title="Ask for changes" label="What should change?" button="Ask for changes" required
-        lead="Its authors get an email with your note. You hear from Comms when they send it for review again." onClose={() => setDialog('')}
+        lead={`Its authors get an email with your note.${ap.leadDone && !ap.leadDone.you ? ` So does ${ap.leadDone.name}, who approved it.` : ''} When they send it back, ${ap.lead?.access && !ap.lead.author ? `${ap.lead.you ? 'you approve' : 'the practice lead approves'} it again first.` : 'you hear from Comms.'}`} onClose={() => setDialog('')}
         onDone={(note) => act('note', { what: 'changes', note }, { text: 'Changes asked for. Its authors have your note.' })} /> : null}
       {dialog === 'aside' ? <NoteDialog title={`Set ${who} aside`} label="Why (optional)" button="Set aside" danger
         lead="It will not be published for now. The draft moves to Set aside, its authors are told, and they or whoever approves it can bring it back." onClose={() => setDialog('')}
@@ -138,29 +140,9 @@ export default function PieceItem({ id, viewer, onChanged }) {
         lead="The changes are deleted. The page on the website stays as it is." onClose={() => setDialog('')}
         onDone={() => act('delete', {}, { text: 'The changes are thrown away. The website keeps the page as it was.' })} /> : null}
       {dialog === 'unpublish' ? <NoteDialog title="Take it off the website?" button="Take it off" danger noNote
-        lead={`${item.kind === 'mention' ? 'It no longer shows in News and insights' : 'The page goes and its address stops working'} in a few minutes. It becomes a draft again, and goes back up if it is approved again.`}
+        lead={`${item.kind === 'mention' ? 'It no longer shows in News and insights' : 'The page goes and its address stops working'} in a few minutes. It becomes a draft again, and goes back up once it is approved again.`}
         onClose={() => setDialog('')} onDone={() => act('unpublish', {}, { text: 'Taken off the website. It is a draft again, in Drafts.' })} /> : null}
     </div>
-  );
-}
-
-// Who approves it: the practice's lead, else (or when the lead wrote it or is away) a comms manager or an owner
-function ApprovalCard({ item }) {
-  const ap = item.approval;
-  const l = ap.lead;
-  return (
-    <section className="pa-card cm-lead" aria-labelledby="pi-ap">
-      <div className="pa-card-h"><h2 className="pa-h2" id="pi-ap">Who approves it</h2></div>
-      <div className="pa-card-b">
-        {l && !l.author && l.access ? (
-          <div className="cm-lead-p">
-            <Avatar person={l} size={48} />
-            <p><strong>{l.name}</strong><span className="cm-sub">{[l.title, l.you ? 'you' : ''].filter(Boolean).join(' · ')}</span></p>
-          </div>
-        ) : null}
-        <p className="pa-hint" style={{ margin: 0 }}>{approvalText(ap)}</p>
-      </div>
-    </section>
   );
 }
 
@@ -172,19 +154,22 @@ function ApproveDialog({ item, warn, onClose, onDone }) {
   // date on its cover unless the approver says otherwise)
   const offer = x.kind !== 'mention' && !item.live && x.date !== day;
   const [today, setToday] = useState(offer && x.kind !== 'research');
+  const [instead, setInstead] = useState(false);
+  const { skips } = item.approval;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr('');
-    const r = await onDone(offer && today);
+    const r = await onDone(offer && today, instead);
     setBusy(false);
     if (r?.error) setErr(r.error); else onClose();
   };
   return (
-    <Dialog title="Approve and publish" onClose={onClose}>
+    <Dialog title={skips.length ? approveLabel(item.approval) : 'Approve and publish'} onClose={onClose}>
       <form onSubmit={submit} className="cm-form">
-        <p style={{ margin: 0 }}>{x.kind === 'mention' ? 'It goes into News and insights on open-republic.co' : item.live ? 'It replaces the page that is on open-republic.co now' : `The page goes up at open-republic.co/insights/${x.slug}/`} in a few minutes, and its authors are told by email.</p>
+        <p style={{ margin: 0 }}>{x.kind === 'mention' ? 'It goes into News and insights on open-republic.co' : item.live ? 'It replaces the page that is on open-republic.co now' : `The page goes up at open-republic.co/insights/${x.slug}/`} in a few minutes, and its authors{item.approval.leadDone ? ' and the practice lead' : ''} are told by email.</p>
+        <SkipTick skips={skips} checked={instead} onChange={setInstead} />
         {offer ? (
           <label className="cm-tick cm-tick-top"><input type="checkbox" checked={today} onChange={(ev) => setToday(ev.target.checked)} />
             <span>Date it today, {fmtDay(now)}<span className="cm-sub">Its date is {fmtDay(x.date)} now. The newest come first on the website.</span></span></label>
@@ -195,7 +180,7 @@ function ApproveDialog({ item, warn, onClose, onDone }) {
         ) : null}
         {err ? <p className="pa-note pa-note-warn" role="alert">{err}</p> : null}
         <div className="cm-dialog-acts">
-          <button type="submit" className="pa-btn" disabled={busy}>{busy ? 'Publishing…' : 'Approve and publish'}</button>
+          <button type="submit" className="pa-btn" disabled={busy || (skips.length > 0 && !instead)}>{busy ? 'Publishing…' : 'Approve and publish'}</button>
           <button type="button" className="pa-btn pa-btn-ghost" onClick={onClose}>Cancel</button>
         </div>
       </form>

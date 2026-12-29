@@ -1,9 +1,10 @@
 // Who leads each practice and who has access to Comms. Everyone can see both; owners choose the leads (from the
 // Open Republic team on the website), add people (they get an email with a sign-in link that works for 7 days),
 // change roles and take people off. Owners named in Netlify (COMMS_OWNERS) are always owners. A practice's lead
-// approves what is written for it and leads its newsletter, where it has one.
+// approves what is written for it first and leads its newsletter, where it has one; the comms manager publishes it.
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, fmtDay, Dialog, Field, Avatar } from './ui.jsx';
+import { HowItGoesOut } from './Steps.jsx';
 import { ROLES, ROLE_ORDER, LEAD_NOTE } from '../../lib/comms/roles.js';
 
 export default function Team({ viewer }) {
@@ -58,14 +59,21 @@ export default function Team({ viewer }) {
       {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
       {notice ? <p className="pa-note" role="status">{notice}</p> : null}
 
-      {owner && members && members.filter((m) => ['approver', 'owner'].includes(m.role)).length < 2 ? (
-        <p className="pa-note pa-note-warn"><strong>You are the only one who can step in for a lead.</strong> Nobody approves what they wrote, so what you write yourself waits until someone else can approve it. Add a comms manager below.</p>
+      {owner && members && !members.some((m) => m.role === 'approver') ? (
+        <p className="pa-note pa-note-warn"><strong>There is no comms manager yet.</strong> Everything needs the comms manager's final approval before it goes out. Until you add one below, the owners give it. What an owner writes needs its practice lead to approve it first, so it waits when there is no lead who can.</p>
+      ) : null}
+
+      {members ? (
+        <section className="pa-card" aria-labelledby="tm-how">
+          <div className="pa-card-h"><h2 className="pa-h2" id="tm-how">How something goes out</h2></div>
+          <div className="pa-card-b"><HowItGoesOut managers={members.filter((m) => m.role === 'approver').map((m) => m.name || m.email)} owners={members.filter((m) => m.role === 'owner').map((m) => m.name || m.email)} /></div>
+        </section>
       ) : null}
 
       <section className="pa-card" aria-labelledby="tm-leads">
         <div className="pa-card-h"><h2 className="pa-h2" id="tm-leads">Practice leads</h2></div>
         <div className="pa-card-b cm-form">
-          <p className="pa-hint" style={{ margin: 0 }}>The lead of a practice approves the blogs, reports and news written for it, and its newsletter goes out from them. When the lead wrote it, is away or cannot sign in, a comms manager or an owner approves it instead. To hand one newsletter issue to someone else, open it and change its lead.</p>
+          <p className="pa-hint" style={{ margin: 0 }}>The lead of a practice is the first to approve the blogs, reports and news written for it, and its newsletter goes out from them. When the lead wrote it or cannot sign in, it goes straight to the comms manager. To hand one newsletter issue to someone else, open it and change its lead.</p>
           {!leads ? <p className="pa-empty" role="status">Loading…</p> : (
             <ul className="cm-leads">
               {leads.map((l) => (
@@ -75,14 +83,14 @@ export default function Team({ viewer }) {
                     <Avatar person={l.person || { name: '?' }} size={40} />
                     {owner ? (
                       <select className="pa-input cm-role" aria-label={`Lead of ${l.name}`} value={l.person?.id || ''} disabled={busy}
-                        onChange={(ev) => { const p = people.find((x) => x.id === ev.target.value); change({ practice: l.practice, person: ev.target.value }, p ? `${p.name} now leads ${l.name}${!l.newsletter ? '' : l.newsletter.name === l.name ? ' and its newsletter' : ` and ${l.newsletter.name}`}.` : `${l.name} has no lead now: a comms manager or an owner approves what is written for it.`, 'leads'); }}>
+                        onChange={(ev) => { const p = people.find((x) => x.id === ev.target.value); change({ practice: l.practice, person: ev.target.value }, p ? `${p.name} now leads ${l.name}${!l.newsletter ? '' : l.newsletter.name === l.name ? ' and its newsletter' : ` and ${l.newsletter.name}`}.` : `${l.name} has no lead now: what is written for it goes straight to the comms manager.`, 'leads'); }}>
                         <option value="">No lead</option>
                         {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
                     ) : <strong>{l.person ? l.person.name : 'No lead'}</strong>}
                   </div>
                   <div>
-                    {l.person ? <p>{l.person.title}<span className="cm-sub">{l.access ? `Signs in as ${l.access.toLowerCase()}` : 'Cannot sign in to Comms yet'}</span></p> : <p className="cm-sub">A comms manager or an owner approves what is written for it.</p>}
+                    {l.person ? <p>{l.person.title}<span className="cm-sub">{l.access ? `Signs in as ${l.access.toLowerCase()}` : 'Cannot sign in to Comms yet'}</span></p> : <p className="cm-sub">What is written for it goes straight to the comms manager.</p>}
                     {l.person && !l.access && owner ? (
                       <button type="button" className="pa-linkbtn" disabled={busy}
                         onClick={() => change({ op: 'add', email: l.person.email, name: l.person.name, role: 'editor' }, (d) => (d.invited === false ? `${l.person.name} can now sign in, but the invitation email did not go.` : `${l.person.name} can now sign in (as editor) and has an email with a link at ${l.person.email}.`))}>

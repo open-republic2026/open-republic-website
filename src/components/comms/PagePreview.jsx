@@ -69,7 +69,7 @@ export default function PagePreview({ page, published, by, note }) {
   };
   return (
     <div className="cm-page">
-      <p className="cm-page-note">{note || (published ? 'On the website now.' : 'Not on the website yet: it is published when it is approved.')}</p>
+      <p className="cm-page-note">{note || (published ? 'On the website now.' : 'Not on the website yet: the final approval publishes it.')}</p>
       <div className="cm-page-hero">
         <div className="cm-page-text">
           <p className="cm-page-k">{fmtDay(page.date)}<br />{page.kicker || page.label}{page.episode || page.duration ? <><br />{[page.episode, page.duration].filter(Boolean).join(' · ')}</> : null}</p>
@@ -109,7 +109,7 @@ export default function PagePreview({ page, published, by, note }) {
 function MentionPreview({ page, published, note }) {
   return (
     <div className="cm-page">
-      <p className="cm-page-note">{note || (published ? 'On the website now, in News and insights and on the homepage strip.' : 'Not on the website yet: it shows once it is approved.')}</p>
+      <p className="cm-page-note">{note || (published ? 'On the website now, in News and insights and on the homepage strip.' : 'Not on the website yet: it shows after the final approval.')}</p>
       <div className="cm-page-mention">
         <p className="cm-page-k">{fmtDay(page.date)}<br />{page.kicker}</p>
         <div>

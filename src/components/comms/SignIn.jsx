@@ -5,9 +5,9 @@ import { api, parseHash } from './ui.jsx';
 
 const POINTS = [
   'Write blogs, reports and news, alone or with colleagues',
-  'The lead of the practice reads each one and approves it',
+  'The lead of the practice approves each one first',
+  'The comms manager sees everything before it goes out, and publishes it',
   'Read every newsletter as subscribers will get it before it is sent',
-  'Approving publishes it: nobody has to touch the website',
 ];
 
 export default function SignIn() {

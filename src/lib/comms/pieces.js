@@ -5,9 +5,12 @@
 //
 // A piece is one Sanity document: an "insight" (blog, research, news, podcast or event; the page at /insights/<slug>/)
 // or a "mediaMention" (media coverage: the website links to the article). Comms writes only its draft
-// (drafts.<id>); approving it publishes the draft, which rebuilds the website.
+// (drafts.<id>); the comms manager's approval publishes the draft, which rebuilds the website.
 import { PRACTICES } from '../taxonomy.js';
 import { COUNTRIES, REGIONS } from '../countries.js';
+import { approvalSteps, approvalView, approvalText, finalStepText, listWith } from './steps.js';
+
+export { approvalText, listWith };
 
 // What each kind is called in Comms, what the website calls it, and which Sanity type holds it. noun and one are the
 // kind inside a sentence ("this report", "sent an event"); start is the heading of a new one.
@@ -268,50 +271,42 @@ export function pieceFields(x) {
 }
 
 // ---- Who approves a piece ----
-// The lead of its practice, if they can sign in and did not write it; otherwise the comms managers and owners, who can
-// also step in for a lead who is away. Nobody approves what they wrote: that is the people named as its authors, whoever
-// started it (writer), and an author who took their own name off (wrote). The people media coverage quotes did not write
-// it, so they do not count. people: the website's; members: who can sign in ({ email, name, role }); leads: { practice:
-// person id }. Shared, so the editor says who will approve before anything is saved, and the server decides the same way.
-const APPROVER_ROLES = { approver: 'comms manager', owner: 'owner' };
-export function whoApproves({ kind, authors = [], practice = '', writer = '', wrote = [] }, { people = [], members = [], leads = {} }) {
+// The two approvals of steps.js: the lead of its practice, then the comms manager, who publishes it. Who wrote it: the
+// people named as its authors, whoever started it (writer), and an author who took their own name off (wrote). The people
+// media coverage quotes did not write it, so they do not count. leadApproved: the lead's approval on its record, which
+// counts for the practice it was given for. people: the website's; members: who can sign in ({ email, name, role });
+// leads: { practice: person id }.
+export function whoApproves({ kind, authors = [], practice = '', writer = '', wrote = [], leadApproved = null }, { people = [], members = [], leads = {} }) {
   const emailOf = (id) => people.find((p) => p.id === id)?.email || '';
   const authorEmails = new Set([...(kind === 'mention' ? [] : authors.map(emailOf)), writer, ...wrote].filter(Boolean));
   const lead = (practice && people.find((p) => p.id === leads[practice])) || null;
-  const leadCanSignIn = !!lead && members.some((m) => m.email === lead.email);
-  const leadIsAuthor = !!lead && authorEmails.has(lead.email);
-  const backups = members.filter((m) => APPROVER_ROLES[m.role] && !authorEmails.has(m.email) && m.email !== lead?.email)
-    .map((m) => ({ email: m.email, name: m.name || people.find((p) => p.email === m.email)?.name || m.email, role: APPROVER_ROLES[m.role] }));
-  const leads1 = lead && leadCanSignIn && !leadIsAuthor ? [{ email: lead.email, name: lead.name, role: 'practice lead' }] : [];
-  return {
-    authorEmails, lead, leadCanSignIn, leadIsAuthor, backups,
-    // asked: who is emailed when it is sent; eligible: everyone who may approve it
-    asked: leads1.length ? leads1 : backups, eligible: [...leads1, ...backups], nobody: !leads1.length && !backups.length,
-  };
+  const named = members.map((m) => ({ ...m, name: m.name || people.find((p) => p.email === m.email)?.name || '' }));
+  return { ...approvalSteps({ lead, wrote: authorEmails, approved: leadApproved?.practice === practice ? leadApproved : null }, named), authorEmails };
 }
-export const listWith = (xs, word) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${word} ${xs[xs.length - 1]}` : xs[0] || '');
-const first = (n) => String(n || '').split(' ')[0];
-// The same in a sentence or two. ap: { practice, practiceName, lead: { name, access, author }, backups: [{ name, role }], nobody }
-export function approvalText(ap) {
-  const l = ap.lead;
-  const others = listWith((ap.backups || []).map((b) => `${b.name} (${b.role})`), 'or');
-  if (ap.nobody) return `Nobody can approve it yet: ${l && !l.author && !l.access ? `${first(l.name)} leads the practice but cannot sign in to Comms, and ` : ''}every owner and comms manager wrote it. An owner can add a comms manager on the Team page.`;
-  if (l?.author) return `${first(l.name)} leads ${ap.practiceName} but is one of its authors, so ${others} approves it.`;
-  if (l && !l.access) return `${first(l.name)} leads ${ap.practiceName} but cannot sign in to Comms yet, so ${others} approves it. An owner can give ${first(l.name)} access on the Team page.`;
-  if (l) return `${first(l.name)} leads ${ap.practiceName}, so ${first(l.name)} reviews and approves it.${others ? ` If ${first(l.name)} is away, ${others} can approve it instead.` : ''}`;
-  return `${ap.practice ? `${ap.practiceName} has no lead` : 'No practice is chosen'}, so ${others} approves it.`;
+// What the pages need of it: approvalView, with the practice and its lead
+export function pieceApproval(A, practice, viewer) {
+  const l = A.lead;
+  const leads = PRACTICE_NAME[practice] || '';
+  return {
+    ...approvalView(A, viewer), practice, practiceName: leads, leads, none: practice ? `${leads} has no lead` : 'No practice is chosen',
+    lead: l ? { id: l.id, name: l.name, title: l.title, photo: l.photo, access: A.leadCanSignIn, author: A.leadIsAuthor, you: l.email === viewer?.email } : null,
+  };
 }
 
 // ---- What to look at before it goes out ----
 // level: stop (it cannot go for review or be approved until this is done), warn, ok. todo: a stop that is only something
 // not filled in yet, which the editor lists as still to do. at: the field it is about, for the editor to go to.
+const NOBODY = finalStepText({ nobody: true });
+// A blog and a report always go through a practice lead; news, an event or a podcast can speak for the whole firm, and
+// then goes straight to the comms manager
+export const NEEDS_PRACTICE = ['blog', 'research'];
 export function pieceChecks(x, { slugTaken = false, nobody = false, today = '' } = {}) {
   const out = [];
   const stop = (text, at) => out.push({ level: 'stop', text, at });
   const todo = (text, at) => out.push({ level: 'stop', todo: true, text, at });
   const warn = (text, at) => out.push({ level: 'warn', text, at });
   const ok = (text) => out.push({ level: 'ok', text });
-  if (nobody) stop('Nobody else can approve this: every owner and comms manager wrote it. An owner can add a comms manager on the Team page.');
+  if (nobody) stop(NOBODY);
   if (x.kind === 'mention') {
     if (!x.outlet) todo('Add the name of the publication.', 'outlet');
     if (!x.headline) todo('Add the headline, as the publication wrote it.', 'headline');
@@ -331,7 +326,7 @@ export function pieceChecks(x, { slugTaken = false, nobody = false, today = '' }
   if (!x.date) todo('Add the date.', 'date');
   else if (today && x.date > today) warn('The date is in the future, but the page goes up as soon as it is approved, not on that day.', 'date');
   if (x.kind === 'blog' && !x.authors.length) todo('Name at least one author.', 'people');
-  if (x.kind === 'blog' && !x.practice) todo('Choose the practice it speaks to: the lead of that practice reviews and approves it.', 'practice');
+  if (NEEDS_PRACTICE.includes(x.kind) && !x.practice) todo('Choose the practice it speaks to: the lead of that practice approves it first.', 'practice');
   const words = wordCount(x.body);
   if (['blog', 'news'].includes(x.kind) && !words) todo('Write the article, or paste it in.', 'body');
   if (x.kind === 'research' && !x.file && !x.externalUrl) warn('No report to download: add the PDF, or the link where the report is published.', 'file');
