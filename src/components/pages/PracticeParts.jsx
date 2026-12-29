@@ -3,7 +3,7 @@
 // help with, the seven workstreams, who we work with, experience and insights, the other practices, the practice lead.
 import React from 'react';
 import {
-  NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, kicker,
+  NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, kicker,
   Page, Section, LifecycleExamples, LeadBlock, MoreLink,
 } from './WorkstreamParts.jsx';
 import ExperienceSection from '../experience/ExperienceSection.jsx';
@@ -56,20 +56,26 @@ const ServiceGroups = ({ groups }) => (
 
 const NETWORK = "We connect clients with peers who have faced the same choices, central bank to central bank and operator to operator, directly, through our Global South DPI Learning Network and through AfricaNenda's network.";
 
+// Heading and clients on the left, the network box beside them from the top, the two ending level: the same layout as
+// Digital government, Identity and Open Economy (Toch, 29 December 2026: "Let the payments one look like the identity one")
 const Clients = ({ title, items }) => (
-  <Section title={title} kicker="Who we work with">
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '40px 64px', alignItems: 'start' }}>
-      <ul style={{ listStyle: 'none', padding: '0', margin: '0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-        {items.map((t) => <li key={t} style={{ fontSize: '14px', fontWeight: '600', color: NAVY, background: MIST, padding: '9px 14px' }}>{t}</li>)}
-      </ul>
+  <section style={{ padding: 'clamp(58px, 6.67vw, 96px) 0', background: '#ffffff' }}>
+    <div style={{ ...WRAP, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: '48px 64px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <p style={kicker(DEEP)}>Who we work with</p>
+        <h2 style={{ margin: '0', fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2', fontWeight: '700', color: NAVY }}>{title}</h2>
+        <ul style={{ listStyle: 'none', padding: '0', margin: '8px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+          {items.map((t) => <li key={t} style={{ fontSize: '14px', fontWeight: '600', color: NAVY, background: MIST, padding: '9px 14px' }}>{t}</li>)}
+        </ul>
+      </div>
       <div style={{ background: NAVY, color: '#ffffff', padding: 'clamp(32px, 4vw, 44px)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <p style={kicker(SUN)}>Global South DPI Learning Network</p>
-        <h3 style={{ margin: '0', fontSize: 'clamp(24px, 2.2vw, 30px)', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>Learn from the institutions that went first</h3>
+        <h2 style={{ margin: '0', fontSize: 'clamp(24px, 2.2vw, 30px)', lineHeight: '1.25', fontWeight: '700', color: '#ffffff' }}>Learn from the institutions that went first</h2>
         <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.6', color: ON_NAVY }}>{NETWORK}</p>
-        <MoreLink href="/learning-network/" colour="#ffffff">Explore the network</MoreLink>
+        <div style={{ marginTop: 'auto' }}><MoreLink href="/learning-network/" colour="#ffffff">Explore the network</MoreLink></div>
       </div>
     </div>
-  </Section>
+  </section>
 );
 
 // links: [practice key, how the two connect]
