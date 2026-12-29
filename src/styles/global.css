@@ -150,7 +150,7 @@ h1,h2,h3{text-wrap:balance}
 .ft-sol-chev{flex:none;transition:transform .15s ease}.ft-sol[open] .ft-sol-chev{transform:rotate(180deg)}
 .ft-sol::details-content{content-visibility:visible;visibility:hidden;height:0;overflow:hidden}
 .ft-sol[open]::details-content{visibility:visible;height:auto;overflow:visible}
-.ft-sol ul{list-style:none;margin:10px 0 0;padding:0 0 0 13px;border-left:1px solid rgba(255,255,255,.3);display:flex;flex-direction:column;gap:10px}
+.ft-sol ul{list-style:none;margin:10px 0 0;padding:0 0 0 14px;display:flex;flex-direction:column;gap:10px}
 .ft-sol a{color:#C9D6E3;text-decoration:none;font-size:14.5px}
 .ft-sol>summary:hover,.ft-sol a:hover{color:#ffffff}
 .ft-more{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;color:#ffffff;font-size:15px;line-height:1.4;font-weight:600;text-decoration:none}
