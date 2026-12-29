@@ -10,7 +10,7 @@ import seedInsights from '../data/seed/insights.json';
 import seedRoles from '../data/seed/roles.json';
 import seedSettings from '../data/seed/settings.json';
 import seedMentions from '../data/seed/mentions.json';
-import { PARTNER_GROUPS, PRACTICES } from './taxonomy.js';
+import { PARTNER_GROUPS, PERSON_PRACTICES, PRACTICES } from './taxonomy.js';
 import { PRACTICE } from './experience.js';
 import { NEWSLETTERS, newsletterHref } from './newsletters.js';
 
@@ -166,6 +166,8 @@ export function workEmail(p) {
   return first ? `${first}@open-republic.co` : '';
 }
 
+// Every practice and workstream page sits at its name: /what-we-do/digital-government/
+const areaLink = (name) => ({ name, href: `/what-we-do/${name.toLowerCase().replace(/ /g, '-')}/` });
 export function personProfile(c, p) {
   const book = p.bookingUrl || '/contact/';
   return {
@@ -174,6 +176,9 @@ export function personProfile(c, p) {
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
     tags: p.expertise || [], edu: p.education || [],
+    // Beside the areas of expertise (Toch, 29 December 2026): what they are allocated to in Sanity, each linked to its page
+    practices: (p.practices || []).map((k) => PERSON_PRACTICES.find((x) => x.key === k)).filter(Boolean).map((x) => areaLink(x.title)),
+    workstreams: (p.workstreams || []).map(areaLink),
     projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`, stories: staffStories(c, p),
     book, bookTarget: external(book) ? '_blank' : '_self',
   };
