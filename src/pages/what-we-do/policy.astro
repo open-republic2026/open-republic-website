@@ -1,10 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Policy from '../../components/pages/Policy.jsx';
-import { pickExperience } from '../../components/pages/WorkstreamParts.jsx';
-import { loadContent, practiceLead } from '../../lib/content.js';
+import { loadContent, practiceLead, projectRows } from '../../lib/content.js';
 const c = await loadContent();
-const experience = pickExperience(c.projects, ['eac-cross-border-oversight', 'ecowas-epss', 'rwanda-fintech-joint-oversight', 'pesalink', 'mastercard-east-africa-policy', 'fsca-banking-competition']);
+const experience = projectRows(c, ['eac-cross-border-oversight', 'ecowas-epss', 'rwanda-fintech-joint-oversight', 'pesalink', 'mastercard-east-africa-policy', 'fsca-banking-competition']);
 ---
 <Base title="Policy" description="Laws, regulations, scheme rules and oversight frameworks that work in practice, and policy solutions for companies and industry associations." active="what">
   <Policy client:load experience={experience} lead={practiceLead(c, "alexandra-essirard")} />

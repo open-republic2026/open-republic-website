@@ -5,8 +5,9 @@
 import React from 'react';
 import {
   NAVY, SKY, MIST, SUN, LAGOON, LEAF, SUNSET, LINE, ON_NAVY, kicker,
-  Page, Hero, Section, ListPanel, Chevron, Tick, Mark, Arrow, MoreLink, ExperienceCards, WorkstreamStrip, Band, LeadBlock,
+  Page, Hero, Section, ListPanel, Chevron, Tick, Mark, Arrow, MoreLink, WorkstreamStrip, Band, LeadBlock,
 } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 
 const DIGITAL = [
   ['Take-up plans', 'For public services as they move online'],
@@ -49,7 +50,7 @@ const INSTITUTIONS = [
   'Development partners and funders',
 ];
 
-export default function Inclusion({ lead, experience = [], insight = false }) {
+export default function Inclusion({ lead, experience = [], insights = [] }) {
   return (
     <Page>
       <Hero
@@ -125,30 +126,7 @@ export default function Inclusion({ lead, experience = [], insight = false }) {
         </div>
       </Section>
 
-      {experience.length || insight ? (
-        <Section
-          id="experience"
-          kicker="Selected experience"
-          title="Inclusion work our specialists have led"
-          aside={(
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 28px' }}>
-              <MoreLink href="/experience/?ws=Inclusion">All inclusion experience</MoreLink>
-              <MoreLink href="/insights/">All insights</MoreLink>
-            </div>
-          )}
-        >
-          <ExperienceCards items={experience} min={260}>
-            {insight ? (
-              <a className="ws-link" href="/insights/what-makes-an-instant-payment-system-inclusive/" style={{ background: NAVY, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px', color: ON_NAVY, textDecoration: 'none' }}>
-                <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: SUN }}>Research · Payments</p>
-                <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.35', fontWeight: '700', color: '#ffffff' }}>What makes an instant payment system inclusive?</h3>
-                <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>A fast, widely connected system can still leave people out. Inclusion depends on who can take part, what it costs and which payments it carries.</p>
-                <span className="ws-more" style={{ marginTop: 'auto', paddingTop: '6px', color: '#ffffff', fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>Read the research <Arrow /></span>
-              </a>
-            ) : null}
-          </ExperienceCards>
-        </Section>
-      ) : null}
+      <ExperienceSection title="Inclusion work our specialists have led" projects={experience} insights={insights} insightsLink allHref="/experience/?ws=Inclusion" allLabel="See all inclusion experience" />
 
       <LeadBlock
         person={{ slug: 'betty-chiwayu', name: 'Betty Chiwayu', title: 'Partner' }}

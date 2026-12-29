@@ -53,7 +53,7 @@ export function Hubs({ map = {} }) {
 export function Latest({ items = [] }) {
   if (!items.length) return null;
   return (
-    <section id="insights" className="nw-wrap hm-part hm-last">
+    <section id="insights" className="nw-wrap nw-light hm-part hm-last">
       <h2>Latest from our specialists</h2>
       <NewsRows items={items} headingLevel={3} />
       <a href="/insights/" className="nw-btn">See all news and insights</a>

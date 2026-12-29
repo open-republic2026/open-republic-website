@@ -209,9 +209,14 @@ function projectRow(p) {
   return {
     slug: p.slug, title: p.title, client: p.client || '', years: p.years || '', href: `/experience/${p.slug}/`,
     where: countries.length > 3 ? `${countries.length} countries` : countries.join(', '),
-    practiceLabel: (PRACTICE[p.practice] || PRACTICE.pay)[0],
+    practiceLabel: (PRACTICE[p.practice] || PRACTICE.pay)[0], workstreams: p.workstreams || [],
   };
 }
+
+// The lines a practice or workstream page shows, in the order given (only published entries reach the page)
+const pick = (items, slugs) => slugs.map((s) => items.find((x) => x.slug === s)).filter(Boolean);
+export const projectRows = (c, slugs) => pick(c.projects, slugs).map(projectRow);
+export const insightRows = (c, slugs) => pick(insightCards(c), slugs);
 
 const practiceTitle = (key) => (PRACTICES.find((x) => x.key === key) || PRACTICES[0]).title;
 
@@ -221,7 +226,7 @@ export function experienceList(c) {
   const partners = partnerBySlug(c);
   return c.projects.map((p) => ({
     ...projectRow(p),
-    practice: p.practice || 'pay', countries: p.countries || [], workstreams: p.workstreams || [],
+    practice: p.practice || 'pay', countries: p.countries || [],
     words: [p.title, p.client, ...(p.clients || []).map((k) => partners[k]?.name), ...(p.countries || []), p.summary, p.challenge,
       ...(p.team || []).map((m) => names[m.person]), ...(p.workstreams || []), practiceTitle(p.practice)].filter(Boolean).join(' ').toLowerCase(),
   }));
@@ -426,18 +431,6 @@ export function mediaCards(c) {
 
 // Practice pages: the practice lead's booking page (else the contact form, with them chosen) and email for "Copy email"
 // ("Copy email" copies their work address, first name at open-republic.co; see workEmail above)
-// The Experience entries a practice page shows, in the order given (only published ones reach the page)
-export function practiceExperience(c, slugs) {
-  const names = Object.fromEntries(c.people.map((p) => [p.slug, p.name]));
-  return slugs.map((s) => c.projects.find((p) => p.slug === s)).filter(Boolean).map((p) => {
-    const team = (p.team || []).map((m) => names[m.person]).filter(Boolean);
-    return {
-      slug: p.slug, title: p.title, summary: p.summary || '', meta: [placeLabel(p.countries), p.years].filter(Boolean).join(' · '),
-      by: team.length ? `${team.length === 1 ? 'Specialist' : 'Specialists'}: ${team.join(', ')}` : '',
-    };
-  });
-}
-
 export function practiceLead(c, slug) {
   const p = c.people.find((x) => x.slug === slug) || {};
   return { slug, email: workEmail(p) || c.settings.email || 'hello@open-republic.co', book: p.bookingUrl || `/contact/?to=${slug}` };

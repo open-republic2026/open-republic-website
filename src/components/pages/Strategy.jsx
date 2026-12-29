@@ -4,7 +4,8 @@
 // Strategy Co-Pilot (Toch, 23 December 2026) has its own page; this page has a short section with its options.
 // Toch, 23 December 2026: "Institutional strategy" is now "Corporate strategy", and it includes functional strategies.
 import React from 'react';
-import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, LINE_ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, LINE_ON_NAVY, Page, Hero, Section, ListPanel, Steps, MoreLink, WorkstreamStrip, Band, Tick, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 import { PLANS, PRICE_NOTE, HREF as COPILOT } from './StrategyCoPilot.jsx';
 
 const NATIONAL = [
@@ -134,11 +135,7 @@ export default function Strategy({ experience = [], lead }) {
         <Steps items={APPROACH} />
       </Section>
 
-      {experience.length ? (
-        <Section id="experience" kicker="Selected experience" title="Strategies our specialists have shaped" aside={<MoreLink href="/experience/?ws=Strategy">All strategy experience</MoreLink>}>
-          <ExperienceCards items={experience} />
-        </Section>
-      ) : null}
+      <ExperienceSection title="Strategies our specialists have shaped" projects={experience} allHref="/experience/?ws=Strategy" allLabel="See all strategy experience" />
 
       <LeadBlock
         person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}

@@ -7,23 +7,23 @@ const Away = () => (
   <svg className="nw-away" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11L11 3M5 3h6v6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
 );
 
-export default function NewsRows({ items = [], headingLevel = 2 }) {
+export function NewsRow({ item: it, headingLevel = 2 }) {
   const Title = `h${headingLevel}`;
   return (
-    <ul className="nw-rows">
-      {items.map((it) => (
-        <li key={it.slug} className="nw-row">
-          <div className="nw-row-meta">
-            {it.dateLabel && <p className="nw-date">{it.dateLabel}</p>}
-            <p className="nw-kind">{it.kicker}</p>
-          </div>
-          <Title className="nw-row-title">
-            {it.isMedia
-              ? <a href={it.href} target="_blank" rel="noopener" aria-label={`${it.title} (opens in a new tab)`}>{it.title}<Away /></a>
-              : <a href={it.href}>{it.title}</a>}
-          </Title>
-        </li>
-      ))}
-    </ul>
+    <li className="nw-row">
+      <div className="nw-row-meta">
+        {it.dateLabel && <p className="nw-date">{it.dateLabel}</p>}
+        <p className="nw-kind">{it.kicker}</p>
+      </div>
+      <Title className="nw-row-title">
+        {it.isMedia
+          ? <a href={it.href} target="_blank" rel="noopener" aria-label={`${it.title} (opens in a new tab)`}>{it.title}<Away /></a>
+          : <a href={it.href}>{it.title}</a>}
+      </Title>
+    </li>
   );
+}
+
+export default function NewsRows({ items = [], headingLevel = 2 }) {
+  return <ul className="nw-rows">{items.map((it) => <NewsRow key={it.slug} item={it} headingLevel={headingLevel} />)}</ul>;
 }
