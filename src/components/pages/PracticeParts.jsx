@@ -92,7 +92,7 @@ const Evidence = ({ practice, title, experience, insights = [], published = [] }
     <section style={{ padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
       <div style={WRAP}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 48px', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '40px' }}>
-          <h2 style={{ ...H2, fontSize: 'clamp(28px, 3vw, 40px)' }}>{title}</h2>
+          <h2 style={{ ...H2, fontSize: 'clamp(28px, 3vw, 40px)', flex: '1 1 460px' }}>{title}</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 28px' }}>
             <MoreLink href={`/experience/?practice=${practice}`}>All experience</MoreLink>
             <MoreLink href="/insights/">All insights</MoreLink>

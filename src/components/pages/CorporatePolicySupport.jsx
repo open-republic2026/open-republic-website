@@ -325,7 +325,7 @@ export default class CorporatePolicySupport extends React.Component {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={kicker(DEEP)}>{'What we track'}</p>
             <h2 style={{ ...h2, fontSize: 'clamp(26px, 2.6vw, 34px)', lineHeight: '1.2' }}>{'The policy behind the digital economy'}</h2>
-            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'We follow the areas your teams choose, across all four of our practices.'}</p>
+            <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.6' }}>{'We follow the areas your teams choose, across all five of our practices.'}</p>
             <ul style={{ listStyle: 'none', padding: '0', margin: '6px 0 0', display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{AREAS.map((a) => <li key={a} style={chip}>{a}</li>)}</ul>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -438,7 +438,7 @@ export default class CorporatePolicySupport extends React.Component {
           </div>
           <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column' }}>
             {[
-              ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups for each of our practices. Corporate Policy Support is tracking built around your own markets and topics, in Policy Atlas, for your team only, with deep dives and engagement on top.'],
+              ['Is this the same as your newsletters?', 'No. Our weekly newsletters are public round-ups from our practices. Corporate Policy Support is tracking built around your own markets and topics, in Policy Atlas, for your team only, with deep dives and engagement on top.'],
               ['What does the free plan include?', 'Policy Atlas for one country, free for as long as you want it: up to seven policy matters in that country, chosen for what matters most to you, the policy news as it comes in, the events policymakers attend, and flags on what is aimed at you. You set it up yourself. Every policy matter, every country in your subregion and its regional bodies, deep dives and answers from our specialists come with Policy Advisory and Policy Engagement.'],
               ['How do we move to Policy Advisory?', 'Ask from Policy Atlas, or fill in the form on this page. We contact you within 48 hours, set up your account, and send the invoice and the contract. Once it is signed, we switch you to Policy Advisory, usually within a week. Moving from Policy Advisory to Policy Engagement works the same way, with a new contract or an addendum.'],
               ['What is Policy Atlas?', 'Policy Atlas is our online policy portal. It keeps every policy matter in your markets in one place, from the past year and now, with where each one stands, the news that moves it and the events where policymakers meet. It flags what is aimed at your company by name apart from what affects the whole market. It is free for one country; the paid plans cover your subregion and keep your deep dives alongside the matters they cover.'],

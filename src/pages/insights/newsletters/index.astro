@@ -18,7 +18,7 @@ const total = Object.values(eds).reduce((s, x) => s + x.length, 0);
     <div class="nw-wrap">
       <header class="nw-top">
         <h1>Our newsletters</h1>
-        <p>Four weekly briefings, one from each of our practices, with a new one out every day from Monday to Thursday. Each one picks the development that mattered most for Africa in the week before and explains why, then rounds up the rest of that week's news, our own work and the events ahead.</p>
+        <p>Four weekly briefings from our practices, with a new one out every day from Monday to Thursday. Each one picks the development that mattered most for Africa in the week before and explains why, then rounds up the rest of that week's news, our own work and the events ahead.</p>
         <div class="nw-actions nl-actions">
           <SubscribeButton client:idle label="Subscribe to all four" keys={all} source="newsletters-all" />
           {total > 0 && <a href="/insights/?type=newsletters" class="nw-link">Browse every edition</a>}

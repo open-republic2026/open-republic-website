@@ -80,7 +80,7 @@ const SPECIALIST = [
   ['Side by side with your team', 'Works with the strategy office to keep every action moving'],
   ['Coordinates the Digital Co-Pilot', 'Follows up on updates, prepares the meetings and drafts the reports'],
   ['In your office or remote', 'Based in your office every working day, or dedicated to you and working remotely'],
-  ['Backed by our specialists', 'Supported by our specialists in strategy, policy, payments, identity, digital government and open economy'],
+  ['Backed by our specialists', 'Supported by our specialists in strategy, policy, payments, digital financial services, identity, digital government and open economy'],
 ];
 
 const FEATURES = [

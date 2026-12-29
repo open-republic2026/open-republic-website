@@ -114,7 +114,7 @@ export default function SubscribeDialog({ startStep = 'email', email: email0 = '
         {step === 'pick' && (
           <>
             <p id={`${id}-title`} style={title}>Choose your newsletters</p>
-            <p style={text}>A weekly round-up from each of our practices. Choose one or more to send to {email}.</p>
+            <p style={text}>Weekly round-ups from our practices. Choose one or more to send to {email}.</p>
             <fieldset style={{ border: 0, margin: '4px 0 0', padding: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <legend style={{ position: 'absolute', width: '1px', height: '1px', margin: '-1px', padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }}>Newsletters</legend>
               {NEWSLETTERS.map((n) => {

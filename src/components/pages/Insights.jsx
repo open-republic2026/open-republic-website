@@ -80,7 +80,7 @@ export default function Insights({ insights = [], media = [], heading, intro }) 
         <section id="newsletters" className="nw-signup">
           <h2>Get our newsletters</h2>
           <div>
-            <p>One from each of our practices, by email from Monday to Thursday: Moving Money, Identity This Week, Digital Citizen and Open Economy.</p>
+            <p>Four weekly newsletters from our practices, by email from Monday to Thursday: Moving Money, Identity This Week, Digital Citizen and Open Economy.</p>
             <div className="nw-actions">
               <SubscribeButton label="Subscribe" source="insights" variant="outline" />
               <a href="/insights/newsletters/" className="nw-link">See our newsletters and every past edition</a>
