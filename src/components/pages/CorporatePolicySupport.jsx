@@ -95,7 +95,7 @@ export const POLICY_LEAD = { slug: 'alexandra-essirard', name: 'Alexandra Essira
 export const POLICY_LEAD_BIO = 'Alexandra leads our policy workstream, including Corporate Policy Support and the Association Policy Desk. She specialises in digital finance, financial inclusion and digital public infrastructure in Africa, working in French and English with central banks, regulators and development partners. She managed technical assistance on harmonising payment system infrastructure across the Economic Community of West African States (ECOWAS) for the West African Monetary Agency. Based in Abidjan.';
 
 export const AREAS = [
-  'Payments and digital financial services', 'Open banking and open finance', 'Open data and data sharing',
+  'Payments and transaction banking', 'Digital financial services', 'Open banking and open finance', 'Open data and data sharing',
   'Digital identity', 'Data protection and privacy', 'Digital government', 'Virtual assets',
   'Cross-border payments', 'Licensing and market entry', 'Consumer protection',
 ];

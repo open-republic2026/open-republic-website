@@ -143,7 +143,7 @@ export default function Strategy({ experience = [], lead }) {
       <LeadBlock
         person={{ slug: 'chinonso-ezebuiro', name: 'Chinonso Ezebuiro', title: 'Senior Associate' }}
         lead={lead}
-        bio="Chinonso leads our strategy workstream. He works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia. He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch. Based in Lagos."
+        bio="Chinonso leads our strategy workstream and our digital financial services practice. He works on payments and financial services strategy and operating model design, with five years of experience advising payment switches, fintechs, banks and telecommunications operators in Nigeria and Ethiopia. He leads day-to-day delivery of the 15-year roadmap and five-year strategic plan for EthSwitch, Ethiopia's national payment switch. Based in Lagos."
       />
 
       <WorkstreamStrip current="Strategy" />

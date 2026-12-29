@@ -31,13 +31,15 @@ export const PARTNER_GROUPS = [
 ];
 
 export const PRACTICES = [
-  { key: 'pay', title: 'Payments and digital financial services' },
+  // One practice, 'pay', until Toch split it on 29 December 2026
+  { key: 'pay', title: 'Payments and transaction banking' },
+  { key: 'dfs', title: 'Digital financial services' },
   { key: 'egov', title: 'Digital government' },
   { key: 'id', title: 'Identity' },
   { key: 'oe', title: 'Open Economy' },
 ];
 
-// People's practices ("Talk to me about" on the meetings page): the four practices plus presidential delivery
+// People's practices ("Talk to me about" on the meetings page): the five practices plus presidential delivery
 export const PERSON_PRACTICES = PRACTICES.concat([{ key: 'pd', title: 'Presidential delivery' }]);
 
 export const WORKSTREAMS = ['Strategy', 'Policy', 'Programme management', 'Inclusion', 'Impact measurement', 'Research and insight', 'AI'];

@@ -19,7 +19,8 @@ export const LETTER = {
 
 // The practice areas and ways of taking part offered on the form (value, label)
 export const LETTER_PRACTICES = [
-  ['Payments and digital financial services', 'payments and digital financial services'],
+  ['Payments and transaction banking', 'payments and transaction banking'],
+  ['Digital financial services', 'digital financial services'],
   ['Digital government', 'digital government'],
   ['Identity', 'digital identity'],
   ['Open Economy', 'open economy and data sharing'],

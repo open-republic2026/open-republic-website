@@ -5,7 +5,7 @@ export default class NetworkInstitution extends React.Component {
 renderVals() {
 // One institution of the Global South DPI Learning Network (a Sanity "Network institution" entry on the website)
 const DATA = [];
-const PRACTICES = [["pay", "Payments and digital financial services", "Payments and DFS", "#1A97D4"], ["egov", "Digital government", "Digital government", "#4EC2C2"], ["id", "Identity", "Identity", "#5FBF86"], ["oe", "Open Economy", "Open Economy", "#F7C941"], ["pd", "Presidential delivery", "Presidential delivery", "#F79B5A"]];
+const PRACTICES = [["pay", "Payments and transaction banking", "Payments and transaction banking", "#1A97D4"], ["dfs", "Digital financial services", "Digital financial services", "#F79B5A"], ["egov", "Digital government", "Digital government", "#4EC2C2"], ["id", "Identity", "Identity", "#5FBF86"], ["oe", "Open Economy", "Open Economy", "#F7C941"], ["pd", "Presidential delivery", "Presidential delivery", "#137BB0"]];
 const m = this.props.institution || {};
 const PL = {};
 const PC = {};

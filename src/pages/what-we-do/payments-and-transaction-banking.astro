@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import PaymentsTransactionBanking from '../../components/pages/PaymentsTransactionBanking.jsx';
+import { loadContent, practiceExperience, practiceLead } from '../../lib/content.js';
+const c = await loadContent();
+const experience = practiceExperience(c, ['liberia-neps', 'ethswitch-roadmap', 'standard-bank-fintech-payments', 'absa-mauritius-business-banking']);
+---
+<Base title="Payments and transaction banking" description="Payments that every person and business can use, simply and safely, and the transaction banking behind them: for central banks, commercial banks, payment companies and switches." active="what">
+  <PaymentsTransactionBanking client:load experience={experience} published={c.insights.map((i) => i.slug)} lead={practiceLead(c, "judith-mwangoe")} />
+</Base>

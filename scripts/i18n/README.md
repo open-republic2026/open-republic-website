@@ -32,6 +32,7 @@ connosco, eletrónico).
 | Digital financial services (DFS) | Services financiers numériques (SFN) | Serviços financeiros digitais (SFD) |
 | Global South DPI Learning Network | Réseau d'apprentissage IPN des pays du Sud | Rede de Aprendizagem IPD do Sul Global |
 | DPI Network | Réseau IPN | Rede IPD |
+| Payments and transaction banking (the practice) | Paiements et banque transactionnelle | Pagamentos e banca transacional |
 | practice / workstream / hub | domaine / axe de travail / pôle | área de prática / linha de trabalho / polo |
 | Strategy, Policy, Programme management | Stratégie, Politiques publiques, Gestion de programmes | Estratégia, Políticas públicas, Gestão de programas |
 | Inclusion, Impact measurement, Research and insight | Inclusion, Mesure d'impact, Recherche et analyse | Inclusão, Medição de impacto, Investigação e análise |

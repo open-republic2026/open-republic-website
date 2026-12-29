@@ -56,7 +56,8 @@ const PRINCIPLES = [
 ];
 
 const PRACTICES = [
-  { name: 'Payments and digital financial services', href: '/what-we-do/payments-and-digital-financial-services/', colour: SKY, line: 'Government payments, revenue collection and the national payment system' },
+  { name: 'Payments and transaction banking', href: '/what-we-do/payments-and-transaction-banking/', colour: SKY, line: 'Government payments, revenue collection and the national payment system' },
+  { name: 'Digital financial services', href: '/what-we-do/digital-financial-services/', colour: SUNSET, line: 'Social payments, savings and credit that reach people outside the banks' },
   { name: 'Digital government', href: '/what-we-do/digital-government/', colour: LAGOON, line: 'Public services online, from strategy to take-up' },
   { name: 'Identity', href: '/what-we-do/identity/', colour: LEAF, line: 'Digital identity that lets people reach services safely' },
   { name: 'Open Economy', href: '/what-we-do/open-economy/', colour: SUN, line: 'Data shared safely between agencies and providers, with consent' },

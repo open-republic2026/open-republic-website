@@ -182,7 +182,6 @@ export function personProfile(c, p) {
 
 // "Experience highlights" on a profile: the projects where this person is on the team and marked
 // "Show in their Experience highlights", in the Projects page order, each linking to its project page.
-const PRACTICE_LABEL = { pay: 'Payments and DFS', egov: 'Digital government', id: 'Identity', oe: 'Open Economy' };
 function placeLabel(countries = []) {
   const n = countries.length;
   if (n === 0) return '';
@@ -195,7 +194,7 @@ export function experienceHighlights(c, slug) {
     .filter((pr) => (pr.team || []).some((m) => m.person === slug && m.highlight))
     .map((pr, i) => {
       const m = pr.team.find((t) => t.person === slug) || {};
-      const first = (pr.workstreams || [])[0] || PRACTICE_LABEL[pr.practice] || '';
+      const first = (pr.workstreams || [])[0] || (PRACTICE[pr.practice] || [''])[0];
       return {
         kicker: [first, placeLabel(pr.countries)].filter(Boolean).join(' · '),
         title: pr.title, summary: pr.summary || '', role: m.role || '',
@@ -340,7 +339,7 @@ export function mapProps(c) {
 export const KIND = { news: ['News', 'News', 'Read more'], newsletter: ['Newsletter', 'Newsletters', 'Read the issue'], research: ['Research', 'Research', 'Read the research'], blog: ['Blog', 'Blog', 'Read the blog'], podcast: ['Podcast', 'Podcasts', 'Listen to the episode'], event: ['Event', 'Events', 'Find out more'] };
 export const insightHref = (i) => `/insights/${i.slug}/`;
 
-const PRACTICE_FULL = { pay: 'Payments and digital financial services', egov: 'Digital government', id: 'Identity', oe: 'Open Economy' };
+const PRACTICE_FULL = Object.fromEntries(PRACTICES.map((p) => [p.key, p.title]));
 const longDate = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 
@@ -427,6 +426,18 @@ export function mediaCards(c) {
 
 // Practice pages: the practice lead's booking page (else the contact form, with them chosen) and email for "Copy email"
 // ("Copy email" copies their work address, first name at open-republic.co; see workEmail above)
+// The Experience entries a practice page shows, in the order given (only published ones reach the page)
+export function practiceExperience(c, slugs) {
+  const names = Object.fromEntries(c.people.map((p) => [p.slug, p.name]));
+  return slugs.map((s) => c.projects.find((p) => p.slug === s)).filter(Boolean).map((p) => {
+    const team = (p.team || []).map((m) => names[m.person]).filter(Boolean);
+    return {
+      slug: p.slug, title: p.title, summary: p.summary || '', meta: [placeLabel(p.countries), p.years].filter(Boolean).join(' · '),
+      by: team.length ? `${team.length === 1 ? 'Specialist' : 'Specialists'}: ${team.join(', ')}` : '',
+    };
+  });
+}
+
 export function practiceLead(c, slug) {
   const p = c.people.find((x) => x.slug === slug) || {};
   return { slug, email: workEmail(p) || c.settings.email || 'hello@open-republic.co', book: p.bookingUrl || `/contact/?to=${slug}` };

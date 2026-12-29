@@ -27,7 +27,7 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 export const AREAS = {
   payments: {
     name: 'Moving Money', tagline: 'Payments in Africa, every week', slug: 'moving-money', team: 'payments specialists',
-    field: 'payments and digital financial services', topic: 'Payments and digital financial services', newsBefore: "This week's payments news",
+    field: 'payments and digital financial services', topic: 'Payments and transaction banking', newsBefore: "This week's payments news",
     categories: ['Payment infrastructure and regulation', 'Fintech', 'Cards', 'Acquiring/POS', 'Mobile Money', 'Remittances', 'Digital Currency', 'Other'],
     list: 8, day: 1, dayName: 'Monday', colour: '#1A97D4',
   },
@@ -101,7 +101,7 @@ export function link(path, a) {
 // "author" (set in Comms, or by the weekly task from comms.team) wins; without one, the newsletter's lead signs it.
 // booking "" means the contact form with that person chosen (as on the website when they have no booking page).
 export const LEADS = {
-  payments: { person: 'person-judith-mwangoe', name: 'Judith Mwangoe', title: 'Principal', practice: 'Payments and digital financial services',
+  payments: { person: 'person-judith-mwangoe', name: 'Judith Mwangoe', title: 'Principal', practice: 'Payments and transaction banking',
     photo: 'image-368462df19be44a59280004f922d8c5f0a37ddf2-400x400-webp', email: 'judith@open-republic.co', booking: '' },
   identity: { person: 'person-ashish-chakrabarti', name: 'Ashish Chakrabarti', title: 'Principal', practice: 'Identity',
     photo: 'image-b2c74caba63b23c90b5dd86c17f5ad949971c7f9-400x400-webp', email: 'ashish@open-republic.co', booking: '' },
