@@ -9,14 +9,15 @@
 import { PRACTICES } from '../taxonomy.js';
 import { COUNTRIES, REGIONS } from '../countries.js';
 
-// What each kind is called in Comms, what the website calls it, and which Sanity type holds it
+// What each kind is called in Comms, what the website calls it, and which Sanity type holds it. noun and one are the
+// kind inside a sentence ("this report", "sent an event"); start is the heading of a new one.
 export const PIECE_KINDS = {
-  blog: { name: 'Blog', site: 'Blog', type: 'insight', what: 'An article by one or more of us, in our own voice.' },
-  research: { name: 'Report or research', site: 'Research', type: 'insight', what: 'A report or a piece of research, with its PDF to download.' },
-  news: { name: 'News from us', site: 'News', type: 'insight', what: 'News we release ourselves: a launch, a partnership, a new office or appointment.' },
-  mention: { name: 'Media coverage', site: 'Media mention', type: 'mediaMention', what: 'An article about us that a newspaper or website published. The website links to it.' },
-  podcast: { name: 'Podcast', site: 'Podcast', type: 'insight', what: 'An episode, with the links where people can listen.' },
-  event: { name: 'Event', site: 'Event', type: 'insight', what: 'An event we host or speak at, with its date and place.' },
+  blog: { name: 'Blog', noun: 'blog', one: 'a blog', start: 'Write a blog', site: 'Blog', type: 'insight', what: 'An article by one or more of us, in our own voice.' },
+  research: { name: 'Report or research', noun: 'report', one: 'a report', start: 'Add a report or research', site: 'Research', type: 'insight', what: 'A report or a piece of research, with its PDF to download.' },
+  news: { name: 'News from us', noun: 'news story', one: 'a news story', start: 'Write a news story', site: 'News', type: 'insight', what: 'News we release ourselves: a launch, a partnership, a new office or an appointment.' },
+  mention: { name: 'Media coverage', noun: 'media coverage', one: 'media coverage', start: 'Add media coverage', site: 'Media mention', type: 'mediaMention', what: 'An article about us that a newspaper or website published. Our website links to it.' },
+  podcast: { name: 'Podcast', noun: 'podcast episode', one: 'a podcast episode', start: 'Add a podcast episode', site: 'Podcast', type: 'insight', what: 'An episode, with the links where people can listen.' },
+  event: { name: 'Event', noun: 'event', one: 'an event', start: 'Add an event', site: 'Event', type: 'insight', what: 'An event we host or speak at, with its date and place.' },
 };
 export const PIECE_ORDER = ['blog', 'research', 'news', 'mention', 'podcast', 'event'];
 export const INSIGHT_PIECE_KINDS = PIECE_ORDER.filter((k) => PIECE_KINDS[k].type === 'insight');
@@ -118,7 +119,7 @@ export function blocksToHtml(blocks, imageUrl = (ref) => assetUrl(ref)) {
     if (b._type === 'figure') {
       close();
       const ref = b.asset?._ref || '';
-      html += `<figure contenteditable="false" data-asset="${esc(ref)}" data-alt="${esc(b.alt || '')}" data-caption="${esc(b.caption || '')}"><img src="${esc(imageUrl(ref, 1200))}" alt="${esc(b.alt || '')}"><figcaption>${esc(b.caption || b.alt || '')}</figcaption></figure>`;
+      html += `<figure contenteditable="false" data-asset="${esc(ref)}" data-alt="${esc(b.alt || '')}" data-caption="${esc(b.caption || '')}" tabindex="0" role="button" aria-label="Picture: ${esc(b.alt || 'no description yet')}. Press Enter to change its description or take it out."><img src="${esc(imageUrl(ref, 1200))}" alt="${esc(b.alt || '')}"><figcaption>${esc(b.caption || b.alt || '')}</figcaption></figure>`;
       continue;
     }
     if (b._type !== 'block') continue;
@@ -193,7 +194,7 @@ export function longDay(d) {
 export function pieceProblems(x) {
   const out = [];
   if (x.kind === 'mention' && x.urlGiven && !x.url) out.push('The link to the article is not a web address: it must start with https://');
-  if (x.externalGiven && !x.externalUrl) out.push('The "link elsewhere" is not a web address: it must start with https://');
+  if (x.externalGiven && !x.externalUrl) out.push(`${LINK_FIELD[x.kind]} is not a web address: it must start with https://`);
   if ((x.badLinks || 0) > 0) out.push('A listening link is not a web address: each must start with https://');
   return out;
 }
@@ -266,47 +267,94 @@ export function pieceFields(x) {
   return { set, unset };
 }
 
+// ---- Who approves a piece ----
+// The lead of its practice, if they can sign in and did not write it; otherwise the comms managers and owners, who can
+// also step in for a lead who is away. Nobody approves what they wrote: that is the people named as its authors, whoever
+// started it (writer), and an author who took their own name off (wrote). The people media coverage quotes did not write
+// it, so they do not count. people: the website's; members: who can sign in ({ email, name, role }); leads: { practice:
+// person id }. Shared, so the editor says who will approve before anything is saved, and the server decides the same way.
+const APPROVER_ROLES = { approver: 'comms manager', owner: 'owner' };
+export function whoApproves({ kind, authors = [], practice = '', writer = '', wrote = [] }, { people = [], members = [], leads = {} }) {
+  const emailOf = (id) => people.find((p) => p.id === id)?.email || '';
+  const authorEmails = new Set([...(kind === 'mention' ? [] : authors.map(emailOf)), writer, ...wrote].filter(Boolean));
+  const lead = (practice && people.find((p) => p.id === leads[practice])) || null;
+  const leadCanSignIn = !!lead && members.some((m) => m.email === lead.email);
+  const leadIsAuthor = !!lead && authorEmails.has(lead.email);
+  const backups = members.filter((m) => APPROVER_ROLES[m.role] && !authorEmails.has(m.email) && m.email !== lead?.email)
+    .map((m) => ({ email: m.email, name: m.name || people.find((p) => p.email === m.email)?.name || m.email, role: APPROVER_ROLES[m.role] }));
+  const leads1 = lead && leadCanSignIn && !leadIsAuthor ? [{ email: lead.email, name: lead.name, role: 'practice lead' }] : [];
+  return {
+    authorEmails, lead, leadCanSignIn, leadIsAuthor, backups,
+    // asked: who is emailed when it is sent; eligible: everyone who may approve it
+    asked: leads1.length ? leads1 : backups, eligible: [...leads1, ...backups], nobody: !leads1.length && !backups.length,
+  };
+}
+export const listWith = (xs, word) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${word} ${xs[xs.length - 1]}` : xs[0] || '');
+const first = (n) => String(n || '').split(' ')[0];
+// The same in a sentence or two. ap: { practice, practiceName, lead: { name, access, author }, backups: [{ name, role }], nobody }
+export function approvalText(ap) {
+  const l = ap.lead;
+  const others = listWith((ap.backups || []).map((b) => `${b.name} (${b.role})`), 'or');
+  if (ap.nobody) return `Nobody can approve it yet: ${l && !l.author && !l.access ? `${first(l.name)} leads the practice but cannot sign in to Comms, and ` : ''}every owner and comms manager wrote it. An owner can add a comms manager on the Team page.`;
+  if (l?.author) return `${first(l.name)} leads ${ap.practiceName} but is one of its authors, so ${others} approves it.`;
+  if (l && !l.access) return `${first(l.name)} leads ${ap.practiceName} but cannot sign in to Comms yet, so ${others} approves it. An owner can give ${first(l.name)} access on the Team page.`;
+  if (l) return `${first(l.name)} leads ${ap.practiceName}, so ${first(l.name)} reviews and approves it.${others ? ` If ${first(l.name)} is away, ${others} can approve it instead.` : ''}`;
+  return `${ap.practice ? `${ap.practiceName} has no lead` : 'No practice is chosen'}, so ${others} approves it.`;
+}
+
 // ---- What to look at before it goes out ----
-// level: stop (must be fixed before sending for review or approving), warn, ok
-export function pieceChecks(x, { slugTaken = false, nobody = false } = {}) {
+// level: stop (it cannot go for review or be approved until this is done), warn, ok. todo: a stop that is only something
+// not filled in yet, which the editor lists as still to do. at: the field it is about, for the editor to go to.
+export function pieceChecks(x, { slugTaken = false, nobody = false, today = '' } = {}) {
   const out = [];
-  const stop = (text) => out.push({ level: 'stop', text });
-  const warn = (text) => out.push({ level: 'warn', text });
+  const stop = (text, at) => out.push({ level: 'stop', text, at });
+  const todo = (text, at) => out.push({ level: 'stop', todo: true, text, at });
+  const warn = (text, at) => out.push({ level: 'warn', text, at });
   const ok = (text) => out.push({ level: 'ok', text });
-  if (nobody) stop('Nobody else can approve this: everyone who approves is named as one of its authors. An owner can add a comms manager on the Team page.');
+  if (nobody) stop('Nobody else can approve this: every owner and comms manager wrote it. An owner can add a comms manager on the Team page.');
   if (x.kind === 'mention') {
-    if (!x.outlet) stop('Add the name of the publication.');
-    if (!x.headline) stop('Add the headline, as the publication wrote it.');
-    if (!x.url) stop(x.urlGiven ? 'The link to the article is not a web address: it must start with https://' : 'Add the link to the article.');
-    if (!x.date) stop('Add the date the article was published.');
-    if (!x.logo) warn('No logo: the website shows the publication\'s name in its place until one is added.');
-    if (!x.people.length) warn('No specialist is named: name the people it quotes or features, so it shows on their profiles.');
+    if (!x.outlet) todo('Add the name of the publication.', 'outlet');
+    if (!x.headline) todo('Add the headline, as the publication wrote it.', 'headline');
+    if (!x.url) (x.urlGiven ? stop : todo)(x.urlGiven ? 'The link to the article is not a web address: it must start with https://' : 'Add the link to the article.', 'url');
+    if (!x.date) todo('Add the date the article was published.', 'date');
+    else if (today && x.date > today) warn('The date is in the future. Is it the day the article was published?', 'date');
+    if (!x.logo) warn('No logo: the website shows the publication\'s name in its place until one is added.', 'logo');
+    if (!x.people.length) warn('No specialist is named: name the people it quotes or features, so it shows on their profiles.', 'people');
     if (x.outlet && x.headline && x.url) ok(`Links to the article on ${x.outlet}.`);
     return out;
   }
-  if (!x.title) stop('Add a title.');
-  else if (x.title.length > 120) stop(`The title is ${x.title.length} characters; the website allows 120.`);
-  if (slugTaken) stop(`Another page already uses the web address /insights/${x.slug}/. Change the web address.`);
-  if (!x.summary) stop('Add the summary: one or two sentences that open the page and show when it is shared.');
-  else if (x.summary.length > 320) stop(`The summary is ${x.summary.length} characters; the website allows 320.`);
-  if (!x.date) stop('Add the date.');
-  if (x.kind === 'blog' && !x.authors.length) stop('A blog needs at least one author.');
-  if (x.kind === 'blog' && !x.practice) stop('Choose the practice the blog speaks to: its lead reviews and approves it.');
+  if (!x.title) todo('Add a title.', 'title');
+  else if (x.title.length > 120) stop(`The title is ${x.title.length} characters; the website allows 120.`, 'title');
+  if (slugTaken) stop(`Another page already uses the web address /insights/${x.slug}/. Change the web address.`, 'slug');
+  if (!x.summary) todo('Add the summary: one or two sentences that open the page and show when it is shared.', 'summary');
+  else if (x.summary.length > 320) stop(`The summary is ${x.summary.length} characters; the website allows 320.`, 'summary');
+  if (!x.date) todo('Add the date.', 'date');
+  else if (today && x.date > today) warn('The date is in the future, but the page goes up as soon as it is approved, not on that day.', 'date');
+  if (x.kind === 'blog' && !x.authors.length) todo('Name at least one author.', 'people');
+  if (x.kind === 'blog' && !x.practice) todo('Choose the practice it speaks to: the lead of that practice reviews and approves it.', 'practice');
   const words = wordCount(x.body);
-  if (['blog', 'news'].includes(x.kind) && !words) stop('The article has no text yet.');
-  if (x.kind === 'research' && !x.file && !x.externalUrl) warn('No report to download: add the PDF, or the link where the report is published.');
-  if (x.kind === 'podcast' && !x.externalUrl && !(x.listenLinks || []).length) warn('No link to listen: add the episode\'s address on the podcast host, or the apps it is on.');
-  if (x.kind === 'event' && !x.eventDate) warn('No event date: the page cannot tell when the event has passed.');
-  if (x.externalGiven && !x.externalUrl) stop('The "link elsewhere" is not a web address: it must start with https://');
-  if (x.photo && !x.photo.alt) stop('Describe the photo for screen readers.');
-  if (x.photo && !x.photo.credit) warn('The photo has no credit.');
-  if (!x.photo) warn('No photo: the page shows our motif, the cut marks, beside the title.');
+  if (['blog', 'news'].includes(x.kind) && !words) todo('Write the article, or paste it in.', 'body');
+  if (x.kind === 'research' && !x.file && !x.externalUrl) warn('No report to download: add the PDF, or the link where the report is published.', 'file');
+  if (x.kind === 'podcast' && !x.externalUrl && !(x.listenLinks || []).length) warn('No link to listen: add the episode\'s address on the podcast host, or the apps it is on.', 'link');
+  if (x.kind === 'event' && !x.eventDate) warn('No event date: the page cannot tell when the event has passed.', 'eventDate');
+  if (x.externalGiven && !x.externalUrl) stop(`${LINK_FIELD[x.kind]} is not a web address: it must start with https://`, 'link');
+  if (x.photo && !x.photo.alt) stop('Describe the photo for screen readers.', 'photo');
+  if (x.photo && !x.photo.credit) warn('The photo has no credit.', 'photo');
+  if (!x.photo) warn('No photo: the page shows our motif, the cut marks, beside the title.', 'photo');
   const noAlt = (x.body || []).filter((b) => b._type === 'figure' && !b.alt).length;
-  if (noAlt) stop(`${noAlt === 1 ? 'A picture' : `${noAlt} pictures`} in the article ${noAlt === 1 ? 'has' : 'have'} no description for screen readers.`);
-  if (words) ok(`${words.toLocaleString('en-GB')} words, about ${Math.max(1, Math.round(words / 230))} ${Math.round(words / 230) > 1 ? 'minutes' : 'minute'} to read.`);
-  if (x.authors.length) ok(`${x.authors.length === 1 ? 'One author' : `${x.authors.length} authors`}, shown as "By …" under the title.`);
+  if (noAlt) stop(`${noAlt === 1 ? 'A picture' : `${noAlt} pictures`} in the article ${noAlt === 1 ? 'has' : 'have'} no description for screen readers. Click it to add one.`, 'body');
+  if (words) ok(readingTime(words));
+  if (x.authors.length) ok(AS_SHOWN[x.kind]?.(x.authors.length) || `${x.authors.length === 1 ? 'One author' : `${x.authors.length} authors`}, shown as “By …” under the title.`);
   return out;
 }
+// The people named, as each kind of page shows them (the website has no "By" line on podcasts and events)
+const AS_SHOWN = {
+  podcast: (n) => `${n === 1 ? 'One host' : `${n} hosts`}, shown under “Hosted by”.`,
+  event: (n) => `${n === 1 ? 'One person' : `${n} people`} shown under “Who you will meet”.`,
+};
+// What the link elsewhere is called in the editor, by kind
+export const LINK_FIELD = { blog: 'The link to the original', news: 'The link to the original', research: 'The link where the report is published', podcast: 'The episode\'s address on the podcast host', event: 'The event website' };
+export const readingTime = (words) => { const m = Math.max(1, Math.round(words / 230)); return `${words.toLocaleString('en-GB')} ${words === 1 ? 'word' : 'words'}, about ${m} ${m === 1 ? 'minute' : 'minutes'} to read.`; };
 
 // How the website will show it: the kicker ("Blog · Payments and transaction banking" when there is a label, as the
 // website does), the names under the title and the details of an event

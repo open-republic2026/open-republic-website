@@ -1,7 +1,7 @@
 // One newsletter issue in Comms: the email exactly as Brevo will send it, the page as the website will show it, the
 // checks, what happened so far (edits, comments, approval), and the buttons the person's role allows.
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, go, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural, Avatar } from './ui.jsx';
+import { api, go, ago, parseHash, fmtDay, fmtWhen, kenyaParts, fromKenya, StatePill, Masthead, Dialog, plural, Avatar } from './ui.jsx';
 import PagePreview from './PagePreview.jsx';
 
 const WHAT = {
@@ -32,6 +32,7 @@ export default function Item({ id, viewer, onChanged }) {
     setBusy(op);
     const r = await api(op, { method: 'POST', body: { id, ...body } });
     setBusy('');
+    if (r.data.conflict) await load(); // show the version it has now
     if (!r.ok) return { error: r.data.error || 'That did not work. Please try again.' };
     await load();
     onChanged();
@@ -39,7 +40,7 @@ export default function Item({ id, viewer, onChanged }) {
     return { ok: true, data: r.data };
   };
 
-  if (error) return <div className="pa-stack"><a className="pa-back" href="#/">All newsletters</a><p className="pa-note pa-note-warn" role="alert">{error}</p></div>;
+  if (error) return <div className="pa-stack"><a className="pa-back" href="#/">← Back to the list</a><p className="pa-note pa-note-warn" role="alert">{error}</p></div>;
   if (!item) return <div className="pa-loading" role="status">Loading the issue…</div>;
   const a = item.allow;
   const warn = item.checks.filter((c) => c.level !== 'ok');
@@ -48,7 +49,7 @@ export default function Item({ id, viewer, onChanged }) {
 
   return (
     <div className="pa-stack">
-      <a className="pa-back" href={item.state === 'aside' ? '#/aside' : ['review', 'changes'].includes(item.state) ? '#/' : '#/done'}>← All newsletters</a>
+      <a className="pa-back" href={item.state === 'aside' ? '#/aside' : ['review', 'changes'].includes(item.state) ? '#/' : '#/done'}>← Back to the list</a>
       <div className="cm-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '900px' }}>
           <p className="cm-row-k"><Masthead item={item} /><span>{item.weekly ? `Issue ${item.issue || '?'} · ${item.period}` : 'Pilot issue'}</span></p>
@@ -66,7 +67,7 @@ export default function Item({ id, viewer, onChanged }) {
       {(a.approve || a.approveBlocked || a.edit || a.changes || a.test || a.send || a.unschedule || a.restore) ? (
         <div className="cm-actions" role="group" aria-label="What you can do">
           {a.approve ? <button type="button" className="pa-btn" onClick={() => setDialog('approve')}>Approve and publish</button> : null}
-          {a.approveBlocked ? <span className="cm-blocked">Fix the red check before approving.</span> : null}
+          {a.approveBlocked ? <span className="cm-blocked">Fix what is marked red under Checks, then it can be approved.</span> : null}
           {a.send ? <button type="button" className="pa-btn" onClick={() => setDialog('send')}>Send the email</button> : null}
           {a.edit ? <a className="pa-btn pa-btn-ghost" href={`#/item/${id}/edit`}>Edit</a> : null}
           {a.test ? <button type="button" className="pa-btn pa-btn-ghost" disabled={busy === 'test'} onClick={async () => {
@@ -127,7 +128,7 @@ export default function Item({ id, viewer, onChanged }) {
       </div>
 
       {dialog === 'approve' ? <ApproveDialog item={item} warn={warn} onClose={() => setDialog('')} onDone={async (body) => {
-        const r = await act('approve', body, (d) => ({ text: d.warning || (body.email === 'now' ? `Approved. The page is published (it shows on the website in a few minutes) and the email is on its way to ${subscribers}.` : body.email === 'schedule' ? `Approved. The page is published and the email goes ${fmtWhen(body.at)} (Kenya time).` : 'Approved. The page is published. Send the email from here when you are ready.'), warn: !!d.warning }));
+        const r = await act('approve', { ...body, rev: item.rev }, (d) => ({ text: d.warning || (body.email === 'now' ? `Approved. The page is published (it shows on the website in a few minutes) and the email is on its way to ${subscribers}.` : body.email === 'schedule' ? `Approved. The page is published and the email goes ${fmtWhen(body.at)} (Kenya time).` : 'Approved. The page is published. Send the email from here when you are ready.'), warn: !!d.warning }));
         if (r.ok) setDialog('');
         return r;
       }} /> : null}
@@ -177,11 +178,11 @@ export function Activity({ item, viewer, onPost, what = WHAT, first }) {
         <ol className="cm-history">
           {item.history.map((h) => (
             <li key={h._key} data-what={h.what}>
-              <p><strong>{h.name || h.by}</strong> {what[h.what] || h.what} <span className="pa-muted">· {fmtWhen(h.at)}</span></p>
+              <p><strong>{h.name || h.by}</strong> {what[h.what] || h.what} <time dateTime={h.at} title={`${fmtWhen(h.at)}, Kenya time`}>{ago(h.at)}</time></p>
               {h.note ? <p className={h.what === 'comment' || h.what === 'changes' ? 'cm-quote' : 'pa-muted'}>{h.note}</p> : null}
             </li>
           ))}
-          {first !== undefined ? first : <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <span className="pa-muted">· {fmtDay(item.date)}</span></p></li>}
+          {first !== undefined ? first : <li data-what="arrived"><p><strong>The weekly task</strong> prepared this issue <time dateTime={item.date}>{fmtDay(item.date)}</time></p></li>}
         </ol>
       </div>
     </section>
@@ -200,7 +201,7 @@ function LeadCard({ item, onChange }) {
         {l ? (
           <div className="cm-lead-p">
             <Avatar person={l} size={48} />
-            <p><strong>{l.name}</strong>{item.yours ? <span className="pa-chip cm-you">You</span> : null}<span className="cm-sub">{l.title}{l.own ? ` · for this issue (${item.name}'s lead is ${item.newsletterLead || 'not set'})` : ` · leads ${item.name}`}</span></p>
+            <p><strong>{l.name}</strong><span className="cm-sub">{l.title}{item.yours ? ' · you' : ''}{l.own ? ` · for this issue (${item.name}'s lead is ${item.newsletterLead || 'not set'})` : ` · leads ${item.name}`}</span></p>
           </div>
         ) : <p className="pa-hint">{item.name} has no lead.</p>}
         <p className="pa-hint">{l ? `${l.name.split(' ')[0]} reviews and approves it.` : 'A comms manager or owner approves it.'}{l && or ? ` If ${l.name.split(' ')[0]} is away, ${or} can approve it instead.` : ''}</p>

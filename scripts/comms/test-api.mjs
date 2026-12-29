@@ -91,7 +91,7 @@ ok((await call('GET', 'item?id=../etc', { cookie: T })).status === 404, 'a malfo
 const add = (email, name, role, cookie = T) => call('POST', 'team', { cookie, body: { op: 'add', email, name, role } });
 r = await add('amina@open-republic.co', 'Amina', 'approver');
 ok(r.status === 200 && r.data.invited && /gave you access/.test(lastTo('amina@open-republic.co')?.subject || ''), 'adding someone emails them an invitation', r.data);
-ok(/as comms manager: approves everything except what they wrote, edits and comments/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do');
+ok(/You are a comms manager, so you can write, change anything, and approve everything except what you wrote/.test(lastTo('amina@open-republic.co').text), 'the invitation says what the role can do', lastTo('amina@open-republic.co').text);
 await add('eddie@open-republic.co', 'Eddie', 'editor');
 await add('vera@partner.org', 'Vera', 'viewer');
 await add('judith@open-republic.co', 'Judith Mwangoe', 'viewer');
@@ -203,6 +203,12 @@ ok((await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, he
 ok((await call('POST', 'save', { cookie: E, body: { id: MM, issue: { ...edit, pitch: [] } } })).status === 400, 'a story with no paragraphs is refused');
 r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: edit } });
 ok(r.status === 200 && r.data.unchanged, 'saving without changes changes nothing');
+// two people at once: the later save is stopped unless they choose to save over the other
+ok(mm0.rev && (await call('GET', 'item?id=' + MM, { cookie: E })).data.rev !== mm0.rev, 'every save makes a new version');
+r = await call('POST', 'save', { cookie: A, body: { id: MM, rev: mm0.rev, issue: { ...edit, headline_rest: 'from an old window' } } });
+ok(r.status === 409 && r.data.conflict && r.data.by === 'Eddie' && !c13.subject.includes('old window'), 'saving over someone else\'s newer issue is stopped, in the email too', r.data);
+r = await call('POST', 'approve', { cookie: A, body: { id: MM, rev: mm0.rev, email: 'now' } });
+ok(r.status === 409 && !B.docs.has(MM) && c13.status === 'draft', 'an issue that changed since it was opened is neither published nor sent', r.data);
 // a photo taken out goes from both
 const noPhoto = { ...edit, photo: null };
 r = await call('POST', 'save', { cookie: E, body: { id: MM, issue: noPhoto } });

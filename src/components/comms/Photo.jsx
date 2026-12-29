@@ -8,7 +8,7 @@ const pos = (f) => `${Math.round((f?.[0] ?? 0.5) * 100)}% ${Math.round((f?.[1] ?
 
 // crops: the shapes to preview ([2:1 email, 16:10 website] for a newsletter; the website's alone for a blog or report)
 const CROPS = { email: ['In the email', 640, 320, '2 / 1'], website: ['On the website', 960, 600, '16 / 10'] };
-export function PhotoCard({ photo, onChange, onRemove, onRestore, Field, crops = ['email', 'website'], none = 'No photo. The email shows the brand band and the page the brand pattern.' }) {
+export function PhotoCard({ photo, onChange, onRemove, onRestore, Field, crops = ['email', 'website'], none = 'No photo: the email shows a navy band, and the page shows our motif, the cut marks.' }) {
   const [picking, setPicking] = useState(false);
   const setFocus = (ev) => {
     const r = ev.currentTarget.getBoundingClientRect();
@@ -61,7 +61,7 @@ export function PhotoCard({ photo, onChange, onRemove, onRestore, Field, crops =
           </div>
         </>
       )}
-      {picking ? <PhotoDialog current={photo} onClose={() => setPicking(false)} onPick={(p) => { onChange(p); setPicking(false); }} /> : null}
+      {picking ? <PhotoDialog current={photo} email={crops.includes('email')} onClose={() => setPicking(false)} onPick={(p) => { onChange(p); setPicking(false); }} /> : null}
     </div>
   );
 }
@@ -91,7 +91,7 @@ async function shrink(file) {
 }
 
 // figure: a picture inside an article, with a description and an optional caption instead of a credit
-export function PhotoDialog({ current, onClose, onPick, figure = false }) {
+export function PhotoDialog({ current, onClose, onPick, figure = false, email = false }) {
   const [tab, setTab] = useState('upload');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -104,7 +104,7 @@ export function PhotoDialog({ current, onClose, onPick, figure = false }) {
 
   useEffect(() => {
     if (tab !== 'library' || lib) return;
-    api('photos').then((r) => setLib(r.data.photos || [])).catch(() => setLib([]));
+    api('photos').then((r) => { setLib(r.data.photos || []); if (!r.ok) setErr(r.data.error); });
   }, [tab, lib]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
@@ -130,10 +130,9 @@ export function PhotoDialog({ current, onClose, onPick, figure = false }) {
     setBusy(true);
     try {
       const { blob } = await shrink(file);
-      const res = await fetch('/api/comms/photo?name=' + encodeURIComponent(file.name), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type || 'image/jpeg' }, body: blob });
-      const d = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(d.error || 'The photo could not be uploaded.');
-      onPick({ asset: d.photo.asset, url: d.photo.url, ...words });
+      const r = await api('photo?name=' + encodeURIComponent(file.name), { method: 'POST', raw: blob, type: blob.type || 'image/jpeg' });
+      if (!r.ok) throw new Error(r.data.error);
+      onPick({ asset: r.data.photo.asset, url: r.data.photo.url, ...words });
     } catch (e) { setErr(e.message); setBusy(false); }
   };
 
@@ -150,10 +149,10 @@ export function PhotoDialog({ current, onClose, onPick, figure = false }) {
           <>
             <label className="cm-drop" onDragOver={(ev) => ev.preventDefault()} onDrop={(ev) => { ev.preventDefault(); pickFile(ev.dataTransfer.files[0]); }}>
               {preview ? <img src={preview.url} alt="" /> : <span><strong>Choose a picture</strong> or drop it here. JPEG, PNG or WebP. Wide pictures work best.</span>}
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => pickFile(ev.target.files[0])} />
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => { const f = ev.target.files[0]; ev.target.value = ''; pickFile(f); }} />
             </label>
-            {preview ? <p className="pa-hint">{file.name}, {preview.w.toLocaleString('en-GB')} × {preview.h.toLocaleString('en-GB')} pixels. <label className="cm-linklike">Choose another<input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => pickFile(ev.target.files[0])} /></label></p> : null}
-            {narrow ? <p className="pa-note pa-note-warn">This picture is {preview.w < 1200 ? 'small' : 'not very wide'}: the email shows photos at 2:1 and the website at 16:10, so much of it may be cropped{preview.w < 1200 ? ' and it may look soft' : ''}.</p> : null}
+            {preview ? <p className="pa-hint">{file.name}, {preview.w.toLocaleString('en-GB')} × {preview.h.toLocaleString('en-GB')} pixels. <label className="cm-linklike">Choose another<input type="file" accept="image/jpeg,image/png,image/webp" className="pa-sr" onChange={(ev) => { const f = ev.target.files[0]; ev.target.value = ''; pickFile(f); }} /></label></p> : null}
+            {narrow && (!figure || preview.w < 1200) ? <p className="pa-note pa-note-warn">{figure ? 'This picture is small, so it may look soft.' : `This picture is ${preview.w < 1200 ? 'small' : 'not very wide'}: ${email ? 'the email shows photos twice as wide as they are high, and the website a little less' : 'the website shows photos wide (16 by 10)'}, so much of it may be cropped${preview.w < 1200 ? ', and it may look soft' : ''}.`}</p> : null}
           </>
         ) : (
           !lib ? <p className="pa-hint" role="status">Loading the photos…</p>

@@ -6,7 +6,7 @@
 //   GET  items                           newsletters and pieces: waiting for approval, drafts, done, set aside
 //   GET  item?id=                        one issue (the email as Brevo has it, the page, checks, activity) or one
 //                                        piece (blog, research, news, podcast, event, media coverage)
-//   POST save      { id, issue }         edits the issue: the email in Brevo and the draft page in Sanity together
+//   POST save      { id, issue, rev, over }       edits the issue: the email in Brevo and the draft page in Sanity together
 //   POST note      { id, what, note }    what: comment | changes (ask for changes) | aside | restore
 //   POST approve   { id, email, at }     publishes the page and sends the email (email: now | schedule | none)
 //   POST send      { id, email, at }     sends or schedules the email of an approved issue that has not gone
@@ -18,7 +18,9 @@
 //   POST file?name=  (the PDF's bytes)   writers and up: adds a report to the website's file library
 //   POST create    { kind, piece }       writers and up: starts a blog, research, news, podcast, event or media coverage
 //   For a piece (id insight-... or mention-...), the same addresses as for an issue, and:
-//   POST save { id, piece } | submit { id, note } | approve { id } | note { id, what, note } | delete { id } | unpublish { id }
+//   POST save { id, piece, rev, over } | submit { id, note } | approve { id, rev, today } | note { id, what, note } |
+//   delete { id } | unpublish { id }     rev: the version the person opened, so nobody saves over, or approves, words they
+//                                        have not seen (409, conflict: true)
 //   GET  team                            who has access, each practice's lead (and newsletter), and the website's people
 //   POST leads     { practice, person }  owners only: who leads a practice (approves for it and leads its newsletter)
 //   POST team      { op, email, name, role }   owners only: op add (emails an invitation) | role | remove
@@ -103,7 +105,7 @@ export default async (req) => {
       const r = await changeTeam(ctx, viewer, data);
       if (r.added) {
         const link = signInLink(origin, r.added, '', INVITE_DAYS * 24 * 60);
-        const sent = await sendEmail({ to: { email: r.added }, ...inviteEmail(link, { by: viewer.name || viewer.email, role: data.role }) });
+        const sent = await sendEmail({ to: { email: r.added }, ...inviteEmail(link, { by: viewer.name || viewer.email, role: data.role, leads: r.leads }) });
         r.invited = sent.ok;
       }
       return json(r.status, r);
@@ -114,14 +116,14 @@ export default async (req) => {
       if (isPieceId(id)) {
         const r = op === 'save' ? await savePiece(ctx, id, viewer, data)
           : op === 'submit' ? await submitPiece(ctx, id, viewer, data)
-            : op === 'approve' ? await approvePiece(ctx, id, viewer)
+            : op === 'approve' ? await approvePiece(ctx, id, viewer, data)
               : op === 'note' ? await notePiece(ctx, id, viewer, data)
                 : op === 'delete' ? await deletePiece(ctx, id, viewer)
                   : op === 'unpublish' ? await unpublishPiece(ctx, id, viewer) : { status: 404, error: 'Not found' };
         return json(r.status || 200, r);
       }
       if (!parseId(id)) return json(404, { error: 'This issue was not found.' });
-      const r = op === 'save' ? await saveIssue(ctx, id, data.issue, viewer)
+      const r = op === 'save' ? await saveIssue(ctx, id, data.issue, viewer, data)
         : op === 'note' ? await addNote(ctx, id, viewer, data)
           : op === 'approve' ? await approve(ctx, id, viewer, data)
             : op === 'send' ? await sendLater(ctx, id, viewer, data)

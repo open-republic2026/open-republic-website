@@ -8,6 +8,7 @@
 //
 // ctx: { store, brevo, send, now, origin }. Each person's role is on the team list (comms.team); owners (COMMS_OWNERS)
 // always have full access.
+import { ROLES, aRole } from '../../src/lib/comms/roles.js';
 import { PRACTICES } from '../../src/lib/taxonomy.js';
 import {
   AREAS, AREA_KEYS, renderEmail, websiteDoc, fromCampaign, fromBody, checks, periodLabel, addDays, titleOf, sameHtml,
@@ -20,13 +21,7 @@ import {
 // whatever their role. A comms manager (stored as 'approver') or an owner can approve anything, so someone can step
 // in when the lead is away. Nobody approves a piece they wrote (Toch, 29 December 2026: "one person writes a blog,
 // but another person has to review it"). Writers (29 December 2026) write their own blogs, reports and news.
-export const ROLES = {
-  owner: { name: 'Owner', what: 'Approves everything except what they wrote, edits and comments, chooses the practice leads and adds or removes people.', rank: 5 },
-  approver: { name: 'Comms manager', what: 'Approves everything except what they wrote, edits and comments.', rank: 4 },
-  editor: { name: 'Editor', what: 'Writes, edits everything and comments; approves only for the practice they lead.', rank: 3 },
-  writer: { name: 'Writer', what: 'Writes blogs, reports and news, edits what they wrote and comments; approves only for the practice they lead.', rank: 2 },
-  viewer: { name: 'Viewer', what: 'Reads and comments; approves only for the practice they lead.', rank: 1 },
-};
+export { ROLES };
 export const can = (role, what) => (ROLES[role]?.rank || 0) >= { view: 1, comment: 1, write: 2, edit: 3, approve: 4, people: 5 }[what];
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254;
 export const key = () => Math.random().toString(16).slice(2, 14).padEnd(12, '0');
@@ -279,7 +274,7 @@ export async function itemDetail(ctx, id, viewer) {
     image: doc.image?.asset?._ref ? { url: asset?.url || urlFromAssetId(doc.image.asset._ref), alt: asset?.description || '', credit: asset?.creditLine || '', hotspot: doc.image.hotspot || null } : null,
     label: doc.label || AREAS[meta.area].name } : null;
   return {
-    ...r, issueData: x, subject: campaign?.subject || rendered.subject, preheader: campaign?.previewText || x.preheader,
+    ...r, rev: doc?._rev || '', issueData: x, subject: campaign?.subject || rendered.subject, preheader: campaign?.previewText || x.preheader,
     emailHtml: campaign?.html || rendered.html, emailFromBrevo: !!campaign?.html, exact,
     campaign: campaign ? { id: campaign.id, name: campaign.name, status: campaign.status, sender: campaign.sender || null, replyTo: campaign.replyTo || '', scheduledAt: campaign.scheduledAt, sentDate: campaign.sentDate, listId: campaign.listIds?.[0] || null, listSize, stats: campaign.stats } : null,
     page, checks: list, history: [...(rec?.history || [])].reverse(),
@@ -383,13 +378,20 @@ async function resign(ctx, L, rec) {
   return true;
 }
 
-export async function saveIssue(ctx, id, input, viewer) {
+// rev: the version the person opened; over: save theirs although someone else has saved since (see savePiece)
+export async function saveIssue(ctx, id, input, viewer, { rev = '', over = false } = {}) {
   const L = await load(ctx, id);
   if (!L || !L.draft) return { status: 404, error: 'This issue is no longer a draft, so it cannot be edited here.' };
   const may = await rightsOn(ctx, viewer, L);
   if (!may.edit) return { status: 403, error: 'Your role can read and comment, but not edit.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue has been approved, so it stays as it is.' };
+  if (rev && rev !== L.draft._rev && !over) {
+    const last = (rec.history || []).filter((h) => ['edited', 'lead'].includes(h.what)).at(-1);
+    const own = last?.by === viewer.email;
+    const by = last && !own ? last.name || last.by : '';
+    return { status: 409, conflict: true, by, own, at: last?.at || '', error: own ? 'You saved another version since you opened this one, so nothing was saved yet.' : `${by || 'Someone'} changed it while you were editing, so nothing was saved yet.` };
+  }
   const read = issueOf(L);
   const before = cleanIssue(read, read);
   const x = cleanIssue(input || {}, read);
@@ -471,10 +473,11 @@ async function sendOrSchedule(ctx, L, rec, viewer, email, at) {
   delete rec.emailError;
 }
 
-export async function approve(ctx, id, viewer, { email = 'now', at = '' } = {}) {
+export async function approve(ctx, id, viewer, { email = 'now', at = '', rev = '' } = {}) {
   const L = await load(ctx, id);
   if (!L || !(await rightsOn(ctx, viewer, L)).approve) return { status: 403, error: NO_APPROVE };
   if (!L || !L.draft) return { status: 400, error: 'There is no draft of this issue waiting for approval.' };
+  if (rev && rev !== L.draft._rev) return { status: 409, conflict: true, error: 'It has changed since you opened it, so nothing was published or sent. Read it again, then approve it.' };
   const rec = ensureRecord(L, viewer);
   if (!WAITING.includes(stateOf({ ...L, rec }))) return { status: 400, error: 'This issue is not waiting for approval.' };
   const x = issueOf(L);
@@ -680,7 +683,10 @@ export async function changeTeam(ctx, viewer, { op, email, name, role }) {
     members.splice(i, 1);
   } else return { status: 400, error: 'Unknown change' };
   await ctx.store.putTeam({ ...doc, members });
-  return { status: 200, ok: true, added: op === 'add' ? addr : '' };
+  // someone who leads a practice is told so in their invitation
+  const lead = op === 'add' ? (await peopleOf(ctx)).find((p) => p.email === addr)?.id : '';
+  const leads = lead ? PRACTICES.filter((p) => practiceLeadIds(doc)[p.key] === lead).map((p) => p.title) : [];
+  return { status: 200, ok: true, added: op === 'add' ? addr : '', leads };
 }
 export async function touchSignIn(ctx, email) {
   const { doc } = await teamOf(ctx);
@@ -694,7 +700,7 @@ export async function touchSignIn(ctx, email) {
 // ---- Comms' emails: sign-in, invitations, and "ready for you to approve" ----
 export function card(lines, button, link, foot) {
   const html = `<div style="background:#F4F8FB;padding:32px 16px;font-family:Montserrat,Arial,Helvetica,sans-serif">
-<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:540px;margin:0 auto;background:#ffffff;border-top:4px solid #F7C941;width:100%">
+<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:540px;margin:0 auto;background:#ffffff;border-top:4px solid #1A97D4;width:100%">
 <tr><td style="background:#092847;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700">Comms <span style="color:#C9D6E3;font-weight:400;font-size:14px">&nbsp;Open Republic</span></td></tr>
 <tr><td style="padding:28px;color:#404041;font-size:16px;line-height:1.55">
 ${lines.map((l) => `<p style="margin:0 0 16px">${esc(l)}</p>`).join('')}
@@ -704,9 +710,11 @@ ${foot ? `<p style="margin:0 0 8px;font-size:14px;color:#4F5B66">${esc(foot)}</p
   return { html, text: `${lines.join('\n\n')}\n\n${button}: ${link}${foot ? '\n\n' + foot : ''}` };
 }
 export const signInEmail = (link, minutes) => ({ subject: 'Your sign-in link for Open Republic Comms', ...card(['Here is your link to sign in to Open Republic Comms.'], 'Sign in to Comms', link, `The link works for ${minutes} minutes. If you did not ask for it, you can ignore this email.`) });
-export const inviteEmail = (link, { by, role }) => ({
+export const inviteEmail = (link, { by, role, leads = [] }) => ({
   subject: `${by} gave you access to Open Republic Comms`,
-  ...card([`${by} added you to Open Republic Comms as ${ROLES[role].name.toLowerCase()}: ${ROLES[role].what.toLowerCase()}`, 'Comms is where the team writes blogs, reports and news, and reviews them and the newsletters before they are published on the website or emailed.'],
+  ...card([`${by} added you to Open Republic Comms, where we write what goes on our website, and approve it and the newsletters before they go out.`,
+    `You are ${aRole(role)}, so you can ${ROLES[role].you}.`,
+    ...(leads.length ? [`You lead ${leads.join(' and ')}: what is written for ${leads.length > 1 ? 'them' : 'it'} comes to you to approve, and we email you when something is waiting.`] : [])],
     'Sign in to Comms', link, 'The link works for 7 days. After that, sign in with your email address on the Comms page.'),
 });
 export function readyEmail(rows, origin) {
