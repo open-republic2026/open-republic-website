@@ -1,6 +1,7 @@
 // Content layer. Reads everything the pages need from Sanity at build time. Until a Sanity project is
 // connected (SANITY_PROJECT_ID not set), it reads the seed files in src/data/seed, which hold the content
 // from the design. The shapes returned here are the same either way.
+import { previewPractices } from '../data/preview-practices.js'; // preview only
 import { createClient } from '@sanity/client';
 import seedPeople from '../data/seed/people.json';
 import seedProjects from '../data/seed/projects.json';
@@ -86,6 +87,7 @@ export async function loadContent() {
       settings: seedSettings,
     };
   }
+  previewPractices(cache); // preview only
   // the team is listed by seniority everywhere (People, About, meetings, contact form), then by their order in Sanity
   if (Array.isArray(cache.people)) {
     const RANK = ['Managing Partner', 'Partner', 'Principal', 'Manager', 'Senior Associate', 'Associate', 'Intern'];
