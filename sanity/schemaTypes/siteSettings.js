@@ -12,7 +12,7 @@ export default defineType({
     defineField({ name: 'facebook', title: 'Facebook page', type: 'url' }),
     defineField({ name: 'linkedin', title: 'LinkedIn company page', type: 'url' }),
     defineField({ name: 'instagram', title: 'Instagram page', type: 'url' }),
-    defineField({ name: 'address', title: 'Office address', type: 'text', rows: 4, description: 'Shown under Contact us in the footer, with the line breaks you type here. Left empty, the footer shows the headquarters in Nairobi.' }),
+    defineField({ name: 'address', title: 'Office address', type: 'text', rows: 4, description: 'Shown beside Nairobi under "Our hubs" on the contact page, with the line breaks you type here. Leave out the city and country, which the list already shows. Left empty, it shows the headquarters in Nairobi.' }),
     defineField({ name: 'projectsEmail', title: 'Project enquiries email', type: 'string', initialValue: 'business@open-republic.co', description: 'Shown as "Project enquiries" under Other ways to reach us on the Contact page.' }),
     defineField({ name: 'phone', title: 'Phone number (calls and WhatsApp)', type: 'string', description: 'International format with the country code, for example +971 4 123 4567. Shown under Other ways to reach us on the Contact page with "Call us" and "WhatsApp us" buttons. Leave empty to hide.' }),
     defineField({ name: 'phoneWhatsApp', title: 'This number takes WhatsApp messages', type: 'boolean', initialValue: true, description: 'Untick to hide the "WhatsApp us" button.' }),

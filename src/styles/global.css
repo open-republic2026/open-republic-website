@@ -142,6 +142,22 @@ h1,h2,h3{text-wrap:balance}
 }
 @media (max-width:759px){.ft-top{justify-content:flex-start!important}}
 @media (max-width:1279px){.ft-col-wrap{flex:0 1 auto!important;min-width:0}}
+/* Solutions (Toch, 29 December 2026): one row with an arrow that opens the list in place. The closed list keeps its width
+   (but no height), so opening it does not move the columns beside it. */
+.ft-sol{font-size:15px;line-height:1.4}
+.ft-sol>summary{list-style:none;display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.ft-sol>summary::-webkit-details-marker{display:none}
+.ft-sol-chev{flex:none;transition:transform .15s ease}.ft-sol[open] .ft-sol-chev{transform:rotate(180deg)}
+.ft-sol::details-content{content-visibility:visible;visibility:hidden;height:0;overflow:hidden}
+.ft-sol[open]::details-content{visibility:visible;height:auto;overflow:visible}
+.ft-sol ul{list-style:none;margin:10px 0 0;padding:0 0 0 13px;border-left:1px solid rgba(255,255,255,.3);display:flex;flex-direction:column;gap:10px}
+.ft-sol a{color:#C9D6E3;text-decoration:none;font-size:14.5px}
+.ft-sol>summary:hover,.ft-sol a:hover{color:#ffffff}
+.ft-more{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;color:#ffffff;font-size:15px;line-height:1.4;font-weight:600;text-decoration:none}
+.ft-more svg{flex:none;transition:transform .15s ease}.ft-more:hover svg{transform:translateX(3px)}
+.ft-more:hover span{text-decoration:underline;text-underline-offset:3px}
+.ft-sol>summary:focus-visible,.ft-more:focus-visible{outline:3px solid #F7C941;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ft-sol-chev,.ft-more svg{transition:none}}
 /* The social media logos: 44px targets once they are links, pulled left so the first logo lines up with the text */
 .ft-social{list-style:none;margin:0 0 0 -12px;padding:0;display:flex}
 .ft-social a,.ft-social span{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#ffffff}
