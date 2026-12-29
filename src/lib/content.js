@@ -25,7 +25,7 @@ export const QUERY = `{
   "people": *[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc) {
     "slug": slug.current, name, firstName, kind, basedIn, memberLine, title, email, "hub": hub->city, "timeZone": hub->timeZone, "utcLabel": hub->utcLabel,
     "photo": photo.asset->url + "${IMG}", linkedin, bookingUrl, languages, "languagesText": array::join(languages, ", "),
-    practices, workstreams, expertise, intro, "bio": bio, education, countries, order
+    practices, workstreams, intro, "bio": bio, education, countries, order
   },
   "projects": *[_type == "project" && !(_id in path("drafts.**")) && cleared == true] | order(order asc, title asc) {
     "slug": slug.current, title, client, origin, practice, countries, years, workstreams,
@@ -175,8 +175,9 @@ export function personProfile(c, p) {
     // Senior Advisors: no "Copy email" (empty address) and no "Schedule a meeting" (team: false)
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
-    tags: p.expertise || [], edu: p.education || [],
-    // Beside the areas of expertise (Toch, 29 December 2026): what they are allocated to in Sanity, each linked to its page
+    edu: p.education || [],
+    // What they are allocated to in Sanity, each linked to its page. No areas of expertise (Toch, 29 December 2026:
+    // "Just show their practice, assigned practices, and workstreams").
     practices: (p.practices || []).map((k) => PERSON_PRACTICES.find((x) => x.key === k)).filter(Boolean).map((x) => areaLink(x.title)),
     workstreams: (p.workstreams || []).map(areaLink),
     projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`, stories: staffStories(c, p),
@@ -224,14 +225,13 @@ export function latestRows(c, { practice = '', keep = [], max = practice ? 3 : 4
 }
 const storyRow = ({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel });
 // The stories on a profile (Toch, 29 December 2026: "add latest insights from Tochukwu to the staff page - do this for
-// all"): the person's own four newest, with a button to News and insights filtered by them, or the newest from everyone
-// until they have published one.
+// all"): the person's own four newest, with a button to News and insights filtered by them. Someone who has not published
+// yet keeps the heading over an empty list (Toch, same day), with a button to the whole page.
 export function staffStories(c, p, max = 4) {
   const mine = insightCards(c).filter((x) => x.people.some((a) => a.slug === p.slug));
-  if (mine.length === 0) return { latest: latestRows(c, { max }) };
   return {
-    latest: mine.slice(0, max).map(storyRow), latestTitle: `Latest insights from ${p.name.split(' ')[0]}`,
-    latestHref: `/insights/?staff=${p.slug}`, latestLabel: 'See all insights',
+    latest: mine.slice(0, max).map(storyRow), latestTitle: `Latest insights from ${p.name.split(' ')[0]}`, latestAlways: true,
+    ...(mine.length > 0 && { latestHref: `/insights/?staff=${p.slug}`, latestLabel: 'See all insights' }),
   };
 }
 

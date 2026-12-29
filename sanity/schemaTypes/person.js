@@ -41,7 +41,7 @@ export default defineType({
       options: { list: WORKSTREAMS.map((w) => ({ title: w, value: w })), layout: 'grid' },
       description: 'Their main workstreams (two or three reads best). Shown on their profile, and after their practices under "Talk to me about".' }),
     defineField({ name: 'languages', title: 'Languages', type: 'array', group: 'meetings', of: [{ type: 'string' }], options: { layout: 'tags' }, description: 'For example English, French, Portuguese. Used by the meeting-language filter.' }),
-    defineField({ name: 'expertise', title: 'Areas of expertise', type: 'array', group: 'profile', of: [{ type: 'string' }] }),
+    defineField({ name: 'expertise', title: 'Areas of expertise', type: 'array', group: 'profile', of: [{ type: 'string' }], description: 'Not shown on the website since 29 December 2026: profiles show the practices and workstreams instead.' }),
     defineField({ name: 'intro', title: 'Opening paragraph', type: 'text', rows: 3, group: 'profile' }),
     defineField({ name: 'bio', title: 'Further paragraphs', type: 'array', group: 'profile', of: [{ type: 'text', rows: 4 }] }),
     defineField({ name: 'education', title: 'Education', type: 'array', group: 'profile', of: [{ type: 'string' }] }),

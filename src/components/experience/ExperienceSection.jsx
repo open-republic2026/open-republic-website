@@ -5,14 +5,15 @@
 // practices"). Before, these sections were cards.
 // projects: projectRows() in lib/content.js; latest: latestRows(). Neither returns anything unpublished, and a part with
 // nothing to show is left out (Identity has no published project yet). latestTitle, latestHref and latestLabel change the
-// heading and button of the stories, for a profile.
+// heading and button of the stories, for a profile. latestAlways keeps that part even without stories.
 // showing: what stands under the years, 'practice' on a workstream page, 'workstreams' on a practice page and 'role' on
 // a profile. children: a second link beside the last button.
 import React from 'react';
 import { ProjectRow } from './ProjectRows.jsx';
 import NewsRows from '../news/NewsRows.jsx';
 
-export default function ExperienceSection({ title, projects = [], latest = [], showing = 'practice', allHref, allLabel, latestTitle = 'Latest from our specialists', latestHref = '/insights/', latestLabel = 'See all news and insights', children }) {
+export default function ExperienceSection({ title, projects = [], latest = [], showing = 'practice', allHref, allLabel, latestTitle = 'Latest from our specialists', latestHref = '/insights/', latestLabel = 'See all news and insights', latestAlways = false, children }) {
+  const showLatest = latest.length > 0 || latestAlways;
   return (
     <>
       {projects.length > 0 && (
@@ -20,11 +21,11 @@ export default function ExperienceSection({ title, projects = [], latest = [], s
           <div className="nw-wrap nw-light">
             <h2>{title}</h2>
             <ul className="nw-rows">{projects.map((p) => <ProjectRow key={p.slug} project={p} headingLevel={3} showing={showing} />)}</ul>
-            <div className="nw-acts"><a href={allHref} className="nw-btn">{allLabel}</a>{latest.length === 0 && children}</div>
+            <div className="nw-acts"><a href={allHref} className="nw-btn">{allLabel}</a>{!showLatest && children}</div>
           </div>
         </section>
       )}
-      {latest.length > 0 && (
+      {showLatest && (
         <section id="latest" className="nw nw-exp">
           <div className="nw-wrap nw-light">
             <h2>{latestTitle}</h2>
