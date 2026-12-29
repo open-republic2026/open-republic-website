@@ -174,7 +174,7 @@ export function personProfile(c, p) {
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
     tags: p.expertise || [], edu: p.education || [],
-    projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`,
+    projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`, stories: staffStories(c, p),
     book, bookTarget: external(book) ? '_blank' : '_self',
   };
 }
@@ -215,8 +215,19 @@ export function latestRows(c, { practice = '', keep = [], max = practice ? 3 : 4
   const all = insightCards(c);
   const mine = all.filter((x) => !practice || x.practice === practice || (practice === 'dfs' && x.practice === 'pay' && x.typeLabel === KIND.newsletter[0]));
   const newest = mine.slice(0, max);
-  return [...newest, ...pick(all, keep).filter((x) => !newest.includes(x))]
-    .map(({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel }));
+  return [...newest, ...pick(all, keep).filter((x) => !newest.includes(x))].map(storyRow);
+}
+const storyRow = ({ slug, title, href, kicker, dateLabel }) => ({ slug, title, href, kicker, dateLabel });
+// The stories on a profile (Toch, 29 December 2026: "add latest insights from Tochukwu to the staff page - do this for
+// all"): the person's own four newest, or the newest from everyone until they have published one. With more than four,
+// the button opens News and insights with their name in the search field (that page has no specialist filter, on purpose).
+export function staffStories(c, p, max = 4) {
+  const mine = insightCards(c).filter((x) => x.people.some((a) => a.slug === p.slug));
+  if (mine.length === 0) return { latest: latestRows(c, { max }) };
+  return {
+    latest: mine.slice(0, max).map(storyRow), latestTitle: `Latest insights from ${p.name.split(' ')[0]}`,
+    ...(mine.length > max && { latestHref: `/insights/?q=${encodeURIComponent(p.name)}`, latestLabel: 'See all insights' }),
+  };
 }
 
 const practiceTitle = (key) => (PRACTICES.find((x) => x.key === key) || PRACTICES[0]).title;
