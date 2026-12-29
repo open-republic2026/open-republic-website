@@ -181,7 +181,7 @@ The wording, the signatory (Tochukwu Egesi, Managing Partner) and the ways of ta
 - **Specialists or team:** entries delivered "by our specialists, in previous roles" show their people as **Specialists**; Open Republic's own work shows **Our team**.
 - **Insights:** choose a type (News, Research, Blog, Podcast or Event). A blog is a personal, first-person post by one of the team. Every insight has its own page. Fill in:
   - the summary, the article and, optionally, three to five **Key points**
-  - **Practice** and **Countries or regions**, which feed the Practice and Country or region filters on the Insights page (the Specialist filter uses the authors)
+  - **Practice** and **Countries or regions**, which feed the Practice and Country or region filters on the Insights page (the Staff filter uses the authors)
   - **Authors, hosts or who you will meet**: shown as "Written by", "About the author" (blogs), "Hosted by" or "Who you will meet", linking to profiles
   - Research: attach the **Report (PDF)** for a download box
   - Podcast: **Episode**, **Length**, **Guests**, an **Audio file** (plays on the page) and/or **Listen on** links, or a **Link elsewhere** to the episode
@@ -196,7 +196,7 @@ The wording, the signatory (Tochukwu Egesi, Managing Partner) and the ways of ta
   | Content: Date, Summary | Card and page header; newest first. Summary is required (it is on every card) |
   | Content: Key points (up to five) | Box above the article: "Key points", "In this episode" (podcast) or "Talk to us about" (event) |
   | Content: Article | The page body: paragraphs, headings, quotes, lists, links and pictures (each picture needs a description; caption optional) |
-  | People: Authors | "Written by", "About the author" (blogs, first author also opens the post), "Hosted by" or "Who you will meet"; names on the card; the Specialist filter. A blog needs an author |
+  | People: Authors | "Written by", "About the author" (blogs, first author also opens the post), "Hosted by" or "Who you will meet"; names on the card; the Staff filter. A blog needs an author |
   | People: Guests | Podcasts: under the host |
   | Podcast, event or report | Podcast: episode, length, audio file (plays on the page), "Listen on" buttons. Event: event date (after it passes, the page says the event has taken place and stops offering meetings), when, time, where, format. Research: report PDF ("Download the report"). Link elsewhere: event website, the episode on a podcast host, or "Read the original" for news, research and blogs published elsewhere |
   | Picture and card: Feature at the top | The large item above the filters (else the newest) |

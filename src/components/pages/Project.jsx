@@ -15,7 +15,6 @@ export default function Project({ project: p, related = [] }) {
       <section className="xp-hero">
         <div className="nw-wrap xp-hero-in">
           <div className="xp-hero-text">
-            <nav aria-label="Breadcrumb"><a href="/experience/">Experience</a><span aria-hidden="true">/</span><a href={p.practiceHref}>{p.practiceTitle}</a></nav>
             <h1>{p.title}</h1>
             <p>{p.summary}</p>
             <dl>{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
@@ -70,6 +69,10 @@ export default function Project({ project: p, related = [] }) {
                 <ul className="xp-links">{p.clients.map((c) => <li key={c.href}><a href={c.href}>{c.name}</a></li>)}</ul>
               </section>
             )}
+            <section>
+              <h2>Practice</h2>
+              <ul className="xp-links"><li><a href={p.practiceHref}>{p.practiceTitle}</a></li></ul>
+            </section>
             {p.workstreams.length > 0 && (
               <section>
                 <h2>Workstreams</h2>
