@@ -3,7 +3,8 @@
 // (State of Inclusive Instant Payment Systems in Africa 2026 and the Africa Trade Barometer); keep them in step.
 // Monica leads the workstream (Toch, 17 December 2026); her block keeps "Copy email", so the page loads on the client.
 import React from 'react';
-import { NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Mark, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import { NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, Page, Hero, Section, ListPanel, Steps, MoreLink, WorkstreamStrip, Band, Mark, Arrow, LeadBlock } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 import { NEWSLETTERS, newsletterHref } from '../../lib/newsletters.js';
 
 const PUBLIC = [
@@ -97,11 +98,7 @@ export default function ResearchInsight({ experience = [], lead }) {
         <Steps items={APPROACH} />
       </Section>
 
-      {experience.length ? (
-        <Section id="experience" bg={MIST} kicker="Selected experience" title="Research our specialists have led" aside={<MoreLink href="/experience/?ws=Research%20and%20insight">All research experience</MoreLink>}>
-          <ExperienceCards items={experience} />
-        </Section>
-      ) : null}
+      <ExperienceSection title="Research our specialists have led" projects={experience} allHref="/experience/?ws=Research%20and%20insight" allLabel="See all research experience" />
 
       <Section id="newsletters" kicker="Insight every week" title="Four newsletters from our practices" lead="Every day from Monday to Thursday, one of our practices picks the development that mattered most for Africa in the week before and explains why, then rounds up the rest of that week's news." aside={<MoreLink href="/insights/newsletters/">All newsletters</MoreLink>}>
         <ul style={{ listStyle: 'none', margin: '0', padding: '0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '16px' }}>

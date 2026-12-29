@@ -39,16 +39,7 @@ const CLIENTS = [
   'Card schemes', 'Money transfer operators', 'Development partners and funders',
 ];
 
-const INSIGHTS = [
-  { slug: 'what-makes-an-instant-payment-system-inclusive', meta: 'Research · Payments', title: 'What makes an instant payment system inclusive?',
-    text: 'An instant payment system can be fast, cheap to run and widely connected, and still leave people out. Inclusion depends on choices about who can take part, what it costs and which payments it carries.',
-    by: 'Written by Betty Chiwayu and Tochukwu Egesi' },
-  { slug: 'five-questions-before-procuring-a-national-switch', meta: 'Research · Payments', title: 'Five questions to ask before you procure a national switch',
-    text: 'A national switch is a long-term investment. These five questions help central banks and their partners get the foundations right before they go to market.',
-    by: 'Written by Judith Mwangoe and Betty Chiwayu' },
-];
-
-export default function PaymentsTransactionBanking({ experience, published, lead }) {
+export default function PaymentsTransactionBanking({ experience, insights, lead }) {
   return (
     <PracticePage
       practice="pay"
@@ -59,7 +50,7 @@ export default function PaymentsTransactionBanking({ experience, published, lead
       services={{ title: "From the national payment system to a company's bank account", groups: SERVICES }}
       examples={{ title: 'What our seven workstreams look like in payments and transaction banking', rows: EXAMPLES }}
       clients={{ title: 'Public institutions, banks, payment companies and their partners', items: CLIENTS }}
-      evidence={{ title: 'Payments experience and insights', insights: INSIGHTS }}
+      evidence={{ title: 'Payments experience and insights', all: 'See all payments experience' }}
       joined={{
         title: 'How payments connects to our other practices',
         links: [
@@ -72,7 +63,7 @@ export default function PaymentsTransactionBanking({ experience, published, lead
       person={{ slug: 'judith-mwangoe', name: 'Judith Mwangoe', title: 'Principal' }}
       bio="Judith leads our payments and transaction banking practice. She has 15 years of experience in payment technology, instant payments and digital financial services, from running bank payment switches to designing regional payment infrastructure. She led the industry-wide rollout of PesaLink, Kenya's instant payment system, and has directed technical assistance on regional payment infrastructure across West Africa. Based in Nairobi."
       experience={experience}
-      published={published}
+      insights={insights}
       lead={lead}
     />
   );

@@ -148,22 +148,6 @@ export const Steps = ({ items, chipBg = MIST, as: H = 'h3' }) => (
   </ol>
 );
 
-// Experience entries from Sanity (only cleared entries reach the page); each card opens its entry.
-// Extra cards (an insight, say) can follow as children; min sets the narrowest card.
-export const ExperienceCards = ({ items, min = 320, children }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(${min}px, 100%), 1fr))`, gap: '20px' }}>
-    {items.map((p) => (
-      <a key={p.slug} className="ws-link" href={`/experience/${p.slug}/`} style={{ background: '#ffffff', border: `1px solid ${LINE}`, padding: '24px 26px', display: 'flex', flexDirection: 'column', gap: '10px', color: TEXT, textDecoration: 'none' }}>
-        <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: MUTED }}>{`Experience · ${p.meta}`}</p>
-        <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.35', fontWeight: '700', color: NAVY }}>{p.title}</h3>
-        <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{p.summary}</p>
-        <span className="ws-more" style={{ marginTop: 'auto', paddingTop: '6px', color: DEEP, fontSize: '15px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>View details <Arrow /></span>
-      </a>
-    ))}
-    {children}
-  </div>
-);
-
 // All seven workstreams, with the current one marked: a quick way across to the others. AI is spelled out here,
 // since on most pages this is its first mention (Toch: "artificial intelligence" first, then AI).
 const WORKSTREAMS = [
@@ -312,9 +296,3 @@ export const LeadBlock = ({ person, bio, lead, kicker: k = 'Workstream lead', bg
     </section>
   );
 };
-
-// Turns Experience entries into card data, keeping only the ones that are published.
-export const pickExperience = (projects, slugs) => slugs
-  .map((s) => (projects || []).find((p) => p.slug === s))
-  .filter(Boolean)
-  .map((p) => ({ slug: p.slug, title: p.title, summary: p.summary || '', meta: [(p.countries || []).join(', '), p.years].filter(Boolean).join(' · ') }));

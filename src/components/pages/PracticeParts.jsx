@@ -3,9 +3,10 @@
 // help with, the seven workstreams, who we work with, experience and insights, the other practices, the practice lead.
 import React from 'react';
 import {
-  NAVY, DEEP, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, MUTED, WRAP, H2, kicker,
+  NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, kicker,
   Page, Section, LifecycleExamples, LeadBlock, MoreLink,
 } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 
 // The five practices in the order every page lists them
 export const PRACTICE_LINKS = {
@@ -71,46 +72,6 @@ const Clients = ({ title, items }) => (
   </Section>
 );
 
-const Card = ({ pattern, meta, title, text, by, href, more }) => (
-  <article style={{ background: '#ffffff', minWidth: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-    <img src={`/images/patterns/${pattern}.svg`} alt="" loading="lazy" style={{ width: '100%', minWidth: '0', height: '200px', objectFit: 'cover', display: 'block' }} />
-    <div style={{ flex: '1', padding: '24px 26px 22px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: MUTED }}>{meta}</p>
-      <h3 style={{ margin: '0', fontSize: '19px', lineHeight: '1.35', fontWeight: '700', color: NAVY }}>{title}</h3>
-      <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.55' }}>{text}</p>
-      {by ? <p style={{ margin: '0', paddingTop: '4px', fontSize: '13.5px', lineHeight: '1.5', color: MUTED }}>{by}</p> : null}
-      <a href={href} style={{ marginTop: 'auto', color: DEEP, fontSize: '15px', fontWeight: '700', textDecoration: 'none', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}>{more}</a>
-    </div>
-  </article>
-);
-
-// experience: published Experience entries (practiceExperience in content.js). insights: articles, each shown once it is
-// published on the site.
-const Evidence = ({ practice, title, experience, insights = [], published = [] }) => {
-  const articles = insights.filter((i) => published.includes(i.slug));
-  return (
-    <section style={{ padding: 'clamp(58px, 6.67vw, 96px) 0', background: MIST }}>
-      <div style={WRAP}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 48px', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '40px' }}>
-          <h2 style={{ ...H2, fontSize: 'clamp(28px, 3vw, 40px)', flex: '1 1 460px' }}>{title}</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 28px' }}>
-            <MoreLink href={`/experience/?practice=${practice}`}>All experience</MoreLink>
-            <MoreLink href="/insights/">All insights</MoreLink>
-          </div>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(420px, 100%), 1fr))', gap: '24px' }}>
-          {experience.map((p) => (
-            <Card key={p.slug} pattern="insight-field" meta={`Experience · ${p.meta}`} title={p.title} text={p.summary} by={p.by} href={`/experience/${p.slug}/`} more="View details" />
-          ))}
-          {articles.map((i) => (
-            <Card key={i.slug} pattern="insight-strip" meta={i.meta} title={i.title} text={i.text} by={i.by} href={`/insights/${i.slug}/`} more="Read the research" />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
 // links: [practice key, how the two connect]
 const JoinedUp = ({ title, links }) => (
   <Section kicker="Joined up" title={title}>
@@ -130,13 +91,13 @@ const JoinedUp = ({ title, links }) => (
   </Section>
 );
 
-export const PracticePage = ({ practice, hero, services, examples, clients, evidence, joined, person, bio, lead, experience = [], published = [] }) => (
+export const PracticePage = ({ practice, hero, services, examples, clients, evidence, joined, person, bio, lead, experience, insights }) => (
   <Page>
     <PracticeHero title={hero.title} lead={hero.lead} colour={PRACTICE_LINKS[practice].colour} />
     <Section kicker="What we help with" title={services.title}><ServiceGroups groups={services.groups} /></Section>
     <LifecycleExamples title={examples.title} rows={examples.rows} />
     <Clients title={clients.title} items={clients.items} />
-    <Evidence practice={practice} title={evidence.title} experience={experience} insights={evidence.insights} published={published} />
+    <ExperienceSection title={evidence.title} projects={experience} insights={insights} showing="workstreams" allHref={`/experience/?practice=${practice}`} allLabel={evidence.all} insightsLink />
     <JoinedUp title={joined.title} links={joined.links} />
     <LeadBlock kicker="Practice lead" person={person} bio={bio} lead={lead} />
   </Page>

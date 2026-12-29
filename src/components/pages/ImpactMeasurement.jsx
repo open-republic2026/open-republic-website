@@ -2,7 +2,8 @@
 // Always "impact measurement", never "monitoring and evaluation". Covers digital public infrastructure (our
 // distinction) and, beyond it, digital financial services (Toch, 15 December 2026).
 import React from 'react';
-import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Chevron, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
+import { NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, ON_NAVY, Page, Hero, Section, ListPanel, Chevron, Steps, WorkstreamStrip, Band } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 
 const DPI = [
   ['Payment systems', 'Payment strategies, switches and instant payment systems'],
@@ -91,11 +92,7 @@ export default function ImpactMeasurement({ experience = [] }) {
         <Steps items={APPROACH} />
       </Section>
 
-      {experience.length ? (
-        <Section id="experience" bg={MIST} kicker="Selected experience" title="Impact measurement our specialists have led" aside={<MoreLink href="/experience/?ws=Impact%20measurement">All impact measurement experience</MoreLink>}>
-          <ExperienceCards items={experience} />
-        </Section>
-      ) : null}
+      <ExperienceSection title="Impact measurement our specialists have led" projects={experience} allHref="/experience/?ws=Impact%20measurement" allLabel="See all impact measurement experience" />
 
       <WorkstreamStrip current="Impact measurement" />
       <Band text="Need to show what your programme or product has changed?" />

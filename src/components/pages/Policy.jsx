@@ -7,8 +7,9 @@
 import React from 'react';
 import {
   NAVY, SKY, LAGOON, LEAF, SUN, SUNSET, MIST, LINE, ON_NAVY, WRAP, H2, LEAD, kicker,
-  Page, Hero, Section, ListPanel, Steps, ExperienceCards, MoreLink, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow, LeadBlock,
+  Page, Hero, Section, ListPanel, Steps, WorkstreamStrip, Band, Chevron, Tick, Mark, Arrow, LeadBlock,
 } from './WorkstreamParts.jsx';
+import ExperienceSection from '../experience/ExperienceSection.jsx';
 import { PLANS, AREAS, POLICY_LEAD, POLICY_LEAD_BIO } from './CorporatePolicySupport.jsx';
 import { NAME as DESK, HREF as DESK_HREF, OFFERS as DESK_OFFERS } from './PolicyDesk.jsx';
 
@@ -186,11 +187,7 @@ export default function Policy({ experience = [], lead }) {
         </div>
       </section>
 
-      {experience.length ? (
-        <Section id="experience" kicker="Selected experience" title="Policy work our specialists have led" aside={<MoreLink href="/experience/?ws=Policy">All policy experience</MoreLink>}>
-          <ExperienceCards items={experience} />
-        </Section>
-      ) : null}
+      <ExperienceSection title="Policy work our specialists have led" projects={experience} allHref="/experience/?ws=Policy" allLabel="See all policy experience" />
 
       <Section id="who-for" bg={MIST} kicker="Who we do it for" title="In every practice, and across the market">
         <div className="or-split">
