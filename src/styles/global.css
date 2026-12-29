@@ -152,11 +152,17 @@ h1,h2,h3{text-wrap:balance}
 .ft-sol[open]::details-content{visibility:visible;height:auto;overflow:visible}
 .ft-sol ul{list-style:none;margin:10px 0 0;padding:0 0 0 14px;display:flex;flex-direction:column;gap:10px}
 .ft-sol a{color:#C9D6E3;text-decoration:none;font-size:14.5px}
-.ft-sol>summary:hover,.ft-sol a:hover{color:#ffffff}
 .ft-more{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;color:#ffffff;font-size:15px;line-height:1.4;font-weight:600;text-decoration:none}
 .ft-more svg{flex:none;transition:transform .15s ease}.ft-more:hover svg{transform:translateX(3px)}
-.ft-more:hover span{text-decoration:underline;text-underline-offset:3px}
-.ft-sol>summary:focus-visible,.ft-more:focus-visible{outline:3px solid #F7C941;outline-offset:3px}
+/* Pointing at a footer link (Toch, 29 December 2026): the greyish links turn white, and the white "Weekly newsletters"
+   turns light grey. Every link needs its own colour here: the site-wide a:hover is navy, which vanishes on the footer.
+   The sign-up popup sits inside the footer but is white, so these rules name the parts they are for. */
+.ft-col a:hover,.ft-col .or-copy:hover,.ft-sol>summary:hover,.ft-legal a:hover{color:#ffffff!important}
+.ft-col .or-copy:hover span{text-decoration:none}
+.ft-more:hover{color:#D5DBE1}
+.ft-sub{transition:background-color .15s ease}.ft-sub:hover{background:#0F6797!important}
+.ft-col a:focus-visible,.ft-col .or-copy:focus-visible,.ft-sol>summary:focus-visible,.ft-more:focus-visible,.ft-sub:focus-visible,.ft-legal a:focus-visible{outline:3px solid #F7C941;outline-offset:3px}
+.ft-top ::selection,.ft-legal ::selection{background:#D5DBE1;color:#092847}
 @media (prefers-reduced-motion:reduce){.ft-sol-chev,.ft-more svg{transition:none}}
 /* The social media logos: 44px targets once they are links, pulled left so the first logo lines up with the text */
 .ft-social{list-style:none;margin:0 0 0 -12px;padding:0;display:flex}
