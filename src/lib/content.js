@@ -25,7 +25,7 @@ export const QUERY = `{
   "people": *[_type == "person" && !(_id in path("drafts.**"))] | order(order asc, name asc) {
     "slug": slug.current, name, firstName, kind, basedIn, memberLine, title, email, "hub": hub->city, "timeZone": hub->timeZone, "utcLabel": hub->utcLabel,
     "photo": photo.asset->url + "${IMG}", linkedin, bookingUrl, languages, "languagesText": array::join(languages, ", "),
-    practices, workstreams, intro, "bio": bio, education, countries, order
+    practices, intro, "bio": bio, education, countries, order
   },
   "projects": *[_type == "project" && !(_id in path("drafts.**")) && cleared == true] | order(order asc, title asc) {
     "slug": slug.current, title, client, origin, practice, countries, years, workstreams,
@@ -177,10 +177,9 @@ export function personProfile(c, p) {
     email: p.kind === 'advisor' ? '' : (workEmail(p) || c.settings.email || 'hello@open-republic.co'), location: p.kind === 'advisor' ? (p.basedIn || '') : p.hub,
     network: p.kind === 'advisor', team: p.kind !== 'advisor', langs: p.languagesText || (p.languages || []).join(', '), intro: p.intro || '', bio: p.bio || [],
     edu: p.education || [],
-    // What they are allocated to in Sanity, each linked to its page. No areas of expertise (Toch, 29 December 2026:
-    // "Just show their practice, assigned practices, and workstreams").
+    // The practices ticked for them in Sanity, each linked to its page. No areas of expertise and no workstreams
+    // (Toch, 29 December 2026: "I only want to see practices or practice areas, simple and short").
     practices: (p.practices || []).map((k) => PERSON_PRACTICES.find((x) => x.key === k)).filter(Boolean).map((x) => areaLink(x.title)),
-    workstreams: (p.workstreams || []).map(areaLink),
     projects: staffRows(c, p.slug), allProjects: `/experience/?staff=${p.slug}`, stories: staffStories(c, p),
     book, bookTarget: external(book) ? '_blank' : '_self',
   };
@@ -318,8 +317,8 @@ export function meetProps(c) {
         k: p.slug, name: p.name, title: p.title, hub: p.hub, tz: p.timeZone, utc: p.utcLabel, photo: p.photo, href: personHref(p.slug),
         // "Copy email" on each card: their work address (first name at open-republic.co), as on the profile pages
         email: workEmail(p) || site(c).email || 'hello@open-republic.co',
-        // "Talk to me about": the practices and workstreams ticked on their Sanity entry
-        langs: p.languages || [], practices: p.practices || [], workstreams: p.workstreams || [], book, target: external(book) ? '_blank' : '_self',
+        // "Talk to me about": the practices ticked on their Sanity entry
+        langs: p.languages || [], practices: p.practices || [], book, target: external(book) ? '_blank' : '_self',
       };
     }),
     introBookingUrl: site(c).introBookingUrl,
