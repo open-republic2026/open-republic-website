@@ -32,7 +32,7 @@ const photo = card?.photo ? card : null;
         </div>
         <div class="nl-latest">
           <figure class="nl-photo">
-            <div class="nw-hero-photo"><img src={photo ? photo.hero : n.pattern} alt={photo ? photo.imageAlt : ''} width="1440" height="900" fetchpriority="high" /></div>
+            <div class="nw-hero-photo">{photo ? <img src={photo.hero} alt={photo.imageAlt} width="1440" height="900" fetchpriority="high" /> : <div class="or-marks or-marks-panel" aria-hidden="true"></div>}</div>
             {photo?.imageCredit && <figcaption>Photo: {photo.imageSource ? <a href={photo.imageSource} target="_blank" rel="noopener" translate="no">{photo.imageCredit}</a> : <span translate="no">{photo.imageCredit}</span>}</figcaption>}
           </figure>
           {last ? (

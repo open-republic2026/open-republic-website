@@ -19,7 +19,7 @@ export default function Project({ project: p, related = [] }) {
             <p>{p.summary}</p>
             <dl>{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
           </div>
-          <div className="dp-wide xp-hero-pattern"><img src={p.pattern} alt="" /></div>
+          <div className="dp-wide or-marks" aria-hidden="true" />
         </div>
       </section>
 

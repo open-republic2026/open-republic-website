@@ -1,0 +1,16 @@
+/* The cut marks: our only motif (brand guidelines, slide 22; Toch, 29 December 2026: the website carries this one motif and
+   no other pattern). The drawing is public/images/patterns/cut-marks.svg, one repeat of 124 by 340 units, taken from the
+   brand kit. Every use goes through .or-marks, so the marks are the same size on every page and none is cut off at an edge.
+   Rules from the guidelines: on navy, in full colour, never behind text or the logo, never stretched or enlarged. */
+.or-marks{--unit:1.0588px;--mark-w:calc(14.5*var(--unit));--mark-h:calc(40*var(--unit));--step-x:calc(124*var(--unit)/3);--step-y:calc(340*var(--unit)/6);--pad:0px;position:relative;flex:0 0 calc(6*var(--step-x) + var(--mark-w))}
+.or-marks::before{content:"";position:absolute;top:0;right:0;width:100%;height:100%;background:url(/images/patterns/cut-marks.svg) 0 0/calc(124*var(--unit)) calc(340*var(--unit));
+width:calc(round(down,100% - 2*var(--pad) - var(--mark-w) + 1px,var(--step-x)) + var(--mark-w));height:calc(round(down,100% - 2*var(--pad) - var(--mark-h) + 1px,var(--step-y)) + var(--mark-h))}
+/* A navy panel in place of a photo */
+.or-marks-panel{--pad:24px;position:absolute;inset:0;background:#092847}
+.or-marks-panel::before{inset:0;margin:auto}
+/* A row of marks under text starts level with the text */
+.or-marks-row::before{left:0;right:auto}
+/* Beside a text section on wide screens, three rows under it on narrow ones */
+.or-marks-aside{flex:1 1 100%;height:calc(2*var(--step-y) + var(--mark-h));margin-bottom:48px}
+@media (min-width:1000px){.or-marks-aside{flex:0 0 calc(6*var(--step-x) + var(--mark-w));height:auto;margin-bottom:0}}
+@media (max-width:999px){.or-marks-aside::before{left:0;right:auto}}

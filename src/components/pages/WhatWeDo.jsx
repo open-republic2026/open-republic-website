@@ -161,7 +161,6 @@ export default function WhatWeDo({ pdLead, people = [], projects = [] }) {
         kicker="Expertise"
         title="Five practices, seven workstreams and specialists in each"
         lead="We help governments, regulators, banks, payment companies and development partners design, build and run the systems and ecosystems that digital economies depend on."
-        strip={SKY}
       />
 
       <PageNav links={[

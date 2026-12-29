@@ -2,7 +2,7 @@
 (Toch, 17 December 2026: "when someone shares the link, the thing that shows up makes sense").
 
 Each card is 1200 x 630 pixels, in the house style: the page's kicker in yellow, its headline in white, the wordmark
-below, and the brand strip on the right (base.png). The words are the pages' own. Cards and preview text do not
+below (base.png), and our motif, the cut marks, on the right. The words are the pages' own. Cards and preview text do not
 mention AfricaNenda (Toch, 17 December 2026); the site itself still does.
 
 Run from the repository root after changing a headline, then commit the pictures:
@@ -61,6 +61,32 @@ CARDS = {
 
 LEFT, RIGHT_EDGE, KICKER_Y, HEAD_Y, HEAD_BOTTOM = 80, 850, 74, 122, 420
 
+# The cut marks: the same drawing as public/images/patterns/cut-marks.svg (124 by 340 units a repeat, three columns and
+# six rows, every second row upside down), in whole marks only.
+MARKS = [
+    (None, '#5FBF86', '#1A97D4'), ('#FFFFFF', '#F79B5A', None), ('#5FBF86', None, '#F7C941'),
+    (None, '#4EC2C2', '#FFFFFF'), ('#1A97D4', '#F7C941', None), ('#4EC2C2', None, '#F79B5A'),
+]
+MARK_UNIT, MARK_COLS, MARK_ROWS, MARKS_RIGHT = 1.1, 6, 10, 1144
+
+
+def draw_marks(im, ss=4):
+    u = MARK_UNIT * ss
+    step_x, step_y, w, h, cut = 124 / 3 * u, 340 / 6 * u, 14.5 * u, 40 * u, 8.4 * u
+    wide = round((MARK_COLS - 1) * step_x + w)
+    layer = Image.new('RGB', (wide, im.height * ss), im.getpixel((MARKS_RIGHT, 10)))
+    d = ImageDraw.Draw(layer)
+    for r in range(MARK_ROWS):
+        for c in range(MARK_COLS):
+            colour = MARKS[r % 6][c % 3]
+            if not colour:
+                continue
+            x, y = c * step_x, r * step_y
+            d.polygon([(x, y + cut), (x + w, y), (x + w, y + h), (x, y + h)] if r % 2 == 0
+                      else [(x, y), (x + w, y), (x + w, y + h - cut), (x, y + h)], fill=colour)
+    layer = layer.resize((round(wide / ss), im.height), Image.LANCZOS)
+    im.paste(layer, (MARKS_RIGHT - layer.width, 0))
+
 
 def wrap(draw, text, font, width):
     lines, line = [], ''
@@ -77,6 +103,7 @@ def wrap(draw, text, font, width):
 
 def card(kicker, headline, out):
     im = Image.open(os.path.join(HERE, 'base.png')).convert('RGB')
+    draw_marks(im)
     d = ImageDraw.Draw(im)
     kf = ImageFont.truetype(os.path.join(FONTS, 'Montserrat-SemiBold.ttf'), 22)
     d.text((LEFT, KICKER_Y), kicker, font=kf, fill=SUN)

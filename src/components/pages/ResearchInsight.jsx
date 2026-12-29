@@ -49,7 +49,6 @@ export default function ResearchInsight({ experience = [], latest = [], lead }) 
       <Hero
         title="Evidence behind every decision"
         lead="Market studies, diagnostics, surveys and data analysis for central banks, governments, development partners, foundations and companies. We collect primary data where it matters, and we write for the people who have to decide."
-        strip={SUN}
       />
 
       <Section id="what" kicker="What we research" title="For public decisions and for business ones" lead="The same specialists who design payment, identity and data-sharing systems run the research, so they know which questions matter and where the data sits.">

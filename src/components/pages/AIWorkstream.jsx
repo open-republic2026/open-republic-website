@@ -43,7 +43,6 @@ export default function AIWorkstream({ ethiopia = false, firstbank = false, expe
       <Hero
         title="Making artificial intelligence work for the digital economy"
         lead="We help our clients set their artificial intelligence (AI) strategy and put it into practice. We also help whole ecosystems work out what role AI should play in payments, identity and public services, and the rules it needs."
-        strip={SUNSET}
       />
 
       <Section id="what-we-do" kicker="What we do" title="For your organisation and for your ecosystem">

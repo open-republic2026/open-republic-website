@@ -1,5 +1,5 @@
 import { defineType, defineField, defineArrayMember } from 'sanity';
-import { INSIGHT_KINDS, PATTERN_CHOICES, PRACTICES } from '../../src/lib/taxonomy.js';
+import { INSIGHT_KINDS, PRACTICES } from '../../src/lib/taxonomy.js';
 import { COUNTRIES, REGIONS } from '../../src/lib/countries.js';
 
 // One Insight is one row on the News and insights page and one page at /insights/<web address>/.
@@ -81,9 +81,10 @@ export default defineType({
     // The page lists everything by date since 26 December 2026, so nothing is featured; kept for the entries that hold a value
     defineField({ name: 'featured', title: 'Feature at the top of the Insights page', type: 'boolean', group: 'card', hidden: true, deprecated: { reason: 'The News and insights page lists everything by date.' } }),
     defineField({ name: 'image', title: 'Picture', type: 'image', group: 'card', options: { hotspot: true },
-      description: 'Optional. Shown large beside the title on the page (16:10) and on the homepage card (16:9); set the hotspot on the important part. Without one, the brand pattern below is used.' }),
-    defineField({ name: 'pattern', title: 'Brand pattern', type: 'string', group: 'card', options: { list: PATTERN_CHOICES }, initialValue: 'insight-field', hidden: ({ parent }) => !!parent?.image }),
-    defineField({ name: 'imagePosition', title: 'Pattern position', type: 'string', group: 'card', options: { list: ['center', 'right center', 'left center'] }, initialValue: 'center', hidden: ({ parent }) => !!parent?.image }),
+      description: 'Optional. Shown large beside the title on the page (16:10); set the hotspot on the important part. Without one, the page shows our motif, the cut marks.' }),
+    // One motif since 29 December 2026, so there is no pattern to choose; kept for the entries that hold a value
+    defineField({ name: 'pattern', title: 'Brand pattern', type: 'string', group: 'card', hidden: true, deprecated: { reason: 'The website has one motif, the cut marks.' } }),
+    defineField({ name: 'imagePosition', title: 'Pattern position', type: 'string', group: 'card', hidden: true, deprecated: { reason: 'The website has one motif, the cut marks.' } }),
     defineField({ name: 'cta', title: 'Link text on the homepage card', type: 'string', group: 'card', description: 'Optional. Defaults: "Read more" (news), "Read the research", "Read the blog", "Listen to the episode", "Find out more" (events).' }),
 
     // ---------------------------------------------------------------- Filters

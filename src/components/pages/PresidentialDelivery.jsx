@@ -80,7 +80,6 @@ export default function PresidentialDelivery({ lead }) {
         kicker="Presidential Delivery Unit · For presidents and prime ministers"
         title="Delivery units that turn a head of state's digital priorities into results"
         lead="Digital transformation cuts across ministries, agencies and funders, and large programmes often stall between them. We set up and run a small, senior delivery unit in the office of the president or prime minister, so the government's digital priorities are delivered, joined up and visible to the people they serve."
-        strip={SUNSET}
       />
 
       <Section id="why" kicker="Why a delivery unit" title="One mandate, one plan, one place where problems get solved" lead="Every digital priority needs several ministries, agencies, suppliers and funders to move together. A delivery unit gives them a single plan and a direct line to the head of state.">

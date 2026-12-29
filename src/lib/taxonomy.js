@@ -52,7 +52,3 @@ export const INSIGHT_KINDS = [
   { key: 'podcast', title: 'Podcast' },
   { key: 'event', title: 'Event' },
 ];
-
-// Brand patterns used as card images when an insight has no picture of its own.
-export const PATTERN_CHOICES = ['insight-field', 'insight-strip', 'insight-zigzag', 'hubs-field'];
-export const PATTERNS = PATTERN_CHOICES.map((p) => `/images/patterns/${p}.svg`);

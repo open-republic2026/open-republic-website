@@ -66,7 +66,6 @@ export default function HowWeWork() {
         kicker="How we work"
         title="From the first conversation to long after handover"
         lead="Our specialists have done this work before. They work alongside your team and stay with you across the whole life of a programme. This is how we work, and what you can hold us to."
-        strip={SKY}
       />
 
       {/* Five stages: one chevron each, then what happens and what you get */}

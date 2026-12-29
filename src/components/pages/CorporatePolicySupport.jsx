@@ -150,7 +150,7 @@ export default class CorporatePolicySupport extends React.Component {
               <a href="#plans" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 26px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>{'Compare the plans'}</a>
             </div>
           </div>
-          <div className="dp-wide" style={{ flex: '0 1 240px', minHeight: '280px', display: 'flex', background: '#4EC2C2' }}><img src="/images/patterns/hero-strip-weave.svg" alt="" style={{ width: '100%', objectFit: 'cover', objectPosition: 'left center', display: 'block' }} /></div>
+          <div className="dp-wide or-marks" aria-hidden="true" />
         </div>
       </section>
 

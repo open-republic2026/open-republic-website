@@ -57,7 +57,6 @@ export default function Strategy({ experience = [], latest = [], lead }) {
       <Hero
         title="Strategies that public institutions and companies can deliver"
         lead="National and corporate strategies, roadmaps, business plans and operating models for central banks, ministries, banks, fintechs, payment system operators and funders. Each one comes with the costs, owners and results framework that turn it into action."
-        strip={SKY}
       />
 
       <Section id="what" kicker="What we help shape" title="Strategies for countries, and for the companies that serve them" lead="Our specialists have written national strategies, and strategies for the banks, fintechs and switches that work within them, so each side is shaped with the other in mind.">

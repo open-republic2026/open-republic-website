@@ -46,7 +46,6 @@ export default function ImpactMeasurement({ experience = [], latest = [] }) {
       <Hero
         title="Showing what has changed, and for whom"
         lead="Digital public infrastructure (DPI) and digital financial services (DFS) are built to change lives. We show whether they do, with baselines, results frameworks and evaluations that tell governments, regulators, companies, investors and funders what is working, for whom and why."
-        strip={LEAF}
       />
 
       <Section id="where" kicker="Where we measure" title="DPI and DFS programmes" lead="Our specialists design and run DPI, so we know what to measure and where the data sits. We bring the same rigour to impact assessment across digital financial services, well beyond DPI.">
