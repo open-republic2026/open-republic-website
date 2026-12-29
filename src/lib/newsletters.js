@@ -10,7 +10,7 @@
 export const NEWSLETTERS = [
   {
     key: 'moving-money', day: 'Monday', team: 'payments specialists', field: 'payments and digital financial services', topic: 'Payments and transaction banking', name: 'Moving Money', practice: 'Payments and transaction banking', practiceKey: 'pay',
-    practiceHref: '/what-we-do/payments-and-transaction-banking/', colour: '#1A97D4', pattern: '/images/patterns/insight-strip.svg',
+    practiceHref: '/what-we-do/payments-and-transaction-banking/', colour: '#1A97D4',
     tagline: 'Payments in Africa, every week',
     scope: 'Payment systems, payment regulation, national payment strategies, fintech, cards, mobile money, remittances, cross-border payments and digital currencies, with the global moves that set the direction for Africa.',
     events: 'Upcoming global events in payments.',
@@ -18,7 +18,7 @@ export const NEWSLETTERS = [
   },
   {
     key: 'identity-this-week', day: 'Tuesday', team: 'digital identity specialists', field: 'digital identity', topic: 'Identity', name: 'Identity This Week', practice: 'Identity', practiceKey: 'id',
-    practiceHref: '/what-we-do/identity/', colour: '#5FBF86', pattern: '/images/patterns/hubs-field.svg',
+    practiceHref: '/what-we-do/identity/', colour: '#5FBF86',
     tagline: 'Digital identity in Africa, every week',
     scope: 'Foundational ID and civil registration, digital ID and credentials, electronic know your customer (eKYC) and authentication, biometrics, and the data protection rules that govern them, with the global moves that set the direction for Africa.',
     events: 'Upcoming global events in digital identity.',
@@ -26,7 +26,7 @@ export const NEWSLETTERS = [
   },
   {
     key: 'digital-citizen', day: 'Wednesday', team: 'digital government specialists', field: 'digital government', topic: 'Digital government', name: 'Digital Citizen', practice: 'Digital government', practiceKey: 'egov',
-    practiceHref: '/what-we-do/digital-government/', colour: '#4EC2C2', pattern: '/images/patterns/insight-field.svg',
+    practiceHref: '/what-we-do/digital-government/', colour: '#4EC2C2',
     tagline: 'Digital government in Africa, every week',
     scope: 'Digital government strategies and laws, digital public infrastructure and data exchange, online public services, government payments and revenue collection, and the cybersecurity and data governance of government systems.',
     events: 'Upcoming global events in digital government.',
@@ -34,7 +34,7 @@ export const NEWSLETTERS = [
   },
   {
     key: 'open-economy', day: 'Thursday', team: 'open finance and data-sharing specialists', field: 'open banking, open finance or data sharing', topic: 'Open Economy', name: 'Open Economy', practice: 'Open Economy', practiceKey: 'oe',
-    practiceHref: '/what-we-do/open-economy/', colour: '#F7C941', pattern: '/images/patterns/insight-zigzag.svg',
+    practiceHref: '/what-we-do/open-economy/', colour: '#F7C941',
     tagline: 'Open banking, open finance and data sharing in Africa, every week',
     scope: 'Open banking, open finance, open data and data sharing, application programming interfaces (APIs), platforms and interoperability, and the policy behind them, from African regulators first and from the markets they learn from.',
     events: 'Upcoming global events in open banking, open finance and data sharing.',

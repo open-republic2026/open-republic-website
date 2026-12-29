@@ -54,7 +54,7 @@ export default function PagePreview({ page, published }) {
             <img src={cropUrl(img.url, 1120, 700, focus)} alt={img.alt || ''} style={{ objectPosition: fx }} />
             {img.credit ? <figcaption>Photo: {img.credit}</figcaption> : null}
           </figure>
-        ) : <div className="cm-page-pattern" aria-hidden="true" />}
+        ) : <div className="cm-page-pattern"><div className="or-marks or-marks-panel" aria-hidden="true" /></div>}
       </div>
       <div className="cm-page-body">
         <p className="cm-page-sum">{page.summary}</p>

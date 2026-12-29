@@ -56,7 +56,6 @@ export default function Inclusion({ lead, experience = [], latest = [] }) {
       <Hero
         title="Getting everyone using digital and financial services"
         lead="Digital and financial services help people only once they use them. We help governments, regulators, banks, mobile money providers and their development partners bring people and merchants in, and keep them there, with behavioural economics behind every plan."
-        strip={SUNSET}
       />
 
       <Section id="what-we-do" kicker="What we do" title="Two areas of inclusion, one aim" lead="The two go together: people need to be online, and able to prove who they are, before they can pay, save, borrow or receive money digitally.">

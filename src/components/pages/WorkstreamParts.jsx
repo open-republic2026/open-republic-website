@@ -55,7 +55,7 @@ export const Page = ({ children }) => (
 
 // No breadcrumb and no "Workstream 0X" line above the title: Toch removed both as clutter on 24 December 2026.
 // The kicker is for a product's name, where the title does not carry it.
-export const Hero = ({ kicker: k, title, lead, strip = LAGOON }) => (
+export const Hero = ({ kicker: k, title, lead }) => (
   <section style={{ background: NAVY, color: '#ffffff' }}>
     <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
       <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
@@ -67,9 +67,7 @@ export const Hero = ({ kicker: k, title, lead, strip = LAGOON }) => (
           <a href="/schedule-a-meeting/" style={{ color: '#ffffff', textDecoration: 'none', fontSize: '16px', fontWeight: '600', padding: '0 24px', height: '54px', display: 'inline-flex', alignItems: 'center', border: '1.5px solid rgba(255,255,255,0.55)' }}>Schedule a meeting</a>
         </div>
       </div>
-      <div className="dp-wide" style={{ flex: '0 1 240px', minHeight: '280px', display: 'flex', background: strip }}>
-        <img src="/images/patterns/hero-strip-weave.svg" alt="" style={{ width: '100%', objectFit: 'cover', objectPosition: 'left center', display: 'block' }} />
-      </div>
+      <div className="dp-wide or-marks" aria-hidden="true" />
     </div>
   </section>
 );

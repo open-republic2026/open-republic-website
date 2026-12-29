@@ -156,7 +156,6 @@ export default class StrategyCoPilot extends React.Component {
           kicker={NAME}
           title="Keep a national strategy on track, from the first action to the final evaluation"
           lead="Strategy Co-Pilot helps the office in charge of a national strategy deliver it once it is approved. It has two parts: the Digital Co-Pilot, our online platform for following every action, indicator and meeting, and, if you want one, an Open Republic specialist who works side by side with your strategy office, in your office or remotely, and coordinates the platform for you."
-          strip={SKY}
         />
 
         <Section id="two-parts" kicker="Two parts" title="A platform for the strategy office, and a specialist if you want one" lead="Take the Digital Co-Pilot on its own, or with an Open Republic specialist when your office wants a dedicated person beside it. The specialist packages include the Digital Co-Pilot.">

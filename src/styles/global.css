@@ -384,8 +384,6 @@ html.or-dr-lock,html.or-dr-lock body{overflow:hidden}
 .xp-hero dl{margin:clamp(36px,4.4vw,64px) 0 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr);gap:24px 32px;padding-top:20px;border-top:1px solid rgba(255,255,255,.28)}
 .xp-hero dt{font-size:15px;line-height:1.5}
 .xp-hero dd{margin:4px 0 0;font-size:17px;line-height:1.45;font-weight:500;color:#ffffff}
-.xp-hero-pattern{flex:0 1 240px;display:flex}
-.xp-hero-pattern img{width:100%;object-fit:cover;object-position:left center;display:block}
 .xp-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:64px clamp(56px,7vw,112px);align-items:start;padding-top:clamp(56px,6.4vw,96px)}
 .xp-main{display:flex;flex-direction:column;gap:clamp(56px,5.6vw,80px)}
 .xp-main h2{font-size:clamp(26px,2.3vw,32px);line-height:1.2}

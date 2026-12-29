@@ -146,7 +146,6 @@ export default class PolicyDesk extends React.Component {
           kicker={NAME}
           title="Your association's policy team, whenever policymakers act"
           lead="When a government introduces a new policy or regulation, your members expect their association to respond, often within weeks and without a policy team of its own. We act as your policy desk: we track policy developments in your country, write your policy response and prepare you to engage the regulator. For fintech, payments, digital financial services and banking associations."
-          strip={SUN}
         />
 
         <Section id="when" kicker="When to call us" title="When policymakers act, your members look to you" lead="A new tax, regulation or national strategy can reshape your members' business. A policy response, written quickly and backed by evidence, puts your members' case before the rule is final.">

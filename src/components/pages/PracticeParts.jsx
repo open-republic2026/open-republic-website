@@ -21,16 +21,14 @@ const Slant = ({ colour }) => (
   <svg width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><path d="M0 8.1L14 0V15.9L0 24Z" fill={colour} /></svg>
 );
 
-const PracticeHero = ({ title, lead, colour }) => (
+const PracticeHero = ({ title, lead }) => (
   <section style={{ background: NAVY, color: '#ffffff' }}>
     <div style={{ ...WRAP, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '48px' }}>
       <div style={{ flex: '1 1 640px', minWidth: '0', padding: 'clamp(43px, 5.0vw, 72px) 0 clamp(53px, 6.11vw, 88px)', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <h1 style={{ margin: '0', fontSize: 'clamp(36px, 4vw, 54px)', lineHeight: '1.1', fontWeight: '700', letterSpacing: '-0.02em', color: '#ffffff', maxWidth: '820px' }}>{title}</h1>
         <p style={{ margin: '0', fontSize: 'clamp(17px, 1.4vw, 19px)', lineHeight: '1.6', color: ON_NAVY, maxWidth: '700px' }}>{lead}</p>
       </div>
-      <div className="dp-wide" style={{ flex: '0 1 240px', minHeight: '280px', display: 'flex', background: colour }}>
-        <img src="/images/patterns/hero-strip-weave.svg" alt="" style={{ width: '100%', objectFit: 'cover', objectPosition: 'left center', display: 'block' }} />
-      </div>
+      <div className="dp-wide or-marks" aria-hidden="true" />
     </div>
   </section>
 );
@@ -99,7 +97,7 @@ const JoinedUp = ({ title, links }) => (
 
 export const PracticePage = ({ practice, hero, services, examples, clients, evidence, joined, person, bio, lead, experience, latest }) => (
   <Page>
-    <PracticeHero title={hero.title} lead={hero.lead} colour={PRACTICE_LINKS[practice].colour} />
+    <PracticeHero title={hero.title} lead={hero.lead} />
     <Section kicker="What we help with" title={services.title}><ServiceGroups groups={services.groups} /></Section>
     <LifecycleExamples title={examples.title} rows={examples.rows} />
     <Clients title={clients.title} items={clients.items} />

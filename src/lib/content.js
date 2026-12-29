@@ -38,8 +38,8 @@ export const QUERY = `{
   },
   "hubs": *[_type == "hub" && !(_id in path("drafts.**"))] | order(order asc) { city, country, lat, lon, timeZone, utcLabel, order },
   "insights": *[_type == "insight" && !(_id in path("drafts.**"))] | order(date desc) {
-    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, "imageSource": image.asset->source.url, pattern,
-    imagePosition, cta, externalUrl, "file": file.asset->url, summary, "authors": authors[]->slug.current, keyPoints, practice, countries,
+    "slug": slug.current, title, kind, label, date, "imageUrl": image.asset->url, "hotspot": image.hotspot, "imageAlt": coalesce(image.asset->altText, image.asset->description), "imageCredit": image.asset->creditLine, "imageSource": image.asset->source.url,
+    cta, externalUrl, "file": file.asset->url, summary, "authors": authors[]->slug.current, keyPoints, practice, countries,
     "body": body[]{ ..., _type == "figure" => { ..., "url": asset->url } },
     episode, duration, "audio": audio.asset->url, guests[]{ name, role }, listenLinks[]{ label, url }, eventDate, eventWhen, eventTime, eventWhere, eventFormat
   },
@@ -65,9 +65,8 @@ export async function loadContent() {
       hubs: c.hubs || [],
       insights: (c.insights || []).map((i) => ({
         ...i, body: i.body || [],
-        // Card picture (16:9) and the picture beside the title on its page (16:10), cropped around the hotspot set in
-        // Sanity; without a picture, the brand pattern
-        image: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 960, 540) : (i.pattern || 'insight-field'),
+        // The picture beside the title on its page (16:10), cropped around the hotspot set in Sanity; without a picture,
+        // the page shows the cut marks
         hero: i.imageUrl ? sanityCrop(i.imageUrl, i.hotspot, 1440, 900) : '',
       })),
       roles: c.roles || [],
@@ -262,12 +261,12 @@ const staffOptions = (c, has) => c.people.filter((x) => has(x.slug)).map((x) => 
 
 // A project page
 export function projectPage(c, p) {
-  const [, color, pattern] = PRACTICE[p.practice] || PRACTICE.pay;
+  const [, color] = PRACTICE[p.practice] || PRACTICE.pay;
   const people = Object.fromEntries(c.people.map((x) => [x.slug, x]));
   const partners = partnerBySlug(c);
   return {
     title: p.title, client: p.client || '', where: (p.countries || []).join(', '), years: p.years || '', summary: p.summary || '',
-    challenge: p.challenge || '', scope: p.scope || [], outputs: p.outputs || [], ours: p.origin === 'dp', color, pattern,
+    challenge: p.challenge || '', scope: p.scope || [], outputs: p.outputs || [], ours: p.origin === 'dp', color,
     practiceTitle: practiceTitle(p.practice), practiceHref: `/experience/?practice=${p.practice || 'pay'}`,
     workstreams: (p.workstreams || []).map((w) => ({ name: w, href: `/experience/?ws=${encodeURIComponent(w)}` })),
     clients: (p.clients || []).map((k) => partners[k]).filter(Boolean).map((x) => ({ name: x.name, href: `/partners/${x.slug}/` })),
@@ -302,11 +301,11 @@ export function partnerEntries(c, slug) {
   const names = {};
   c.people.forEach((p) => { names[p.slug] = p.name; });
   return c.projects.filter((pr) => (pr.clients || []).indexOf(slug) > -1).map((pr) => {
-    const [pl, pc, img] = PRACTICE[pr.practice] || PRACTICE.pay;
+    const [pl, pc] = PRACTICE[pr.practice] || PRACTICE.pay;
     return {
       slug: pr.slug, t: pr.title, c: pr.client || '', where: (pr.countries || []).join(', '), y: pr.years || '', s: pr.summary || '',
       team: (pr.team || []).map((m) => names[m.person]).filter(Boolean).join(', '), teamLabel: pr.origin === 'dp' ? 'Team' : 'Specialists',
-      pl, pc, img, href: `/experience/${pr.slug}/`,
+      pl, pc, href: `/experience/${pr.slug}/`,
     };
   });
 }
@@ -382,13 +381,12 @@ export function insightCards(c) {
   return [...c.insights].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map((i) => {
     const k = KIND[i.kind] || KIND.news;
     const url = insightHref(i);
-    const img = (i.image || '').startsWith('http') || (i.image || '').startsWith('/') ? i.image : `/images/patterns/${i.image || 'insight-field'}.svg`;
     const people = (i.authors || []).filter((s) => names[s]).map((s) => ({ slug: s, name: names[s] }));
-    const photo = (i.image || '').startsWith('http');
+    const photo = !!i.hero;
     return {
       slug: i.slug, title: i.title, url, href: url, target: external(url) ? '_blank' : '_self', kicker: i.label ? `${k[0]} · ${i.label}` : k[0],
       photo, imageAlt: photo ? (i.imageAlt || '') : '', imageCredit: photo ? (i.imageCredit || '') : '', imageSource: photo && /^https:/.test(i.imageSource || '') ? i.imageSource : '',
-      cta: i.cta || k[2], image: img, img, hero: i.hero || img, imagePosition: photo ? 'center' : (i.imagePosition || 'center'), pos: photo ? 'center' : (i.imagePosition || 'center'),
+      cta: i.cta || k[2], hero: i.hero || '',
       filter: k[1], typeLabel: k[0],
       summary: i.summary || '', date: i.date || '', dateLabel: i.kind === 'event' ? (i.eventWhen || longDate(i.date)) : longDate(i.date),
       practice: i.practice || '', practiceLabel: PRACTICE_FULL[i.practice] || '', hasPractice: !!PRACTICE_FULL[i.practice],
@@ -449,7 +447,7 @@ export function mediaCards(c) {
     return {
       slug: 'media-' + (n + 1), isMedia: true, notMedia: false, href: m.url || '#', target: '_blank', filter: 'Media mentions', typeLabel: 'Media mentions',
       kicker: 'Media mention · ' + (m.outlet || ''), title: m.headline || '', summary: m.summary || '', hasSummary: !!m.summary,
-      outlet: m.outlet || '', logo: m.logo || '', noLogo: !m.logo, img: '', pos: 'center', cta: 'Read on ' + (m.outlet || 'the publication'),
+      outlet: m.outlet || '', logo: m.logo || '', noLogo: !m.logo, cta: 'Read on ' + (m.outlet || 'the publication'),
       date: iso(m.date), dateLabel: monthYear(m.date),
       practice: m.practice || '', practiceLabel: PRACTICE_FULL[m.practice] || '', hasPractice: !!PRACTICE_FULL[m.practice],
       countries: m.countries || [], people, peopleNames: joinNames(people.map((p) => p.name)), hasPeople: people.length > 0,

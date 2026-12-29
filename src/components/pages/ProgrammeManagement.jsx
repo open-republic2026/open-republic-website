@@ -109,7 +109,6 @@ export default function ProgrammeManagement({ lead, experience = [], latest = []
       <Hero
         title="Programme management, from diagnosis to handover"
         lead="Payment systems, digital financial services (DFS) programmes, identity systems, digital government solutions and open economy implementations bring together public institutions, banks and payment companies, vendors, funders and a whole ecosystem of users. We run these programmes with you from the first assessment to close-out, and leave behind a team that can run what was built."
-        strip={LAGOON}
       />
 
       {/* What we do: the five stages */}
