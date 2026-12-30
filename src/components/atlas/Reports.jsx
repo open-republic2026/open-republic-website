@@ -102,7 +102,7 @@ export function ReportView({ r, soWhatSlot, actionsSlot, status }) {
                 {m.aimed ? <p className="pa-report-tag">{m.aimed === 'you' ? 'Aimed at you' : 'Names a company you watch'}</p> : null}
                 <MatterLink className="pa-report-t" slug={m.slug}>{m.title}</MatterLink>
                 <p className="pa-report-m">{stageLine(m)}</p>
-                {m.latest ? <p className="pa-report-p">Latest: {m.latestHeadline ? <>{fmtDate(m.latestDate)}: <SourceLink url={m.latestUrl}>{m.latestHeadline}</SourceLink></> : m.latest}</p> : null}
+                {m.latest ? <p className="pa-report-p">Latest: {m.latestHeadline ? <>{fmtDate(m.latestDate, m.latestPrecision)}: <SourceLink url={m.latestUrl}>{m.latestHeadline}</SourceLink></> : m.latest}</p> : null}
               </li>
             ))}
           </ul>

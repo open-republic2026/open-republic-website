@@ -18,10 +18,14 @@ export const STAGE_BG = {
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export function fmtDate(d) {
+// A date known only to the month or the year (precision "month" or "year", in the back record) reads as that, never as
+// a day we do not know
+export function fmtDate(d, precision) {
   if (!d) return '';
   const [y, m, day] = String(d).slice(0, 10).split('-').map(Number);
   if (!y || !m) return '';
+  if (precision === 'year') return String(y);
+  if (precision === 'month') return `${MONTHS[m - 1]} ${y}`;
   return `${day ? day + ' ' : ''}${MONTHS[m - 1]} ${y}`;
 }
 export const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -79,6 +83,9 @@ export function FlagTag({ item, association }) {
   return null;
 }
 
+// The record of one country or regional body (Record.jsx), and since when it is kept
+export const recordHref = (code) => '#/country/' + encodeURIComponent(code);
+export const RECORD_SINCE = 'January 2022';
 export const matterHref = (slug) => '#/matter/' + encodeURIComponent(slug);
 export const and = (xs) => (xs.length <= 1 ? xs[0] || '' : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -153,7 +160,7 @@ export function hrefFor(path, params) {
 // ---- The period a client looks at (News, Events, Policy matters) ----
 // Toch, 20 December 2026: no fixed windows of four or twelve months; the client decides the range of their view, from
 // the last 30 days to all time, or dates of their own. News and Events remember the last choice on this browser.
-export const RANGES = [['30', 'Last 30 days'], ['90', 'Last 3 months'], ['180', 'Last 6 months'], ['365', 'Last 12 months'], ['730', 'Last 2 years'], ['all', 'All time'], ['custom', 'Choose dates']];
+export const RANGES = [['30', 'Last 30 days'], ['90', 'Last 3 months'], ['180', 'Last 6 months'], ['365', 'Last 12 months'], ['730', 'Last 2 years'], ['1826', 'Last 5 years'], ['all', 'All time'], ['custom', 'Choose dates']];
 const RANGE_KEY = 'or-atlas-range-';
 export const dayShift = (date, days) => {
   const d = new Date(date + 'T12:00:00Z');

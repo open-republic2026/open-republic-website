@@ -4,7 +4,7 @@
 // separately from what affects the whole ecosystem in their markets.
 import React, { useMemo } from 'react';
 import { AREAS, TYPES, STAGES, SCOPES, areaName, typeName, topicName, areasOfTopics } from '../../lib/atlas/taxonomy.js';
-import { StagePill, FlagTag, fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, plural, PageHead, RangePicker, rangeDates, RANGES } from './ui.jsx';
+import { StagePill, FlagTag, fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, recordHref, RECORD_SINCE, plural, PageHead, RangePicker, rangeDates, RANGES } from './ui.jsx';
 
 // A policy matter beyond the seven Policy Tracker shows: its country, stage, date and flag show; its title is blurred
 // filler (the real one never reaches the browser) until the client moves to Policy Advisory
@@ -22,7 +22,7 @@ export function LockedRow({ matter: m, org }) {
       <div className="pa-row-s">
         <StagePill stage={m.stage} deadline={m.commentDeadline} />
         {open ? <span style={{ fontSize: '13px', fontWeight: 700, color: '#092847' }}>{leftLabel(m.commentDeadline)}</span> : null}
-        <span className="pa-row-d">Updated <span>{fmtDate(m.updated)}</span></span>
+        <span className="pa-row-d">Updated <span>{fmtDate(m.updated, m.updatedPrecision)}</span></span>
       </div>
     </div>
   );
@@ -54,17 +54,17 @@ export function MatterRow({ matter: m, org }) {
       <div className="pa-row-s">
         <StagePill stage={m.stage} deadline={m.commentDeadline} />
         {open ? <span style={{ fontSize: '13px', fontWeight: 700, color: '#092847' }}>{leftLabel(m.commentDeadline)}</span> : null}
-        <span className="pa-row-d">Updated <span>{fmtDate(m.updated)}</span></span>
+        <span className="pa-row-d">Updated <span>{fmtDate(m.updated, m.updatedPrecision)}</span></span>
       </div>
     </div>
   );
 }
 
 // Policy Tracker: how many policy matters are beyond its seven, and the way to see them
-export function LockedNote({ count }) {
+export function LockedNote({ count, place: where }) {
   return (
     <div className="pa-note" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 20px', alignItems: 'center', justifyContent: 'space-between' }}>
-      <span>Policy Tracker shows the seven policy matters that matter most to you. {count === 1 ? 'One more in your market is' : `${count} more in your market are`} listed here, blurred, until you move to Policy Advisory.</span>
+      <span>Policy Tracker shows the seven policy matters that matter most to you. {where ? <>{count === 1 ? 'One more' : `${count} more`} in {where} {count === 1 ? 'is' : 'are'} listed under <a href="#/matters">Policy matters</a>, blurred, until you move to Policy Advisory.</> : <>{count === 1 ? 'One more in your market is' : `${count} more in your market are`} listed here, blurred, until you move to Policy Advisory.</>}</span>
       <button type="button" className="pa-btn pa-btn-ghost" onClick={upgrade}>Upgrade to Policy Advisory</button>
     </div>
   );
@@ -181,7 +181,7 @@ export default function Matters({ data, route }) {
       <section className="pa-card" aria-labelledby="pa-count">
         <div className="pa-card-h">
           <h2 id="pa-count" className="pa-h2" aria-live="polite">{plural(list.length, 'matter', 'matters')}</h2>
-          {f.country ? <span className="pa-muted" style={{ fontSize: '14px' }}>{place(f.country)}</span> : null}
+          {f.country ? <a href={recordHref(f.country)} style={{ fontSize: '14px', fontWeight: 700 }}>{place(f.country)}: the record since {RECORD_SINCE}</a> : null}
         </div>
         <MatterList matters={list} org={org} empty={filtered ? 'No matters match these filters. Try clearing one.' : 'There are no matters in your markets yet. Policy Atlas is adding them.'} />
       </section>

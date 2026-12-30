@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { GRID, LAND, DOTS } from '../../lib/atlas/africa-grid.js';
 import { isBloc } from '../../lib/atlas/taxonomy.js';
-import { place, fmtDate, hrefFor, todayISO, Arrow, NAVY, SKY } from './ui.jsx';
+import { place, fmtDate, hrefFor, recordHref, todayISO, Arrow, NAVY, SKY, RECORD_SINCE } from './ui.jsx';
 
 const S = 12;
 const SHADES = [['#B9DCF0', '1 matter'], ['#5BB4E2', '2 to 3'], [SKY, '4 to 6'], [NAVY, '7 or more']];
@@ -46,7 +46,7 @@ export function AfricaMap({ data, compact = false }) {
     return { W: cols * S, H: rows * S, shapes };
   }, []);
 
-  const go = (code) => { window.location.hash = hrefFor('/matters', { country: code }); };
+  const go = (code) => { window.location.hash = recordHref(code); };
   const labelOf = (code) => {
     const c = by[code];
     return `${place(code)}: ${c ? `${c.live} live ${c.live === 1 ? 'matter' : 'matters'}${c.open ? `, ${c.open} open for comment` : ''}` : (followed.has(code) ? 'no matters yet' : 'not in your markets')}`;
@@ -106,7 +106,7 @@ export default function Countries({ data }) {
         {items.map((r) => (
           <tr key={r.code} style={{ borderTop: '1px solid #D5DDE5' }}>
             <th scope="row" style={{ padding: '12px 22px', textAlign: 'left', fontWeight: 600 }}>
-              {r.live ? <a href={hrefFor('/matters', { country: r.code })} style={{ color: '#092847' }}>{place(r.code)}</a> : <span style={{ color: '#4F5B66' }}>{place(r.code)}</span>}
+              {r.live ? <a href={recordHref(r.code)} style={{ color: '#092847' }}>{place(r.code)}</a> : <span style={{ color: '#4F5B66' }}>{place(r.code)}</span>}
             </th>
             <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 700, color: '#092847', fontVariantNumeric: 'tabular-nums' }}>{r.live || '·'}</td>
             <td style={{ padding: '12px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{r.open || '·'}</td>
@@ -122,7 +122,7 @@ export default function Countries({ data }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <p className="pa-kicker">Countries</p>
         <h1 className="pa-h1">{data.org ? 'Your markets' : 'Every market we track'}</h1>
-        <p className="pa-lead">Choose a country to see its policy matters. Matters from regional bodies, such as the East African Community, COMESA or the BCEAO, are listed under Regional bodies.</p>
+        <p className="pa-lead">Choose a country to see everything tracked there since {RECORD_SINCE}. Matters from regional bodies, such as the East African Community, COMESA or the BCEAO, are listed under Regional bodies.</p>
       </div>
       <div className="pa-split">
         <section className="pa-card" aria-label="Map">
