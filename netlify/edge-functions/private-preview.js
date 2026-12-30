@@ -46,7 +46,8 @@ const COMMS = /^\/(comms\/?|comms\/index\.html|api\/comms\/[a-z-]+|assets\/[\w.~
 // page and its API through. Policy Atlas itself opens to clients with the website: a visitor without the preview link gets
 // the page for our team only (data-team, read by SignIn.jsx) and cannot sign up.
 const ATLAS_PAGE = /^\/atlas\/?(index\.html)?$/;
-const ATLAS = /^\/(api\/atlas\/[a-z-]+|images\/logo\/wordmark-navy\.svg|images\/people\/placeholder\.svg)$/;
+// The Studio's own addresses start with staff/ and answer only to a signed-in open-republic.co address.
+const ATLAS = /^\/(api\/atlas\/(staff\/)?[a-z-]+|images\/logo\/wordmark-navy\.svg|images\/people\/placeholder\.svg)$/;
 
 const TITLE = 'Open Republic | Digital economy development and transformation';
 const DESCRIPTION = 'Specialist professional services firm for digital economy development and transformation.';
