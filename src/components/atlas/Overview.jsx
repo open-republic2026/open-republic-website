@@ -9,7 +9,8 @@ import { NewsItem } from './News.jsx';
 import { EventItem } from './Events.jsx';
 import { AfricaMap } from './Countries.jsx';
 import { UsageLine } from './Requests.jsx';
-import { fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, Arrow, FlagMark, AimMark, StagePill, and, plural } from './ui.jsx';
+import { RecordCard } from './Record.jsx';
+import { fmtDate, place, leftLabel, daysAgo, hrefFor, todayISO, matterHref, RECORD_SINCE, Arrow, FlagMark, AimMark, StagePill, and, plural } from './ui.jsx';
 
 function Kpi({ n, label, sub, href }) {
   return (
@@ -62,7 +63,7 @@ export default function Overview({ data, index, ask }) {
 
       {data.locked ? <LockedNote count={data.locked} /> : null}
       {building?.length ? (
-        <p className="pa-note" role="status"><strong>Policy Atlas is adding {and(building.map(jurisdictionName))}.</strong> Its policy matters, from the past year and now, appear here as they are added, and so do its news and events.</p>
+        <p className="pa-note" role="status"><strong>Policy Atlas is adding {and(building.map(jurisdictionName))}.</strong> Its policy matters since {RECORD_SINCE} appear here as they are added, and so do its news and events.</p>
       ) : null}
 
       <div className="pa-kpis">
@@ -110,7 +111,7 @@ export default function Overview({ data, index, ask }) {
               <ol className="pa-rows">
                 {s.latest.map((m) => (
                   <li key={m._id} className="pa-row pa-dev">
-                    <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#137BB0', fontVariantNumeric: 'tabular-nums' }}>{fmtDate(m.latest.date)}</span>
+                    <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#137BB0', fontVariantNumeric: 'tabular-nums' }}>{fmtDate(m.latest.date, m.latest.precision)}</span>
                     <span style={{ minWidth: 0 }}>
                       <a className="pa-row-t" style={{ fontSize: '15.5px' }} href={matterHref(m.slug)}>{m.latest.headline}</a>
                       <span className="pa-row-m" style={{ display: 'block' }}>{place(m.jurisdiction)} · {m.title}</span>
@@ -175,6 +176,8 @@ export default function Overview({ data, index, ask }) {
               </div>
             </section>
           ) : null}
+
+          {org ? <RecordCard data={data} /> : null}
 
           <section className="pa-card" aria-labelledby="pa-map-h">
             <div className="pa-card-h"><h2 id="pa-map-h" className="pa-h2">{org ? 'Your markets' : 'Markets'}</h2><More href="#/countries">Countries</More></div>

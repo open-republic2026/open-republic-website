@@ -1,10 +1,11 @@
 // Policy Atlas: the set-up steps a new client goes through after confirming their email, with no one at Open Republic
 // involved (Toch, 20 December 2026). Each step saves as it goes, so a client can stop and come back. When they finish,
-// Policy Atlas starts tracking: the policy matters in their markets (past and current, with where each stands), the
+// Policy Atlas opens on everything tracked in their markets since January 2022 (with where each matter stands), the
 // news as it comes in and the events policymakers attend, with flags for what could matter to them.
 import React, { useState } from 'react';
 import { topicName, jurisdictionName, sectorName, planName } from '../../lib/atlas/taxonomy.js';
-import { api, and } from './ui.jsx';
+import { api, and, RECORD_SINCE } from './ui.jsx';
+import { TrackedNote } from './Record.jsx';
 import { OrgFields, TopicPicker, MarketPicker, choicesOf, countryRule } from './Setup.jsx';
 
 const STEPS = ['Your organisation', 'Topics', 'Countries and regional bodies', 'Review'];
@@ -57,7 +58,7 @@ export default function Onboarding({ data, as, onDone }) {
       <section className="pa-card pa-card-b" style={{ padding: 'clamp(18px,2.4vw,28px)' }}>
         {step === 0 ? <OrgFields v={v} set={set} association={org.association} /> : null}
         {step === 1 ? <TopicPicker v={v} set={set} /> : null}
-        {step === 2 ? <MarketPicker org={org} v={v} set={set} /> : null}
+        {step === 2 ? <div className="pa-form"><MarketPicker org={org} v={v} set={set} /><TrackedNote codes={v.countries} limit={org.matterLimit} /></div> : null}
         {step === 3 ? (
           <div className="pa-form">
             <dl className="pa-review">
@@ -69,7 +70,7 @@ export default function Onboarding({ data, as, onDone }) {
               {org.rules?.blocs === false ? null : <><dt>Regional bodies</dt><dd>{v.blocs.length ? and(v.blocs.map(jurisdictionName)) : 'None'}</dd></>}
             </dl>
             <div className="pa-note">
-              <strong>What happens next.</strong> Policy Atlas brings together every policy matter in your markets, from the past year and now, with where each stands. It follows the news as it comes in and the events policymakers attend. It flags what could matter to you, and keeps what is aimed at you by name apart from what affects everyone. Where we are still adding a market, you will see it marked, and its matters appear as they are added.
+              <strong>What happens next.</strong> Policy Atlas brings together every policy matter in your markets since {RECORD_SINCE}, with where each stands today. It follows the news as it comes in and the events policymakers attend. It flags what could matter to you, and keeps what is aimed at you by name apart from what affects everyone. Where we are still adding a market, you will see it marked, and its matters appear as they are added.
             </div>
           </div>
         ) : null}

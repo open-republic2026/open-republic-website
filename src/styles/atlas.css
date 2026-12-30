@@ -444,3 +444,19 @@
 .pa-counts a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid #D5DDE5;background:#F7F9FB;color:#092847;text-decoration:none;font-size:13.5px;line-height:1.3;height:100%}
 .pa-counts a:hover{border-color:#137BB0;background:#EAF1F7}
 .pa-counts strong{font-size:24px;line-height:1.1}
+/* the record since January 2022 (Record.jsx; Toch, 30 Dec 2026): the Overview's list of places, where each matter stands,
+   and a waiting matter's timeline in the Studio */
+.pa-recs,.pa-stands,.pa-rec-tl{list-style:none;margin:0;padding:0}
+.pa-recs li+li,.pa-stands li+li{border-top:1px solid #E4E8EC}
+.pa-recs a{display:flex;flex-direction:column;gap:2px;padding:12px 22px;text-decoration:none;font-size:14px;color:#4F5B66}
+.pa-recs a strong{font-size:15.5px;color:#092847}
+.pa-recs a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.pa-stands li{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 22px;font-size:15px;line-height:1.4}
+.pa-body .pa-stands a{color:#092847;font-weight:700;text-decoration:none}
+.pa-stands a:hover{text-decoration:underline;text-underline-offset:3px}
+.pa-stands-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+.pa-rec-tl{border-left:3px solid #D5DDE5;padding-left:14px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5}
+.pa-rec-tl li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px}
+.pa-rec-tl li>span:first-child{font-weight:700;color:#137BB0;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.pa-rec-tl li{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (max-width:640px){.pa-devs .pa-dev{grid-template-columns:minmax(0,1fr)}.pa-devs .pa-dev>.pa-pill{justify-self:start}.pa-devs .pa-dev>span:empty{display:none}}

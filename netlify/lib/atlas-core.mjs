@@ -30,16 +30,23 @@ export const ORG_FIELDS = `_id, name, kind, plan, active, accessUntil, planStart
 
 export const MATTER_LIST = `_id, "slug": slug.current, title, jurisdiction, authority, type, stage, scope, targets, topics,
   areas, sectors, importance, summary, announced, commentDeadline, effectiveDate,
-  "latest": updates | order(date desc)[0]{ date, headline, url },
+  "latest": updates | order(date desc)[0]{ date, precision, headline, url },
   "updated": coalesce(updates | order(date desc)[0].date, announced, string::split(_updatedAt, "T")[0]),
-  "updateCount": count(updates)`;
+  "updatedPrecision": updates | order(date desc)[0].precision,
+  "updateCount": count(updates), backRecord`;
 
 export const MATTER_FULL = `${MATTER_LIST}, whyItMatters, whatNext,
-  "updates": updates | order(date desc){ _key, date, headline, detail, stage, url },
+  "updates": updates | order(date desc){ _key, date, precision, headline, detail, stage, url },
   "sources": sources[]{ _key, title, url }`;
 
-export const NEWS_FIELDS = `_id, title, date, publisher, url, jurisdiction, summary, topics, sectors, mentions,
+export const NEWS_FIELDS = `_id, title, date, publisher, url, jurisdiction, summary, topics, sectors, mentions, backRecord,
   "matters": matters[]._ref`;
+
+// The back record (Toch, 30 December 2026: "track the 54 African countries from way back"): policy matters of the past
+// years, written after the fact with their whole timeline, so a client who chooses a country sees everything tracked so
+// far. It goes back to this day. A matter written this way carries backRecord, which keeps it out of the emails: it is
+// history, not news. A date known only to the month or the year says so in its precision ("month" or "year").
+export const RECORD_FROM = '2022-01-01';
 
 export const EVENT_FIELDS = `_id, title, organiser, start, end, city, country, format, jurisdictions, topics,
   policymakers, summary, url, registration`;
@@ -91,7 +98,9 @@ export function flagsFor(m, org, today) {
     areaHit = matterAreas.some((a) => orgAreas.includes(a));
     (m.sectors || []).filter((s) => (org.sectors || []).includes(s)).forEach((s) => { sectorHit = true; reasons.push({ kind: 'sector', text: sectorName(s) }); });
   }
-  const live = m.stage !== 'withdrawn' && !(m.stage === 'in-force' && daysAgo(m.updated, today) > 180);
+  // history is not flagged: a rule in force for over six months, or a matter of the back record quiet for over a year
+  const live = m.stage !== 'withdrawn' && !(m.stage === 'in-force' && daysAgo(m.updated, today) > 180)
+    && !(m.backRecord && !open && daysAgo(m.updated, today) > 365);
   const chose = !!(topicsOf(org).length || areasOf(org).length || org?.sectors?.length);
   // What it takes: anything aimed at you; a matter in one of your topics (unless low importance); a high-importance
   // matter or an open consultation in your areas or your sector. Before an organisation chooses, high and open ones.
@@ -149,7 +158,7 @@ export function visibleIds(matters, limit) {
 }
 export const lockedMatter = (m) => ({
   _id: m._id, locked: true, jurisdiction: m.jurisdiction, stage: m.stage, scope: m.scope, importance: m.importance,
-  updated: m.updated, flagged: m.flagged, aimed: m.aimed, commentDeadline: m.commentDeadline,
+  updated: m.updated, updatedPrecision: m.updatedPrecision, updateCount: m.updateCount, flagged: m.flagged, aimed: m.aimed, commentDeadline: m.commentDeadline,
   reasons: (m.reasons || []).filter((r) => ['you', 'watch', 'deadline', 'high'].includes(r.kind)),
 });
 const limitOf = (org) => (org ? rulesFor(org.plan).matterLimit || 0 : 0);
@@ -249,6 +258,42 @@ export async function buildData(db, viewer, today) {
     // the markets Policy Atlas has no matters in yet, so the portal can say they are being added
     building: org ? j.filter((code) => !covered.has(code) && code !== 'AFRICA') : [],
     loaded: { from: dayAdd(today, -LOADED_DAYS), full: news.length >= NEWS_CAP },
+  };
+}
+
+// How much Policy Atlas has tracked in each country and regional body: numbers only, so anyone signed in may see them
+// while choosing what to follow
+export async function buildCoverage(db) {
+  const rows = await db.query('*[_type == "atlasIssue"]{ jurisdiction, "n": count(updates) }');
+  const by = {};
+  for (const r of rows) {
+    if (!r.jurisdiction) continue;
+    const c = (by[r.jurisdiction] = by[r.jurisdiction] || { matters: 0, developments: 0 });
+    c.matters += 1;
+    c.developments += r.n || 0;
+  }
+  return { from: RECORD_FROM, places: by };
+}
+
+// The record of one country or regional body: every policy matter tracked there with its whole timeline, for a viewer
+// who follows it. Policy Tracker gets the matters it sees in full, and the number of the others.
+export async function buildRecord(db, viewer, code, today) {
+  const scope = scopeOf(viewer);
+  if (!code || !(scope.all || scope.jurisdictions.includes(code))) return null;
+  const org = viewer.org;
+  const matters = await db.query(`*[_type == "atlasIssue" && jurisdiction == $code]{ ${MATTER_LIST},
+    "updates": updates | order(date desc){ _key, date, precision, headline, stage, url } }`, { code });
+  let visible = null;
+  if (limitOf(org)) {
+    // the seven are chosen across everything the client follows, as on every other page
+    const all = await db.query(`*[_type == "atlasIssue" && jurisdiction in $j]{ ${MATTER_LIST} }`, { j: scope.jurisdictions });
+    visible = visibleIds(all.map((m) => ({ ...m, ...flagsFor(m, org, today) })), limitOf(org));
+  }
+  const shown = visible ? matters.filter((m) => visible.has(m._id)) : matters;
+  return {
+    code, from: RECORD_FROM, today,
+    matters: shown.map((m) => ({ ...m, ...flagsFor(m, org, today) })).sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || ''))),
+    locked: matters.length - shown.length,
   };
 }
 
@@ -539,13 +584,15 @@ export async function alertBaseline(db, org, today) {
 }
 
 // What is new since the organisation was last told: new matters, matters that moved (with the stage they left) and
-// stories that name it. A new matter is not also reported as having moved.
+// stories that name it. A new matter is not also reported as having moved. What joins the back record is history: it
+// counts as told without an email, and a later change to it is reported like any other.
 export function freshItems(items, told) {
   const was = new Map();
   for (const k of told) if (k.startsWith('stage:')) { const [, id, stage] = k.split(':'); was.set(id, stage); }
   const fresh = items.filter((i) => !told.has(i.key));
   const isNew = new Set(fresh.filter((i) => i.what === 'new').map((i) => i.matter._id));
-  return fresh.filter((i) => i.what !== 'stage' || (!isNew.has(i.matter._id) && was.has(i.matter._id)))
+  return fresh.filter((i) => !(i.what === 'new' && i.matter.backRecord) && !(i.what === 'news' && i.news.backRecord))
+    .filter((i) => i.what !== 'stage' || (!isNew.has(i.matter._id) && was.has(i.matter._id)))
     .map((i) => (i.what === 'stage' ? { ...i, from: was.get(i.matter._id) } : i));
 }
 
@@ -592,7 +639,7 @@ export async function runAlerts(db, { now, origin, send, compose, composeNews, f
     && (!defined(accessUntil) || accessUntil >= $today)]{ ${ORG_FIELDS} }`, { today });
   const [{ matters, news }, added] = await Promise.all([
     alertSources(db, null, today),
-    db.query(`*[_type == "atlasNews" && coalesce(_createdAt, date) > $since] | order(date desc){ ${NEWS_FIELDS}, "added": coalesce(_createdAt, date) }`,
+    db.query(`*[_type == "atlasNews" && backRecord != true && coalesce(_createdAt, date) > $since] | order(date desc){ ${NEWS_FIELDS}, "added": coalesce(_createdAt, date) }`,
       { since: new Date(Date.parse(now) - 32 * 86400000).toISOString() }),
   ]);
   const report = [];

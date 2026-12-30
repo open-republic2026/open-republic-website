@@ -52,7 +52,7 @@ export default function Clients({ data, route }) {
               </tbody>
             </table>
           </div>
-        ) : <p className="pa-empty">No clients match.</p>}
+        ) : <p className="pa-empty">{data.orgs.length ? 'No clients match.' : 'No clients yet. They appear here as soon as they sign up, or when we add them.'}</p>}
       </section>
     </div>
   );

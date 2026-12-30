@@ -98,7 +98,7 @@ export default function MatterPage({ slug, data, as, ask }) {
           <h1 className="pa-h1 pa-blur" aria-hidden="true">A policy matter that Policy Advisory shows in full</h1>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', fontSize: '15px' }}>
             <StagePill stage={m.stage} deadline={m.commentDeadline} />
-            {m.updated ? <span className="pa-muted">Updated {fmtDate(m.updated)}</span> : null}
+            {m.updated ? <span className="pa-muted">Updated {fmtDate(m.updated, m.updatedPrecision)}</span> : null}
           </div>
         </header>
         <div className="pa-card" style={{ maxWidth: '760px' }}>
@@ -113,6 +113,8 @@ export default function MatterPage({ slug, data, as, ask }) {
     );
   }
   const open = m.stage === 'consultation' && m.commentDeadline && m.commentDeadline >= todayISO();
+  // a key date taken from a timeline entry known only to the month or the year is shown no more exactly than that
+  const exact = (date) => (m.updates || []).find((u) => u.date === date && u.precision)?.precision;
   const aimedReasons = (m.reasons || []).filter((r) => r.kind === 'you' || r.kind === 'watch');
   const otherReasons = (m.reasons || []).filter((r) => r.kind !== 'you' && r.kind !== 'watch');
   // The note's heading says why it is aimed at the client, names included; the other reasons follow it
@@ -130,7 +132,7 @@ export default function MatterPage({ slug, data, as, ask }) {
           {m.authority ? <span style={{ fontWeight: 600, color: '#092847' }}>{m.authority}</span> : null}
           <StagePill stage={m.stage} deadline={m.commentDeadline} />
           {open ? <span className="pa-pill" style={{ background: '#FDF3D0' }}>Comments close {fmtDate(m.commentDeadline)} · {leftLabel(m.commentDeadline)}</span> : null}
-          <span className="pa-muted">Updated {fmtDate(m.updated)}</span>
+          <span className="pa-muted">Updated {fmtDate(m.updated, m.updatedPrecision)}</span>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           <span className={'pa-chip' + (m.scope === 'targeted' ? ' pa-chip-target' : '')}>{m.scope === 'targeted' ? 'Aimed at named companies' : 'Ecosystem-wide'}</span>
@@ -169,7 +171,7 @@ export default function MatterPage({ slug, data, as, ask }) {
                 <ol className="pa-timeline">
                   {m.updates.map((u) => (
                     <li key={u._key || u.date + u.headline}>
-                      <span className="pa-tl-d">{fmtDate(u.date)}</span>
+                      <span className="pa-tl-d">{fmtDate(u.date, u.precision)}</span>
                       {u.stage ? <span style={{ marginLeft: '10px' }}><StagePill stage={u.stage} /></span> : null}
                       <p className="pa-tl-h">{u.headline}</p>
                       {u.detail ? <p className="pa-tl-p">{u.detail}</p> : null}
@@ -216,10 +218,10 @@ export default function MatterPage({ slug, data, as, ask }) {
           <section className="pa-card" aria-labelledby="pa-dates">
             <div className="pa-card-h"><h2 id="pa-dates" className="pa-h2">Key dates</h2></div>
             <dl className="pa-dl pa-card-b">
-              {m.announced ? <><dt>First announced</dt><dd>{fmtDate(m.announced)}</dd></> : null}
+              {m.announced ? <><dt>First announced</dt><dd>{fmtDate(m.announced, exact(m.announced))}</dd></> : null}
               {m.commentDeadline ? <><dt>Comments close</dt><dd>{fmtDate(m.commentDeadline)}{daysUntil(m.commentDeadline) >= 0 ? <><br /><span style={{ fontWeight: 500, color: '#4F5B66', fontSize: '13px' }}>{leftLabel(m.commentDeadline)}</span></> : null}</dd></> : null}
-              {m.effectiveDate ? <><dt>Takes effect</dt><dd>{fmtDate(m.effectiveDate)}</dd></> : null}
-              <dt>Last development</dt><dd>{fmtDate(m.updated)}</dd>
+              {m.effectiveDate ? <><dt>Takes effect</dt><dd>{fmtDate(m.effectiveDate, exact(m.effectiveDate))}</dd></> : null}
+              <dt>Last development</dt><dd>{fmtDate(m.updated, m.updatedPrecision)}</dd>
             </dl>
           </section>
 

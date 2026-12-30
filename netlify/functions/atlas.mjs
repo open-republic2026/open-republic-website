@@ -7,6 +7,9 @@
 //   POST sign-out
 //   GET  data                                       everything the portal needs: matters, news, events, requests
 //   GET  matter?slug=                               one policy matter in full, with its news and requests
+//   GET  record?country=                            the record of a country or regional body the client follows: every
+//                                                    policy matter with its whole timeline
+//   GET  coverage                                   how many policy matters and developments are tracked in each place
 //   POST setup      { about, sectors, dpi, names, watch, topics, countries, blocs, finish }  what the client tracks
 //   POST people     { add: { email, name } } | { remove: key }             colleagues who can sign in
 //   POST emails     { matters, news, weekday, monthday }   the signed-in person's emails: policy matter emails on or
@@ -33,7 +36,9 @@
 //   POST staff/save     { kind, id?, ...fields }    adds or changes one, published at once (kind: matter, news, event)
 //   POST staff/delete   { kind, id }
 //   GET  experts                                     the Open Republic team and Senior Advisors, by country (netlify/lib/atlas-experts.mjs)
-//   GET  staff/review also lists the weekly reports waiting for approval (netlify/lib/atlas-reports.mjs)
+//   GET  staff/record?country=                       the past policy matters waiting for approval in one place
+//   POST staff/approve-record { country, ids }      publishes them (ids: the ones the team had on screen)
+//   GET  staff/review also lists how much of the back record waits, by country, and the weekly reports waiting for approval (netlify/lib/atlas-reports.mjs)
 //   POST staff/report   { id, soWhat?, actions?, approve?, refresh? }   edit, approve or refresh a weekly report
 import {
   configured, validEmail, isStaff, orgForEmail, orgForDomain, whoIs, query, mutate, uploadFile, db, today, now, newKey,
@@ -43,8 +48,11 @@ import {
 import {
   buildData, buildMatter, setupPatch, newOrgDoc, requestDoc, canAsk, staffOrgPatch, staffRequestPatch, scopeOf,
   REQUEST_FIELDS, ORG_FIELDS, alertBaseline, emailsPatch, buildNews, buildEvents, dayAdd, regionsPatch,
+  buildRecord, buildCoverage,
 } from '../lib/atlas-core.mjs';
-import { reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS } from '../lib/atlas-studio.mjs';
+import {
+  reviewList, docFor, saveDoc, approveDraft, discardDraft, deleteDoc, KINDS, recordWaiting, recordDrafts, approveRecord,
+} from '../lib/atlas-studio.mjs';
 import { buildReports, buildReport, staffReports, reportPatch, refreshReport, setReportDay } from '../lib/atlas-reports.mjs';
 import { loadExperts, expertsFor } from '../lib/atlas-experts.mjs';
 import { isFreeMail, jurisdictionsFor, countriesOf, REQUEST_KINDS, hasReport, rulesFor, regionsOf, subregionName, SUBREGIONS } from '../../src/lib/atlas/taxonomy.js';
@@ -338,6 +346,11 @@ export default async (req) => {
       const found = await buildMatter(db, viewer, url.searchParams.get('slug') || '', today());
       return found ? json(200, found) : json(404, { error: 'This matter is not in your markets, or it has moved.' });
     }
+    if (op === 'coverage' && req.method === 'GET') return json(200, await buildCoverage(db));
+    if (op === 'record' && req.method === 'GET') {
+      const found = await buildRecord(db, viewer, String(url.searchParams.get('country') || '').toUpperCase().slice(0, 12), today());
+      return found ? json(200, found) : json(404, { error: 'You do not follow this country or regional body.' });
+    }
     if (op === 'setup' && post) return await setup(req, viewer, origin);
     if (op === 'people' && post) return await people(req, viewer, origin);
     if (op === 'emails' && post) {
@@ -374,8 +387,17 @@ export default async (req) => {
       if (op === 'staff/request' && post) return await staffRequest(req, origin);
       if (op === 'staff/upload' && post) return await staffUpload(req, url, origin);
       if (op === 'staff/review' && req.method === 'GET') {
-        const [items, reports] = await Promise.all([reviewList(db), staffReports(db, today())]);
-        return json(200, { items, reports });
+        const [items, reports, record] = await Promise.all([reviewList(db), staffReports(db, today()), recordWaiting(db)]);
+        return json(200, { items, reports, record });
+      }
+      if (op === 'staff/record' && req.method === 'GET') {
+        const code = String(url.searchParams.get('country') || '').slice(0, 12);
+        return json(200, { code, items: await recordDrafts(db, code) });
+      }
+      if (op === 'staff/approve-record' && post) {
+        const data = await body(req);
+        const r = await approveRecord(db, String(data.country || '').slice(0, 12), data.ids, { newKey });
+        return r.error ? json(400, r) : json(200, r);
       }
       if (op === 'staff/report' && post) {
         const data = await body(req);
@@ -402,7 +424,7 @@ export default async (req) => {
         const id = String(data.id || '').slice(0, 200);
         const kind = KINDS[data.kind] ? data.kind : '';
         const r = op === 'staff/save' ? await saveDoc(db, kind, data, { newKey })
-          : op === 'staff/approve' ? await approveDraft(db, id)
+          : op === 'staff/approve' ? await approveDraft(db, id, { newKey })
             : op === 'staff/discard' ? await discardDraft(db, id) : await deleteDoc(db, kind, id);
         return r.error ? json(400, { error: r.error }) : json(200, r);
       }

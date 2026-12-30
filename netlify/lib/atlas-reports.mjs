@@ -24,7 +24,9 @@ export const CAPS = { week: 10, month: 10, changes: 10, open: 12, actions: 6 };
 export const REPORT_SEND_HOUR = 16;
 const OPEN_STAGES = ['announced', 'draft', 'consultation', 'adopted', 'paused'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const fmtDay = (d) => (d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}` : '');
+// a date known only to the month or the year is shown as that, never as a day
+export const fmtDay = (d, precision) => (!d ? '' : precision === 'year' ? d.slice(0, 4)
+  : `${precision === 'month' ? '' : `${Number(d.slice(8, 10))} `}${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`);
 const weekdayOf = (date) => ((new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7) + 1; // Monday 1 to Sunday 7
 const cut = (t, n) => (t && t.length > n ? t.slice(0, n - 3).replace(/\s+\S*$/, '') + '…' : t || '');
 const keyOf = (s, i) => `${String(s || 'k').replace(/[^a-zA-Z0-9]/g, '').slice(-14)}${i}`;
@@ -95,8 +97,8 @@ export function reportContent(org, matters, news, { from, to, sendOn }) {
   const openFor = openAll.filter((m) => m.flagged || m.aimed).sort(openRank);
   const open = openFor.slice(0, CAPS.open).map((m, i) => ({ _key: keyOf(m._id, i), id: m._id, slug: m.slug, title: m.title,
     jurisdiction: m.jurisdiction, stage: m.stage, commentDeadline: m.commentDeadline || '', effectiveDate: m.effectiveDate || '',
-    aimed: m.aimed || '', latest: m.latest ? `${fmtDay(m.latest.date)}: ${m.latest.headline}` : '',
-    latestDate: m.latest?.date || '', latestHeadline: m.latest?.headline || '', latestUrl: m.latest ? sourceOf(m, m.latest) : '' }));
+    aimed: m.aimed || '', latest: m.latest ? `${fmtDay(m.latest.date, m.latest.precision)}: ${m.latest.headline}` : '',
+    latestDate: m.latest?.date || '', latestPrecision: m.latest?.precision || '', latestHeadline: m.latest?.headline || '', latestUrl: m.latest ? sourceOf(m, m.latest) : '' }));
 
   // what to watch this week: comment deadlines in the next three weeks, what names the client, rules about to apply,
   // and new policy matters

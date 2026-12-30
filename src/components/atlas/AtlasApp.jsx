@@ -6,7 +6,7 @@
 // what could matter to them. They ask Open Republic for deep dives, policy responses or introductions, as their plan
 // allows, and follow each request to delivery.
 // Pages: Overview (#/), Policy matters (#/matters), one matter (#/matter/<slug>), News (#/news), Events (#/events),
-// Countries (#/countries), Requests (#/requests), Settings (#/settings), set-up steps (#/welcome).
+// Countries (#/countries), the record of one country or regional body (#/country/<code>), Requests (#/requests), Settings (#/settings), set-up steps (#/welcome).
 // Open Republic's team (any open-republic.co address) gets Policy Atlas Studio instead (Studio.jsx; Toch, same day:
 // "We just need one for Open Republic staff to control", with no Sanity Studio): Review, Policy matters, News, Events,
 // Clients (#/clients, #/client/<id>) and Requests. From a client's page the team can see the portal exactly as that
@@ -21,6 +21,7 @@ import MatterPage from './MatterPage.jsx';
 import News from './News.jsx';
 import Events from './Events.jsx';
 import Countries from './Countries.jsx';
+import RecordPage from './Record.jsx';
 import Requests from './Requests.jsx';
 import Settings from './Settings.jsx';
 import Reports, { ReportPage, StudioReport } from './Reports.jsx';
@@ -29,7 +30,7 @@ import Onboarding from './Onboarding.jsx';
 import Clients, { ClientPage, StudioRequestPage } from './Clients.jsx';
 import RequestDialog from './RequestDialog.jsx';
 import CopyEmail from '../CopyEmail.jsx';
-import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, Editor } from './Studio.jsx';
+import { StudioHome, StudioMatters, StudioNews, StudioEvents, StudioRequests, StudioRecord, StudioRecordPlace, Editor } from './Studio.jsx';
 
 const AS_KEY = 'pa-as';
 
@@ -66,8 +67,8 @@ const STUDIO_TABS = [
 ];
 // The tab a page belongs to
 function currentTab(p, studio) {
-  if (!studio) return p.startsWith('/matter/') ? '/matters' : p.startsWith('/report/') ? '/reports' : p;
-  if (p.startsWith('/studio/report/')) return '/';
+  if (!studio) return p.startsWith('/matter/') ? '/matters' : p.startsWith('/report/') ? '/reports' : p.startsWith('/country/') ? '/countries' : p;
+  if (p.startsWith('/studio/report/') || p.startsWith('/studio/record')) return '/';
   if (p.startsWith('/studio/matter/') || p.startsWith('/matter/')) return '/studio/matters';
   if (p.startsWith('/studio/story/')) return '/studio/news';
   if (p.startsWith('/studio/event/')) return '/studio/events';
@@ -140,7 +141,7 @@ export default function AtlasApp() {
   const [as, setAsState] = useState(() => { try { return sessionStorage.getItem(AS_KEY) || ''; } catch { return ''; } });
   const [state, setState] = useState({ status: 'loading' });
   const [ask, setAsk] = useState(null); // the request dialog: { kind, matter }
-  const [review, setReview] = useState({ items: null, reports: [], error: '' }); // the team's review list and weekly reports
+  const [review, setReview] = useState({ items: null, reports: [], record: [], error: '' }); // the team's review list, weekly reports and back record
   // the region a client with several regions is looking at, remembered on this browser
   const viewKey = `pa-view-${as || 'me'}`;
   const [view, setView] = useState(() => { try { return localStorage.getItem(viewKey) || ''; } catch { return ''; } });
@@ -157,7 +158,7 @@ export default function AtlasApp() {
   useEffect(() => { load(); }, [load]);
   const loadReview = useCallback(async () => {
     const r = await api('staff/review');
-    setReview(r.ok ? { items: r.data.items || [], reports: r.data.reports || [], error: '' } : { items: [], reports: [], error: r.data.error || 'The review list could not load. Please try again.' });
+    setReview(r.ok ? { items: r.data.items || [], reports: r.data.reports || [], record: r.data.record || [], error: '' } : { items: [], reports: [], record: [], error: r.data.error || 'The review list could not load. Please try again.' });
   }, []);
   const staff = !!state.data?.user?.staff;
   useEffect(() => { if (staff) loadReview(); }, [staff, loadReview]);
@@ -229,6 +230,8 @@ export default function AtlasApp() {
     else if (p.startsWith('/studio/story/')) page = <Editor {...ctx} kind="news" id={after('/studio/story/')} />;
     else if (p === '/studio/events') page = <StudioEvents {...ctx} />;
     else if (p.startsWith('/studio/event/')) page = <Editor {...ctx} kind="event" id={after('/studio/event/')} />;
+    else if (p === '/studio/record') page = <StudioRecord {...ctx} />;
+    else if (p.startsWith('/studio/record/')) page = <StudioRecordPlace {...ctx} key={p} code={after('/studio/record/')} />;
     else if (p === '/studio/requests') page = <StudioRequests {...ctx} />;
     else if (p.startsWith('/studio/request/')) page = <StudioRequestPage {...ctx} id={after('/studio/request/')} />;
     else if (p.startsWith('/studio/report/')) page = <StudioReport {...ctx} id={after('/studio/report/')} />;
@@ -242,6 +245,7 @@ export default function AtlasApp() {
   else if (p === '/news') page = <News {...ctx} />;
   else if (p === '/events') page = <Events {...ctx} />;
   else if (p === '/countries') page = <Countries {...ctx} />;
+  else if (p.startsWith('/country/')) page = <RecordPage {...ctx} code={after('/country/').toUpperCase()} />;
   else if (p === '/experts') page = <Experts {...ctx} />;
   else if (p === '/reports') page = <Reports {...ctx} />;
   else if (p.startsWith('/report/')) page = <ReportPage {...ctx} id={after('/report/')} />;

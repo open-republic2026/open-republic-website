@@ -4,7 +4,7 @@
 // events, and follows every client request. Saving publishes at once: clients see it straight away, and those with
 // emails on hear about new policy matters and stage changes within the hour. The server side is
 // netlify/lib/atlas-studio.mjs.
-// Pages: Review (#/), Policy matters (#/studio/matters; one at #/studio/matter/<id>, a new one at
+// Pages: Review (#/), the back record waiting for approval (#/studio/record, one country at #/studio/record/<code>), Policy matters (#/studio/matters; one at #/studio/matter/<id>, a new one at
 // #/studio/matter/new), News (#/studio/news, #/studio/story/<id>), Events (#/studio/events, #/studio/event/<id>) and
 // Requests (#/studio/requests). Clients are in Clients.jsx.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -16,10 +16,11 @@ import {
 import { COUNTRY_LIST } from '../../lib/country-list.js';
 import {
   api, fmtDate, todayISO, hrefFor, matterHref, plural, PageHead, Back, Arrow, StagePill, RangePicker, readRange, keepRange,
-  rangeDates, rangeLabel, useRanged, daysAgo, contactBy,
+  rangeDates, rangeLabel, useRanged, daysAgo, contactBy, RECORD_SINCE,
 } from './ui.jsx';
 import { ChipChoice, TagInput } from './Setup.jsx';
 import { ReportsWaiting } from './Reports.jsx';
+import { tracked } from './Record.jsx';
 
 const WHAT = { matter: 'policy matter', news: 'news story', event: 'event' };
 const LIST = { matter: '#/studio/matters', news: '#/studio/news', event: '#/studio/events' };
@@ -148,8 +149,15 @@ function TimelineEditor({ value, onChange }) {
         <ol className="pa-repeat">
           {value.map((u, i) => (
             <li key={u._key || u._tmp}>
-              <div className="pa-grid2">
+              <div className="pa-grid3">
                 <label className="pa-field">Date<input className="pa-input" type="date" value={u.date || ''} onChange={(e) => setAt(i, { date: e.target.value })} /></label>
+                <label className="pa-field">How exact the date is
+                  <select className="pa-select" value={u.precision || ''} onChange={(e) => setAt(i, { precision: e.target.value })}>
+                    <option value="">The exact day</option>
+                    <option value="month">Only the month is known</option>
+                    <option value="year">Only the year is known</option>
+                  </select>
+                </label>
                 <label className="pa-field">Moved to
                   <select className="pa-select" value={u.stage || ''} onChange={(e) => setAt(i, { stage: e.target.value })}>
                     <option value="">No change of stage</option>
@@ -581,6 +589,12 @@ export function StudioHome({ data, review, reload, reloadReview }) {
         <a className="pa-kpi" href="#/clients"><span className="pa-kpi-n">{data.orgs.length}</span><span className="pa-kpi-l">Clients</span><span className="pa-kpi-s">{signedUp ? `${signedUp} signed up on their own` : 'None signed up on their own yet'}</span></a>
       </div>
       <ReportsWaiting reports={review.reports} today={data.today} />
+      {(review.record || []).length ? (
+        <section className="pa-card pa-waiting" aria-labelledby="pa-rec">
+          <div className="pa-card-h"><h2 id="pa-rec" className="pa-h2">Back record to approve</h2><a href="#/studio/record" style={{ fontSize: '14px', fontWeight: 700 }}>Read and approve</a></div>
+          <p className="pa-card-b" style={{ margin: 0, fontSize: '15px', lineHeight: 1.6 }}>{tracked(sumRecord(review.record))} since {RECORD_SINCE} wait in {plural(review.record.length, 'country or regional body', 'countries and regional bodies')}. Clients see them once you approve them, one country at a time or all together. Nobody gets an email about them.</p>
+        </section>
+      ) : null}
       <div className="pa-split">
         <section className="pa-stack" style={{ gap: '14px' }} aria-labelledby="pa-review" >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -621,6 +635,140 @@ export function StudioHome({ data, review, reload, reloadReview }) {
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ---- The back record (Toch, 30 December 2026: past policy matters for all 54 countries) ----
+const sumRecord = (rows) => rows.reduce((t, r) => ({ matters: t.matters + r.matters, developments: t.developments + r.developments }), { matters: 0, developments: 0 });
+
+// Every place with something waiting, and a way to approve them all
+export function StudioRecord({ review, reload, reloadReview }) {
+  const rows = review.record || [];
+  const [state, setState] = useState({ sure: false, at: '', done: useFlash(), error: '' });
+  const total = sumRecord(rows);
+  // one place at a time, so a failure stops there and what was approved stays approved
+  const approveAll = async () => {
+    let n = 0;
+    for (const [i, r] of rows.entries()) {
+      setState({ sure: true, at: `Publishing ${jurisdictionName(r.code)}, ${i + 1} of ${rows.length}…`, done: '', error: '' });
+      const res = await api('staff/approve-record', { method: 'POST', body: { country: r.code } });
+      if (!res.ok) {
+        setState({ sure: false, at: '', done: n ? `Published ${plural(n, 'policy matter', 'policy matters')}.` : '', error: `${jurisdictionName(r.code)}: ${res.data.error || 'that did not work. Please try again.'}` });
+        reload(); reloadReview();
+        return;
+      }
+      n += res.data.published;
+    }
+    setState({ sure: false, at: '', done: `Published ${plural(n, 'policy matter', 'policy matters')}. Clients see them now.`, error: '' });
+    reload(); reloadReview();
+  };
+  return (
+    <div className="pa-stack">
+      <a className="pa-back" href="#/"><Back /> Review</a>
+      <PageHead kicker="Policy Atlas Studio" title="Back record"
+        lead={rows.length ? `${tracked(total)} since ${RECORD_SINCE}, in ${plural(rows.length, 'country or regional body', 'countries and regional bodies')}. Open one to read it before you approve it. Clients who follow it see it at once, with no email.` : 'Nothing is waiting. Every past policy matter has been approved.'} />
+      {state.done ? <p className="pa-note" role="status" style={{ margin: 0 }}>{state.done}</p> : null}
+      {state.error ? <p className="pa-note pa-note-warn" role="alert" style={{ margin: 0 }}>{state.error}</p> : null}
+      {review.items === null ? <section className="pa-card"><p className="pa-empty" role="status">Loading…</p></section> : rows.length ? (
+        <>
+          <div className="pa-actions">
+            {state.sure ? (
+              <span className="pa-confirm">
+                <span>{state.at || `Publish all ${total.matters} without reading each country?`}</span>
+                <button type="button" className="pa-btn" disabled={!!state.at} onClick={approveAll}>{state.at ? 'Publishing…' : 'Publish all'}</button>
+                {state.at ? null : <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setState({ ...state, sure: false })}>Not yet</button>}
+              </span>
+            ) : <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setState({ sure: true, at: '', done: '', error: '' })}>Approve every country at once</button>}
+          </div>
+          <section className="pa-card" aria-label="Waiting, by country or regional body">
+            <div style={{ overflowX: 'auto' }}>
+              <table className="pa-table">
+                <thead><tr><th scope="col">Country or regional body</th><th scope="col">Policy matters</th><th scope="col">Developments</th></tr></thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.code}><th scope="row"><a href={`#/studio/record/${encodeURIComponent(r.code)}`}>{jurisdictionName(r.code)}</a></th><td>{r.matters}</td><td>{r.developments}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+// One waiting matter in full: what clients will read, its timeline and its sources
+function RecordItem({ item, onDone }) {
+  const [busy, setBusy] = useState('');
+  const [sure, setSure] = useState(false);
+  const [err, setErr] = useState('');
+  const act = async (op) => {
+    setBusy(op);
+    const r = await api('staff/' + op, { method: 'POST', body: { id: item.id } });
+    setBusy('');
+    if (!r.ok) return setErr(r.data.error || 'That did not work. Please try again.');
+    return onDone(op === 'approve' ? `Published: ${item.title}.` : `Discarded: ${item.title}.`);
+  };
+  return (
+    <li className="pa-card pa-rev">
+      <div className="pa-card-b pa-stack" style={{ gap: '12px' }}>
+        <h3 className="pa-rev-t">{item.title}</h3>
+        <p className="pa-rev-stage"><StagePill stage={item.stage} />{item.authority ? <span className="pa-muted">{item.authority}</span> : null}{item.importance === 'high' ? <span className="pa-muted">· High importance</span> : null}</p>
+        {item.summary ? <p className="pa-rev-sum">{item.summary}</p> : null}
+        {item.whyItMatters ? <p className="pa-rev-sum"><strong>Why it matters:</strong> {item.whyItMatters}</p> : null}
+        {item.whatNext ? <p className="pa-rev-sum"><strong>What happens next:</strong> {item.whatNext}</p> : null}
+        <ul className="pa-rec-tl">
+          {item.updates.map((u) => <li key={u._key || u.date + u.headline}><span>{fmtDate(u.date, u.precision)}</span><span>{u.url ? <a href={u.url} target="_blank" rel="noopener noreferrer">{u.headline}<span className="pa-sr"> (opens in a new tab)</span></a> : u.headline}{u.stage ? ` (${stageName(u.stage).toLowerCase()})` : ''}</span></li>)}
+        </ul>
+        {err ? <p className="pa-note pa-note-warn" role="alert" style={{ margin: 0 }}>{err}</p> : null}
+        <div className="pa-actions">
+          <button type="button" className="pa-btn pa-btn-ghost" disabled={!!busy} onClick={() => act('approve')}>{busy === 'approve' ? 'Publishing…' : 'Approve this one'}</button>
+          <a className="pa-btn pa-btn-ghost" href={editHref('matter', item.id)}>Edit first</a>
+          {sure ? (
+            <span className="pa-confirm"><span>Discard it?</span>
+              <button type="button" className="pa-btn pa-btn-danger" disabled={!!busy} onClick={() => act('discard')}>{busy === 'discard' ? 'Discarding…' : 'Discard'}</button>
+              <button type="button" className="pa-btn pa-btn-ghost" onClick={() => setSure(false)}>Keep it</button>
+            </span>
+          ) : <button type="button" className="pa-linkbtn pa-danger" onClick={() => setSure(true)}>Discard</button>}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+// One country's back record, to read and approve together
+export function StudioRecordPlace({ code, reload, reloadReview }) {
+  const [state, setState] = useState({ items: null, error: '', done: useFlash() });
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async (done = '') => {
+    const r = await api('staff/record?country=' + encodeURIComponent(code));
+    setState((s) => ({ items: r.ok ? r.data.items : [], error: r.ok ? '' : r.data.error || 'This record could not load. Please try again.', done: done || s.done }));
+  }, [code]);
+  useEffect(() => { load(); }, [load]);
+  const after = (text) => { load(text); reload(); reloadReview(); };
+  const items = state.items;
+  const name = jurisdictionName(code);
+  const approve = async () => {
+    setBusy(true);
+    const r = await api('staff/approve-record', { method: 'POST', body: { country: code, ids: items.map((x) => x.id) } });
+    setBusy(false);
+    if (!r.ok) return setState((s) => ({ ...s, error: r.data.error || 'That did not work. Please try again.' }));
+    window.scrollTo(0, 0);
+    return after(`Published ${plural(r.data.published, 'policy matter', 'policy matters')} for ${name}. Clients who follow it see them now.`);
+  };
+  const button = items?.length ? <button type="button" className="pa-btn" disabled={busy} onClick={approve}>{busy ? 'Publishing…' : items.length === 1 ? 'Approve and publish' : `Approve all ${items.length} and publish`}</button> : null;
+  return (
+    <div className="pa-stack">
+      <a className="pa-back" href="#/studio/record"><Back /> Back record</a>
+      <PageHead kicker="Back record" title={name} lead={items?.length ? `${tracked({ matters: items.length, developments: items.reduce((n, x) => n + x.updates.length, 0) })} since ${RECORD_SINCE}. Read them, then approve them together or one by one.` : ''}>{button}</PageHead>
+      {state.done ? <p className="pa-note" role="status" style={{ margin: 0 }}>{state.done}</p> : null}
+      {state.error ? <p className="pa-note pa-note-warn" role="alert" style={{ margin: 0 }}>{state.error}</p> : null}
+      {!items ? <section className="pa-card"><p className="pa-empty" role="status">Loading…</p></section>
+        : items.length ? <ul className="pa-revs">{items.map((it) => <RecordItem key={it.id + it.updatedAt} item={it} onDone={after} />)}</ul>
+          : <section className="pa-card"><p className="pa-empty">Nothing is waiting for {name}.</p></section>}
+      {items && items.length > 3 ? <div>{button}</div> : null}
     </div>
   );
 }
@@ -668,7 +816,7 @@ export function StudioMatters({ data, route, review }) {
                     </th>
                     <td>{jurisdictionName(m.jurisdiction)}</td>
                     <td><StagePill stage={m.stage} deadline={m.commentDeadline} /></td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(m.updated)}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(m.updated, m.updatedPrecision)}</td>
                   </tr>
                 ))}
               </tbody>

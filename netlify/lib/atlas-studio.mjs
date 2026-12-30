@@ -21,6 +21,7 @@ const TYPES_OF = Object.values(KINDS).map((k) => k.type);
 export const kindOfType = (type) => Object.keys(KINDS).find((k) => KINDS[k].type === type) || '';
 
 const DRAFT = 'drafts.';
+const randomKey = () => Math.random().toString(36).slice(2, 14).padEnd(12, '0');
 const SYSTEM = new Set(['_rev', '_createdAt', '_updatedAt']);
 const strip = (doc) => Object.fromEntries(Object.entries(doc || {}).filter(([k]) => !SYSTEM.has(k)));
 
@@ -36,6 +37,8 @@ const link = (v) => line(v, 600);
 const goodLink = (v) => !v || /^https?:\/\/[^\s/$.?#][^\s]*$/i.test(v);
 const oneOf = (v, list) => (list.some((x) => x[0] === v) ? v : '');
 const manyOf = (v, list) => { const ok = new Set(list.map((x) => x[0])); return [...new Set((Array.isArray(v) ? v : []).filter((x) => ok.has(x)))]; };
+// How exact a timeline date is: nothing for the day itself, else only the month or only the year is known
+export const PRECISION = [['month', 'Month only'], ['year', 'Year only']];
 const names = (v, max = 40) => [...new Set((Array.isArray(v) ? v : String(v || '').split(',')).map((x) => line(x, 80)).filter(Boolean))].slice(0, max);
 
 // Each returns { fields } or { error }. newKey makes the _key of a new timeline entry or source.
@@ -58,7 +61,7 @@ export function cleanMatter(b, newKey) {
   if (!f.areas.length) return { error: 'Choose at least one topic or policy area.' };
   f.updates = [];
   for (const u of Array.isArray(b.updates) ? b.updates : []) {
-    const e = { date: day(u.date), headline: line(u.headline, 160), detail: text(u.detail, 1200), stage: oneOf(u.stage, STAGES), url: link(u.url) };
+    const e = { date: day(u.date), precision: oneOf(u.precision, PRECISION), headline: line(u.headline, 160), detail: text(u.detail, 1200), stage: oneOf(u.stage, STAGES), url: link(u.url) };
     if (!e.date && !e.headline && !e.detail && !e.url) continue;
     if (!e.date || !e.headline) return { error: 'Each timeline entry needs a date and what happened.' };
     if (!goodLink(e.url)) return { error: `The source of "${e.headline}" should be a full link, starting with https://.` };
@@ -141,14 +144,15 @@ export function changesOf(kind, before, after) {
 }
 
 // ---- Reading ----
-// Everything waiting for the team: drafts the tracker (or anyone) left, new ones and changes to published ones
+// Everything waiting for the team: drafts the tracker (or anyone) left, new ones and changes to published ones. The
+// back record has a page of its own (recordWaiting), so hundreds of past matters never bury today's finds here.
 export async function reviewList(db) {
   const drafts = await db.raw('*[_id in path("drafts.**") && _type in $types] | order(_updatedAt desc)', { types: TYPES_OF });
   if (!drafts.length) return [];
   const ids = drafts.map((d) => d._id.slice(DRAFT.length));
   const published = await db.raw('*[_id in $ids]', { ids });
   const byId = Object.fromEntries(published.map((p) => [p._id, p]));
-  return drafts.map((d) => {
+  return drafts.filter((d) => !(d.backRecord && !byId[d._id.slice(DRAFT.length)])).map((d) => {
     const id = d._id.slice(DRAFT.length);
     const p = byId[id];
     const kind = kindOfType(d._type);
@@ -158,6 +162,69 @@ export async function reviewList(db) {
       updatedAt: d._updatedAt || '', changes: p ? changesOf(kind, p, d) : [],
     };
   });
+}
+
+// ---- The back record ----
+// Toch, 30 December 2026: past policy matters for all 54 countries, so a client who chooses a country sees what has been
+// tracked so far. They are written as drafts with backRecord, and the team reads and approves them country by country.
+const RECORD_DRAFTS = '_id in path("drafts.**") && _type == "atlasIssue" && backRecord == true';
+const notPublished = async (db, drafts) => {
+  if (!drafts.length) return [];
+  const live = new Set(await db.raw('*[_id in $ids]._id', { ids: drafts.map((d) => d._id.slice(DRAFT.length)) }));
+  return drafts.filter((d) => !live.has(d._id.slice(DRAFT.length)));
+};
+
+// How much waits in each country or regional body
+export async function recordWaiting(db) {
+  const drafts = await notPublished(db, await db.raw(`*[${RECORD_DRAFTS}]{ _id, jurisdiction, "n": count(updates) }`));
+  const by = {};
+  for (const d of drafts) {
+    const c = (by[d.jurisdiction] = by[d.jurisdiction] || { code: d.jurisdiction, matters: 0, developments: 0 });
+    c.matters += 1;
+    c.developments += d.n || 0;
+  }
+  return Object.values(by).sort((a, b) => jurisdictionName(a.code).localeCompare(jurisdictionName(b.code)));
+}
+
+// One country's waiting matters in full, to read before approving: the latest first
+export async function recordDrafts(db, code) {
+  const drafts = await notPublished(db, await db.raw(`*[${RECORD_DRAFTS} && jurisdiction == $code]`, { code }));
+  const latest = (d) => (d.updates || []).reduce((max, u) => (String(u.date) > max ? String(u.date) : max), String(d.announced || ''));
+  return drafts.sort((a, b) => latest(b).localeCompare(latest(a))).map((d) => ({
+    id: d._id.slice(DRAFT.length), title: d.title || 'Untitled', jurisdiction: d.jurisdiction, authority: d.authority || '', type: d.type || '',
+    stage: d.stage || '', importance: d.importance || '', topics: d.topics || [], summary: d.summary || '', whyItMatters: d.whyItMatters || '',
+    whatNext: d.whatNext || '', updatedAt: d._updatedAt || '',
+    updates: [...(d.updates || [])].sort((a, b) => String(b.date).localeCompare(String(a.date))), sources: d.sources || [],
+  }));
+}
+
+// What the short form of a tracker's draft leaves out, filled in when it is published: the policy areas (from its
+// topics), whom it is aimed at, how much it could matter, and the _key and _type of each timeline entry and source
+export function completeMatter(d, newKey) {
+  const keyed = (list, type) => (Array.isArray(list) ? list.map((x) => ({ ...x, _key: x._key || newKey(), _type: x._type || type })) : list);
+  const doc = Object.fromEntries(Object.entries(d).filter(([, v]) => v !== null && v !== '' && v !== undefined));
+  doc.areas = [...new Set([...(d.areas || []), ...areasOfTopics(d.topics)])];
+  if (!doc.areas.length) delete doc.areas;
+  doc.scope = d.scope || 'ecosystem';
+  doc.importance = d.importance || 'medium';
+  if (d.updates) doc.updates = keyed(d.updates, 'update');
+  if (d.sources) doc.sources = keyed(d.sources, 'source');
+  if (d.slug?.current) doc.slug = { ...d.slug, _type: 'slug' };
+  return doc;
+}
+
+// Approve a country's back record at once. ids limits it to what the team had on screen, so a matter that arrived
+// since then is not published unread.
+export async function approveRecord(db, code, ids, { newKey = randomKey } = {}) {
+  const wanted = Array.isArray(ids) ? new Set(ids.map(String)) : null;
+  const drafts = (await notPublished(db, await db.raw(`*[${RECORD_DRAFTS} && jurisdiction == $code]`, { code })))
+    .filter((d) => !wanted || wanted.has(d._id.slice(DRAFT.length)));
+  if (!drafts.length) return { error: 'Nothing of the back record is waiting there any more.' };
+  const bad = drafts.find((d) => !d.title || !d.stage || !d.slug?.current);
+  if (bad) return { error: `"${bad.title || bad._id}" is not complete. Open it, finish it, then approve the rest.` };
+  const mutations = drafts.flatMap((d) => [{ createOrReplace: { ...completeMatter(strip(d), newKey), _id: d._id.slice(DRAFT.length) } }, { delete: { id: d._id } }]);
+  await db.mutate(mutations);
+  return { ok: true, published: drafts.length };
 }
 
 // One document to edit: the draft if there is one (what the tracker proposed), else what clients see
@@ -216,10 +283,10 @@ export async function saveDoc(db, kind, body, { newKey }) {
 }
 
 // Approve: what the tracker proposed is published as it stands
-export async function approveDraft(db, id) {
+export async function approveDraft(db, id, { newKey = randomKey } = {}) {
   const d = await db.raw('*[_id == $id][0]', { id: DRAFT + id });
   if (!d || !TYPES_OF.includes(d._type)) return { error: 'Nothing is waiting for review there any more.' };
-  const doc = { ...strip(d), _id: id };
+  const doc = { ...(d._type === 'atlasIssue' ? completeMatter(strip(d), newKey) : strip(d)), _id: id };
   if (d._type === 'atlasIssue' && !doc.slug?.current) {
     const base = slugify(d.title);
     let slug = base;
