@@ -41,6 +41,13 @@ const OPEN = /^\/(images\/og\/[a-z0-9-]+\.png|favicon\.svg|favicon\.ico|apple-to
 // website's scripts, styles and fonts, and the cut marks. No page of the website is among them.
 const COMMS = /^\/(comms\/?|comms\/index\.html|api\/comms\/[a-z-]+|assets\/[\w.~-]+\.(js|css|woff2?)|images\/patterns\/cut-marks\.svg)$/;
 
+// Policy Atlas Studio (Toch, 30 December 2026: colleagues open it from the staff website, as they do Comms). Anyone with an
+// open-republic.co address signs in with a link sent by email, and nothing shows without it, so the gate lets the portal's
+// page and its API through. Policy Atlas itself opens to clients with the website: a visitor without the preview link gets
+// the page for our team only (data-team, read by SignIn.jsx) and cannot sign up.
+const ATLAS_PAGE = /^\/atlas\/?(index\.html)?$/;
+const ATLAS = /^\/(api\/atlas\/[a-z-]+|images\/logo\/wordmark-navy\.svg|images\/people\/placeholder\.svg)$/;
+
 const TITLE = 'Open Republic | Digital economy development and transformation';
 const DESCRIPTION = 'Specialist professional services firm for digital economy development and transformation.';
 
@@ -91,6 +98,17 @@ const holding = (origin) => `<!DOCTYPE html>
 </body>
 </html>`;
 
+// The portal's page with a mark that says "our team only". Not kept by the browser, which would show it again after the
+// visitor has opened the preview link.
+async function teamPage(res) {
+  const html = (await res.text()).replace('<body class="pa-body"', '<body class="pa-body" data-team');
+  const headers = new Headers(res.headers);
+  for (const h of ['etag', 'last-modified', 'content-length', 'content-encoding']) headers.delete(h);
+  headers.set('cache-control', 'no-store');
+  headers.set('x-robots-tag', NOINDEX);
+  return new Response(html, { status: res.status, headers });
+}
+
 export default async (request, context) => {
   if (Netlify.env.get('SITE_PUBLIC') === 'true') return;
 
@@ -98,20 +116,21 @@ export default async (request, context) => {
   if (OPEN.test(url.pathname) || COMMS.test(url.pathname)) return;
 
   const given = url.searchParams.get('access');
-  if (given && (await sha256(given)) === KEY_HASH) {
+  const opened = Boolean(given) && (await sha256(given)) === KEY_HASH;
+  const cookie = context.cookies.get(COOKIE);
+  if (opened || (cookie && (await sha256(cookie)) === KEY_HASH)) {
     const res = await context.next();
-    res.headers.append('set-cookie', `${COOKIE}=${given}; Path=/; Max-Age=${MAX_AGE}; Secure; HttpOnly; SameSite=Lax`);
-    res.headers.set('cache-control', 'no-store');
+    if (opened) {
+      res.headers.append('set-cookie', `${COOKIE}=${given}; Path=/; Max-Age=${MAX_AGE}; Secure; HttpOnly; SameSite=Lax`);
+      res.headers.set('cache-control', 'no-store');
+    }
     res.headers.set('x-robots-tag', NOINDEX);
     return res;
   }
 
-  const cookie = context.cookies.get(COOKIE);
-  if (cookie && (await sha256(cookie)) === KEY_HASH) {
-    const res = await context.next();
-    res.headers.set('x-robots-tag', NOINDEX);
-    return res;
-  }
+  if (ATLAS_PAGE.test(url.pathname)) return teamPage(await context.next());
+  if (url.pathname === '/api/atlas/sign-up') return Response.json({ error: 'Sign-up opens in March 2027.' }, { status: 403, headers: { 'cache-control': 'no-store' } });
+  if (ATLAS.test(url.pathname)) return;
 
   // 200, not 403, so that apps show the preview; search engines are still told not to index it
   return new Response(holding(url.origin), {

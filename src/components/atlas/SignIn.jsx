@@ -3,6 +3,8 @@
 // company or an association; the emailed link sets the organisation up on its free plan, or joins colleagues already
 // on Policy Atlas (netlify/functions/atlas.mjs). The answers never say who has access, so the page never tells anyone
 // who our clients are.
+// Before the website opens, a visitor without the private preview link gets the page for our own team only: no sign-up and
+// no word about the plans (data-team on the body, set by netlify/edge-functions/private-preview.js).
 import React, { useState } from 'react';
 import { api, parseHash, SUN, LAGOON, LEAF, SKY } from './ui.jsx';
 import CopyEmail from '../CopyEmail.jsx';
@@ -13,6 +15,13 @@ const POINTS = [
   'What is aimed at you by name, flagged apart from what affects everyone',
   'Free for one country. Set it up yourself in a few minutes',
 ];
+
+const TEAM_POINTS = [
+  'Review what the tracker finds before clients see it',
+  'Keep policy matters, news and events up to date',
+  'Look after clients and answer their requests',
+];
+const teamOnly = () => typeof document !== 'undefined' && document.body.dataset.team !== undefined;
 
 // A quiet version of the brand's slanted marks for the navy panel
 function Marks() {
@@ -26,7 +35,7 @@ function Marks() {
 }
 
 function startMode() {
-  if (typeof window === 'undefined') return { mode: 'sign-in', kind: 'company' };
+  if (typeof window === 'undefined' || teamOnly()) return { mode: 'sign-in', kind: 'company' };
   const q = new URLSearchParams(window.location.search);
   const h = parseHash();
   const kind = (h.params.get('kind') || q.get('kind')) === 'association' ? 'association' : 'company';
@@ -35,6 +44,7 @@ function startMode() {
 }
 
 export default function SignIn() {
+  const team = teamOnly();
   const expired = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('signin') === 'expired';
   const [{ mode, kind: startKind }, setStart] = useState(startMode);
   const [f, setF] = useState({ email: '', person: '', organisation: '', kind: startKind });
@@ -64,17 +74,19 @@ export default function SignIn() {
       <section className="pa-signin-side" aria-label="About Policy Atlas">
         <a href="/" style={{ display: 'inline-block' }}><img src="/images/logo/wordmark-white.svg" alt="Open Republic" width="180" height="28" style={{ display: 'block' }} /></a>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: 'auto', position: 'relative', zIndex: 1 }}>
-          <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: SUN }}>Policy Atlas</p>
-          <h1 style={{ margin: 0, fontSize: 'clamp(32px,3.6vw,48px)', lineHeight: 1.1, fontWeight: 700, color: '#fff', letterSpacing: '-.02em', maxWidth: '560px', textWrap: 'balance' }}>The policy that shapes your markets, in one place</h1>
+          <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: SUN }}>{team ? 'Policy Atlas Studio' : 'Policy Atlas'}</p>
+          <h1 style={{ margin: 0, fontSize: 'clamp(32px,3.6vw,48px)', lineHeight: 1.1, fontWeight: 700, color: '#fff', letterSpacing: '-.02em', maxWidth: '560px', textWrap: 'balance' }}>{team ? 'Where our team runs Policy Atlas' : 'The policy that shapes your markets, in one place'}</h1>
           <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: '12px', maxWidth: '520px' }}>
-            {POINTS.map((p) => (
+            {(team ? TEAM_POINTS : POINTS).map((p) => (
               <li key={p} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', fontSize: '16px', lineHeight: 1.5 }}>
                 <svg width="10" height="17" viewBox="0 0 12 20" aria-hidden="true" style={{ flex: 'none', marginTop: '3px' }}><path d="M0 6.8L12 0V13.2L0 20Z" fill={SUN} /></svg>{p}
               </li>
             ))}
           </ul>
         </div>
-        <p style={{ margin: 'auto 0 0', fontSize: '14px', position: 'relative', zIndex: 1 }}>For companies in the digital economy (<a href="/what-we-do/corporate-policy-support/" style={{ color: '#fff' }}>Corporate Policy Support</a>) and associations (the <a href="/what-we-do/policy-desk/" style={{ color: '#fff' }}>Association Policy Desk</a>).</p>
+        {team ? <span style={{ marginTop: 'auto' }} /> : (
+          <p style={{ margin: 'auto 0 0', fontSize: '14px', position: 'relative', zIndex: 1 }}>For companies in the digital economy (<a href="/what-we-do/corporate-policy-support/" style={{ color: '#fff' }}>Corporate Policy Support</a>) and associations (the <a href="/what-we-do/policy-desk/" style={{ color: '#fff' }}>Association Policy Desk</a>).</p>
+        )}
         <Marks />
       </section>
       <main className="pa-signin-main">
@@ -91,14 +103,16 @@ export default function SignIn() {
             </div>
           ) : (
             <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }} noValidate>
-              <div className="pa-seg" role="tablist" aria-label="Sign in or sign up" style={{ alignSelf: 'flex-start' }}>
-                <button type="button" role="tab" aria-selected={!signUp} aria-pressed={!signUp} onClick={() => switchTo('sign-in')}>Sign in</button>
-                <button type="button" role="tab" aria-selected={signUp} aria-pressed={signUp} onClick={() => switchTo('sign-up')}>Sign up free</button>
-              </div>
-              <h2 className="pa-h1" style={{ fontSize: '30px' }}>{signUp ? 'Start tracking policy for free' : 'Welcome back to Policy Atlas'}</h2>
+              {team ? null : (
+                <div className="pa-seg" role="tablist" aria-label="Sign in or sign up" style={{ alignSelf: 'flex-start' }}>
+                  <button type="button" role="tab" aria-selected={!signUp} aria-pressed={!signUp} onClick={() => switchTo('sign-in')}>Sign in</button>
+                  <button type="button" role="tab" aria-selected={signUp} aria-pressed={signUp} onClick={() => switchTo('sign-up')}>Sign up free</button>
+                </div>
+              )}
+              <h2 className="pa-h1" style={{ fontSize: '30px' }}>{signUp ? 'Start tracking policy for free' : team ? 'Sign in to Policy Atlas Studio' : 'Welcome back to Policy Atlas'}</h2>
               <p className="pa-lead">{signUp
                 ? 'Policy Atlas is free for one country, for companies and associations. Sign up with your work email; colleagues with the same email domain join the same account.'
-                : 'Enter your work email and we will send you a link to sign in. No password needed.'}</p>
+                : `Enter your ${team ? 'open-republic.co email address' : 'work email'} and we will send you a link to sign in. No password needed.`}</p>
               {state === 'expired' ? <p className="pa-note pa-note-warn" role="alert">That link has expired. Enter your email and we will send you a new one.</p> : null}
               {error ? <p className="pa-note pa-note-warn" role="alert">{error}</p> : null}
               {signUp ? (
@@ -125,6 +139,7 @@ export default function SignIn() {
               <button type="submit" className="pa-btn" disabled={state === 'sending' || !f.email || (signUp && !f.organisation.trim())}>{state === 'sending' ? 'Sending…' : signUp ? 'Email me a link to set up' : 'Email me a sign-in link'}</button>
               <p className="pa-muted" style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.55 }}>{signUp
                 ? <>Policy Advisory, Policy Engagement and the Association Policy Desk retainer add deep dives, introductions and policy responses. See <a href="/what-we-do/corporate-policy-support/#plans">plans for companies</a> and the <a href="/what-we-do/policy-desk/">Association Policy Desk</a>. By signing up you agree to our <a href="/privacy/">privacy notice</a>.</>
+                : team ? 'For the Open Republic team.'
                 : <>New to Policy Atlas? <button type="button" className="pa-linkbtn" style={{ color: '#137BB0', fontSize: '14px', padding: 0 }} onClick={() => switchTo('sign-up')}>Sign up free</button> for one country.</>}</p>
             </form>
           )}

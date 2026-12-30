@@ -132,7 +132,7 @@ Netlify keeps every form submission (Netlify > open-republic > Manage > Forms). 
 
 ### Private preview gate
 
-Until launch, `netlify/edge-functions/private-preview.js` keeps the site private: only visitors who open the secret preview link (`https://open-republic.co/?access=<key>`) can see it, and a cookie remembers them on that browser for 90 days. Everyone else gets a "coming soon" page, and search engines are asked not to index anything. Comms (`/comms/` and `/api/comms/`) is let through since 29 December 2026: it has its own sign-in, and colleagues who are invited have not opened the preview link. The key is held by Tochukwu; only its SHA-256 hash is in the code. To launch, set `SITE_PUBLIC=true` in Netlify and redeploy, or delete the file.
+Until launch, `netlify/edge-functions/private-preview.js` keeps the site private: only visitors who open the secret preview link (`https://open-republic.co/?access=<key>`) can see it, and a cookie remembers them on that browser for 90 days. Everyone else gets a "coming soon" page, and search engines are asked not to index anything. Comms (`/comms/` and `/api/comms/`) is let through since 29 December 2026: it has its own sign-in, and colleagues who are invited have not opened the preview link. Policy Atlas Studio (`/atlas/` and `/api/atlas/`) is let through since 30 December 2026, for our team only: without the preview link there is no sign-up, and only people with access get a sign-in link. The key is held by Tochukwu; only its SHA-256 hash is in the code. To launch, set `SITE_PUBLIC=true` in Netlify and redeploy, or delete the file.
 
 Secrets go only into Netlify, never into the code.
 
