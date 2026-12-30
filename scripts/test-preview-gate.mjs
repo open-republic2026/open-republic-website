@@ -24,8 +24,8 @@ let failed = 0;
 const check = (name, ok) => { if (!ok) failed++; console.log((ok ? 'ok   ' : 'FAIL ') + name); };
 const soon = (r) => r !== 'through' && r.text.includes('Coming soon');
 
-for (const p of ['/', '/login/', '/login/policy/', '/what-we-do/', '/atlas/other', '/api/subscribe', '/images/people/a.jpg']) check(`${p} stays closed`, soon(await visit(p)));
-for (const p of ['/comms/', '/api/comms/me', '/assets/atlas.abc.js', '/api/atlas/sign-in', '/api/atlas/verify?t=x', '/api/atlas/data', '/images/logo/wordmark-navy.svg']) check(`${p} goes through`, (await visit(p)) === 'through');
+for (const p of ['/', '/login/', '/login/policy/', '/what-we-do/', '/atlas/other', '/api/subscribe', '/api/comms/staff/x', '/api/atlas/other/x', '/images/people/a.jpg']) check(`${p} stays closed`, soon(await visit(p)));
+for (const p of ['/comms/', '/api/comms/me', '/assets/atlas.abc.js', '/api/atlas/sign-in', '/api/atlas/verify?t=x', '/api/atlas/data', '/api/atlas/staff/review', '/api/atlas/staff/record?country=KE', '/api/atlas/staff/approve-record', '/images/logo/wordmark-navy.svg']) check(`${p} goes through`, (await visit(p)) === 'through');
 for (const p of ['/atlas/', '/atlas', '/atlas/index.html', '/atlas/?signin=expired']) {
   const r = await visit(p);
   check(`${p} opens for our team only`, r.text?.includes('<body class="pa-body" data-team>') && r.headers.get('cache-control') === 'no-store' && !r.headers.get('etag'));
