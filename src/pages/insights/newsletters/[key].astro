@@ -2,7 +2,8 @@
 // One page per newsletter (/insights/newsletters/moving-money/ and so on): what it covers, a sign-up box, the latest
 // edition with its photo, and every earlier edition. Editions are the Insights of type Newsletter whose label is the
 // newsletter's name. In the style of News and insights since 26 December 2026 (Toch: "align the dedicated newsletter
-// pages to this OpenAI Foundation style"); no breadcrumb line above the name (Toch, same day).
+// pages to this OpenAI Foundation style"); no breadcrumb line above the name (Toch, same day). The heading "Explore our …
+// practice" is itself the link to the practice page, with no sentence or second link beside it (Toch, 1 January 2027).
 import Base from '../../../layouts/Base.astro';
 import SubscribeInline from '../../../components/SubscribeInline.jsx';
 import Editions from '../../../components/news/Editions.jsx';
@@ -62,12 +63,8 @@ const photo = card?.photo ? card : null;
         <dl class="nl-list">{editionParts(n).map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
       </section>
 
-      <section class="nl-part nl-split">
-        <h2>From our practice</h2>
-        <div class="nl-practice">
-          <p>{n.name} comes from our {n.practice === 'Open Economy' ? 'Open Economy' : n.practice.charAt(0).toLowerCase() + n.practice.slice(1)} practice. See the work behind it.</p>
-          <a href={n.practiceHref} class="nw-link">Explore the practice</a>
-        </div>
+      <section class="nl-part nl-go">
+        <h2><a href={n.practiceHref}>{`Explore our ${n.practice === 'Open Economy' ? n.practice : n.practice.charAt(0).toLowerCase() + n.practice.slice(1)} practice`}</a></h2>
       </section>
 
       <section class="nl-part nl-last">
