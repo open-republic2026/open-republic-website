@@ -452,7 +452,9 @@ html.or-dr-lock,html.or-dr-lock body{overflow:hidden}
 .nl-list>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 32px;padding:20px 0;border-top:1px solid var(--nw-line)}
 .nl-list dt{font-size:19px;line-height:1.4;font-weight:500;color:#092847}
 .nl-list dd{margin:0;font-size:17px;line-height:1.55}
-.nl-practice{display:flex;flex-direction:column;gap:16px;align-items:flex-start;max-width:680px;font-size:18px;line-height:1.6}
+.nl-part.nl-go>h2{margin-bottom:0;line-height:1.4}
+.nl-go a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.nl-go a:hover{color:#137BB0}
 .nl-actions{margin-top:16px}
 .nl-row{display:flex;gap:20px 40px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.5}
 .nl-row-act{position:relative;flex:none}
